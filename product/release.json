@@ -9,10 +9,10 @@
     "storeId": "aemncphfnlpbhlddifhohpgegejjejfm"
   },
   "publishedGithub": {
-    "version": "1.1.5",
-    "tag": "v1.1.5",
-    "commit": "63d35fe3aa5bed4750bbf354d47d4d312e8aa2c8",
-    "checkedAt": "2026-11-16"
+    "version": "1.1.6",
+    "tag": "v1.1.6",
+    "commit": "7bc7036496125ce4f69ca9e720b847de8dcbb600",
+    "checkedAt": "2026-12-07"
   },
   "desktop": {
     "updateMode": "manual",
@@ -20,14 +20,20 @@
       "darwin-arm64": {
         "status": "available-unsigned",
         "validation": "local-package-verified",
-        "version": "1.1.5",
-        "releaseTag": "v1.1.5",
-        "artifact": "ContextFlow-1.1.5-mac-arm64.dmg",
-        "sha256": "5385234113f4afce8bf014eb37c14070a307c922a4b40ca82144b73161ac7cbd",
-        "checkedAt": "2026-11-16",
+        "version": "1.1.6",
+        "releaseTag": "v1.1.6",
+        "artifact": "ContextFlow-1.1.6-mac-arm64.dmg",
+        "sha256": "16ee5d900bff4eaf994c037084fcdf15297d9f93981a8e80648f7e301787ce83",
+        "checkedAt": "2026-12-07",
         "signing": "unsigned-unnotarized",
-        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.5/ContextFlow-1.1.5-mac-arm64.dmg",
-        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.5/ContextFlow-1.1.5-mac-arm64.dmg.sha256"
+        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.6/ContextFlow-1.1.6-mac-arm64.dmg",
+        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.6/ContextFlow-1.1.6-mac-arm64.dmg.sha256",
+        "highlights": [
+          "全面兼容 Codex、Claude Code、Antigravity、DeepSeek Harness、OpenCode、Kimi Code、ZCode、Pi 八大本地 Agent",
+          "直连 LLM 全流式 SSE 输出、11 个主流服务商预设与 Ollama / LM Studio 免密钥探测",
+          "整窗沉浸式设置视图与跟随系统深色模式，候选工具四态高亮一键启用，支持多浏览器一键连接",
+          "支持应用内下载校验安装包与右下角按需更新提示"
+        ]
       },
       "darwin-x64": {
         "status": "unpublished",
