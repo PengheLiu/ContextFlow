@@ -7,7 +7,7 @@ import { LIGHT, rootThemeCSS } from '../src/core/design-tokens.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const surfaces = Object.freeze([
-  { path: 'desktop/ui/styles.css', systemDark: false },
+  { path: 'desktop/ui/styles.css', systemDark: true },
   { path: 'extension/options.css', systemDark: true },
   { path: 'store/site.css', systemDark: false },
   { path: 'store/privacy.html', systemDark: false, html: true },

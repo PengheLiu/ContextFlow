@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { loadConfig, saveConfig, publicView, setupStatus, CONFIG_PATH, DIR, migrateLegacyDir } from './config.mjs';
 import * as db from './db.mjs';
 import * as lookup from './lookup.mjs';
-import { listModels, testConnection, modelDraft } from './llm.mjs';
+import { listModels, testConnection, modelDraft, detectLocalModelServers } from './llm.mjs';
 import { listNotebooks, listPaths } from './siyuan.mjs';
 import { syncAll, describe, BACKENDS } from './sync.mjs';
 import { SyncStatus } from './sync-status.mjs';
@@ -32,7 +32,7 @@ let cfg = loadConfig();   // POST /config 会热替换
 const connectionChecks = new ConnectionChecks(DIR, cfg.token);
 const syncStatus = new SyncStatus(DIR);
 const readingStatus = new ReadingStatus(DIR, cfg.token);
-const installedAgents = current => current.agent?.id ? detectAgents(false, current.agent) : Promise.resolve([]);
+const installedAgents = current => current.agent?.id ? detectAgents(false, current.agent, { proxyUrl: current.network?.proxyUrl || '' }) : Promise.resolve([]);
 const settingsView = async (current = cfg, installed = null) => {
   installed ??= await installedAgents(current);
   return { ...publicView(current), connectionChecks: connectionChecks.view(current, installed) };
@@ -60,13 +60,16 @@ async function answerOperation(configuration,work,options={}) {
   }
 }
 function healthView(current, extensionPaired = false, installed = []) {
+  const status = setupStatus(current);
   return { ok: true, stats: db.stats(current.sync.backend),
     serviceVersion, startedAt, stateRevision,
     capabilities: ['llm.models', 'llm.test', 'llm.draft', 'jobs.abort', 'jobs.stream', 'agent.test', 'agent.test.draft', 'agent.codex-home.draft', 'connection.checks', 'reading.status'], jobs: jobs.stats(),
     extensionPaired,
     ...(desktopToken ? { desktopManaged: true, protocolVersion: 1 } : {}),
     syncStatus: syncStatus.view(current), readingStatus: readingStatus.view(current, installed, connectionChecks.view(current, installed)),
-    hasApiKey: !!current.translate.apiKey, backend: current.sync.backend, backends: BACKENDS, ...setupStatus(current) };
+    hasApiKey: !!current.translate.apiKey, autoSync: !!current.sync?.autoSync,
+    translateConfigured: status.llmConfigured || (current.explain?.backend === 'agent' && !!current.agent?.id),
+    backend: current.sync.backend, backends: BACKENDS, ...status };
 }
 const MAX_BODY = 2 * 1024 * 1024;
 const MAX_ASSET_BODY = 12 * 1024 * 1024; // 8 MB 图片经 Base64/JSON 传输后的上限
@@ -293,7 +296,7 @@ const server = createServer(async (req, res) => {
     if (path === '/agents/detect' && req.method === 'GET') {
       // fresh=1：手动点「检测」时绕过缓存
       const fresh = new URL(req.url, 'http://x').searchParams.get('fresh') === '1';
-      const current=cfg,agents = await detectAgents(fresh, current.agent);
+      const current = cfg, agents = await detectAgents(fresh, current.agent, { proxyUrl: current.network?.proxyUrl || '' });
       return json(res, 200, { agents, jobs: jobs.stats(), connectionChecks: connectionChecks.view(current, agents) });
     }
     if (path === '/agents/test' && req.method === 'POST') {
@@ -331,6 +334,9 @@ const server = createServer(async (req, res) => {
       stateChanged();
       console.log('[config] 已更新：' + Object.keys(patch).join(', '));
       return json(res, 200, await settingsView());
+    }
+    if (path === '/llm/local-servers' && req.method === 'GET') {
+      return json(res, 200, { servers: await detectLocalModelServers() });
     }
     if (path === '/llm/models' && req.method === 'GET') {
       return json(res, 200, { models: await listModels(cfg) });

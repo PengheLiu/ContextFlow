@@ -180,7 +180,7 @@ export class App {
 
   deactivate() {
     this.retired = true; this.suspended = true;
-    this.observer?.disconnect(); clearTimeout(this.timer);
+    this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.autoSyncTimer);
     for (const [target, type, listener, options] of this.pageListeners || []) target.removeEventListener(type, listener, options);
     this.pageListeners = [];
     this.unsubscribeTheme?.(); this.unsubscribeTheme = null;
@@ -219,6 +219,8 @@ export class App {
       getStats: () => this.stats,
       getNote: () => this.noteDraft ?? this.noteItem()?.value ?? '',
       isOnline: () => this.online,
+      canConnectNative: () => typeof this.connectDesktopNative === 'function',
+      onConnectNative: async () => { await this.connectDesktopNative?.(); await this.refreshConnection(); },
       canConnectService: () => typeof this.openConnectionSettings === 'function',
       getConnectionIssue: () => this.connectionIssue,
       onOpenConnection: () => this.openConnectionSettings?.(),
@@ -306,6 +308,7 @@ export class App {
     this.stopped = true;
     this.observer?.disconnect();
     clearTimeout(this.timer);
+    clearTimeout(this.autoSyncTimer);
     for (const ctl of this.lookupRuns.values()) ctl.abort();
     this.lookupRuns.clear();
     this.briefController?.abort();
@@ -448,6 +451,9 @@ export class App {
       markLocalSaved(); // 非 IndexedDB 载体的兼容兜底。
       this.pendingCount = await api.outboxSize(this.key);
       if (ok !== this.online) { this.online = ok; this.panel.renderStatus(); }
+      if (ok && this.serviceInfo?.autoSync && stamped.some(e => e.action !== 'translate' && e.extra?.status !== 'running')) {
+        this.scheduleAutoSync();
+      }
     }).catch((error) => {
       if (!localSaved) {
         this.failedLocalEvents ??= new Map();
@@ -499,6 +505,15 @@ export class App {
   scheduleReanchor() {
     if (!this.isCurrentArticle()) return;
     clearTimeout(this.timer); this.timer = setTimeout(() => this.reanchor(), 400);
+  }
+
+  scheduleAutoSync() {
+    if (!this.isCurrentArticle()) return;
+    clearTimeout(this.autoSyncTimer);
+    this.autoSyncTimer = setTimeout(() => {
+      if (!this.isCurrentArticle() || !this.online || !this.serviceInfo?.autoSync || this.panel?.syncing) return;
+      this.panel?.doSync?.({ quiet: true })?.catch?.(() => {});
+    }, 2500);
   }
 
   noteItem() { return this.items.find((e) => e.action === 'note'); }

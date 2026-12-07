@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "candidateVersion": "1.1.5",
+  "candidateVersion": "1.1.6",
   "channel": "preview",
   "publishedExtension": {
-    "version": "1.1.4",
+    "version": "1.1.5",
     "status": "published",
-    "checkedAt": "2026-11-16",
+    "checkedAt": "2026-12-07",
     "storeId": "aemncphfnlpbhlddifhohpgegejjejfm"
   },
   "publishedGithub": {

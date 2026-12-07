@@ -181,7 +181,7 @@ test('external status refresh preserves a focused unsaved Settings draft', async
   } finally { f.close(); }
 });
 
-test('selecting a discovered Agent remains a draft, without forcing a custom-path save before testing', async () => {
+test('selecting a discovered Safe Agent activates in one click and triggers background check', async () => {
   const f = await fixture();
   try {
     f.$('agent-candidates').querySelector('button').click(); await tick();
@@ -189,9 +189,15 @@ test('selecting a discovered Agent remains a draft, without forcing a custom-pat
     assert.equal(settings.$('s-agent').value, 'codex');
     assert.equal(settings.$('s-exBackend').value, 'agent');
     assert.equal(settings.$('s-agentExecutable').value, '', 'automatic discovery is not a custom executable override');
-    assert.equal(settings.$('s-testAgent').disabled, false);
-    assert.equal(f.calls.putConfig, 0); assert.equal(f.calls.testAgent, 0); assert.equal(f.calls.testModel, 0);
+    assert.equal(f.calls.putConfig, 1); assert.equal(f.calls.testAgent, 1); assert.equal(f.calls.testModel, 0);
     assert.equal(settings.$('s-profileSafe').checked, true); assert.equal(settings.$('s-notesDir').value, '');
+    assert.match(f.$('toast-message').textContent, /验证通过/, '后台验证完成后顶部提示应自动更新，不再停留在“正在后台验证连接”');
+    const row = f.$('agent-candidates').querySelector('.candidate-row');
+    assert.equal(row.dataset.active, 'true');
+    assert.equal(row.dataset.verified, 'ok');
+    assert.match(row.textContent, /当前使用/);
+    assert.equal(row.querySelector('button').textContent, '✓ 已启用');
+    assert.equal(row.querySelector('button').disabled, true);
   } finally { f.close(); }
 });
 

@@ -150,10 +150,11 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
       for(const appearance of ['light','dark']){
         nativeTheme.themeSource=appearance;
         for(let n=0;n<30&&(await evaluate('matchMedia("(prefers-color-scheme:dark)").matches'))!==(appearance==='dark');n++)await new Promise(resolve=>setTimeout(resolve,10));
+        await new Promise(resolve=>setTimeout(resolve,220));
         await frames();const probe=await themeProbe();
         assert.equal(probe.dark,appearance==='dark','The Electron process should actually emulate '+appearance);
-        assert.equal(probe.scheme,'light','Desktop uses the same deliberate light paper in both OS appearances');
-        assert.equal(probe.hostTheme,'light','Desktop settings must not inherit a conflicting OS dark theme');
+        assert.equal(probe.scheme,appearance,'Desktop follows OS light/dark appearance');
+        assert.equal(probe.hostTheme,appearance,'Desktop settings follow OS light/dark appearance');
         for(const name of tokenNames){assert.ok(probe.shellTokens[name],'Missing shell design token '+name);assert.equal(probe.shadowTokens[name],probe.shellTokens[name],appearance+': shell and shared settings '+name)}
         assert.deepEqual(probe.shadowColors, Object.fromEntries(Object.keys(probe.shadowColors).map(name=>[name,probe.colors[name]])),appearance+': rendered shell / Shadow token colors');
         assert.equal(probe.root.background,probe.colors.paper,appearance+': warm canvas');
@@ -166,7 +167,7 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
         assert.ok(contrast(probe.colors.ink,probe.colors.paper)>=4.5,appearance+': body text contrast');
         await capture('theme-'+appearance+'-ai.png');themes.push({appearance,...probe});
       }
-      assert.deepEqual(themes[0].shellTokens,themes[1].shellTokens,'OS dark must not split the fixed desktop theme');
+      assert.notDeepEqual(themes[0].shellTokens,themes[1].shellTokens,'Light and dark appearances use their respective token sets');
       nativeTheme.themeSource='light';await frames();
       // Verify focus visually, not just the presence of :focus-visible source.
       win.webContents.sendInputEvent({type:'keyDown',keyCode:'Tab'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'Tab'});
@@ -185,11 +186,12 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
       const overflow=label=>evaluate('document.documentElement.scrollWidth<=innerWidth+1&&document.getElementById("main").scrollWidth<=document.getElementById("main").clientWidth+1').then(ok=>assert.equal(ok,true,label+': page must not overflow'));
       const navigation=async name=>{
         await frames();
-        const snapshot=await evaluate('(()=>{const color=name=>{const probe=document.createElement("span");probe.style.color="var(--cf-"+name+")";document.body.append(probe);const result=getComputedStyle(probe).color;probe.remove();return result};return {views:[...document.querySelectorAll("main>section[data-view]")].filter(section=>!section.hidden).map(section=>section.dataset.view),accent:color("accent"),quote:color("quote"),buttons:[...document.querySelectorAll("nav [data-page]")].map(button=>({page:button.dataset.page,current:button.getAttribute("aria-current"),color:getComputedStyle(button).color}))}})()');
-        const active=name==='setup'?'home':name;
+        const snapshot=await evaluate('(()=>{const color=name=>{const probe=document.createElement("span");probe.style.color="var(--cf-"+name+")";document.body.append(probe);const result=getComputedStyle(probe).color;probe.remove();return result};return {views:[...document.querySelectorAll("main>section[data-view]")].filter(section=>!section.hidden).map(section=>section.dataset.view),inSettings:!document.getElementById("sidebar-settings").hidden,accent:color("accent"),quote:color("quote"),buttons:[...document.querySelectorAll("nav [data-page]")].filter(button=>!button.closest("[hidden]")).map(button=>({page:button.dataset.page,tab:button.dataset.settingsTab||"",current:button.getAttribute("aria-current"),color:getComputedStyle(button).color}))}})()');
         assert.deepEqual(snapshot.views,[name],name+': exactly one matching content page');
-        assert.deepEqual(snapshot.buttons.filter(button=>button.current==='page').map(button=>button.page),[active],name+': exactly one current navigation item');
-        for(const button of snapshot.buttons)assert.equal(button.color,button.page===active?snapshot.accent:snapshot.quote,name+': settled navigation color for '+button.page);
+        assert.equal(snapshot.inSettings,['ai','notes','support'].includes(name),name+': sidebar switches cleanly between workspace and settings');
+        const activeButtons=snapshot.buttons.filter(button=>button.current==='page');
+        assert.equal(activeButtons.length,1,name+': exactly one current navigation item');
+        for(const button of snapshot.buttons)assert.equal(button.color,button.current==='page'?snapshot.accent:snapshot.quote,name+': settled navigation color for '+button.page);
         return snapshot;
       };
       for(const sample of cases){
@@ -221,7 +223,7 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
       assert.equal(agentCompatibility.installed,'已找到桌面版');assert.equal(agentCompatibility.version,'版本：0.2.1-rc.5');
       assert.equal(agentCompatibility.testEnabled,true,'Installed rc.5 permits a connection test before saving');
       assert.match(agentCompatibility.hint,/独立会话.*禁用全部工具/);assert.doesNotMatch(agentCompatibility.hint,/不支持|尚未适配/);
-      assert.match(agentCompatibility.toast,/请先测试连接/);assert.equal(agentCompatibility.savedId,'','Selecting the installed rc.5 must not save the draft');
+      assert.match(agentCompatibility.toast,/测试连接/);assert.equal(agentCompatibility.savedId,'','Selecting the installed rc.5 must not save the draft');
       await evaluate('window.layoutFixture.ui.settings.$("s-agentVersion").scrollIntoView({block:"center"})');await frames();await overflow('DSH rc.5 settings');await capture('wide-page-ai-dsh-rc5.png');
       for(const step of ['connect','tools','notes']){await evaluate('window.layoutFixture.state.journey.step='+JSON.stringify(step)+';window.layoutFixture.ui.refresh()');await evaluate('window.layoutFixture.ui.page("setup")');await frames();const nav=await navigation('setup');await overflow('setup '+step);await capture('wide-page-setup-'+step+'.png');pages.push({size:'wide',page:'setup-'+step,navigation:nav})}
       win.webContents.debugger.detach();

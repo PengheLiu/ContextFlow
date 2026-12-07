@@ -120,6 +120,12 @@ test('settings show availability and retry feedback without claiming an update w
     assert.match(document.getElementById('update-message').textContent, /稍后重试/);
     document.getElementById('update-manage').click(); await tick();
     assert.deepEqual(sent.at(-1), { type: 'cf-open-update', operation: 'manage' });
+    listener({ type: 'cf-update-state', updates: { state: 'available', available: true, latestVersion: '1.3.0', stagedVersion: '1.3.0', highlights: ['支持 8 大本地 Agent'], message: 'Chrome 已下载 v1.3.0。' } });
+    assert.equal(document.getElementById('update-apply').hidden, false);
+    assert.equal(document.getElementById('update-highlights').hidden, false);
+    assert.match(document.getElementById('update-highlights').textContent, /8 大本地 Agent/);
+    document.getElementById('update-apply').click(); await tick();
+    assert.deepEqual(sent.at(-1), { type: 'cf-apply-update' });
     assert.doesNotMatch(document.getElementById('update-message').textContent, /更新成功|安装成功/);
   } finally { api.dispose(); dom.window.close(); }
 });

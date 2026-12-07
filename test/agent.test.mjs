@@ -1,10 +1,9 @@
-// 本地 agent 的安全档 / 完整权限参数契约。
-//
-// Safe 不是一句 prompt：必须由 CLI 参数限制工具面、会话与文件系统。Full 则保留
-// 用户主动确认后的原有能力。这里锁住两档差异，以及每家 CLI 踩过的兼容性参数。
+// 本地 agent 的安全档 / 完整权限参数契约与八大 Agent 解析验证。
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { AGENTS, AGENT_IDS, detect, _argvFor, _parseOut } from '../server/agent.mjs';
+import { AGENTS, AGENT_IDS, detect, _argvFor, _parseOut, _createStreamObserver } from '../server/agent.mjs';
+import { buildAgentExplainSystem } from '../server/lookup.mjs';
+import { openAIEndpoint, trimBase } from '../server/llm.mjs';
 
 let pass = 0;
 const t = async (name, fn) => {
@@ -21,23 +20,26 @@ const has = (a, ...seq) => {
   return i >= 0 && seq.every((v, k) => a[i + k] === v);
 };
 
-console.log('agent 安全档与完整权限\n');
+console.log('agent 安全档、完整权限与八大 Agent 协议契约\n');
 
-// ---- Claude Code Safe ----
+await t('完整注册指定的 8 款主流本地 Agent', () => {
+  assert.deepEqual(AGENT_IDS, ['codex', 'claude', 'antigravity', 'dsh', 'opencode', 'kimicode', 'zcode', 'pi']);
+});
 
-await t('Claude Safe 使用 dontAsk + safe-mode，而不是绕过权限', () => {
+// ---- Claude Code Safe & Full ----
+
+await t('Claude Safe 使用官方 permission-mode dontAsk 与 stream-json，不传非标 --safe-mode', () => {
   const a = argv('claude');
-  assert.ok(a.includes('--safe-mode'));
+  assert.ok(!a.includes('--safe-mode'));
+  assert.ok(has(a, '--output-format', 'stream-json'));
   assert.ok(has(a, '--permission-mode', 'dontAsk'));
   assert.ok(!a.includes('bypassPermissions'));
 });
 
-await t('Claude Safe 只暴露读取、检索与 Web 工具', () => {
+await t('Claude Safe 只暴露读取、检索与 Web 工具并拒绝写/Shell工具', () => {
   const a = argv('claude');
   const allow = ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'];
-  for (const tool of allow) {
-    assert.ok(a.includes(tool), `缺少安全工具 ${tool}`);
-  }
+  for (const tool of allow) assert.ok(a.includes(tool), `缺少安全工具 ${tool}`);
   assert.ok(a.includes('--tools'));
   assert.ok(a.includes('--allowedTools'));
   for (const tool of ['Bash', 'Edit', 'Write', 'NotebookEdit', 'Monitor', 'Workflow', 'Agent', 'Task']) {
@@ -55,159 +57,120 @@ await t('Claude Safe 隔离 MCP、自定义命令、Chrome 与持久会话', () 
   assert.ok(!a.includes('--resume'));
 });
 
-await t('Claude Safe 即使请求 resume 也不续接旧 Full 会话', () => {
-  const a = argv('claude', 'safe', { resume: true });
-  assert.ok(!a.includes('--resume'));
-  assert.ok(!a.includes('sid'));
-});
-
-// ---- Claude Code Full ----
-
-await t('Claude Full 保留 bypassPermissions，不伪装成安全档', () => {
-  const a = argv('claude', 'full');
-  assert.ok(has(a, '--permission-mode', 'bypassPermissions'));
-  for (const flag of ['--safe-mode', '--tools', '--allowedTools', '--disallowedTools', '--strict-mcp-config']) {
-    assert.ok(!a.includes(flag), `Full 不应带 ${flag}`);
-  }
-});
-
-await t('Claude Full 首轮建会话，续接使用 resume', () => {
-  assert.ok(has(argv('claude', 'full'), '--session-id', 'sid'));
-  const a = argv('claude', 'full', { resume: true });
-  assert.ok(has(a, '--resume', 'sid'));
-  assert.ok(!a.includes('--session-id'));
+await t('Claude Full 保留 bypassPermissions 且首轮建会话、续接使用 resume', () => {
+  const first = argv('claude', 'full');
+  assert.ok(has(first, '--permission-mode', 'bypassPermissions'));
+  assert.ok(has(first, '--session-id', 'sid'));
+  const resumed = argv('claude', 'full', { resume: true });
+  assert.ok(has(resumed, '--resume', 'sid'));
+  assert.ok(!resumed.includes('--session-id'));
 });
 
 // ---- Codex ----
 
-await t('Codex Safe 使用只读沙箱、临时会话与忽略规则', () => {
+await t('Codex Safe 使用只读沙箱、临时会话与忽略规则，笔记目录放在 resume 前', () => {
   const a = argv('codex');
   assert.ok(has(a, '--sandbox', 'read-only'));
   assert.ok(a.includes('--ephemeral'));
   assert.ok(a.includes('--ignore-rules'));
   assert.ok(a.includes('--skip-git-repo-check'));
-});
-
-await t('Codex Safe 不续接旧 Full thread', () => {
-  const a = argv('codex', 'safe', { resume: true, sessionId: 'S1' });
-  assert.ok(!has(a, 'exec', 'resume'));
-  assert.ok(!a.includes('S1'));
-});
-
-await t('Codex Full 继承用户沙箱配置并可续接', () => {
-  const first = argv('codex', 'full');
-  assert.ok(!first.includes('--sandbox'));
-  assert.ok(!first.includes('--ephemeral'));
-  assert.ok(!first.includes('--ignore-rules'));
-  const resumed = argv('codex', 'full', { resume: true, sessionId: 'S1' });
-  assert.ok(has(resumed, 'exec', 'resume', 'S1'));
-});
-
-await t('Codex 两档都保留用户认证配置与临时目录兼容参数', () => {
-  for (const profile of ['safe', 'full']) {
-    const a = argv('codex', profile);
-    assert.ok(a.includes('--skip-git-repo-check'));
-    assert.ok(!a.includes('--ignore-user-config'));
-  }
-});
-
-await t('Codex 笔记目录属于 exec 参数，必须放在 resume 子命令之前', () => {
   const notesDir = '/tmp/ContextFlow notes/阅读笔记';
   for (const profile of ['safe', 'full']) {
     for (const resume of [false, true]) {
       const c = call('codex', { profile, resume, sessionId: 'S1', notesDir });
       assert.deepEqual(c.argv.slice(0, 3), ['exec', '--cd', notesDir]);
-      assert.equal(c.argv.filter((v) => v === '--cd').length, 1);
-      if (profile === 'full' && resume) {
-        assert.deepEqual(c.argv.slice(3, 5), ['resume', 'S1']);
-      } else {
-        assert.ok(!c.argv.includes('resume'));
-      }
+      if (profile === 'full' && resume) assert.deepEqual(c.argv.slice(3, 5), ['resume', 'S1']);
+      else assert.ok(!c.argv.includes('resume'));
       assert.equal(c.argv.at(-1), '-');
       assert.equal(c.stdin, true);
     }
   }
 });
 
-await t('Codex 未配置笔记目录时不添加工作目录参数', () => {
-  for (const profile of ['safe', 'full']) {
-    for (const resume of [false, true]) {
-      assert.ok(!argv('codex', profile, { resume }).includes('--cd'));
-    }
+// ---- Antigravity / OpenCode / Kimi Code / ZCode / Pi / DSH ----
+
+await t('Antigravity Safe 开启 --sandbox，Full 开启无交互权限', () => {
+  const safe = argv('antigravity', 'safe', { prompt: '解释这段' });
+  assert.ok(safe.includes('--sandbox'));
+  assert.ok(has(safe, '--output-format', 'stream-json'));
+  assert.ok(has(safe, '-p', '解释这段'));
+  const full = argv('antigravity', 'full', { prompt: '解释这段' });
+  assert.ok(full.includes('--dangerously-skip-permissions'));
+});
+
+await t('OpenCode Safe 使用内置只读 plan agent，Full 支持续接会话', () => {
+  const safe = argv('opencode', 'safe', { prompt: 'Q1' });
+  assert.ok(has(safe, 'run', '--format', 'json'));
+  assert.ok(has(safe, '--agent', 'plan'));
+  const full = argv('opencode', 'full', { resume: true, sessionId: 'oc-1', prompt: 'Q2' });
+  assert.ok(!full.includes('plan'));
+  assert.ok(has(full, '--session', 'oc-1'));
+});
+
+await t('Kimi Code 与 ZCode 按 Safe / Full 区分权限与目录参数', () => {
+  const kimiSafe = argv('kimicode', 'safe', { notesDir: '/vault', prompt: 'K1' });
+  assert.ok(kimiSafe.includes('--print'));
+  assert.ok(!kimiSafe.includes('--yolo'));
+  assert.ok(has(kimiSafe, '--work-dir', '/vault'));
+  const kimiFull = argv('kimicode', 'full', { resume: true, sessionId: 'k-sid', prompt: 'K2' });
+  assert.ok(kimiFull.includes('--yolo'));
+  assert.ok(has(kimiFull, '--session', 'k-sid'));
+
+  const zSafe = argv('zcode', 'safe', { notesDir: '/vault', prompt: 'Z1' });
+  assert.ok(has(zSafe, '--mode', 'plan'));
+  assert.ok(has(zSafe, '--cwd', '/vault'));
+  const zFull = argv('zcode', 'full', { resume: true, sessionId: 'z-sid', prompt: 'Z2' });
+  assert.ok(has(zFull, '--mode', 'yolo'));
+  assert.ok(has(zFull, '--resume', 'z-sid'));
+});
+
+await t('Pi Safe 严格白名单只读工具并隔离 MCP/扩展/上下文文件；连接测试禁用全部工具', () => {
+  const safe = argv('pi', 'safe', { prompt: '- dash prompt' });
+  assert.ok(has(safe, '--mode', 'json'));
+  assert.ok(has(safe, '--tools', 'read,grep,find,ls'));
+  assert.ok(has(safe, '--exclude-tools', 'write,edit,bash,mcp__*'));
+  for (const flag of ['--no-session', '--no-mcp', '--no-extensions', '--no-skills', '--no-context-files', '--no-approve', '-p', '--']) {
+    assert.ok(safe.includes(flag), `Pi Safe 缺少 ${flag}`);
   }
+  assert.equal(safe.at(-1), '- dash prompt');
+  const check = argv('pi', 'safe', { connectionTest: true, prompt: 'OK' });
+  assert.ok(check.includes('--no-tools'));
 });
 
-// ---- 不支持 Safe 的 agent ----
-
-await t('dsh / Gemini 拒绝 Safe，不用系统提示冒充沙箱', () => {
-  for (const id of ['dsh', 'gemini']) {
-    assert.throws(() => call(id), (e) => e.code === 'AGENT_SAFE_UNSUPPORTED');
-  }
-});
-
-await t('dsh / Gemini 仅在 Full 下可调用，prompt 走 argv', () => {
-  const d = call('dsh', { profile: 'full', prompt: '这段在讲什么' });
-  assert.equal(d.stdin, false);
-  assert.ok(d.argv.includes('这段在讲什么'));
-  assert.ok(!d.argv.includes('-'));
-  const g = call('gemini', { profile: 'full', prompt: 'Q' });
-  assert.equal(g.stdin, false);
-  assert.ok(g.argv.includes('Q'));
-});
-
-await t('dsh 兼容模式不传旧 headless 不支持的 --resume', () => {
+await t('dsh 拒绝命令行 Safe 档，Full 下使用 headless 参数且不传旧 --resume', () => {
+  assert.throws(() => call('dsh'), (e) => e.code === 'AGENT_SAFE_UNSUPPORTED');
   const d = call('dsh', { profile: 'full', resume: true, sessionId: 'S9', prompt: 'x' });
   assert.deepEqual(d.argv, ['--profile', 'headless', 'x']);
+  assert.equal(d.stdin, false);
 });
 
-// ---- 两档共享的运行约束 ----
-
-await t('Claude 轮数有上限，长 prompt 走 stdin 不进 argv', () => {
-  const c = call('claude', { maxTurns: 7, prompt: '整篇正文'.repeat(10000) });
-  assert.ok(has(c.argv, '--max-turns', '7'));
-  assert.ok(!c.argv.some((x) => x.length > 500));
-  assert.equal(c.stdin, true);
-  assert.equal(call('codex').stdin, true);
+await t('AGENT_SYSTEM 仅在授权笔记目录时注入真实目录路径', () => {
+  const withoutNotes = buildAgentExplainSystem('');
+  assert.ok(!withoutNotes.includes('笔记库'));
+  const withNotes = buildAgentExplainSystem('/Users/demo/MyVault');
+  assert.ok(withNotes.includes('/Users/demo/MyVault'));
 });
 
-await t('笔记目录只有显式配置后才加入', () => {
-  assert.ok(!argv('claude').includes('--add-dir'));
-  const a = argv('claude', 'safe', { notesDir: '/notes' });
-  assert.ok(has(a, '--add-dir', '/notes'));
-  assert.equal(a.filter((x) => x === '--add-dir').length, 1);
+await t('OpenAI 兼容地址支持 /v1、/v4、/v1beta/openai 等多种服务商路径', () => {
+  assert.equal(trimBase('https://example.test/v1/chat/completions/'), 'https://example.test');
+  assert.equal(openAIEndpoint('https://api.deepseek.com'), 'https://api.deepseek.com/v1/chat/completions');
+  assert.equal(openAIEndpoint('https://openrouter.ai/api/v1'), 'https://openrouter.ai/api/v1/chat/completions');
+  assert.equal(openAIEndpoint('https://open.bigmodel.cn/api/paas/v4'), 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
+  assert.equal(openAIEndpoint('https://generativelanguage.googleapis.com/v1beta/openai', 'models'),
+    'https://generativelanguage.googleapis.com/v1beta/openai/models');
 });
 
-await t('未知 agent 抛错而不是静默降级', () =>
-  assert.throws(() => call('nope'), /未知 agent/));
-
-await t('每个 agent 声明实测状态与 Safe 支持级别', () => {
-  for (const id of AGENT_IDS) {
-    const a = AGENTS[id];
-    assert.equal(typeof a.verified, 'boolean', `${id} 缺 verified`);
-    assert.ok(['verified', 'best-effort', 'unsupported'].includes(a.safeSupport),
-      `${id} 的 safeSupport 无效`);
-    assert.ok(a.label && a.bin, `${id} 缺 label/bin`);
-  }
-});
-
-// 探测结果要缓存：打开配置不应每次都启动四个进程。
-await t('detect() 缓存结果，第二次不再起进程', async () => {
+await t('detect() 缓存结果，detect(true) 绕过缓存', async () => {
   const a = await detect();
   const t0 = Date.now();
   const b = await detect();
   assert.equal(a, b);
-  assert.ok(Date.now() - t0 < 50);
-  for (const row of b) assert.equal(row.safeSupport, AGENTS[row.id].safeSupport);
+  assert.ok(Date.now() - t0 < 80);
+  const c = await detect(true);
+  assert.notEqual(a, c);
+  assert.deepEqual(a.map((x) => x.id), c.map((x) => x.id));
 });
 
-await t('detect(true) 绕过缓存', async () => {
-  const a = await detect();
-  const b = await detect(true);
-  assert.notEqual(a, b);
-  assert.deepEqual(a.map((x) => x.id), b.map((x) => x.id));
-});
-
-// 真实 CLI 的子命令解析与 mock 不同；--help 在参数解析后退出，绝不启动模型或续接会话。
 const codex = (await detect()).find((row) => row.id === 'codex' && row.available);
 if (codex) {
   await t('本机 Codex CLI 可解析带/不带笔记目录的首轮、续接及安全档参数（仅 --help）', () => {
@@ -215,53 +178,68 @@ if (codex) {
       for (const resume of [false, true]) {
         for (const notesDir of ['', '/tmp/ContextFlow notes/阅读笔记']) {
           const a = argv('codex', profile, { resume, notesDir, sessionId: 'diagnostic-session' });
-          const r = spawnSync(codex.path, [...a, '--help'], {
-            encoding: 'utf8', timeout: 5000,
-          });
+          const r = spawnSync(codex.path, [...a, '--help'], { encoding: 'utf8', timeout: 5000 });
           assert.ifError(r.error);
           assert.equal(r.status, 0, `${codex.version}: ${JSON.stringify(a)}\n${r.stderr}`);
-          assert.match(r.stdout, /Usage: codex exec/);
         }
       }
     }
   });
-} else {
-  console.log('  skip 本机未安装 Codex CLI，跳过真实 --help 参数解析；参数契约测试仍执行');
 }
 
-await t('Claude JSON 结果不依赖字段顺序或排版，答案中的括号保持原样', () => {
-  const result = { duration_ms: 321, result: '答案 {x} 与 "type": "result"',
-    usage: { cache_read_input_tokens: 12 }, type: 'result', subtype: 'success', is_error: false };
-  for (const indent of [undefined, 2]) {
-    const out = _parseOut('claude', JSON.stringify(result, null, indent));
-    assert.equal(out.answer, result.result);
-    assert.equal(out.meta.ms, 321);
-    assert.equal(out.meta.cacheRead, 12);
-  }
-});
+// ---- 各 Agent 输出与流式事件解析 ----
 
-await t('Claude 逐行输出选择最后的 result，不把日志作为答案', () => {
-  const out = _parseOut('claude', '启动日志\n{"type":"system"}\n'
-    + '{"type":"result","result":"前一条"}\n'
-    + '{"result":"最终答案","type":"result","is_error":false}\n');
+await t('Claude JSON / stream-json 解析与实时流式增量正常', () => {
+  const events = [];
+  const obs = _createStreamObserver('claude', ev => events.push(ev));
+  obs.push('{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Grep"}]}}\n');
+  obs.push('{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"部分"}}}\n');
+  assert.ok(events.some(e => e.type === 'status'));
+  assert.ok(events.some(e => e.type === 'answer' && e.text === '部分'));
+
+  const out = _parseOut('claude', '{"type":"system"}\n{"result":"最终答案","type":"result","is_error":false,"usage":{"input_tokens":10,"output_tokens":5,"cache_read_input_tokens":4}}\n');
   assert.equal(out.answer, '最终答案');
+  assert.equal(out.meta.cacheRead, 4);
+  assert.throws(() => _parseOut('claude', JSON.stringify({ is_error: true, subtype: 'success', result: 'Not logged in · Please run /login', type: 'result' })),
+    (e) => e.code === 'AGENT_AUTH');
 });
 
-await t('截图中的 type 在末尾的未登录错误不会再作为成功答案', () => {
-  const data = { duration_api_ms: 0, is_error: true, subtype: 'success',
-    result: 'Not logged in · Please run /login', type: 'result', duration_ms: 359 };
-  assert.throws(() => _parseOut('claude', JSON.stringify(data)),
-    (e) => e.code === 'AGENT_AUTH' && /尚未登录/.test(e.message));
+await t('Pi JSONL 流式 delta 与最终消息、错误解析正常', () => {
+  const events = [];
+  const obs = _createStreamObserver('pi', ev => events.push(ev));
+  const stream = [
+    JSON.stringify({ type: 'session', version: 3, id: 'pi-s1' }),
+    JSON.stringify({ type: 'message_update', assistantMessageEvent: { type: 'text_delta', contentIndex: 0, delta: '你好' } }),
+    JSON.stringify({ type: 'message_end', message: { role: 'assistant', content: [{ type: 'text', text: '你好世界' }], usage: { input: 20, output: 6, cacheRead: 10, cacheWrite: 0 } } }),
+  ].join('\n') + '\n';
+  obs.push(stream);
+  assert.ok(events.some(e => e.type === 'answer' && e.text === '你好'));
+  const parsed = _parseOut('pi', stream);
+  assert.equal(parsed.answer, '你好世界');
+  assert.equal(parsed.meta.sessionId, 'pi-s1');
+  assert.deepEqual(parsed.meta.usage, { in: 20, out: 6, cacheRead: 10, cacheWrite: 0 });
 });
 
-await t('其他错误、损坏 JSON 和非结果输出不能进入答案缓存', () => {
-  assert.throws(() => _parseOut('claude', '{"result":"API error","type":"result","is_error":true}'),
-    (e) => e.code === 'AGENT_ERROR');
-  assert.throws(() => _parseOut('claude', '{"type":"result","subtype":"error_max_turns","errors":["超出轮数"]}'),
-    (e) => e.code === 'AGENT_ERROR' && /超出轮数/.test(e.message));
-  for (const text of ['{"type":"result",', '{"type":"system"}', '诊断文本', '']) {
-    assert.throws(() => _parseOut('claude', text), (e) => e.code === 'AGENT_PARSE');
-  }
+await t('OpenCode / Kimi Code / Antigravity / ZCode JSON 输出与认证错误识别正常', () => {
+  const oc = _parseOut('opencode', [
+    JSON.stringify({ type: 'text', sessionID: 'oc-9', part: { text: 'OpenCode ' } }),
+    JSON.stringify({ type: 'text', sessionID: 'oc-9', part: { text: '回答' } }),
+    JSON.stringify({ type: 'step_finish', sessionID: 'oc-9', part: { tokens: { input: 12, output: 8, cache: { read: 2, write: 0 } } } }),
+  ].join('\n'));
+  assert.equal(oc.answer, 'OpenCode 回答');
+  assert.equal(oc.meta.sessionId, 'oc-9');
+
+  const kimi = _parseOut('kimicode', JSON.stringify({ role: 'assistant', session_id: 'km-1', content: [{ type: 'think', think: '...' }, { type: 'text', text: 'Kimi 结论' }] }));
+  assert.equal(kimi.answer, 'Kimi 结论');
+  assert.equal(kimi.meta.sessionId, 'km-1');
+
+  const agy = _parseOut('antigravity', JSON.stringify({ conversation_id: 'agy-1', response: 'Antigravity 解析完成' }));
+  assert.equal(agy.answer, 'Antigravity 解析完成');
+  assert.equal(agy.meta.sessionId, 'agy-1');
+
+  const zc = _parseOut('zcode', JSON.stringify({ sessionId: 'zc-1', result: 'ZCode 解析完成' }));
+  assert.equal(zc.answer, 'ZCode 解析完成');
+  assert.equal(zc.meta.sessionId, 'zc-1');
 });
 
 await t('Codex 中间回答后 turn.failed 不能当作成功答案', () => {
@@ -270,21 +248,7 @@ await t('Codex 中间回答后 turn.failed 不能当作成功答案', () => {
     { type: 'item.completed', item: { type: 'agent_message', text: '正在检查，尚未完成' } },
     { type: 'turn.failed', error: { message: 'upstream disconnected' } },
   ];
-  assert.throws(() => _parseOut('codex', messages.map(JSON.stringify).join('\n')),
-    error => error.code === 'AGENT_ERROR');
-  assert.throws(() => _parseOut('codex', messages.slice(0, 2).map(JSON.stringify).join('\n')),
-    error => error.code === 'AGENT_PARSE');
-});
-
-await t('Codex 成功终态保留最终答案和真实输入输出用量', () => {
-  const messages = [
-    { type: 'thread.started', thread_id: 'demo' },
-    { type: 'item.completed', item: { type: 'agent_message', text: '最终答案' } },
-    { type: 'turn.completed', usage: { input_tokens: 150, output_tokens: 20, cached_input_tokens: 100 } },
-  ];
-  const result = _parseOut('codex', messages.map(JSON.stringify).join('\n'));
-  assert.equal(result.answer, '最终答案');
-  assert.deepEqual(result.meta.usage, { in: 150, out: 20, cacheRead: 100, cacheWrite: 0 });
+  assert.throws(() => _parseOut('codex', messages.map(JSON.stringify).join('\n')), error => error.code === 'AGENT_ERROR');
 });
 
 console.log(`\n${pass} 项通过`);

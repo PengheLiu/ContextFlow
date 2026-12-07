@@ -105,9 +105,9 @@ if (built) {
 
   t('只申请必要权限：没有 tabs / <all_urls> / webRequest 这类大权限', () => {
     const m = mf();
-    assert.deepEqual(m.permissions, ['storage', 'nativeMessaging', 'alarms']);
-    assert.deepEqual(m.host_permissions, ['http://127.0.0.1:7317/*', 'https://pengheliu.github.io/ContextFlow/*'],
-      'host_permissions 只允许本地服务及官方版本清单');
+    assert.deepEqual(m.permissions, ['storage', 'nativeMessaging', 'alarms', 'activeTab', 'scripting']);
+    assert.deepEqual(m.host_permissions, ['http://127.0.0.1/*', 'https://pengheliu.github.io/ContextFlow/*'],
+      'host_permissions 只允许本地回环服务及官方版本清单');
     assert.ok(!JSON.stringify(m).includes('<all_urls>'),
       'content_scripts 用 http/https 通配即可，不必申请 <all_urls>');
   });

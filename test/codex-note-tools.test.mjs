@@ -98,12 +98,16 @@ try {
     await assert.rejects(tools.call('contextflow_read_note', { path: 'binary.md' }), error => error.code === 'NOTE_TYPE');
   });
 
-  await test('检索限制扫描的文件数并明确报告截断', async () => {
+  await test('检索限制扫描的文件数并明确报告截断，同时支持多关键词与文件名关联检索', async () => {
     const largeRoot = join(dir, 'many-notes');
     await mkdir(largeRoot);
     await Promise.all(Array.from({ length: 305 }, (_, i) => writeFile(join(largeRoot, `${i}.md`), 'nothing')));
-    const result = await createCodexNoteTools(largeRoot).call('contextflow_search_notes', { query: 'absent' });
-    assert.equal(result.matches.length, 0); assert.equal(result.searchedFiles, 300); assert.equal(result.truncated, true);
+    const bounded = await createCodexNoteTools(largeRoot, { maxSearchFiles: 300 }).call('contextflow_search_notes', { query: 'absent' });
+    assert.equal(bounded.matches.length, 0); assert.equal(bounded.searchedFiles, 300); assert.equal(bounded.truncated, true);
+    const full = await createCodexNoteTools(largeRoot).call('contextflow_search_notes', { query: 'absent' });
+    assert.equal(full.searchedFiles, 305); assert.equal(full.truncated, false);
+    const multi = await tools.call('contextflow_search_notes', { query: 'memory recall' });
+    assert.ok(multi.matches.some(item => item.path === 'research/paper.md' && item.line === 2));
   });
 
   await test('根目录链接在首次授权后改指向时拒绝继续使用', async () => {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { desktopPaths, nativeManifest, chromeHostFile } from '../desktop/platform.mjs';
+import { desktopPaths, nativeManifest, chromeHostFile, browserHostTargets } from '../desktop/platform.mjs';
 import { validateRequest, encodeNative, decodeNative } from '../desktop/protocol.mjs';
 import { diagnosticReport } from '../desktop/diagnostics.mjs';
 
@@ -12,6 +12,17 @@ test('macOS and Windows own independent platform locations but retain existing d
   const win = desktopPaths({ platform: 'win32', home: 'C:\\Users\\中文', env: { LOCALAPPDATA: 'D:\\Local' } });
   assert.equal(win.data, 'C:\\Users\\中文\\.contextflow'); assert.equal(win.state, 'D:\\Local\\ContextFlow');
   assert.match(chromeHostFile({ platform: 'win32', resources: 'C:\\ContextFlow\\resources' }), /native-messaging\.json$/);
+  const macTargets = browserHostTargets({
+    platform: 'darwin',
+    home: '/Users/test',
+    exists: p => p.includes('Tabbit Browser') || p.includes('Arc'),
+  });
+  assert.ok(macTargets.files.some(f => f.includes('Google/Chrome/NativeMessagingHosts/')));
+  assert.ok(macTargets.files.some(f => f.includes('Tabbit Browser/NativeMessagingHosts/')));
+  assert.ok(macTargets.files.some(f => f.includes('Arc/User Data/NativeMessagingHosts/')));
+  const winTargets = browserHostTargets({ platform: 'win32', resources: 'C:\\ContextFlow\\resources' });
+  assert.ok(winTargets.registryKeys.some(k => k.includes('Microsoft\\Edge')));
+  assert.ok(winTargets.registryKeys.some(k => k.includes('Tabbit Browser')));
 });
 test('Production native manifest allowlists the store extension only', () => {
   const manifest = nativeManifest('/Applications/ContextFlow.app/Contents/MacOS/ContextFlow');
@@ -42,7 +53,9 @@ test('Desktop ships a sandboxed local UI with narrow preload and accessible stat
   const html = readFileSync(new URL('../desktop/ui/index.html', import.meta.url), 'utf8');
   const dom = new JSDOM(html), document = dom.window.document;
   assert.match(document.querySelector('[http-equiv="Content-Security-Policy"]').content, /connect-src 'none'/);
-  assert.equal(document.querySelectorAll('nav [data-page]').length, 4);
+  assert.equal(document.querySelectorAll('#sidebar-workspace nav [data-page]').length, 1);
+  assert.ok(document.querySelector('#open-settings'));
+  assert.equal(document.querySelectorAll('#sidebar-settings nav [data-page]').length, 6);
   assert.equal(document.querySelector('#toast').getAttribute('aria-live'), 'polite');
   const preload = readFileSync(new URL('../desktop/preload.cjs', import.meta.url), 'utf8');
   assert.ok(!preload.includes('send:')); assert.ok(!preload.includes('token:'));

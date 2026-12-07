@@ -128,4 +128,4 @@ ContextFlow 是为深度阅读打造的浏览器阅读工作台。读论文、�
 
 更新入口和保留草稿的升级步骤见[版本更新说明](./docs/UPDATES.md)。
 
-当前源码与官网下载的桌面客户端版本为 v1.1.5。Chrome 扩展由商店独立分发，可安装版本以商店页面为准。
+当前源码版本为 v1.1.6，官网桌面客户端下载版本以[下载页](https://pengheliu.github.io/ContextFlow/download.html)为准，Chrome 扩展可安装版本以商店页面为准。

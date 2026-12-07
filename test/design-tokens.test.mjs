@@ -41,7 +41,8 @@ test('Shadow UI consumes canonical variables without changing page-driven dark m
   assert.equal(T.sans, FONTS.sans); assert.equal(T.serif, FONTS.serif); assert.equal(T.radius, RADII.card);
   assert.deepEqual(Object.keys(LIGHT), Object.keys(DARK));
   assert.ok(Object.isFrozen(LIGHT) && Object.isFrozen(DARK));
-  assert.match(source('desktop/ui/renderer.js'), /dataset\.theme\s*=\s*['"]light['"]/);
+  assert.match(source('desktop/ui/renderer.js'), /prefers-color-scheme:\s*dark/);
+  assert.equal(surfaces.find(s => s.path === 'desktop/ui/styles.css')?.systemDark, true);
 });
 test('Body, secondary text, status labels and primary buttons meet AA contrast in both tones', () => {
   for (const [tone, tokens] of Object.entries({ light: LIGHT, dark: DARK })) {

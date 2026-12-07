@@ -30,10 +30,10 @@ export function createExtensionUpdates({ chrome, fetch = globalThis.fetch, stora
     const available = staged || state.state === 'available';
     return { ...state, checking: !!state.checking || checkingBrowser, browserStatus, development, available,
       ...(staged ? { state: 'available', latestVersion: stagedVersion, stagedVersion,
-        message: `Chrome 已下载 v${stagedVersion}，等待应用更新。请先保存所有阅读页的内容，再到扩展管理中处理；更新后刷新原文章。` }
+        message: `Chrome 已下载 v${stagedVersion}，点击「保存草稿并立即更新」即可一键升级；升级后刷新已打开的文章页即可。` }
         : development ? { message: `${state.message} 当前是开发版，Chrome 商店不会自动更新此副本。` }
           : browserStatus === 'throttled' ? { message: `${state.message} Chrome 暂时限制了商店检查频率，请稍后再试。` }
-            : browserStatus === 'unavailable' ? { message: `${state.message} Chrome 商店检查暂不可用，仍可打开扩展管理后重试。` }
+            : browserStatus === 'unavailable' ? { message: `${state.message} Chrome 商店检查暂不可用，可稍后重试。` }
             : {}),
     };
   };
@@ -97,6 +97,14 @@ export function createExtensionUpdates({ chrome, fetch = globalThis.fetch, stora
       : operation === 'store' ? STORE_URL : chrome.runtime.getURL('options.html#updates');
     await chrome.tabs.create({ url }); return true;
   }
+  async function apply() {
+    await ready;
+    if (!newer(stagedVersion, currentVersion) && !development) {
+      throw new Error('Chrome 尚未下载好新版本，请稍后再试或前往商店查看。');
+    }
+    chrome.runtime.reload();
+    return { reloading: true };
+  }
   const onAlarm = alarm => { if (alarm.name === UPDATE_ALARM) void check(); };
   const onStaged = details => { void stage(details); };
   const onStartup = () => { void check(); };
@@ -114,7 +122,7 @@ export function createExtensionUpdates({ chrome, fetch = globalThis.fetch, stora
       }
     } catch { /* manual checks remain available if alarm/cache setup fails */ }
   })();
-  return { snapshot, ready, check, open,
+  return { snapshot, ready, check, open, apply,
     dispose() { stopped = true; checker.dispose(); chrome.alarms?.onAlarm?.removeListener?.(onAlarm);
       chrome.runtime.onUpdateAvailable?.removeListener?.(onStaged); chrome.runtime.onStartup?.removeListener?.(onStartup); },
   };
@@ -124,7 +132,7 @@ export function createExtensionUpdates({ chrome, fetch = globalThis.fetch, stora
 // reloads an extension in response to a newer version being detected.
 export function setupUpdatePage({ root = document, request, version, runtime = globalThis.chrome?.runtime } = {}) {
   const $ = id => root.getElementById(id);
-  let working = false, state;
+  let working = false, applying = false, state;
   const render = value => {
     state = value || state || {};
     $('update-current').textContent = `v${version}`;
@@ -135,23 +143,49 @@ export function setupUpdatePage({ root = document, request, version, runtime = g
       : message;
     $('update-message').dataset.error = String(state.state === 'error' || !!state.checkError);
     $('update-checked').textContent = state.checkedAt ? new Date(state.checkedAt).toLocaleString('zh-CN') : '尚未检查';
-    $('check-updates').disabled = working || !!state.checking;
+    const highlightsEl = $('update-highlights');
+    if (highlightsEl) {
+      const items = Array.isArray(state.highlights) ? state.highlights.filter(Boolean) : [];
+      highlightsEl.replaceChildren(...items.map(item => Object.assign(root.createElement('li'), { textContent: item })));
+      highlightsEl.hidden = !items.length || !state.available;
+    }
+    $('check-updates').disabled = working || applying || !!state.checking;
     $('check-updates').textContent = working || state.checking ? '正在检查…' : '检查更新';
     $('update-indicator').hidden = !state.available;
     $('update-indicator').title = state.available ? `有可用更新${state.latestVersion ? ` v${state.latestVersion}` : ''}` : '应用更新';
+    const applyBtn = $('update-apply');
+    if (applyBtn) {
+      applyBtn.hidden = !state.stagedVersion;
+      applyBtn.disabled = applying || working;
+      applyBtn.textContent = applying ? '正在保存草稿并重启…' : `保存草稿并立即更新至 v${state.stagedVersion || ''}`;
+    }
     $('update-manage').hidden = !state.available || !!state.development;
     $('update-install-help').textContent = state.development
-      ? '当前副本以开发版方式加载。请保留阅读记录并使用新的本地插件构建，再在扩展管理中重新加载；Chrome 商店不会替换这个副本。'
-      : 'Chrome 会自动安装商店更新。想立即检查，可先保存所有阅读页的内容，再打开扩展管理，开启「开发者模式」并点击「更新」。更新后刷新原文章；不要移除扩展，避免清除阅读库。';
+      ? '当前副本以开发版方式加载；更新代码后在扩展管理中重新加载即可。'
+      : state.stagedVersion
+        ? '点击上方「保存草稿并立即更新」会自动保存已打开文章页的草稿并完成扩展重启；重启后刷新原页面即可。'
+        : 'Chrome 会在后台自动下载商店新版本；下载就绪后可在此一键应用更新，切勿卸载扩展以免清空本地阅读库。';
   };
   const refresh = async (force = false) => {
-    if (working) return;
+    if (working || applying) return;
     working = true; render();
     try { render(await request({ type: force ? 'cf-check-updates' : 'cf-update-status' })); }
     catch { render({ ...state, state: state?.available ? state.state : 'error', checkError: '无法读取更新状态，请重新打开设置页后重试。' }); }
     finally { working = false; render(); }
   };
   $('check-updates').onclick = () => { void refresh(true); };
+  if ($('update-apply')) $('update-apply').onclick = async () => {
+    if (applying || working) return;
+    applying = true; render();
+    try {
+      await request({ type: 'cf-apply-update' });
+    } catch (error) {
+      applying = false;
+      $('update-message').dataset.error = 'true';
+      $('update-message').textContent = error.message || '未能应用更新，请先保存阅读页未完成草稿后重试。';
+      render();
+    }
+  };
   for (const [id, operation] of [['update-manage', 'manage'], ['update-store', 'store']]) $(id).onclick = async () => {
     try { await request({ type: 'cf-open-update', operation }); }
     catch { $('update-message').textContent = '暂时无法打开更新入口，请稍后重试。'; }

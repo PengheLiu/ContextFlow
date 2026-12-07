@@ -33,7 +33,7 @@ const environment = { ...process.env, CONTEXTFLOW_DIR: config, ANTHROPIC_API_KEY
 // signed-in Agent. The companion still spawns and cancels a real child process.
 const fakeBin=join(temporary,'fake-bin'),agentMode=join(temporary,'agent-mode'),agentRecord=join(temporary,'agent-request.json'),agentCanceled=join(temporary,'agent-canceled');
 mkdirSync(fakeBin);writeFileSync(agentMode,'success');
-for(const name of ['claude','codex','dsh','gemini']) writeFileSync(join(fakeBin,name),`#!${process.execPath}
+for(const name of ['claude','codex','agy','dsh','opencode','kimi','zcode','pi']) writeFileSync(join(fakeBin,name),`#!${process.execPath}
 const fs=require('node:fs');
 if(process.argv.includes('--version')){console.log('fixture-agent 1.0');process.exit(0);}
 (async()=>{let prompt='';for await(const chunk of process.stdin)prompt+=chunk;

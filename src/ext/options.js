@@ -59,43 +59,32 @@ $('update-companion').href = companionDownload;
 $('download-companion').textContent = '下载本地服务包 v' + version;
 
 function desktopProgress() {
-  $('desktop-consent').checked = desktopSetup.consent;
-  $('desktop-consent').disabled = connecting;
-  $('connect-desktop').disabled = connecting || !desktopSetup.consent;
-  $('desktop-consent-help').textContent = desktopSetup.consent
-    ? '说明已确认；只有你点击连接，才会向桌面端申请授权。'
-    : '先确认数据使用说明；桌面端仍会单独征求授权。';
+  $('connect-desktop').disabled = connecting;
   $('journey-download').dataset.visited = String(!!desktopSetup.downloadViewedAt);
   if (desktopSetup.downloadViewedAt) {
-    $('download-progress').textContent = '下载页已打开过。安装并启动桌面端后，回这里继续；这不代表安装已经完成。';
+    $('download-progress').textContent = '已打开过下载页；启动 ContextFlow 桌面端后点击下方「连接桌面端」即可。';
     $('download-desktop').textContent = '再次打开下载页 ↗';
   }
 }
 async function saveDesktopProgress() {
   try { await chrome.storage.local.set({ [setupKey]: desktopSetup }); }
-  catch { $('desktop-consent-help').textContent = '引导进度未能保存；不影响本次连接，下次打开需要重新确认。'; }
+  catch { /* non-critical progress hint */ }
 }
-// Only resume non-sensitive local onboarding choices. Pairing codes, API keys
-// and personal paths never go into this record or the public download URL.
 desktopProgress();
 chrome.storage.local.get(setupKey).then(stored => {
   const value = stored[setupKey];
   if (setupTouched || value?.version !== 1) return;
-  desktopSetup = { version: 1, consent: value.consent === true,
+  desktopSetup = { version: 1, consent: true,
     downloadViewedAt: Number.isFinite(value.downloadViewedAt) && value.downloadViewedAt > 0 ? value.downloadViewedAt : 0 };
   desktopProgress();
 }).catch(() => {});
-$('desktop-consent').addEventListener('change', () => {
-  setupTouched = true; desktopSetup.consent = $('desktop-consent').checked;
-  desktopProgress(); saveDesktopProgress();
-});
 $('download-desktop').addEventListener('click', () => {
   setupTouched = true; desktopSetup.downloadViewedAt = Date.now();
   desktopProgress(); saveDesktopProgress();
 });
 $('jump-connect').addEventListener('click', () => {
   $('journey-connect').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  $('desktop-consent').focus({ preventScroll: true });
+  $('connect-desktop').focus({ preventScroll: true });
 });
 
 api.setTransport((path, init = {}) => sendRuntimeMessage({ type: 'cf-fetch', path,
@@ -200,18 +189,18 @@ window.addEventListener('focus', () => { if (Date.now() - lastCheck > 5000) chec
 $('check-connection').addEventListener('click', checkConnection);
 $('connect-desktop').addEventListener('click', async () => {
   const button = $('connect-desktop');
-  if (button.disabled || connecting || !$('desktop-consent').checked) return;
+  if (button.disabled || connecting) return;
   connecting = true; desktopProgress(); button.setAttribute('aria-busy', 'true');
   button.textContent = '等待桌面端批准…';
   $('desktop-status').dataset.error = 'false';
-  $('desktop-status').textContent = '请切到 ContextFlow 桌面端，核对申请并点击「允许连接」。取消后可以重新申请。';
+  $('desktop-status').textContent = '请切到 ContextFlow 桌面端点击「允许连接」。';
   try {
-    await request({ type: 'cf-connect-native', consent: $('desktop-consent').checked });
+    await request({ type: 'cf-connect-native', consent: true });
     savedPairing(true, 'desktop');
     const result = await request({ type: 'cf-check' });
     await connectionView(result.state, result.service);
     if (result.state === 'connected' || result.state === 'update-required') {
-      $('desktop-status').textContent = '桌面端已连接。配置和测试记录会在插件与桌面端共用。';
+      $('desktop-status').textContent = '桌面端已连接，配置和测试记录会在插件与桌面端实时同步。';
       $('next-step').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     } else { $('desktop-status').textContent = '授权已保存，但本地服务尚未就绪。请检查桌面端后重试连接检查。'; }
   } catch (error) { $('desktop-status').dataset.error = 'true'; $('desktop-status').textContent = error.message; }
@@ -256,7 +245,7 @@ $('disconnect').addEventListener('click', async () => {
   try {
     await request({ type: 'cf-disconnect' });
     savedPairing(false);
-    desktopSetup.consent = false; desktopProgress(); await saveDesktopProgress();
+    desktopProgress();
     settings = null;
     // Keep the existing ShadowRoot; reuse it on a later pairing rather than attach twice.
     const host = $('configuration');

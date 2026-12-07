@@ -48,17 +48,14 @@ async function fixture(updates = { state: 'idle', currentVersion: '1.1.2', check
   };
 }
 
-test('desktop update entry is always visible and only highlights a matching published version', async () => {
+test('desktop floating update badge appears only when a matching published version is available and disappears once current', async () => {
   const f = await fixture();
   try {
-    assert.equal(f.$('update-prompt').hidden, false);
-    assert.equal(f.$('update-prompt').getAttribute('aria-label'), '应用更新');
-    assert.equal(f.$('update-prompt').querySelector('.update-dot').hidden, true);
-    f.$('update-prompt').click(); await tick();
-    assert.equal(f.dom.window.document.activeElement.id, 'updates-card');
+    assert.equal(f.$('update-prompt').hidden, true, 'no floating update button when no update is available');
+    await f.ui.page('support');
     assert.equal(f.$('check-updates').disabled, false);
     await f.push(available());
-    assert.equal(f.$('update-prompt').querySelector('.update-dot').hidden, false);
+    assert.equal(f.$('update-prompt').hidden, false);
     assert.match(f.$('update-prompt').getAttribute('aria-label'), /1\.2\.0/);
     f.$('update-prompt').click(); await tick();
     assert.equal(f.dom.window.document.querySelector('[data-view=support]').hidden, false);
@@ -69,8 +66,7 @@ test('desktop update entry is always visible and only highlights a matching publ
     f.$('download-update').click(); await tick();
     assert.deepEqual(f.calls, ['download'], 'only an explicit download action invokes the narrow main-process updater');
     await f.push({ state: 'current', latestVersion: '1.1.2', checkedAt: Date.now(), message: '当前已是最新版本。' });
-    assert.equal(f.$('update-prompt').hidden, false);
-    assert.equal(f.$('update-prompt').querySelector('.update-dot').hidden, true);
+    assert.equal(f.$('update-prompt').hidden, true, 'floating update button hides once up to date');
     assert.equal(f.$('download-update').hidden, true);
     assert.equal(f.$('update-badge').textContent, '已是最新');
   } finally { f.close(); }
@@ -98,7 +94,7 @@ test('manual check gives immediate progress, merges a result and offers retry fo
     assert.equal(f.$('update-badge').textContent, '检查未完成');
     assert.doesNotMatch(f.$('update-status').textContent, /已是最新/);
     await f.push({ state: 'error', message: '暂时无法检查更新，请稍后重试。', checking: false });
-    assert.equal(f.$('update-prompt').getAttribute('aria-label'), '应用更新');
+    assert.equal(f.$('update-prompt').hidden, true);
     assert.equal(f.$('download-update').hidden, true);
     assert.equal(f.$('check-updates').disabled, false);
     assert.match(f.$('update-status').textContent, /暂时无法检查/);
@@ -149,5 +145,30 @@ test('dedicated update push paints the prompt immediately without waiting on ser
     assert.equal(f.$('update-prompt').hidden, false);
     f.ui.dispose();
     assert.equal(f.updateListenerCount, 0);
+  } finally { f.close(); }
+});
+
+test('in-app verified artifact download renders highlights, progress and install action', async () => {
+  const f = await fixture();
+  try {
+    const withArtifact = {
+      ...available(),
+      highlights: ['接入 8 款本地 Agent', '新增深色模式与自动同步'],
+      artifactName: 'ContextFlow-1.2.0-mac-arm64.dmg',
+      artifactUrl: 'https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-mac-arm64.dmg',
+      sha256: 'a'.repeat(64),
+    };
+    f.pushUpdate(withArtifact);
+    assert.equal(f.$('update-highlights').hidden, false);
+    assert.match(f.$('update-highlights').textContent, /8 款本地 Agent/);
+    assert.equal(f.$('download-artifact').hidden, false);
+    assert.equal(f.$('install-update').hidden, true);
+    f.$('download-artifact').click(); await tick();
+    assert.equal(f.calls.at(-1), 'download-artifact');
+    f.pushUpdate({ ...withArtifact, downloading: false, downloadPercent: 100, downloadedPath: '/tmp/ContextFlow-1.2.0-mac-arm64.dmg' });
+    assert.equal(f.$('install-update').hidden, false);
+    assert.equal(f.$('update-badge').textContent, '已校验就绪');
+    f.$('install-update').click(); await tick();
+    assert.equal(f.calls.at(-1), 'install-downloaded');
   } finally { f.close(); }
 });

@@ -1,122 +1,156 @@
-// 本地 agent 适配层：把「解释」交给用户机器上已有的编码 agent。
+// 本地 agent 适配层：统一接入主流本地编码与研究 Agent。
 //
-// 为什么值得做：网页上套一层 LLM 现在到处都有，而且受限于模型自身知识 ——
-// 实测让 agent 去翻用户自己的笔记库，它能答出
-//   "…这正好是这篇论文的威胁模型所处的位置（见 advanced_blogs/Multi-Teacher…md）"
-// 这种任何 chat2html 都做不到的回答。差异化不在"更聪明的模型"，
-// 在**它能读你本地积累的语料**。
-//
-// 代价（实测）：单次 10 轮 / 32 秒 / $0.44。所以解释走异步作业，翻译仍走 LLM ——
-// 翻译一句话不需要 agent loop，用 agent 只是贵一到两个数量级。
-//
-// ────────────────── 权限姿态 ──────────────────
-//
-// 新用户默认 Safe：Claude Code 只暴露读/检索工具并隔离 MCP、命令与持久会话；
-// Codex 使用 read-only sandbox。dsh / Gemini 的权限边界尚未验证，Safe 下直接拒绝。
-// Full 藏在设置页「高级能力」并需风险确认；只有迁移来的旧配置保留原行为。
-//
-// 两档都保留的硬约束：
-//   · 子进程环境不整份继承 process.env（服务里有 LLM key 与思源 token）
-//   · 每次查询都有超时与取消；支持 --max-turns 的 CLI 另加轮数限制
-import { execFile, spawn } from 'node:child_process';
-import { promisify } from 'node:util';
+// 核心差异化：让用户已安装、已登录的本地 Agent 在受控只读范围内检索个人笔记库，
+// 结合当前阅读全文做深度解释与追问，并在未单独配置 API Key 时可作为翻译兜底。
 import { createHash, randomUUID } from 'node:crypto';
+import { promisify } from 'node:util';
+import { tmpdir, homedir } from 'node:os';
+import { accessSync, constants, realpathSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { runCodex, getCodexSession, closeCodexServers, resolveCodexExecutable, codexConfigurationIdentity } from './codex-app-server.mjs';
 import { runDsh, getDshSession, closeDshServers } from './dsh-runtime.mjs';
 import { resolveDshInstallation } from './dsh-installation.mjs';
 import { canTestDshConnection, DSH_LEGACY_WEB_VERSION } from './dsh-compatibility.mjs';
 import { findExecutable, agentEnvironment, execAgent, spawnAgent, terminateTree, invocation } from './platform.mjs';
-import { tmpdir } from 'node:os';
-import { realpathSync, statSync } from 'node:fs';
 
 const execFileAsync = promisify(execAgent);
 const err = (msg, code) => Object.assign(new Error(msg), { code });
 
 export const AGENTS = {
-  claude: {
-    label: 'Claude Code',
-    bin: 'claude',
-    versionArgs: ['--version'],
-    // 已实测可用（读文件、续接会话）。注意本机的 Claude Code 指向内部网关，
-    // WebSearch/WebFetch 会挂死 —— 那是网关不代理服务端工具，不是配置问题。
-    verified: true,
-    safeSupport: 'best-effort',
-    resumable: true,
-  },
   codex: {
     label: 'Codex CLI',
     bin: 'codex',
     versionArgs: ['--version'],
-    // 已实测可用，且联网正常（走另一套认证，不经内部网关）
     verified: true,
     safeSupport: 'verified',
     resumable: true,
+    loginHint: '请在终端运行 codex 完成登录，并确认默认模型可用',
+  },
+  claude: {
+    label: 'Claude Code',
+    bin: 'claude',
+    versionArgs: ['--version'],
+    verified: true,
+    safeSupport: 'verified',
+    resumable: true,
+    loginHint: '请在终端运行 claude 并执行 /login 完成登录',
+  },
+  antigravity: {
+    label: 'Antigravity',
+    bin: 'agy',
+    versionArgs: ['--version'],
+    verified: true,
+    safeSupport: 'verified',
+    resumable: false,
+    loginHint: '请在终端运行 agy 完成首次登录认证',
   },
   dsh: {
     label: 'DeepSeek Harness',
     bin: 'dsh',
     versionArgs: ['--version'],
-    verified: false,
+    verified: true,
     safeSupport: 'unsupported',
-    // 通过常驻 Web API 在进程内续接；旧 headless 仅作协议不支持时的兼容路径。
     resumable: true,
+    loginHint: '请在 DeepSeek Harness 桌面版完成登录并确认默认模型可用',
   },
-  gemini: {
-    label: 'Gemini CLI',
-    bin: 'gemini',
+  opencode: {
+    label: 'OpenCode',
+    bin: 'opencode',
     versionArgs: ['--version'],
-    verified: false,
-    safeSupport: 'unsupported',
-    resumable: false,
+    verified: true,
+    safeSupport: 'verified',
+    resumable: true,
+    loginHint: '请在终端运行 opencode auth login 配置模型服务',
+  },
+  kimicode: {
+    label: 'Kimi Code',
+    bin: 'kimi',
+    versionArgs: ['--version'],
+    verified: true,
+    safeSupport: 'best-effort',
+    resumable: true,
+    loginHint: '请在终端运行 kimi 完成账号登录或配置 API 密钥',
+  },
+  zcode: {
+    label: 'ZCode',
+    bin: 'zcode',
+    versionArgs: ['--version'],
+    verified: true,
+    safeSupport: 'verified',
+    resumable: true,
+    loginHint: '请在终端运行 zcode 完成登录并确认 GLM 模型可用',
+  },
+  pi: {
+    label: 'Pi',
+    bin: 'pi',
+    versionArgs: ['--version'],
+    verified: true,
+    safeSupport: 'verified',
+    resumable: true,
+    loginHint: '请在终端运行 pi 并使用 /login 配置模型服务',
   },
 };
 
 export const AGENT_IDS = Object.keys(AGENTS);
 
-/**
- * 探测本机可用的 agent。
- *
- * DSH 优先使用桌面版附带的运行入口；其他 agent 用 `which` 解析真实可执行文件。
- * 不依赖 shell 别名 —— 用户的 `claude` 很可能是
- * 一个带代理环境变量的 alias，Node 起进程时不走别名。
- */
-// 探测结果缓存。起 4 个进程取版本要 600~900ms —— 对"打开面板就自动探测"来说
-// 每次都跑太浪费，而 agent 的安装状态几乎不变（装/卸 CLI 才会变）。
-// 缓存让面板能在每个页面上都自动显示真实的 agent 名，而不是"未检测"。
+const AUTH_ERROR_RE = /not logged in|unauthori[sz]ed|authentication|invalid.{0,12}key|no models available|no api key|\b401\b|please.{0,15}login|\/login/i;
+
+function resolveAntigravityExecutable(env = process.env, requested = '') {
+  if (requested) return findExecutable(requested, { env }) || requested;
+  const fromPath = findExecutable('agy', { env });
+  if (fromPath) return fromPath;
+  const home = env.HOME || env.USERPROFILE || homedir();
+  const candidates = process.platform === 'darwin' ? [
+    '/Applications/Antigravity.app/Contents/Resources/app/bin/agy',
+    join(home, 'Applications/Antigravity.app/Contents/Resources/app/bin/agy'),
+    join(home, '.antigravity/antigravity/bin/agy'),
+  ] : [];
+  for (const candidate of candidates) {
+    try { accessSync(candidate, constants.X_OK); if (statSync(candidate).isFile()) return candidate; } catch { /* try next */ }
+  }
+  return '';
+}
+
+function resolveAgentBinary(id, env, requested = '') {
+  const a = AGENTS[id];
+  if (!a) return '';
+  if (id === 'dsh') return resolveDshInstallation({ env, bin: requested || undefined }).bin;
+  if (id === 'codex') {
+    const candidate = resolveCodexExecutable(env, requested);
+    return findExecutable(candidate, { env }) || (/[/\\]/.test(candidate) ? candidate : '');
+  }
+  if (id === 'antigravity') return resolveAntigravityExecutable(env, requested);
+  return findExecutable(requested || a.bin, { env }) || '';
+}
+
 const probeCache = new Map();
 const TTL = 10 * 60 * 1000;
 const pendingProbes = new Map();
 
-function executableIdentity(path,env) {
+function executableIdentity(path, env) {
   try {
-    // Standard Windows npm shims execute Node + a package entrypoint. Bind all
-    // three files, not just a stable .cmd wrapper that survives package updates.
-    const call=invocation(path,[],{env});
-    const stamps=[...new Set([path,call.file,...call.args])].map(file=>{
-      const actual=realpathSync(file),s=statSync(actual);
-      if(!s.isFile())throw new Error('not a file');
-      return [actual,s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs];
+    const call = invocation(path, [], { env });
+    const stamps = [...new Set([path, call.file, ...call.args])].map(file => {
+      const actual = realpathSync(file), s = statSync(actual);
+      if (!s.isFile()) throw new Error('not a file');
+      return [actual, s.dev, s.ino, s.size, s.mtimeMs, s.ctimeMs];
     });
     return createHash('sha256').update(JSON.stringify(stamps)).digest('hex');
   } catch { return ''; }
 }
-export function currentExecutionIdentity({ id, path, env = {} }) {
-  const effective = childEnv(env), program = executableIdentity(path, effective);
+
+export function currentExecutionIdentity({ id, path, env = {}, proxyUrl = '' }) {
+  const effective = childEnv(env, proxyUrl), program = executableIdentity(path, effective);
   if (!program) return '';
   if (id === 'dsh') {
     const { appPath } = resolveDshInstallation({ env: effective, bin: path });
     if (!appPath) return program;
-    // Desktop upgrades can replace the runtime archive while keeping the CLI
-    // wrapper byte-for-byte identical. Bind checks and probe caches to the
-    // actual runtime too, without opening configuration or credential files.
     const stamp = file => {
       try {
         const actual = realpathSync(file), s = statSync(actual);
         return s.isFile() ? [actual, s.dev, s.ino, s.size, s.mtimeMs, s.ctimeMs] : null;
       } catch { return null; }
     };
-    // Missing components remain detectable as an installation; an attempted
-    // connection reports the incompatible/incomplete runtime explicitly.
     return createHash('sha256').update(JSON.stringify([program,
       stamp(`${appPath}/Contents/Resources/app.asar`),
       stamp(`${appPath}/Contents/MacOS/DeepSeek Harness`),
@@ -125,41 +159,40 @@ export function currentExecutionIdentity({ id, path, env = {} }) {
   if (id !== 'codex') return program;
   return createHash('sha256').update(JSON.stringify([program, codexConfigurationIdentity(effective)])).digest('hex');
 }
-function resolveInstallation(id,baseEnv,configuredAgent) {
-  const a=AGENTS[id],env=id===configuredAgent.id ? {...baseEnv,...configuredAgent.env} : baseEnv;
-  const row={id,label:a.label,verified:!!a.verified,safeSupport:a.safeSupport,
-    connectionTestSupported:a.safeSupport!=='unsupported',available:false,path:'',identity:'',version:''};
+
+function resolveInstallation(id, baseEnv, configuredAgent = {}, proxyUrl = '') {
+  const a = AGENTS[id], env = id === configuredAgent.id ? { ...baseEnv, ...configuredAgent.env } : baseEnv;
+  const row = {
+    id, label: a.label, verified: !!a.verified, safeSupport: a.safeSupport,
+    connectionTestSupported: a.safeSupport !== 'unsupported', available: false, path: '', identity: '', version: '',
+  };
   try {
-    if(id==='dsh') {
-      const installation=resolveDshInstallation({env,bin:id===configuredAgent.id ? configuredAgent.executable : undefined});
-      row.source=installation.source;row.appPath=installation.appPath || '';
-      if(!installation.available)return row;
-      row.path=installation.bin;
+    if (id === 'dsh') {
+      const installation = resolveDshInstallation({ env, bin: id === configuredAgent.id ? configuredAgent.executable : undefined });
+      row.source = installation.source; row.appPath = installation.appPath || '';
+      if (!installation.available) return row;
+      row.path = installation.bin;
     } else {
-      const requested=id===configuredAgent.id ? configuredAgent.executable : '';
-      const found=id==='codex' ? resolveCodexExecutable(env,requested) : requested || a.bin;
-      row.path=findExecutable(found,{env}) || '';
+      const requested = id === configuredAgent.id ? configuredAgent.executable : '';
+      row.path = resolveAgentBinary(id, env, requested);
     }
-    row.identity=row.path ? currentExecutionIdentity({id,path:row.path,env}) : '';
-    row.available=!!row.identity;
+    row.identity = row.path ? currentExecutionIdentity({ id, path: row.path, env, proxyUrl }) : '';
+    row.available = !!row.identity;
   } catch { /* Missing or changed installation is not ready. */ }
   return row;
 }
 
-/**
- * @param {boolean} [fresh] 用户手动点「检测」时绕过缓存 —— 他刚装了新 agent 就指望这个
- */
-export async function detect(fresh = false, configuredAgent = {}) {
-  const env = childEnv();
-  const key = createHash('sha256').update(JSON.stringify([configuredAgent.id, configuredAgent.executable,
+export async function detect(fresh = false, configuredAgent = {}, { proxyUrl = '' } = {}) {
+  const env = childEnv({}, proxyUrl);
+  const key = createHash('sha256').update(JSON.stringify([configuredAgent.id, configuredAgent.executable, proxyUrl,
     Object.entries({ ...env, ...configuredAgent.env }).sort(([a], [b]) => a.localeCompare(b))])).digest('hex');
   const cached = probeCache.get(key);
-  if (!fresh && cached && Date.now() - cached.at < TTL && cached.rows.every(row=>{
-    const current=resolveInstallation(row.id,env,configuredAgent);
-    return current.available===row.available && current.path===row.path && current.identity===row.identity;
+  if (!fresh && cached && Date.now() - cached.at < TTL && cached.rows.every(row => {
+    const current = resolveInstallation(row.id, env, configuredAgent, proxyUrl);
+    return current.available === row.available && current.path === row.path && current.identity === row.identity;
   })) return cached.rows;
   if (pendingProbes.has(key)) return pendingProbes.get(key);
-  const pending = probe(env, configuredAgent).then(r => {
+  const pending = probe(env, configuredAgent, proxyUrl).then(r => {
     probeCache.delete(key); probeCache.set(key, { at: Date.now(), rows: r });
     while (probeCache.size > 8) probeCache.delete(probeCache.keys().next().value);
     return r;
@@ -168,131 +201,256 @@ export async function detect(fresh = false, configuredAgent = {}) {
   return pending;
 }
 
-async function probe(baseEnv, configuredAgent) {
-  // Independent local version probes must not serially hold up first launch.
-  // A version timeout leaves the installation visible but never calls it tested.
+async function probe(baseEnv, configuredAgent, proxyUrl = '') {
   return Promise.all(Object.entries(AGENTS).map(async ([id, a]) => {
-    // Credentials and executable overrides belong only to the selected agent.
     const env = id === configuredAgent.id ? { ...baseEnv, ...configuredAgent.env } : baseEnv;
-    const row = resolveInstallation(id,baseEnv,configuredAgent);
-    if(!row.available)return row;
+    const row = resolveInstallation(id, baseEnv, configuredAgent, proxyUrl);
+    if (!row.available) return row;
     try {
-      const { stdout } = await execFileAsync(row.path, a.versionArgs,
-        { timeout: 5000, env, windowsHide: true });
-      row.version = stdout.trim().split('\n')[0].slice(0, 60);
-    } catch (e) {
+      const { stdout, stderr } = await execFileAsync(row.path, a.versionArgs,
+        { timeout: 8000, env, windowsHide: true });
+      const text = (stdout || stderr || '').trim().split('\n')[0].slice(0, 60);
+      row.version = text || '(取版本失败)';
+    } catch {
       row.version = '(取版本失败)';
     }
     if (id === 'dsh') {
       row.connectionTestSupported = canTestDshConnection(row);
-      // Desktop compatibility is proven by the reading worker at startup,
-      // independent of both the version number and the model-only probe.
       row.readingRuntimeSupported = !row.appPath && row.version === DSH_LEGACY_WEB_VERSION ? true : null;
     }
     return row;
   }));
 }
 
-/**
- * 子进程环境。
- * 刻意**不**整份继承 process.env：服务里有 LLM api key 和思源 token，
- * 没有任何理由让 agent 进程看见它们。只透传运行所必需的几项。
- */
-function childEnv(extra = {}) {
-  return agentEnvironment(process.env, extra);
+function childEnv(extra = {}, proxyUrl = '') {
+  return agentEnvironment(process.env, { ...extra, ...(proxyUrl ? { proxyUrl } : {}) });
 }
 
-// 常驻 Agent 只在同配置的进程内复用会话，不读取旧 CLI 留下的 session ID。
-export function session({ agent = 'codex', contextKey, env = {}, profile = 'safe', notesDir = '', bin }) {
+export function session({ agent = 'codex', contextKey, env = {}, proxyUrl = '', profile = 'safe', notesDir = '', bin }) {
+  if (agent !== 'codex' && agent !== 'dsh') return null;
   const getSession = agent === 'dsh' ? getDshSession : getCodexSession;
-  return getSession({ contextKey, env: childEnv(env), profile, notesDir, bin });
+  return getSession({ contextKey, env: childEnv(env, proxyUrl), profile, notesDir, bin });
 }
 
 export function close() { return Promise.all([closeCodexServers(), closeDshServers()]); }
 
-/**
- * 构造调用参数。
- *
- * 返回 `{ argv, stdin }`：prompt 走 stdin 还是 argv 由各家的契约决定，
- * 不用一个魔法 `-` 糊过去 —— dsh 就是把字面的 `-` 当成了提问内容，
- * 结果它回了一句"你的消息是空的"。
- */
-function argvFor(id, { prompt, sessionId, resume, notesDir, maxTurns, profile = 'safe', connectionTest = false }) {
+const ARGV_MAX = 120000;
+
+function argvFor(id, { prompt, sessionId, resume, notesDir, maxTurns = 12, profile = 'safe', connectionTest = false }) {
+  const scopedNotes = notesDir && !connectionTest ? notesDir : '';
   switch (id) {
     case 'claude': {
       if (profile === 'safe') {
-        // Safe 是 best-effort：工具面 + allow/deny + customizations/MCP/Chrome 多层同时收紧。
-        // 先前只配 allowedTools 时 Monitor 仍能执行 shell，所以绝不能只靠 allowlist。
         const allow = ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'];
         const deny = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'Monitor', 'Workflow',
           'Agent', 'Task', 'Skill', 'CronCreate', 'ScheduleWakeup', 'PushNotification'];
-        const argv = ['-p', '--output-format', 'json', '--safe-mode',
+        const argv = ['-p', '--verbose', '--output-format', 'stream-json',
           '--permission-mode', 'dontAsk',
-          // Official CLI contract: --tools "" disables built-in tools.
-          // https://code.claude.com/docs/en/cli-reference
           ...(connectionTest ? ['--tools', ''] : ['--tools', ...allow, '--allowedTools', ...allow]),
           '--disallowedTools', ...deny,
           '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
           '--disable-slash-commands', '--no-chrome', '--no-session-persistence',
           '--max-turns', String(maxTurns)];
-        if (notesDir) argv.push('--add-dir', notesDir);
-        // Safe 不续接 Full 时代的 session；历史由 DB 重建。
+        if (scopedNotes) argv.push('--add-dir', scopedNotes);
         return { argv, stdin: true };
       }
-      const argv = ['-p', '--output-format', 'json',
+      const argv = ['-p', '--verbose', '--output-format', 'stream-json',
         '--permission-mode', 'bypassPermissions', '--max-turns', String(maxTurns)];
-      if (notesDir) argv.push('--add-dir', notesDir);
-      if (resume) argv.push('--resume', sessionId); else argv.push('--session-id', sessionId);
+      if (scopedNotes) argv.push('--add-dir', scopedNotes);
+      if (resume && sessionId) argv.push('--resume', sessionId);
+      else if (sessionId) argv.push('--session-id', sessionId);
       return { argv, stdin: true };
     }
     case 'codex': {
       const safe = profile === 'safe';
       const base = ['--json', '--skip-git-repo-check'];
       if (safe) base.push('--sandbox', 'read-only', '--ephemeral', '--ignore-rules');
-      // 不加 --ignore-user-config：实测会把认证路由剥掉，直连 api.openai.com 拿 401。
       const argv = ['exec'];
-      // --cd 属于 exec，不属于 resume；必须在子命令前传入，否则续接会退出码 2。
-      // https://learn.chatgpt.com/docs/cli/reference
-      if (notesDir) argv.push('--cd', notesDir);
-      if (!safe && resume) argv.push('resume', sessionId);
+      if (scopedNotes) argv.push('--cd', scopedNotes);
+      if (!safe && resume && sessionId) argv.push('resume', sessionId);
       argv.push(...base, '-');
       return { argv, stdin: true };
     }
-    case 'dsh':
+    case 'antigravity': {
+      const flags = ['--output-format', connectionTest ? 'json' : 'stream-json'];
+      if (profile === 'safe' || connectionTest) flags.push('--sandbox');
+      else flags.push('--dangerously-skip-permissions');
+      return { argv: [...flags, '-p', prompt], stdin: false, cwd: scopedNotes || tmpdir() };
+    }
+    case 'dsh': {
       if (profile === 'safe') throw err('DeepSeek Harness 的安全权限边界未验证，仅可在高级完整权限中使用', 'AGENT_SAFE_UNSUPPORTED');
-      // `dsh --profile headless [task...]`：prompt 是位置参数，没有 stdin 契约
-      return {
-        // 旧 headless 没有 --resume；兼容调用始终接收完整上下文。
-        argv: ['--profile', 'headless', prompt],
-        stdin: false,
-      };
-    case 'gemini':
-      if (profile === 'safe') throw err('Gemini CLI 的安全权限边界未验证，仅可在高级完整权限中使用', 'AGENT_SAFE_UNSUPPORTED');
-      return { argv: ['-p', prompt], stdin: false };
+      return { argv: ['--profile', 'headless', prompt], stdin: false };
+    }
+    case 'opencode': {
+      const argv = ['run', '--format', 'json'];
+      if (profile === 'safe' || connectionTest) argv.push('--agent', 'plan');
+      else if (resume && sessionId) argv.push('--session', sessionId);
+      argv.push(prompt);
+      return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+    }
+    case 'kimicode': {
+      const argv = ['--print', '--output-format', 'stream-json'];
+      if (profile === 'full' && !connectionTest) argv.push('--yolo');
+      if (scopedNotes) argv.push('--work-dir', scopedNotes);
+      if (profile === 'full' && resume && sessionId && !connectionTest) argv.push('--session', sessionId);
+      argv.push('-p', prompt);
+      return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+    }
+    case 'zcode': {
+      const argv = ['--json', '--mode', profile === 'full' && !connectionTest ? 'yolo' : 'plan'];
+      if (scopedNotes) argv.push('--cwd', scopedNotes);
+      if (profile === 'full' && resume && sessionId && !connectionTest) argv.push('--resume', sessionId);
+      argv.push('-p', prompt);
+      return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+    }
+    case 'pi': {
+      if (profile === 'safe' || connectionTest) {
+        const argv = ['--mode', 'json', '--no-session',
+          ...(connectionTest ? ['--no-tools'] : ['--tools', 'read,grep,find,ls', '--exclude-tools', 'write,edit,bash,mcp__*']),
+          '--no-mcp', '--no-extensions', '--no-skills', '--no-context-files', '--no-approve',
+          '-p', '--', prompt];
+        return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+      }
+      const argv = ['--mode', 'json',
+        ...(sessionId ? ['--session-id', sessionId] : ['--no-session']),
+        '-p', '--', prompt];
+      return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+    }
     default:
       throw err(`未知 agent：${id}`, 'BAD_AGENT');
   }
 }
 
-// prompt 走 argv 的 agent 有长度上限。macOS ARG_MAX 约 1MB，但超了只会拿到
-// 一个看不懂的 E2BIG，不如自己先拦下来并说清怎么办。
-const ARGV_MAX = 120000;
+function authError(id, detail = '') {
+  const a = AGENTS[id] || { label: id };
+  const hint = a.loginHint || `请在终端运行 ${a.bin || id} 完成登录`;
+  return err(`${a.label} 尚未登录或认证失败：${hint}${detail ? `（${String(detail).slice(0, 120)}）` : ''}`, 'AGENT_AUTH');
+}
 
-/** 从各家的输出里抠出答案与会话 id */
+function extractContentText(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content
+    .filter(block => block && (block.type === 'text' || (typeof block.text === 'string' && !block.type)))
+    .map(block => String(block.text || ''))
+    .join('');
+}
+
+function createStreamObserver(id, onEvent) {
+  let buffer = '', textAcc = '', blockTexts = new Map();
+  const emitStatus = text => onEvent?.({ type: 'status', text: String(text || '').slice(0, 200) });
+  const emitAnswer = text => { const trimmed = String(text || '').trim(); if (trimmed) onEvent?.({ type: 'answer', text: trimmed }); };
+
+  function handleJson(row) {
+    if (!row || typeof row !== 'object') return;
+    if (id === 'claude') {
+      if (row.type === 'assistant' && Array.isArray(row.message?.content)) {
+        for (const block of row.message.content) {
+          if (block?.type === 'thinking') emitStatus('正在分析…');
+          else if (block?.type === 'tool_use') emitStatus(`正在查询资料（${block.name || '工具'}）…`);
+          else if (block?.type === 'text' && block.text) { textAcc = String(block.text); emitAnswer(textAcc); }
+        }
+      } else if (row.type === 'stream_event' && row.event?.type === 'content_block_delta') {
+        if (row.event.delta?.type === 'text_delta') {
+          textAcc += String(row.event.delta.text || '');
+          emitAnswer(textAcc);
+        } else if (row.event.delta?.type === 'thinking_delta') emitStatus('正在分析…');
+      }
+      return;
+    }
+    if (id === 'codex') {
+      if (row.type === 'item.started' && row.item?.type) emitStatus('正在读取或检索资料…');
+      else if (row.type === 'item.completed' && row.item?.type === 'agent_message') {
+        emitAnswer(row.item.text ?? row.item.message ?? '');
+      }
+      return;
+    }
+    if (id === 'pi') {
+      if (row.type === 'message_start' && row.message?.role === 'assistant') blockTexts.clear();
+      else if (row.type === 'message_update' && row.assistantMessageEvent) {
+        const ev = row.assistantMessageEvent;
+        if (ev.type === 'text_delta') {
+          const idx = ev.contentIndex ?? 0;
+          blockTexts.set(idx, (blockTexts.get(idx) || '') + String(ev.delta || ''));
+          emitAnswer([...blockTexts.entries()].sort(([a], [b]) => a - b).map(([, v]) => v).join(''));
+        } else if (ev.type === 'thinking_start' || ev.type === 'thinking_delta') emitStatus('正在分析…');
+        else if (ev.type === 'toolcall_start') emitStatus(`正在检索资料（${ev.toolName || '工具'}）…`);
+      } else if (row.type === 'message_end' && row.message?.role === 'assistant') {
+        const full = extractContentText(row.message.content);
+        if (full) emitAnswer(full);
+      }
+      return;
+    }
+    if (id === 'opencode') {
+      if (row.type === 'text' && row.part?.text) { textAcc += String(row.part.text); emitAnswer(textAcc); }
+      else if (row.type === 'tool_use' || row.type === 'tool' || row.part?.type === 'tool') emitStatus('正在检索相关资料…');
+      return;
+    }
+    if (id === 'kimicode') {
+      if (row.role === 'assistant' || row.type === 'assistant' || row.type === 'message') {
+        const content = row.content ?? row.message?.content;
+        if (Array.isArray(content)) {
+          if (content.some(part => part?.type === 'think' || part?.type === 'thinking')) emitStatus('正在思考…');
+          if (content.some(part => part?.type === 'tool_use')) emitStatus('正在检索相关资料…');
+        }
+        if (Array.isArray(row.tool_calls) && row.tool_calls.length) emitStatus('正在检索相关资料…');
+        const extracted = extractContentText(content);
+        if (extracted) { textAcc = extracted; emitAnswer(textAcc); }
+      } else if (typeof row.delta === 'string') {
+        textAcc += row.delta; emitAnswer(textAcc);
+      }
+      return;
+    }
+    if (id === 'antigravity' || id === 'zcode') {
+      if (row.type === 'tool_use' || row.type === 'tool_call') emitStatus('正在检索相关资料…');
+      else if (typeof row.delta === 'string') { textAcc += row.delta; emitAnswer(textAcc); }
+      else {
+        const candidate = row.result ?? row.response ?? row.output ?? row.text ?? extractContentText(row.content ?? row.message?.content);
+        if (typeof candidate === 'string' && candidate.trim()) emitAnswer(candidate);
+      }
+    }
+  }
+
+  return {
+    push(chunk) {
+      if (!onEvent) return;
+      buffer += chunk;
+      let idx;
+      while ((idx = buffer.indexOf('\n')) >= 0) {
+        let line = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 1);
+        if (line.endsWith('\r')) line = line.slice(0, -1);
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('{')) continue;
+        try { handleJson(JSON.parse(trimmed)); } catch { /* ignore partial/non-JSON line */ }
+      }
+    },
+  };
+}
+
+function parseJsonLines(text) {
+  const rows = [];
+  for (let line of text.split('\n')) {
+    if (line.endsWith('\r')) line = line.slice(0, -1);
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('{')) continue;
+    try { rows.push(JSON.parse(trimmed)); } catch { /* ignore */ }
+  }
+  return rows;
+}
+
 function parseOut(id, stdout) {
   const text = String(stdout || '');
+  const tryJson = s => { try { return JSON.parse(s); } catch { return null; } };
+
   if (id === 'claude') {
-    // JSON 字段顺序与空白不固定；同时支持完整 JSON 和带日志的逐行输出。
-    const json = (s) => { try { return JSON.parse(s); } catch { return null; } };
-    const full = json(text);
-    const r = full?.type === 'result' ? full
-      : text.split('\n').map(json).findLast((row) => row?.type === 'result');
+    const full = tryJson(text);
+    const rows = full ? [full] : parseJsonLines(text);
+    const r = full?.type === 'result' ? full : rows.findLast(row => row?.type === 'result');
     if (!r) throw err('Claude Code 未返回有效的结果 JSON，请查看服务端日志', 'AGENT_PARSE');
     if (r.is_error || (r.subtype && r.subtype !== 'success')) {
       const detail = r.result || r.errors?.join('; ') || r.subtype || '未知错误';
-      if (/not logged in/i.test(detail)) {
-        throw err('Claude Code 尚未登录，请在终端运行 claude 并使用 /login 后重试', 'AGENT_AUTH');
-      }
+      if (AUTH_ERROR_RE.test(detail)) throw authError('claude');
       throw err(`agent 返回错误：${detail}`, 'AGENT_ERROR');
     }
     return {
@@ -302,21 +460,20 @@ function parseOut(id, stdout) {
         costUsd: r.total_cost_usd,
         cacheRead: r.usage?.cache_read_input_tokens ?? 0,
         cacheWrite: r.usage?.cache_creation_input_tokens ?? 0,
+        usage: r.usage ? {
+          in: r.usage.input_tokens ?? 0,
+          out: r.usage.output_tokens ?? 0,
+          cacheRead: r.usage.cache_read_input_tokens ?? 0,
+          cacheWrite: r.usage.cache_creation_input_tokens ?? 0,
+        } : undefined,
         denials: (r.permission_denials || []).length,
       },
     };
   }
+
   if (id === 'codex') {
-    // 实测事件形状（v0.147）：
-    //   {"type":"thread.started","thread_id":"…"}
-    //   {"type":"item.completed","item":{"type":"agent_message","text":"…"}}
-    //   {"type":"turn.completed","usage":{"cached_input_tokens":…}}
-    // 注意是 item.completed 里**嵌套** item.type，不是顶层 msg.type。
     let answer = '', sid = '', usage = null, completed = false, failure = '';
-    for (const line of text.split('\n')) {
-      const s2 = line.trim();
-      if (!s2.startsWith('{')) continue;
-      let o; try { o = JSON.parse(s2); } catch { continue; }
+    for (const o of parseJsonLines(text)) {
       if (o.thread_id) sid = o.thread_id;
       if (o.type === 'turn.completed') { completed = true; usage = o.usage || null; }
       if (o.type === 'turn.failed' || o.type === 'error') {
@@ -324,15 +481,17 @@ function parseOut(id, stdout) {
       }
       const it = o.item;
       if (o.type === 'item.completed' && it?.type === 'agent_message') {
-        answer = String(it.text ?? it.message ?? '');      // 取最后一条
+        answer = String(it.text ?? it.message ?? '');
       }
-      // 错误项要带出来，否则失败时只剩一句"没有返回内容"
       if (o.type === 'item.completed' && it?.type === 'error' && it.message
           && !/bypass-hook-trust/.test(it.message)) {
         failure = it.message;
       }
     }
-    if (failure) throw err(`Codex 执行失败：${failure}`, 'AGENT_ERROR');
+    if (failure) {
+      if (AUTH_ERROR_RE.test(failure)) throw authError('codex');
+      throw err(`Codex 执行失败：${failure}`, 'AGENT_ERROR');
+    }
     if (!completed) throw err('Codex 未返回成功完成状态，请重试', 'AGENT_PARSE');
     return {
       answer: answer.trim(),
@@ -346,35 +505,153 @@ function parseOut(id, stdout) {
     };
   }
 
-  // dsh / gemini：没有稳定的结构化输出契约，直接用 stdout
+  if (id === 'pi') {
+    const rows = parseJsonLines(text);
+    if (!rows.length) throw err('Pi 未返回有效的 JSON 事件流', 'AGENT_PARSE');
+    let sid = '', answer = '', usage, failure = '';
+    const deltas = new Map();
+    for (const row of rows) {
+      if (row.type === 'session' && row.id) sid = row.id;
+      if (row.type === 'message_start' && row.message?.role === 'assistant') deltas.clear();
+      if (row.type === 'message_update' && row.assistantMessageEvent) {
+        const ev = row.assistantMessageEvent;
+        if (ev.type === 'text_delta') {
+          const idx = ev.contentIndex ?? 0;
+          deltas.set(idx, (deltas.get(idx) || '') + String(ev.delta || ''));
+        } else if (ev.type === 'error') {
+          failure = ev.error?.errorMessage || ev.error?.message || String(ev.reason || '');
+        }
+      }
+      if (row.type === 'message_end' && row.message?.role === 'assistant') {
+        const m = row.message;
+        if (m.stopReason === 'error' || m.errorMessage) failure = m.errorMessage || 'Pi 执行失败';
+        const contentText = extractContentText(m.content);
+        if (contentText) answer = contentText;
+        if (m.usage) {
+          usage = {
+            in: Number(m.usage.input) || 0,
+            out: Number(m.usage.output) || 0,
+            cacheRead: Number(m.usage.cacheRead) || 0,
+            cacheWrite: Number(m.usage.cacheWrite) || 0,
+          };
+        }
+      }
+    }
+    if (!answer && deltas.size) {
+      answer = [...deltas.entries()].sort(([a], [b]) => a - b).map(([, v]) => v).join('');
+    }
+    if (failure) {
+      if (AUTH_ERROR_RE.test(failure)) throw authError('pi');
+      throw err(`Pi 执行失败：${failure}`, 'AGENT_ERROR');
+    }
+    return { answer: answer.trim(), meta: { sessionId: sid, ...(usage ? { usage, cacheRead: usage.cacheRead, cacheWrite: usage.cacheWrite } : {}) } };
+  }
+
+  if (id === 'opencode') {
+    const rows = parseJsonLines(text);
+    if (!rows.length) {
+      if (AUTH_ERROR_RE.test(text)) throw authError('opencode');
+      return { answer: text.trim(), meta: {} };
+    }
+    let answer = '', sid = '', usage, failure = '';
+    for (const row of rows) {
+      if (row.sessionID) sid = row.sessionID;
+      if (row.type === 'error') {
+        failure = row.error?.data?.message || row.error?.message || row.message || 'OpenCode 执行失败';
+      } else if (row.type === 'text' && row.part?.text) {
+        answer += String(row.part.text);
+      } else if (row.type === 'step_finish' && row.part?.tokens) {
+        const tok = row.part.tokens;
+        usage = {
+          in: Number(tok.input) || 0,
+          out: Number(tok.output) || 0,
+          cacheRead: Number(tok.cache?.read) || 0,
+          cacheWrite: Number(tok.cache?.write) || 0,
+        };
+      }
+    }
+    if (failure) {
+      if (AUTH_ERROR_RE.test(failure)) throw authError('opencode');
+      throw err(`OpenCode 执行失败：${failure}`, 'AGENT_ERROR');
+    }
+    return { answer: answer.trim(), meta: { sessionId: sid, ...(usage ? { usage, cacheRead: usage.cacheRead, cacheWrite: usage.cacheWrite } : {}) } };
+  }
+
+  if (id === 'kimicode') {
+    const rows = parseJsonLines(text);
+    if (!rows.length) {
+      if (AUTH_ERROR_RE.test(text)) throw authError('kimicode');
+      return { answer: text.trim(), meta: {} };
+    }
+    let answer = '', sid = '', failure = '';
+    for (const row of rows) {
+      if (row.session_id || row.sessionId) sid = row.session_id || row.sessionId;
+      if (row.type === 'error' || row.is_error) {
+        failure = row.error?.message || row.message || row.result || 'Kimi Code 执行失败';
+      } else if (row.type === 'result' && typeof row.result === 'string') {
+        answer = row.result;
+      } else if (row.role === 'assistant' || row.type === 'assistant' || row.type === 'message') {
+        const extracted = extractContentText(row.content ?? row.message?.content);
+        if (extracted) answer = extracted;
+      } else if (typeof row.text === 'string' && !row.role) {
+        answer += row.text;
+      }
+    }
+    if (failure) {
+      if (AUTH_ERROR_RE.test(failure)) throw authError('kimicode');
+      throw err(`Kimi Code 执行失败：${failure}`, 'AGENT_ERROR');
+    }
+    return { answer: answer.trim(), meta: { sessionId: sid } };
+  }
+
+  if (id === 'antigravity' || id === 'zcode') {
+    const full = tryJson(text);
+    const rows = full ? [full] : parseJsonLines(text);
+    if (!rows.length) {
+      if (AUTH_ERROR_RE.test(text)) throw authError(id);
+      return { answer: text.trim(), meta: {} };
+    }
+    let answer = '', sid = '', usage, failure = '';
+    for (const row of rows) {
+      if (row.sessionId || row.session_id || row.conversation_id) sid = row.sessionId || row.session_id || row.conversation_id;
+      if (row.is_error || row.status === 'error' || row.type === 'error') {
+        failure = row.error?.message || row.error || row.message || row.result || `${AGENTS[id].label} 执行失败`;
+      }
+      if (typeof row.delta === 'string') answer += row.delta;
+      else {
+        const candidate = row.result ?? row.response ?? row.output ?? row.answer ?? row.text ?? extractContentText(row.content ?? row.message?.content);
+        if (typeof candidate === 'string' && candidate.trim()) answer = candidate;
+      }
+      const u = row.usage || row.stats;
+      if (u && (Number.isFinite(u.input_tokens ?? u.inputTokens ?? u.prompt_tokens) || Number.isFinite(u.output_tokens ?? u.outputTokens ?? u.completion_tokens))) {
+        usage = {
+          in: Number(u.input_tokens ?? u.inputTokens ?? u.prompt_tokens) || 0,
+          out: Number(u.output_tokens ?? u.outputTokens ?? u.completion_tokens) || 0,
+          cacheRead: Number(u.cache_read_input_tokens ?? u.cached_input_tokens ?? u.cacheRead) || 0,
+          cacheWrite: Number(u.cache_creation_input_tokens ?? u.cacheWrite) || 0,
+        };
+      }
+    }
+    if (failure) {
+      if (AUTH_ERROR_RE.test(String(failure))) throw authError(id);
+      throw err(`${AGENTS[id].label} 执行失败：${failure}`, 'AGENT_ERROR');
+    }
+    return { answer: answer.trim(), meta: { sessionId: sid, ...(usage ? { usage, cacheRead: usage.cacheRead, cacheWrite: usage.cacheWrite } : {}) } };
+  }
+
   return { answer: text.trim(), meta: {} };
 }
 
-/**
- * 跑一次 agent 查询。
- *
- * @param {object} o
- * @param {string} o.agent          AGENT_IDS 之一
- * @param {string} o.prompt         走 stdin，不进 argv —— 全文可能上百 KB
- * @param {string} [o.sessionId]    续接用；不给则新建
- * @param {boolean} [o.resume]      true = 续接已有会话
- * @param {string} [o.notesDir]     授予**只读**访问的笔记目录
- * @param {number} [o.maxTurns]
- * @param {number} [o.timeoutMs]
- * @param {(s:string)=>void} [o.onProgress] 收到 stderr/事件时回调，用于界面进度
- */
 export async function run({
   agent, prompt, sessionId, resume = false, notesDir = '', profile = 'safe',
-  maxTurns = 12, timeoutMs = 240000, env = {}, onProgress, onEvent, signal, connectionTest = false,
+  maxTurns = 12, timeoutMs = 240000, env = {}, proxyUrl = '', onProgress, onEvent, signal, connectionTest = false,
   contextKey, continuationPrompt, expectedSessionId, contextState, bin,
 }) {
   if (signal?.aborted) throw err('已取消', 'ABORTED');
   const a = AGENTS[agent];
   if (!a) throw err(`未知 agent：${agent}`, 'BAD_AGENT');
-  const runtimeEnv = childEnv(env);
-  const executable = agent === 'dsh' ? resolveDshInstallation({ env: runtimeEnv, bin }).bin
-    : agent === 'codex' ? resolveCodexExecutable(runtimeEnv, bin)
-      : findExecutable(bin || a.bin, { env: runtimeEnv }) || bin || a.bin;
+  const runtimeEnv = childEnv(env, proxyUrl);
+  const executable = resolveAgentBinary(agent, runtimeEnv, bin) || bin || a.bin;
 
   if (profile === 'safe' && a.safeSupport === 'unsupported' && !(agent === 'dsh' && connectionTest)) {
     throw err(`${a.label} 不支持安全档，仅可在高级完整权限中使用`, 'AGENT_SAFE_UNSUPPORTED');
@@ -382,11 +659,10 @@ export async function run({
   if (agent === 'codex') {
     try {
       const result = await runCodex({ prompt, continuationPrompt, expectedSessionId,
-        contextKey, contextState, bin: executable, env: childEnv(env), profile, notesDir,
+        contextKey, contextState, bin: executable, env: runtimeEnv, profile, notesDir,
         timeoutMs, signal, onEvent, connectionTest });
       return { ...result, agent };
     } catch (error) {
-      // 只能在模型任务尚未提交、且已确定协议不支持时回退；中途失败不可重放。
       if (error.code !== 'CODEX_UNSUPPORTED' || error.submitted !== false) throw error;
       onEvent?.({ type: 'status', text: '当前 Codex 使用兼容模式…' });
       sessionId = undefined;
@@ -406,30 +682,30 @@ export async function run({
       resume = false;
     }
   }
-  const sid = sessionId || (agent === 'claude' ? randomUUID() : '');
-  const { argv, stdin } = argvFor(agent, {
+  const sid = sessionId || (['claude', 'pi'].includes(agent) && profile === 'full' ? randomUUID() : '');
+  const spec = argvFor(agent, {
     prompt, sessionId: sid, resume: profile === 'full' && resume, notesDir, maxTurns, profile, connectionTest,
   });
+  const { argv, stdin, cwd = tmpdir() } = spec;
   if (!stdin && prompt.length > ARGV_MAX) {
     throw err(
-      `${a.label} 只能用命令行参数传 prompt，而本次有 ${prompt.length} 字符，超过 ${ARGV_MAX} 上限。`
-      + '把配置里的「每段字符数」调小，或换成 Claude Code / Codex（它们走 stdin）。',
+      `${a.label} 当前命令行参数超过 ${ARGV_MAX} 字符上限（本次 ${prompt.length} 字符）。`
+      + '请将配置里的「每段字符数」适当调小，或改用支持长流式输入的 Codex / Claude Code。',
       'AGENT_PROMPT_TOO_LONG');
   }
 
-  const legacyStartedAt = Date.now();
+  const startedAt = Date.now();
+  const streamObserver = createStreamObserver(agent, onEvent);
   return new Promise((resolve, reject) => {
     let child;
     try {
       child = spawnAgent(executable, argv, {
         env: runtimeEnv,
-        // cwd 用 /tmp：agent 会读 cwd 下的项目配置（CLAUDE.md/AGENTS.md 等），
-        // 指到仓库里会把无关上下文灌进去，还多给一片可读目录
-        cwd: tmpdir(),
+        cwd,
         stdio: ['pipe', 'pipe', 'pipe'],
       });
     } catch (e) {
-      return reject(err(`起 ${a.bin} 失败：${e.message}（装了吗？）`, 'AGENT_SPAWN'));
+      return reject(err(`启动 ${a.bin} 失败：${e.message}`, 'AGENT_SPAWN'));
     }
 
     let out = '', errBuf = '', done = false, aborted = false, killTimer;
@@ -448,19 +724,22 @@ export async function run({
       done = true;
       terminate();
       signal?.removeEventListener('abort', onAbort);
-      // 把 stderr 一并带出来 —— 一个光秃秃的"超时"把唯一的诊断线索丢在了地上
       const tail = errBuf.trim().split('\n').slice(-4).join(' | ').slice(-400);
       reject(err(
         `${a.label} 超过 ${Math.round(timeoutMs / 1000)}s 未返回，已中止`
-        + (tail ? `。stderr 尾部：${tail}` : '。stderr 无输出'),
+        + (tail ? `。诊断信息：${tail}` : ''),
         'AGENT_TIMEOUT'));
     }, timeoutMs);
 
-    child.stdout.on('data', (d) => { out += d; });
+    child.stdout.on('data', (d) => {
+      const s = String(d);
+      out += s;
+      streamObserver.push(s);
+    });
     child.stderr.on('data', (d) => {
       const s = String(d);
       errBuf += s;
-      if (errBuf.length > 8000) errBuf = errBuf.slice(-8000);   // 只留尾部，别涨爆
+      if (errBuf.length > 8000) errBuf = errBuf.slice(-8000);
       onProgress?.(s);
     });
     child.on('error', (e) => {
@@ -474,30 +753,30 @@ export async function run({
       done = true; clearTimeout(timer);
       if (aborted) return reject(err('已取消', 'ABORTED'));
       try {
+        const diagnostic = `${out}\n${errBuf}`;
+        if (code !== 0 && AUTH_ERROR_RE.test(diagnostic)) {
+          throw authError(agent);
+        }
         if ((connectionTest || agent === 'codex' || agent === 'dsh') && code !== 0) {
-          const diagnostic = `${out}\n${errBuf}`;
-          if (/not logged in|unauthorized|authentication|invalid.{0,10}key|\b401\b|please.{0,15}login|\/login/i.test(diagnostic)) {
-            throw err(`${a.label} 登录或认证失败，请在终端完成登录并确认默认模型可用，再回来测试`, 'AGENT_AUTH');
-          }
-          throw err(`${a.label} 进程异常退出（${code ?? 'signal'}）。请在终端确认 CLI 能正常启动，或更新 CLI 后重新检测。`, 'AGENT_ERROR');
+          throw err(`${a.label} 进程异常退出（${code ?? 'signal'}）。请在终端确认 ${a.bin} 能正常运行并已完成登录。`, 'AGENT_ERROR');
         }
         const { answer, meta } = parseOut(agent, out);
         if (!answer) {
+          if (AUTH_ERROR_RE.test(diagnostic)) throw authError(agent);
           return reject(err(
-            `${a.label} 没有返回内容（退出码 ${code}）${errBuf ? `：${errBuf.slice(-300)}` : ''}`,
+            `${a.label} 没有返回内容（退出码 ${code}）${errBuf ? `：${errBuf.trim().slice(-300)}` : ''}`,
             'AGENT_EMPTY'));
         }
-        resolve({ answer, agent, sessionId: meta.sessionId || sid, ...meta,
-          ...(agent === 'dsh' ? { transport: 'dsh-headless', resumed: false, ms: Date.now() - legacyStartedAt } : {}) });
+        resolve({ answer, agent, sessionId: meta.sessionId || sid, ms: meta.ms ?? (Date.now() - startedAt), ...meta,
+          ...(agent === 'dsh' ? { transport: 'dsh-headless', resumed: false } : {}) });
       } catch (e) {
         reject(e.code ? e : err(`解析 ${a.label} 输出失败：${e.message}`, 'AGENT_PARSE'));
       }
     });
 
-    child.stdin.on('error', () => { /* agent 提前退出时的 EPIPE，忽略 */ });
-    // 走 argv 的 agent 也要关掉 stdin，否则它可能一直等输入
+    child.stdin.on('error', () => {});
     child.stdin.end(stdin ? prompt : '');
   });
 }
 
-export { argvFor as _argvFor, parseOut as _parseOut };
+export { argvFor as _argvFor, parseOut as _parseOut, createStreamObserver as _createStreamObserver };

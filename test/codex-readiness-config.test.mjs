@@ -14,7 +14,7 @@ function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'cf-codex-readiness-')), bin = join(root, 'bin'), home = join(root, 'profile');
   mkdirSync(bin); mkdirSync(home);
   const previous = Object.fromEntries(['PATH', 'HOME', 'CODEX_HOME', 'CONTEXTFLOW_DSH_BIN'].map(key => [key, process.env[key]]));
-  for (const name of ['codex', 'claude', 'dsh', 'gemini']) { const path = join(bin, name); writeFileSync(path, `#!${process.execPath}\nconsole.log('fixture-cli 1');\n`); chmodSync(path, 0o755); }
+  for (const name of ['codex', 'claude', 'agy', 'dsh', 'opencode', 'kimi', 'zcode', 'pi']) { const path = join(bin, name); writeFileSync(path, `#!${process.execPath}\nconsole.log('fixture-cli 1');\n`); chmodSync(path, 0o755); }
   Object.assign(process.env, { PATH: bin, HOME: root, CODEX_HOME: home, CONTEXTFLOW_DSH_BIN: join(bin, 'dsh') });
   writeFileSync(join(home, 'config.toml'), 'model="PRIVATE_MODEL_ONE"\n'); writeFileSync(join(home, 'auth.json'), '{"token":"PRIVATE_AUTH_ONE"}');
   const cfg = { explain: { backend: 'agent' }, translate: {}, sync: { backend: 'markdown' },

@@ -78,15 +78,32 @@ test('startup is neutral and optional skipped AI does not prevent basic reading'
   assert.equal(productState(state, initialConfig()).action.kind, 'practice');
   assert.equal(noteDestination({ sync: { backend: 'obsidian' }, obsidian: {} }), null);
 });
-test('four daily destinations have consistent SVG icons; service controls are not on home', async () => {
+test('workspace sidebar has bottom-left settings trigger opening full-window settings with all 6 categories', async () => {
   const f = await fixture();
   try {
-    const nav = [...f.dom.window.document.querySelectorAll('nav [data-page]')];
-    assert.deepEqual(nav.map(button => button.textContent), ['首页', 'AI 助手', '笔记', '设置与帮助']);
-    for (const button of nav) { assert.ok(button.querySelector('svg')); assert.ok(button.getAttribute('aria-label')); }
+    const workspaceNav = [...f.dom.window.document.querySelectorAll('#sidebar-workspace nav [data-page]')];
+    assert.deepEqual(workspaceNav.map(button => button.textContent), ['首页']);
+    const settingsNav = [...f.dom.window.document.querySelectorAll('#sidebar-settings nav [data-page]')];
+    assert.deepEqual(settingsNav.map(button => button.textContent), ['AI 与翻译', '笔记同步', '浏览器授权', '通用与后台', '数据与恢复', '关于与更新']);
+    for (const button of [...workspaceNav, ...settingsNav]) { assert.ok(button.querySelector('svg')); assert.ok(button.getAttribute('aria-label')); }
+    const trigger = f.$('open-settings');
+    assert.ok(trigger && trigger.querySelector('svg'));
+    assert.equal(f.$('sidebar-workspace').hidden, false);
+    assert.equal(f.$('sidebar-settings').hidden, true);
+    trigger.click(); await tick();
+    assert.equal(f.$('sidebar-workspace').hidden, true);
+    assert.equal(f.$('sidebar-settings').hidden, false);
+    assert.equal(f.dom.window.document.querySelector('[data-view=ai]').hidden, false);
+    f.dom.window.document.querySelector('[data-settings-tab=browser]').click(); await tick();
+    assert.equal(f.$('settings-panel-title').textContent, '浏览器授权');
+    assert.equal(f.dom.window.document.querySelector('[data-settings-pane=browser]').hidden, false);
+    assert.equal(f.dom.window.document.querySelector('[data-settings-pane=general]').hidden, true);
+    f.$('exit-settings').click(); await tick();
+    assert.equal(f.$('sidebar-workspace').hidden, false);
+    assert.equal(f.$('sidebar-settings').hidden, true);
+    assert.equal(f.dom.window.document.querySelector('[data-view=home]').hidden, false);
     assert.equal(f.dom.window.document.querySelector('[data-view=home] [data-action=start]'), null);
     assert.equal(f.$('service-controls').open, false);
-    assert.equal(f.dom.window.document.querySelector('[data-view=setup]').hidden, false);
   } finally { f.close(); }
 });
 test('onboarding can skip, return, defer and resume its persisted step without claiming success', async () => {
@@ -99,7 +116,14 @@ test('onboarding can skip, return, defer and resume its persisted step without c
     f.$('setup-skip').click(); await tick(); f.$('defer-setup').click(); await tick();
     assert.equal(f.state.journey.dismissed, true); assert.equal(f.state.journey.step, 'tools');
     assert.equal(f.$('model-badge').textContent, '尚未验证');
+    assert.equal(f.$('resume-setup').hidden, false);
     f.$('resume-setup').click(); await tick(); assert.equal(f.state.journey.step, 'tools'); assert.equal(f.state.journey.dismissed, false);
+    f.state.journey = { ...f.state.journey, step: 'finish', dismissed: true };
+    await f.ui.refresh();
+    assert.equal(f.$('resume-setup').hidden, true, 'completed setup hides sidebar resume button');
+    await f.ui.page('support');
+    f.$('reopen-setup').click(); await tick();
+    assert.equal(f.state.journey.step, 'connect'); assert.equal(f.state.journey.dismissed, false);
     assert.ok(f.progress.length >= 5); assert.equal(f.calls.length, 0);
   } finally { f.close(); }
 });
@@ -119,15 +143,19 @@ test('one Settings instance preserves unsaved drafts between AI, notes and backg
     assert.equal(settings.$('s-chapter-archive').hidden, true); assert.match(f.$('draft-note').textContent, /未保存/);
   } finally { f.close(); }
 });
-test('discovered Agent stays unselected until explicit click; selection fills but never saves, tests or grants', async () => {
+test('discovered Agent activates in one click for Safe-capable Agents and verifies asynchronously', async () => {
   const state = initialStatus(); state.discovery.agents.items = [{ id: 'codex', label: 'Codex CLI', available: true, path: '/isolated/codex', version: 'fixture', safeSupport: 'verified' }];
-  const f = await fixture({ state });
+  let testedId = '';
+  const f = await fixture({ state, serviceAPI: {
+    testAgent: async id => { testedId = id; return { ok: true, agent: id, label: 'Codex CLI', path: '/isolated/codex', version: 'fixture', safeSupport: 'verified', scope: 'connection-only', checkedAt: Date.now() }; },
+  } });
   try {
     await f.ui.page('ai'); assert.equal(f.ui.settings.$('s-agent').value, ''); assert.equal(f.ui.settings.$('s-exBackend').value, 'llm');
     f.$('agent-candidates').querySelector('button').click(); await tick();
     assert.equal(f.ui.settings.$('s-agent').value, 'codex'); assert.equal(f.ui.settings.$('s-agentExecutable').value, '');
     assert.equal(f.ui.settings.$('s-profileSafe').checked, true); assert.equal(f.ui.settings.$('s-notesDir').value, '');
-    assert.equal(f.calls.length, 0); assert.match(f.$('toast-message').textContent, /先测试.*保存/);
+    assert.equal(f.calls.length, 1); assert.equal(f.calls[0].agent.id, 'codex'); assert.equal(f.calls[0].explain.backend, 'agent');
+    assert.equal(testedId, 'codex');
   } finally { f.close(); }
 });
 test('DSH can test and save an unsaved choice while showing separate reading compatibility', async () => {
@@ -148,7 +176,6 @@ test('DSH can test and save an unsaved choice while showing separate reading com
     f.$('agent-candidates').querySelector('button').click(); await tick();
     const settings = f.ui.settings;
     assert.equal(settings.$('s-testAgent').disabled, false, 'the discovered rc.5 choice can be tested before save');
-    assert.equal(settings.$('s-save').disabled, true);
     assert.equal(tests.length, 0); assert.equal(f.calls.length, 0);
     // Ordinary DSH use still requires the user's explicit Full choice and acknowledgement.
     settings.$('s-profileSafe').checked = false; settings.$('s-profileFull').checked = true;
@@ -186,21 +213,19 @@ test('unsupported DSH discovery tells the user to update ContextFlow instead of 
     assert.equal(f.calls.length, 0);
   } finally { f.close(); }
 });
-test('note candidates and native picker only fill shared fields; defaults need explicit saved-location confirmation', async () => {
+test('note candidates save and confirm in one click without XSS or double-confirm ceremony', async () => {
   const state = initialStatus(); state.discovery.notes.items = [{ backend: 'obsidian', name: '<img src=x>', path: '/isolated/vault' }];
   const f = await fixture({ state });
   try {
     await f.ui.page('notes'); assert.equal(f.$('notes-badge').textContent, '尚未确认位置'); assert.equal(f.$('confirm-notes').disabled, false);
     assert.equal(f.$('note-confirmation').dataset.state, 'pending', '未确认位置不能使用验证成功的视觉状态');
-    f.$('confirm-notes').click(); await tick(); assert.equal(f.state.journey.notesConfirmed, true); assert.equal(f.state.journey.notesVerified, false);
-    assert.equal(f.$('notes-badge').textContent, '位置已确认 · 待同步');
-    assert.equal(f.$('note-confirmation').dataset.state, 'confirmed', '位置确认与真实写入区分');
     f.$('note-candidates').querySelector('button').click(); await tick();
     assert.equal(f.ui.settings.$('s-vaultPath').value, '/isolated/vault'); assert.equal(f.$('note-candidates').querySelector('img'), null);
-    assert.equal(f.$('confirm-notes').disabled, true); assert.equal(f.calls.length, 0);
-    assert.equal(f.$('note-confirmation').dataset.state, 'pending', '未保存的目的地草稿不继承已确认视觉');
+    assert.equal(f.calls.length, 1); assert.equal(f.calls[0].obsidian.vaultPath, '/isolated/vault');
+    assert.equal(f.state.journey.notesConfirmed, true);
+    assert.equal(f.$('note-confirmation').dataset.state, 'confirmed');
     await f.ui.page('ai'); const picker = f.ui.settings.$('s-notesDir').nextElementSibling; picker.click(); await tick();
-    assert.equal(f.ui.settings.$('s-notesDir').value, '/isolated/explicit-folder'); assert.equal(f.calls.length, 0);
+    assert.equal(f.ui.settings.$('s-notesDir').value, '/isolated/explicit-folder');
   } finally { f.close(); }
 });
 test('a stale enabled next button cannot advance after a saved note location is edited', async () => {

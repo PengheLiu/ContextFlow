@@ -1,15 +1,18 @@
 {
   "schemaVersion": 1,
   "extension": {
-    "version": "1.1.4",
+    "version": "1.1.5",
     "url": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
-    "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.1.4"
+    "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.1.5"
   },
   "desktop": {
     "darwin-arm64": {
       "version": "1.1.5",
       "url": "https://pengheliu.github.io/ContextFlow/download.html",
-      "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.1.5"
+      "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.1.5",
+      "artifactName": "ContextFlow-1.1.5-mac-arm64.dmg",
+      "artifactUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.5/ContextFlow-1.1.5-mac-arm64.dmg",
+      "sha256": "5385234113f4afce8bf014eb37c14070a307c922a4b40ca82144b73161ac7cbd"
     }
   }
 }

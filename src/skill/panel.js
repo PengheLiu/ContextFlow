@@ -204,7 +204,12 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   .stat-main{display:flex;align-items:center;gap:6px;min-width:0;color:${T.quote};white-space:nowrap}
   .stat-main .led{width:6px;height:6px;border-radius:50%;background:${T.quote};flex:0 0 auto}.stat-main .led.online{background:${T.ok}}
   .connection-note{flex:0 0 auto;margin:0 16px 12px;padding:10px 11px;border:1px solid ${T.line};border-radius:6px;font-size:12px;color:${T.quote};background:${T.paperRaised}}
-  .connection-note[hidden]{display:none}.connection-note strong{display:block;color:${T.inkSoft};font-size:12px}.connection-note p{margin:3px 0 7px;line-height:1.55}.connection-note button{font-size:12px;color:${T.accent};padding:3px 0}
+  .connection-note[hidden]{display:none}.connection-note strong{display:block;color:${T.inkSoft};font-size:12px}.connection-note p{margin:3px 0 7px;line-height:1.55}
+  .connection-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .connection-note button{font-size:12px;color:${T.accent};padding:3px 0;font-weight:600}
+  .connection-note button.secondary-link{color:${T.quote};font-weight:500}
+  .connection-note button.secondary-link:hover{color:${T.inkSoft}}
+  .syncmsg .reload-page{margin-left:8px;padding:2px 7px;border:1px solid ${T.line};border-radius:5px;background:${T.paperRaised};color:${T.accent};font-size:11.5px;cursor:pointer}
   .stat-main .warn{color:${T.bad}}
   .stat-tip{position:absolute;left:0;bottom:calc(100% + 10px);z-index:4;width:max-content;max-width:290px;
         padding:10px 11px;border:1px solid ${T.line};border-radius:7px;background:${T.paperRaised};
@@ -312,7 +317,7 @@ export class Panel {
               + `<span>${t.label}</span><span class="badge" id="b-${t.key}"></span></button>`).join('')}
           </div>
         </header>
-        <aside class="connection-note" id="connectionNote" hidden><strong>批注与导出可直接使用</strong><p id="connectionHint"></p><button id="connectService" type="button">开启 AI / 同步</button></aside>
+        <aside class="connection-note" id="connectionNote" hidden><strong>批注与导出可直接使用</strong><p id="connectionHint"></p><div class="connection-actions"><button id="connectService" type="button">开启 AI / 同步</button><button id="openConnectHelp" class="secondary-link" type="button" hidden>下载客户端 / 连接设置 ↗</button></div></aside>
         <div class="body">
           ${TABS.map((t) => `<div class="pane" id="p-${t.key}" role="tabpanel" aria-labelledby="t-${t.key}">${t.key === 'note'
             ? '<div class="note-head"><strong>你的理解，而非 AI 的回答</strong><span>自动保存</span></div>'
@@ -366,7 +371,8 @@ export class Panel {
     this.$('downloadMd').onclick = this.guard(async () => { await this.flushEdits(); this.syncMsg(await this.h.onDownloadMarkdown(), 'ok'); });
     this.$('cfg').onclick = this.guard(() => this.h.canConnectService?.() && !this.h.isOnline()
       ? this.h.onOpenConnection?.() : this.toggleSettings());
-    this.$('connectService').onclick = this.guard(() => this.h.onOpenConnection?.());
+    this.$('connectService').onclick = this.guard(() => this.connectFromSidebar());
+    this.$('openConnectHelp').onclick = this.guard(() => this.h.onOpenConnection?.());
     this.$('library').onclick=this.guard(async()=>{await this.flushEdits();await this.h.onOpenLibrary?.();});
     // Reviewing an update opens a separate extension page. Keep this article's
     // editor/draft in place even if its save channel is already disconnected.
@@ -432,14 +438,39 @@ export class Panel {
     if (on) {
       // onBlock 交给 main.js 的 blockHere 做就地停用（撤 UI、落名单、弹恢复卡）
       if (!this.settings) this.settings = new Settings(this.sh, this.$('p-set'), this.h.api, this.h.onBlock,
-        { onSaved: () => this.h.onConfigurationSaved?.() });
+        { compact: true, onOpenFullSettings: this.h.canConnectService?.() ? () => this.h.onOpenConnection?.() : null, onSaved: () => this.h.onConfigurationSaved?.() });
       this.settings.load();
     }
   }
 
-  async doSync() {
+  async connectFromSidebar() {
+    if (!this.h.canConnectNative?.()) return this.h.onOpenConnection?.();
+    if (this.connectingNative) return;
+    this.connectingNative = true;
+    const btn = this.$('connectService'), hint = this.$('connectionHint');
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    btn.textContent = '等待桌面端批准…';
+    hint.textContent = '请在弹出的 ContextFlow 桌面端窗口中点击「允许连接」。';
+    try {
+      await this.h.onConnectNative();
+      this.nativeConnectError = '';
+      this.syncMsg('桌面端已连接，可直接使用 AI 与笔记同步。', 'ok');
+    } catch (error) {
+      this.nativeConnectError = describeError(error);
+      this.$('openConnectHelp').hidden = false;
+    } finally {
+      this.connectingNative = false;
+      btn.disabled = false; btn.removeAttribute('aria-busy');
+      this.renderStatus();
+    }
+  }
+
+  async doSync({ quiet = false } = {}) {
     if (this.disposed) return;
-    if (this.h.canConnectService?.() && !this.h.isOnline()) return this.h.onOpenConnection?.();
+    if (this.h.canConnectService?.() && !this.h.isOnline()) {
+      if (!quiet) return this.h.onOpenConnection?.();
+      return;
+    }
     if (this.syncing) return;
     this.syncing = true;
     const button = this.$('sync');
@@ -447,23 +478,22 @@ export class Panel {
     button.setAttribute('aria-busy', 'true');
     const label = this.$('syncLabel');
     label.textContent = '同步中…';
-    this.syncMsg('');
+    if (!quiet) this.syncMsg('');
     try {
       await this.flushEdits();
       const r = await this.h.onSync();
-      // 新增与改写要分开报：只报总数的话，"改了总结再同步"看起来像什么都没发生
       const bits = [r.inserted ? `新增 ${r.inserted}` : null,
         r.updated ? `改写 ${r.updated}` : null,
         r.sourceUpdated ? `更新原文链接 ${r.sourceUpdated}` : null].filter(Boolean);
       label.textContent = bits.length ? '已同步' : '已是最新';
       const where = (r.files || r.docs || []).join('、');
       const backend = { obsidian: 'Obsidian', markdown: 'Markdown', siyuan: '思源笔记' }[r.backend] || '笔记';
-      this.syncMsg(where ? `已同步到 ${backend} · ${r.articles} 篇 → ${where}`
-        : `${backend} 已是最新，没有需要新增或改写的内容。`, 'ok');
+      if (!quiet || bits.length) {
+        this.syncMsg(where ? `${quiet ? '已自动同步到' : '已同步到'} ${backend} · ${r.articles} 篇 → ${where}`
+          : `${backend} 已是最新，没有需要新增或改写的内容。`, 'ok');
+      }
     } catch (e) {
       label.textContent = '同步失败';
-      // 原因必须出现在界面上。只 console.error 的话，用户看到的是一个
-      // 没有下文的"同步失败"，连"服务没重启"这种一句话就能解决的问题都看不出来。
       this.syncMsg(e.message, 'bad', hintFor(e.message));
       console.error('[ContextFlow] 同步到笔记失败：', e.message);
     } finally {
@@ -723,6 +753,15 @@ export class Panel {
 
   onHandlerError(e) {
     this.syncMsg(describeError(e), 'bad');
+    if (e?.code === 'EXTENSION_CONTEXT_INVALIDATED') {
+      const el = this.$('syncmsg');
+      if (el && !el.querySelector('.reload-page')) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'reload-page'; btn.textContent = '刷新本页恢复';
+        btn.onclick = () => location.reload();
+        el.append(btn);
+      }
+    }
     console.error('[ContextFlow] 面板出错：', e);
   }
 
@@ -786,12 +825,18 @@ export class Panel {
     const online = this.h.isOnline();
     const box = this.h.outbox();
     const canConnect = this.h.canConnectService?.();
+    const canNative = this.h.canConnectNative?.();
     this.$('connectionNote').hidden = !canConnect || online;
+    if (online) this.nativeConnectError = '';
+    this.$('openConnectHelp').hidden = !canNative;
     const unpaired = this.h.getConnectionIssue?.() === 'PAIRING_REQUIRED';
-    this.$('connectionHint').textContent = unpaired
-      ? 'AI 和笔记同步尚未开启。需要时再连接，不影响本地阅读记录。'
-      : '本地服务未连接。记录仍会保存在浏览器，可以复制或下载。';
-    this.$('connectService').textContent = unpaired ? '开启 AI / 同步' : '检查连接';
+    if (!this.connectingNative) {
+      this.$('connectionHint').textContent = this.nativeConnectError
+        || (unpaired
+          ? (canNative ? '一键连接 ContextFlow 桌面端即可开启 AI 与笔记同步。' : 'AI 和笔记同步尚未开启。需要时再连接，不影响本地阅读记录。')
+          : '本地服务未连接。记录仍保存在浏览器，可复制或下载。');
+      this.$('connectService').textContent = unpaired ? '开启 AI / 同步' : (canNative ? '连接桌面端' : '检查连接');
+    }
     const main = n ? `已定位 ${ok}/${n}` : '暂无批注';
     const details = n
       ? `精确 ${s.position} · 文本匹配 ${s.quote} · 模糊恢复 ${s.fuzzy}`

@@ -53,6 +53,17 @@ chrome.tabs.sendMessage = async () => { throw new Error('No receiver'); };
 await listeners.action({ id: 43 });
 assert.equal(settingsTab.url, `chrome-extension://${id}/options.html#reading-help`);
 assert.equal(optionsOpened, 0, '受限或尚未就绪的页面应解释如何继续，不强制配对');
+let injectedArgs;
+chrome.scripting = {
+  executeScript: async (args) => {
+    injectedArgs = args;
+    chrome.tabs.sendMessage = async (tab) => { toggledTab = tab; };
+  },
+};
+await listeners.action({ id: 44, url: 'https://example.org/preexisting-article' });
+assert.deepEqual(injectedArgs, { target: { tabId: 44 }, files: ['app.js'] }, '存量网页点扩展图标应动态注入脚本');
+assert.equal(toggledTab, 44, '注入后应立即展开面板');
+delete chrome.scripting;
 chrome.tabs.sendMessage = originalTabMessage;
 assert.equal((await send({ type: 'cf-open-settings' })).ok, true);
 assert.equal(settingsTab.url, `chrome-extension://${id}/options.html#connect`);
@@ -124,6 +135,26 @@ const storedAsset = await send({ type: 'cf-offline', method: 'getOfflineAsset', 
 assert.equal(await decodeMessage(storedAsset.value).blob.text(), 'image-bytes');
 await send({ type: 'cf-disconnect' }, settingsSender);
 assert.equal((await send({ type: 'cf-fetch', path: '/health' })).status, 428);
+
+// 1-click native desktop pairing from article sidebar with dynamic loopback port
+const dynamicToken = 'b'.repeat(43);
+chrome.runtime.connectNative = () => {
+  const msgListeners = [], discListeners = [];
+  return {
+    onMessage: { addListener: fn => msgListeners.push(fn) },
+    onDisconnect: { addListener: fn => discListeners.push(fn) },
+    postMessage: () => queueMicrotask(() => msgListeners.forEach(fn => fn({
+      ok: true, protocolVersion: 1, baseUrl: 'http://127.0.0.1:49152', token: dynamicToken,
+    }))),
+    disconnect: () => {},
+  };
+};
+const nativeRes = await send({ type: 'cf-connect-native', consent: true }, pageSender);
+assert.equal(nativeRes.ok, true, '阅读页侧栏应支持一键发起桌面端配对');
+assert.equal(stored.connection.baseUrl, 'http://127.0.0.1:49152');
+await send({ type: 'cf-fetch', path: '/health' });
+assert.equal(lastFetch.url, 'http://127.0.0.1:49152/health', '已绑定的动态回环端口应用于后续服务请求');
+await send({ type: 'cf-disconnect' }, settingsSender);
 
 setOfflineTransport(async (method, args) => ({ method, args }));
 assert.equal(available(), true);

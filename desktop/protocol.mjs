@@ -5,7 +5,7 @@ export function validateRequest(path, init = {}) {
   if (url.origin !== 'http://127.0.0.1') throw new Error('不允许的服务地址');
   const method = init.method || 'GET';
   const allowed = {
-    GET: /^\/(health|config|desktop\/state|agents\/detect|llm\/models|obsidian\/vaults|fs\/folders|siyuan\/(notebooks|paths)|jobs\/[A-Za-z0-9_-]+)$/,
+    GET: /^\/(health|config|desktop\/state|agents\/detect|llm\/(models|local-servers)|obsidian\/vaults|fs\/folders|siyuan\/(notebooks|paths)|jobs\/[A-Za-z0-9_-]+)$/,
     POST: /^\/(config|llm\/(models|test)|agents\/test|sync)$/,
     DELETE: /^\/jobs\/[A-Za-z0-9_-]+$/,
   };

@@ -1,7 +1,7 @@
 import * as api from '../../src/core/api.js';
 import { Settings, SETTINGS_CSS } from '../../src/skill/settings.js';
 import { BASE } from '../../src/skill/theme.js';
-import { STEPS, productState } from './product-state.js';
+import { STEPS, productState, noteDestination } from './product-state.js';
 import { destinationIdentity } from '../../src/core/destination.js';
 import { installInputModality } from './focus.js';
 
@@ -15,32 +15,43 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   update: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/>',
+  updateArrow: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/>',
 };
 // Desktop changes only the shared form's density and placement. Brand colors,
 // focus states and status meanings come from the same tokens as the extension.
 const DESKTOP_FORM_CSS = `
-  :host{display:block;color-scheme:light}
+  :host{display:block}
   .folio-kicker{display:none}
-  .chapter-deck{padding:0;background:none;gap:16px}
-  .folio{font-size:14px}
-  .chapter-head{padding:18px 16px}
-  .chapter-body{padding:20px 18px 22px}
+  .chapter-deck{padding:0;background:none;gap:12px}
+  .chapter{border-radius:12px!important;border-color:var(--cf-line-soft)!important;box-shadow:0 1px 2px rgba(28,26,23,.035)}
+  .folio{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+  .chapter-head{padding:15px 18px}
+  .chapter-body{padding:16px 18px 20px}
+  .chapter button,.save>button,.desktop-field-picker{
+    border-radius:7px;font-size:12px;font-weight:500;
+    box-shadow:0 1px 1px rgba(28,26,23,.05),inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .chapter button,.desktop-field-picker{transition:background .14s ease,border-color .14s ease,transform .1s ease}
+  .chapter button:active:not(:disabled),.save>button:active:not(:disabled){transform:scale(.985)}
   .desktop-field-picker{
-    align-self:flex-start;justify-self:start;padding:7px 10px;margin-top:3px;
-    font-size:11px;border:1px solid var(--cf-line);border-radius:var(--cf-radius-control);
-    background:var(--cf-paper-raised);color:var(--cf-accent);cursor:pointer;min-height:34px;
+    align-self:flex-start;justify-self:start;padding:5px 11px;margin-top:4px;
+    border:1px solid var(--cf-line);
+    background:var(--cf-paper-raised);color:var(--cf-accent);cursor:pointer;min-height:30px;
   }
   .desktop-field-picker:hover:not(:disabled){background:var(--cf-sunk);border-color:var(--cf-line-strong)}
   .desktop-field-picker:focus-visible{outline:3px solid var(--cf-focus-line);outline-offset:2px}
   .destination{display:none}
-  .save{bottom:0;border-radius:var(--cf-radius-control);margin-top:16px}
-  .save>button{color:var(--cf-on-accent)}
+  .save{bottom:0;border-radius:10px;margin-top:14px}
+  .save>button{color:var(--cf-on-accent);min-height:32px;padding:6px 14px}
   .save>button:hover:not(:disabled){background:var(--cf-accent-hover);border-color:var(--cf-accent-hover);color:var(--cf-on-accent)}
   .desktop-form:not([data-dirty=true]) .save{display:none}
-  .settings-toast{position:static;inset:auto;transform:none;margin:14px 0 0;max-width:100%;width:auto;overflow-wrap:anywhere}
+  .settings-toast{position:static;inset:auto;transform:none;margin:12px 0 0;max-width:100%;width:auto;overflow-wrap:anywhere}
   .settings-toast.bad{background:var(--cf-bad-soft);color:var(--cf-bad)}
-  .settings-status{margin-bottom:14px}
+  .settings-status{margin-bottom:12px}
   .settings-status:not(.bad){display:none}
+  .chapter-state{border-radius:999px;padding:2px 9px}
   .chapter-state[data-state=ok]{background:var(--cf-ok-soft);color:var(--cf-ok)}
   @media(max-width:650px){
     .chapter-head{padding:14px 12px}.chapter-body{padding:16px 12px}
@@ -51,8 +62,18 @@ const DESKTOP_FORM_CSS = `
 export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI = api, root = document, poll = true } = {}) {
   const win = root.defaultView, $ = id => root.getElementById(id);
   const disposeInputModality = installInputModality({ root });
+  const darkMedia = typeof win.matchMedia === 'function' ? win.matchMedia('(prefers-color-scheme: dark)') : null;
+  const syncTheme = () => {
+    const tone = darkMedia?.matches ? 'dark' : 'light';
+    root.documentElement.dataset.theme = tone;
+    const host = $('configuration');
+    if (host) host.dataset.theme = tone;
+  };
+  syncTheme();
+  darkMedia?.addEventListener?.('change', syncTheme);
   serviceAPI.setTransport?.((path, init) => desktop.request(path, { method: init?.method, body: init?.body }));
   let current, cfg, settings, loadingSettings, refreshing, refreshAgain = false, activePage = 'home', initialized = false, disposed = false;
+  let activeSettingsTab = 'general';
   let pairingSignature = '', recoverySignature = '', discoverySignature = '', explicitPageRequested = false, liveUpdates;
   const busyButtons = new Set();
   let refreshQueued = false;
@@ -64,11 +85,23 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   const make = (tag, className, text) => { const el = root.createElement(tag); if (className) el.className = className; if (text !== undefined) el.textContent = text; return el; };
   for (const placeholder of root.querySelectorAll('[data-icon]')) placeholder.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[placeholder.dataset.icon] || ICONS.info}</svg>`;
   for (const button of root.querySelectorAll('nav [data-page]')) button.setAttribute('aria-label', button.textContent.trim());
-  function notice(message, error = false) {
+  let toastTimer = null;
+  function clearToastTimer() {
+    if (toastTimer) { win.clearTimeout(toastTimer); toastTimer = null; }
+  }
+  function notice(message, error = false, { persist = error, durationMs = 4500 } = {}) {
+    clearToastTimer();
     $('toast').hidden = false; $('toast').dataset.error = String(error);
     $('toast').setAttribute('role', error ? 'alert' : 'status'); $('toast-message').textContent = message;
+    if (!error && !persist && durationMs > 0) {
+      toastTimer = win.setTimeout(() => {
+        toastTimer = null;
+        if (!disposed) $('toast').hidden = true;
+      }, durationMs);
+      toastTimer?.unref?.();
+    }
   }
-  $('dismiss-toast').onclick = () => { $('toast').hidden = true; };
+  $('dismiss-toast').onclick = () => { clearToastTimer(); $('toast').hidden = true; };
   const skipLink = root.querySelector('.skip-link');
   const skipFocus = event => {
     if (event.target === skipLink && root.documentElement.dataset.inputModality !== 'keyboard') skipLink.blur();
@@ -96,18 +129,27 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     if (!running) return;
     if (loadingSettings) return loadingSettings;
     if (!settings) {
-      // The desktop surface is explicitly light, just like the website. Do not
-      // let the injected form alone follow a dark system preference.
-      $('configuration').dataset.theme = 'light';
+      syncTheme();
       const shadow = $('configuration').attachShadow({ mode: 'open' }), style = make('style');
       style.textContent = BASE + SETTINGS_CSS + DESKTOP_FORM_CSS;
       const mount = make('div'); shadow.append(style, mount);
       const settingsAPI = { ...serviceAPI, getConfig: async () => cfg || serviceAPI.getConfig() };
       settings = new Settings(shadow, mount, settingsAPI, null, { standalone: true, desktop: true,
         chooseFolder: target => desktop.chooseFolder(target), chooseAgent: () => desktop.chooseAgent(),
-        onSaved: saved => { cfg = saved; notice('更改已保存，Chrome 扩展与桌面端使用同一份配置。'); showDraft(); },
+        onSaved: saved => {
+          cfg = saved;
+          if (mode() === 'notes' && noteDestination(saved)) {
+            desktop.onboarding?.({ notesConfirmed: true, expectedDestination: destinationIdentity(saved) })
+              .then(updated => { if (updated && current) current.journey = updated; renderConfirmation(); renderJourney(); })
+              .catch(() => {});
+          }
+          notice('更改已保存，浏览器扩展与桌面端即时同步。');
+          showDraft();
+          if (current) renderDiscovery();
+        },
         onStateChange: () => {
           showDraft();
+          if (current) renderDiscovery();
           if (settings && !settings.dirty && !settings.saving && !settings.modelWorking && !settings.agentWorking) requestRefresh();
         },
       });
@@ -131,16 +173,45 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     if (notes && $('settings-workspace').firstElementChild !== $('note-confirmation')) $('settings-workspace').prepend($('note-confirmation'));
     await configuration({ force });
   }
-  async function page(name, { focus = true, force = false } = {}) {
+  const SETTINGS_PAGES = new Set(['ai', 'notes', 'support']);
+  const SETTINGS_TABS = {
+    general: { title: '通用与后台', intro: '管理登录后自动启动、菜单栏常驻与本地服务运行状态。' },
+    browser: { title: '浏览器授权', intro: '查看与管理已授权连接 ContextFlow 的浏览器实例。' },
+    data: { title: '数据与恢复', intro: '创建本机恢复点、打开数据与日志目录、导出脱敏诊断或重新运行引导。' },
+    updates: { title: '关于与更新', intro: '查看当前版本、检查更新、应用内下载校验安装或访问在线指南。' },
+  };
+  function selectSettingsTab(tab) {
+    const next = SETTINGS_TABS[tab] ? tab : 'general';
+    activeSettingsTab = next;
+    for (const pane of root.querySelectorAll('[data-settings-pane]')) {
+      pane.hidden = pane.dataset.settingsPane !== next;
+    }
+    if ($('settings-panel-title')) $('settings-panel-title').textContent = SETTINGS_TABS[next].title;
+    if ($('settings-panel-intro')) $('settings-panel-intro').textContent = SETTINGS_TABS[next].intro;
+  }
+  function syncNav() {
+    const inSettings = SETTINGS_PAGES.has(activePage);
+    if ($('sidebar-workspace')) $('sidebar-workspace').hidden = inSettings;
+    if ($('sidebar-settings')) $('sidebar-settings').hidden = !inSettings;
+    for (const button of root.querySelectorAll('nav [data-page]')) {
+      const target = button.dataset.page;
+      const tab = button.dataset.settingsTab;
+      const active = target === 'support'
+        ? activePage === 'support' && tab === activeSettingsTab
+        : target === (activePage === 'setup' ? 'home' : activePage);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+  }
+  async function page(name, { focus = true, force = false, tab } = {}) {
     if (!['home', 'setup', 'ai', 'notes', 'support'].includes(name)) return;
     activePage = name;
+    if (name === 'support') selectSettingsTab(tab || activeSettingsTab);
     for (const section of root.querySelectorAll('main>section[data-view]')) section.hidden = section.dataset.view !== name;
-    for (const button of root.querySelectorAll('nav [data-page]')) {
-      if (button.dataset.page === (name === 'setup' ? 'home' : name)) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
-    }
+    syncNav();
     await placeWorkspace({ force });
     $('main').scrollTop = 0;
-    if (focus) root.querySelector(`[data-view="${name}"] h1`)?.focus({ preventScroll: true });
+    if (focus) root.querySelector(`main>[data-view="${name}"] h1`)?.focus({ preventScroll: true });
   }
   async function journey(patch) {
     const updated = await desktop.onboarding(patch);
@@ -150,9 +221,12 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   }
   function currentStep() { const step = current?.journey?.step; return STEPS.includes(step) ? step : 'connect'; }
   async function goStep(step) { await journey({ step, dismissed: false }); renderJourney(); await page('setup'); }
-  for (const button of root.querySelectorAll('[data-page]')) button.onclick = () => perform(button, () => page(button.dataset.page, { force: true }));
+  for (const button of root.querySelectorAll('[data-page]')) button.onclick = () => perform(button, () => page(button.dataset.page, { force: true, tab: button.dataset.settingsTab }));
+  if ($('open-settings')) $('open-settings').onclick = () => perform($('open-settings'), () => page('ai', { force: true }));
+  if ($('exit-settings')) $('exit-settings').onclick = () => perform($('exit-settings'), () => page('home', { force: true }));
   for (const button of root.querySelectorAll('[data-step]')) button.onclick = () => perform(button, () => goStep(button.dataset.step));
   $('resume-setup').onclick = () => perform($('resume-setup'), () => goStep(currentStep()));
+  if ($('reopen-setup')) $('reopen-setup').onclick = () => perform($('reopen-setup'), () => goStep('connect'));
   $('defer-setup').onclick = () => perform($('defer-setup'), async () => { await journey({ dismissed: true }); await page('home'); notice('准备进度已保留，随时可从「继续首次准备」接着设置。'); });
   $('setup-back').onclick = () => perform($('setup-back'), () => goStep(STEPS[Math.max(0, STEPS.indexOf(currentStep()) - 1)]));
   $('setup-skip').onclick = () => perform($('setup-skip'), () => goStep(STEPS[Math.min(3, STEPS.indexOf(currentStep()) + 1)]));
@@ -171,7 +245,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   }
   for (const button of root.querySelectorAll('[data-action]')) button.onclick = () => perform(button, () => action(button.dataset.action));
   async function showUpdates() {
-    await page('support');
+    await page('support', { tab: 'updates', focus: false });
     $('updates-card').scrollIntoView?.({ block: 'center', behavior: 'auto' });
     $('updates-card').focus({ preventScroll: true });
   }
@@ -182,11 +256,17 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     if (result && current) { current.updates = result; renderUpdates(); }
   });
   $('download-update').onclick = () => perform($('download-update'), () => desktop.updates('download'));
+  if ($('download-artifact')) $('download-artifact').onclick = () => perform($('download-artifact'), async () => {
+    const result = await desktop.updates('download-artifact');
+    if (result && current) { current.updates = result; liveUpdates = result; renderUpdates(); }
+    notice('安装包已下载并通过 SHA-256 校验，可点击「退出旧版并打开安装器」完成升级。');
+  });
+  if ($('install-update')) $('install-update').onclick = () => perform($('install-update'), () => desktop.updates('install-downloaded'));
   for (const button of root.querySelectorAll('[data-discover]')) button.onclick = () => perform(button, async () => { await desktop.discover({ fresh: true }); notice('已重新检查本机工具；发现结果不代表已经授权或测试通过。'); });
   $('home-primary').onclick = () => perform($('home-primary'), async () => {
     const kind = productState(current, cfg).action.kind;
     if (['setup', 'notes', 'ai', 'support'].includes(kind)) {
-      await page(kind);
+      await page(kind, kind === 'support' ? { tab: current?.pairingError ? 'browser' : 'general' } : {});
       if (kind === 'support') {
         if (current?.pairingError) { $('pairing-repair-guide').open = true; $('pairing-repair-guide').scrollIntoView?.({ block: 'start' }); }
         else $('service-controls').open = true;
@@ -195,7 +275,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     else if (kind !== 'none') await action(kind);
   });
   $('setup-pairing-help').onclick = () => perform($('setup-pairing-help'), async () => {
-    await page('support'); $('pairing-repair-guide').open = true; $('pairing-repair-guide').scrollIntoView?.({ block: 'start' });
+    await page('support', { tab: 'browser' }); $('pairing-repair-guide').open = true; $('pairing-repair-guide').scrollIntoView?.({ block: 'start' });
   });
   $('open-at-login').onchange = () => perform($('open-at-login'), async () => { await desktop.preferences({ openAtLogin: $('open-at-login').checked }); notice('登录启动设置已更新。'); });
   $('create-recovery').onclick = () => perform($('create-recovery'), async () => { await desktop.recovery('create'); notice('本机恢复点已创建，本地服务已重新启动。浏览器离线记录与笔记目的地文件不在恢复点范围内。'); });
@@ -243,15 +323,18 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       hint.hidden = !blocked;
       hint.textContent = formBusy ? '正在完成测试或保存，请稍候…' : step === 'tools' ? settings?.dirty ? '测试当前选择并保存更改后，即可继续。' : '请先测试所选回答方式；也可以选择「稍后配置 AI」。'
         : step === 'notes' ? settings?.dirty ? '先保存当前笔记位置，再确认使用。' : '请确认保存位置；确认不会自动写入笔记。'
-          : state.browser.error ? '浏览器授权记录需要处理。请查看处理指引；基础批注与导出仍可用。' : '请先在 Chrome 扩展中发起连接并授权。';
+          : state.browser.error ? '浏览器授权记录需要处理。请查看处理指引；基础批注与导出仍可用。' : '请先在浏览器扩展中发起连接并授权。';
     }
-    $('setup-browser-status').textContent = state.browser.error ? state.browser.detail : state.running ? state.browser.count ? `${state.browser.label}。可以继续选择 AI。` : current.bridgeReady ? '本地连接已准备好，等待你在 Chrome 中发起授权。' : current.packaged ? '浏览器桥接尚未就绪，请在「设置与帮助」检查。' : '开发运行不注册浏览器桥接。端到端连接请使用打包后的桌面应用。' : current.service?.message || '等待本地连接准备完成…';
+    $('setup-browser-status').textContent = state.browser.error ? state.browser.detail : state.running ? state.browser.count ? `${state.browser.label}。可以继续选择 AI。` : current.bridgeReady ? '本地连接已准备好，等待你在浏览器中发起授权。' : '浏览器桥接尚未就绪，请重新打开应用或在「设置与帮助」检查。' : current.service?.message || '等待本地连接准备完成…';
     $('setup-browser-status').dataset.error = String(state.browser.error || !state.running && !state.preparing);
     $('setup-pairing-help').hidden = !state.browser.error;
     const summary = $('finish-summary'); summary.replaceChildren();
     for (const [label, value, ok] of [['浏览器', state.browser.label, state.browser.ok], ['AI 回答（可选）', state.ai.label, state.ai.ok], ['笔记保存（可选）', state.notes.label, state.notes.verified]]) {
       const row = make('div', 'finish-row'); row.append(make('span', '', label)); const status = make('span', 'badge', value); status.dataset.state = ok ? 'ok' : label === '浏览器' && state.browser.error ? 'bad' : ''; row.append(status); summary.append(row);
     }
+    const setupComplete = (current.journey?.step === 'finish' && current.journey?.dismissed)
+      || (state.browser.ok && (state.ai.ok || state.notes.confirmed));
+    $('resume-setup').hidden = setupComplete;
     $('resume-setup').textContent = current.journey?.dismissed ? '继续首次准备' : '返回首次准备';
   }
   function renderPairings(rows, error = '') {
@@ -281,20 +364,58 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       }); article.append(title, button); $('recovery-points').append(article);
     }
   }
-  const canTestAgent = row => row.id !== 'gemini' && (row.connectionTestSupported ?? row.safeSupport !== 'unsupported');
+  const canTestAgent = row => (row.connectionTestSupported ?? row.safeSupport !== 'unsupported');
   async function chooseCandidate(kind, row) {
     await configuration(); if (!settings?.cfg) throw new Error('请等待本地连接就绪，再选择。');
     if (settings.saving || settings.modelWorking || settings.agentWorking) throw new Error('请先完成当前保存或测试，再切换工具。');
     const field = (id, value, event = 'input') => { const el = settings.$(id); el.value = value; el.dispatchEvent(new win.Event(event, { bubbles: true })); return el; };
-    if (kind === 'agents') {
+    if (kind === 'localModels') {
+      field('s-exBackend', 'llm', 'change');
+      field('s-preset', row.id || '', 'change');
+      field('s-provider', 'openai', 'change');
+      field('s-baseUrl', row.baseUrl || '');
+      if (row.models?.[0]) field('s-model', row.models[0]);
+      cfg = await settings.persist({ silent: true });
+      if (typeof serviceAPI.testModel === 'function') {
+        notice(`已启用本地模型 ${row.label}${row.models?.[0] ? `（${row.models[0]}）` : ''}，正在后台验证连接…`, false, { persist: true });
+        void settings.testModel().then(result => {
+          if (disposed) return;
+          if (result?.ok) notice(`本地模型 ${row.label}${result.model ? `（${result.model}）` : ''} 已启用并验证通过。`);
+          else notice(`本地模型 ${row.label} 已保存，但连接验证未通过，请确认本地服务已启动。`, true);
+          if (current) renderDiscovery();
+        });
+      } else {
+        notice(`已启用本地模型 ${row.label}${row.models?.[0] ? `（${row.models[0]}）` : ''}，无需 API Key。`);
+      }
+      if (current) renderDiscovery();
+    } else if (kind === 'agents') {
       settings.agents = current.discovery.agents.items; settings.wantAgent = row.id; settings.syncAgentSel();
       field('s-exBackend', 'agent', 'change'); field('s-agent', row.id, 'change');
-      // A discovered binary is not a user-entered override. The test resolves
-      // that Agent again, rather than forcing a save before it can be tested.
       field('s-agentExecutable', '');
-      if (canTestAgent(row)) {
+      if (row.safeSupport !== 'unsupported') {
+        settings.$('s-profileSafe').checked = true;
+        settings.$('s-profileFull').checked = false;
+        settings.syncProfileUi();
+        cfg = await settings.persist({ silent: true });
+        const testing = canTestAgent(row) && typeof serviceAPI.testAgent === 'function';
+        if (testing) {
+          notice(`已启用 ${row.label}，正在后台验证连接…`, false, { persist: true });
+          if (current) renderDiscovery();
+          void settings.testAgent().then(() => {
+            if (disposed) return;
+            const result = settings.agentTests?.get(row.id);
+            if (result?.ok) notice(`${row.label} 已启用并验证通过，可直接回网页使用。`);
+            else if (result) notice(result.message || `${row.label} 已启用，但连接验证未通过，请在下方查看详情。`, true);
+            else { clearToastTimer(); $('toast').hidden = true; }
+            if (current) renderDiscovery();
+          });
+        } else {
+          notice(`已启用 ${row.label}。`);
+          if (current) renderDiscovery();
+        }
+      } else if (canTestAgent(row)) {
         settings.$('s-testAgent').focus();
-        notice(`已选择 ${row.label}。请先测试连接，通过后保存；没有自动授权笔记目录或提升权限。`);
+        notice(`已选择 ${row.label}。请在高级能力中确认完整权限并测试连接后保存。`);
       } else {
         settings.$('s-agent').focus();
         notice(row.id === 'dsh'
@@ -303,55 +424,177 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       }
     } else {
       field('s-backend', row.backend || 'obsidian', 'change');
-      const el = field(row.backend === 'markdown' ? 's-mdDir' : 's-vaultPath', row.path); el.focus();
-      notice(`已填入「${row.name}」。请保存，再确认使用这个位置；尚未写入笔记。`);
+      field(row.backend === 'markdown' ? 's-mdDir' : 's-vaultPath', row.path);
+      cfg = await settings.persist({ silent: true });
+      await journey({ notesConfirmed: true, expectedDestination: destinationIdentity(cfg) });
+      notice(`已启用笔记库「${row.name}」，网页侧栏同步将直接写入此位置。`);
+      if (current) renderDiscovery();
     }
     showDraft();
   }
+  const cleanVersion = version => (version && version !== '(取版本失败)' && !/^\(.+\)$/.test(version)) ? version : '';
+  const normalizeUrl = value => String(value || '').trim().replace(/\/+$/, '');
+  const normalizePath = value => String(value || '').trim().replace(/[\\/]+$/, '');
+  function agentCandidateState(row) {
+    const active = cfg?.explain?.backend === 'agent' && cfg?.agent?.id === row.id;
+    const localTest = settings?.agentTests?.get(row.id);
+    const savedCheck = cfg?.connectionChecks?.agents?.[row.id];
+    const verifying = active && !!settings?.agentWorking;
+    const verified = localTest ? (localTest.ok ? 'ok' : 'bad') : savedCheck?.ok ? 'ok' : '';
+    return { active, verifying, verified };
+  }
+  function localModelCandidateState(server) {
+    const active = cfg?.explain?.backend === 'llm' && normalizeUrl(cfg?.translate?.baseUrl) === normalizeUrl(server.baseUrl);
+    const verifying = active && !!settings?.modelWorking;
+    const verified = active && settings?.modelTest ? (settings.modelTest.ok ? 'ok' : 'bad') : active && cfg?.connectionChecks?.model?.ok ? 'ok' : '';
+    return { active, verifying, verified };
+  }
+  function noteCandidateState(row) {
+    const backend = row.backend || 'obsidian';
+    const currentPath = backend === 'markdown' ? cfg?.markdown?.dir : cfg?.obsidian?.vaultPath;
+    const active = cfg?.sync?.backend === backend && !!row.path && normalizePath(currentPath) === normalizePath(row.path);
+    return { active, verified: active ? 'ok' : '' };
+  }
   function renderDiscovery() {
-    const signature = JSON.stringify([current.discovery, current.service?.state]); if (signature === discoverySignature) return;
+    const activeSummary = {
+      explain: cfg?.explain?.backend || '', agent: cfg?.agent?.id || '',
+      baseUrl: cfg?.translate?.baseUrl || '', model: cfg?.translate?.model || '',
+      sync: cfg?.sync?.backend || '', vault: cfg?.obsidian?.vaultPath || '', mdDir: cfg?.markdown?.dir || '',
+      agentWorking: !!settings?.agentWorking, modelWorking: !!settings?.modelWorking,
+      agentChecks: cfg?.connectionChecks?.agents || null, modelCheck: cfg?.connectionChecks?.model || null,
+      localAgentTests: settings?.agentTests ? [...settings.agentTests.entries()].map(([k, v]) => [k, !!v?.ok]) : null,
+      localModelTest: settings?.modelTest ? !!settings.modelTest.ok : null,
+    };
+    const signature = JSON.stringify([current.discovery, current.service?.state, activeSummary]); if (signature === discoverySignature) return;
     discoverySignature = signature;
+    const running = productState(current, cfg).running;
     for (const [kind, id] of [['agents', 'agent-candidates'], ['notes', 'note-candidates']]) {
       const list = $(id), discovery = current.discovery?.[kind] || { state: 'idle', items: [] }; list.replaceChildren();
       const rows = (discovery.items || []).filter(row => kind === 'agents' ? row.available : row.path);
-      if (discovery.state === 'error') list.append(make('p', 'empty-state', `自动检查未完成：${discovery.error || '请稍后重试。'} 你仍可在下方手动配置。`));
-      else if (!rows.length) list.append(make('p', 'empty-state', !productState(current, cfg).running ? '等待本地连接准备完成…' : ['idle', 'running'].includes(discovery.state) ? '正在检查本机已登记的安装，不读取笔记正文…' : kind === 'agents' ? '暂未找到已安装的 Agent。可以使用模型 API，或稍后安装并登录 Agent 再检查。' : '暂未发现 Obsidian 笔记库。可以选择 Markdown 文件夹，或手动选择已有笔记库。'));
+      const localServers = kind === 'agents' ? (current.discovery?.localModels?.items || []).filter(row => row.available) : [];
+      if (discovery.state === 'error' && !localServers.length) list.append(make('p', 'empty-state', `自动检查未完成：${discovery.error || '请稍后重试。'} 你仍可在下方手动配置。`));
+      else if (!rows.length && !localServers.length) list.append(make('p', 'empty-state', !running ? '等待本地连接准备完成…' : ['idle', 'running'].includes(discovery.state) ? '正在检查本机已安装的工具…' : kind === 'agents' ? '暂未找到已安装的本地 Agent。可使用上方模型预设，或安装 Codex / Claude Code / Antigravity / OpenCode / Kimi Code / ZCode / Pi 后重新检查。' : '暂未发现 Obsidian 笔记库。可以选择 Markdown 文件夹，或手动选择已有笔记库。'));
       for (const row of rows) {
-        const article = make('article', 'candidate-row'), copy = make('div', 'candidate-copy'), button = make('button', '', kind === 'agents' ? '填入 AI 设置' : '选用此位置');
-        copy.append(make('strong', '', kind === 'agents' ? row.label : row.name));
-        copy.append(make('small', '', kind === 'agents' ? `已发现${row.version ? ` · ${row.version}` : ''} · ${canTestAgent(row) ? '尚需你选择并测试' : '暂不支持连接测试'}` : `${row.path}${row.open ? ' · 当前打开' : ''}`));
-        button.type = 'button'; button.disabled = !productState(current, cfg).running;
-        button.setAttribute('aria-label', kind === 'agents' ? `将 ${row.label} 填入 AI 设置` : `选用笔记位置 ${row.name}`);
+        const oneClick = kind === 'agents' ? row.safeSupport !== 'unsupported' : true;
+        const status = kind === 'agents' ? agentCandidateState(row) : noteCandidateState(row);
+        const article = make('article', 'candidate-row'), copy = make('div', 'candidate-copy'), head = make('div', 'candidate-head');
+        if (status.active) article.dataset.active = 'true';
+        if (status.verified) article.dataset.verified = status.verified;
+        head.append(make('strong', '', kind === 'agents' ? row.label : row.name));
+        if (status.active) {
+          const pill = make('span', 'badge', status.verifying ? '验证中…' : status.verified === 'ok' ? '当前使用' : status.verified === 'bad' ? '验证未通过' : '当前启用');
+          if (status.verified === 'ok' && !status.verifying) pill.dataset.state = 'ok';
+          else if (status.verified === 'bad' && !status.verifying) pill.dataset.state = 'bad';
+          head.append(pill);
+        }
+        copy.append(head);
+        const ver = kind === 'agents' ? cleanVersion(row.version) : '';
+        const detailText = kind === 'agents'
+          ? status.active
+            ? status.verifying ? `已启用${ver ? ` · ${ver}` : ''} · 正在后台验证连接…`
+              : status.verified === 'ok' ? `已验证可用${ver ? ` · ${ver}` : ''} · 网页划词将使用此 Agent`
+              : status.verified === 'bad' ? `已启用${ver ? ` · ${ver}` : ''} · 连接验证未通过，可在下方查看详情或重新验证`
+              : `已启用${ver ? ` · ${ver}` : ''} · 尚未验证连接`
+            : `已安装${ver ? ` · ${ver}` : ''} · ${canTestAgent(row) ? (oneClick ? '点击即保存并验证连接' : '需确认运行权限') : '暂不支持连接测试'}`
+          : `${row.path}${row.open ? ' · 当前打开' : ''}${status.active ? ' · 同步将写入此位置' : ''}`;
+        copy.append(make('small', '', detailText));
+        let btnClass = oneClick ? 'primary' : '', btnText = kind === 'agents' ? (oneClick ? '一键启用' : '选择并配置') : '使用此笔记库', btnDisabled = !running;
+        if (status.active) {
+          if (status.verifying) { btnClass = ''; btnText = '验证中…'; btnDisabled = true; }
+          else if (status.verified === 'ok') { btnClass = 'active-pill'; btnText = '✓ 已启用'; btnDisabled = true; }
+          else if (kind === 'agents' && canTestAgent(row)) { btnClass = ''; btnText = status.verified === 'bad' ? '重新验证' : '验证连接'; btnDisabled = !running; }
+        }
+        const button = make('button', btnClass, btnText);
+        button.type = 'button'; button.disabled = btnDisabled;
+        button.setAttribute('aria-label', status.active && status.verified === 'ok' ? `${kind === 'agents' ? row.label : row.name} 已启用` : kind === 'agents' ? `启用 ${row.label}` : `使用笔记库 ${row.name}`);
         button.onclick = () => perform(button, () => chooseCandidate(kind, row)); article.append(copy, button); list.append(article);
       }
+      for (const server of localServers) {
+        const status = localModelCandidateState(server);
+        const article = make('article', 'candidate-row'), copy = make('div', 'candidate-copy'), head = make('div', 'candidate-head');
+        if (status.active) article.dataset.active = 'true';
+        if (status.verified) article.dataset.verified = status.verified;
+        head.append(make('strong', '', `${server.label} · 本地模型`));
+        if (status.active) {
+          const pill = make('span', 'badge', status.verifying ? '验证中…' : status.verified === 'ok' ? '当前使用' : status.verified === 'bad' ? '验证未通过' : '当前启用');
+          if (status.verified === 'ok' && !status.verifying) pill.dataset.state = 'ok';
+          else if (status.verified === 'bad' && !status.verifying) pill.dataset.state = 'bad';
+          head.append(pill);
+        }
+        copy.append(head);
+        copy.append(make('small', '', server.models?.length ? `免 API Key · 已发现 ${server.models.slice(0, 3).join('、')}` : '运行中 · 请先拉取本地模型'));
+        let btnClass = 'primary', btnText = '一键启用', btnDisabled = !running || !server.models?.length;
+        if (status.active) {
+          if (status.verifying) { btnClass = ''; btnText = '验证中…'; btnDisabled = true; }
+          else if (status.verified === 'ok') { btnClass = 'active-pill'; btnText = '✓ 已启用'; btnDisabled = true; }
+          else { btnClass = ''; btnText = '重新验证'; btnDisabled = !running; }
+        }
+        const button = make('button', btnClass, btnText);
+        button.type = 'button'; button.disabled = btnDisabled;
+        button.onclick = () => perform(button, () => chooseCandidate('localModels', server));
+        article.append(copy, button); list.append(article);
+      }
     }
-    for (const button of root.querySelectorAll('[data-discover]')) button.disabled = !productState(current, cfg).running || ['agents', 'notes'].some(key => current.discovery?.[key]?.state === 'running');
+    for (const button of root.querySelectorAll('[data-discover]')) button.disabled = !running || ['agents', 'notes'].some(key => current.discovery?.[key]?.state === 'running');
   }
   function renderUpdates() {
     const updates = current?.updates || {}, available = updates.state === 'available';
     const checking = !!updates.checking, failed = updates.state === 'error' || !!updates.checkError;
+    const downloading = !!updates.downloading, downloaded = !!updates.downloadedPath;
     const version = updates.currentVersion || current?.version || '';
     const prompt = $('update-prompt');
+    const showFab = available || downloading || downloaded;
+    prompt.hidden = !showFab;
     prompt.dataset.available = String(available);
-    prompt.querySelector('.update-dot').hidden = !available;
-    $('update-prompt-label').textContent = available ? `更新至 v${updates.latestVersion}` : '应用更新';
-    const label = available ? `发现 ContextFlow 新版本 ${updates.latestVersion}，查看更新` : '应用更新';
+    if ($('settings-update-dot')) $('settings-update-dot').hidden = !available;
+    if ($('sidebar-update-dot')) $('sidebar-update-dot').hidden = !available;
+    $('update-prompt-label').textContent = downloaded
+      ? `安装 v${updates.latestVersion}`
+      : downloading ? '正在下载更新…'
+      : available ? `更新至 v${updates.latestVersion}` : '发现新版本';
+    const label = available ? `发现 ContextFlow 新版本 ${updates.latestVersion}，点击更新` : '发现新版本，点击更新';
     prompt.setAttribute('aria-label', label);
     prompt.title = label;
     $('update-versions').textContent = `当前 v${version}${updates.latestVersion ? ` · 已发布 v${updates.latestVersion}` : ''}`;
-    badge('update-badge', available ? '有新版本' : checking ? '正在检查' : failed ? '检查未完成' : updates.state === 'current' ? '已是最新' : updates.state === 'unsupported' ? '暂无匹配版本' : '尚未检查', available ? 'ok' : failed ? 'bad' : '');
-    $('update-status').textContent = checking && !available ? '正在检查已发布版本…' : updates.stale && !available ? '暂时无法确认最新版本，请稍后重新检查。' : updates.message || '会定期检查官网发布的新版本；也可以手动检查。';
+    badge('update-badge', downloaded ? '已校验就绪' : downloading ? '下载中' : available ? '有新版本' : checking ? '正在检查' : failed ? '检查未完成' : updates.state === 'current' ? '已是最新' : updates.state === 'unsupported' ? '暂无匹配版本' : '尚未检查', available || downloaded ? 'ok' : failed ? 'bad' : '');
+    $('update-status').textContent = checking && !available ? '正在检查已发布版本…' : updates.stale && !available ? '暂时无法确认最新版本，请稍后重新检查。' : updates.message || '定期检查公开发布的新版本，也可随时手动检查。';
+    const highlightsEl = $('update-highlights');
+    if (highlightsEl) {
+      const items = Array.isArray(updates.highlights) ? updates.highlights.filter(Boolean) : [];
+      highlightsEl.replaceChildren(...items.map(text => make('li', '', text)));
+      highlightsEl.hidden = !items.length || !available;
+    }
+    const progressWrap = $('update-progress');
+    if (progressWrap) {
+      progressWrap.hidden = !downloading && !downloaded;
+      const pct = downloaded ? 100 : Math.max(0, Math.min(100, Number(updates.downloadPercent) || 0));
+      $('update-progress-fill').style.width = `${pct}%`;
+      $('update-progress-text').textContent = downloaded
+        ? `已下载并完成 SHA-256 校验：${updates.artifactName || '新版安装包'}`
+        : `正在下载新版安装包… ${pct ? `${pct}%` : ''}`;
+    }
+    const hasDirectArtifact = available && !!updates.artifactUrl && !!updates.sha256;
+    if ($('download-artifact')) {
+      $('download-artifact').hidden = !hasDirectArtifact || downloaded;
+      $('download-artifact').disabled = downloading || busyButtons.has($('download-artifact'));
+      $('download-artifact').textContent = downloading ? '正在下载并校验…' : `下载并校验 v${updates.latestVersion}`;
+    }
+    if ($('install-update')) {
+      $('install-update').hidden = !downloaded;
+      $('install-update').disabled = busyButtons.has($('install-update'));
+    }
     $('download-update').hidden = !available;
-    $('download-update').textContent = available ? `下载 v${updates.latestVersion} ↗` : '前往官网下载更新 ↗';
-    $('check-updates').disabled = checking || busyButtons.has($('check-updates'));
+    $('download-update').className = hasDirectArtifact || downloaded ? '' : 'primary';
+    $('download-update').textContent = available ? (hasDirectArtifact || downloaded ? '官网下载页 ↗' : `下载 v${updates.latestVersion} ↗`) : '前往官网下载更新 ↗';
+    $('check-updates').disabled = checking || downloading || busyButtons.has($('check-updates'));
     $('check-updates').querySelector('span:last-child').textContent = checking ? '正在检查…' : failed ? '重新检查' : '检查更新';
     $('check-updates').setAttribute('aria-busy', String(checking));
     const checked = Number.isFinite(updates.checkedAt) && updates.checkedAt > 0
       ? `上次成功检查：${new Date(updates.checkedAt).toLocaleString('zh-CN')}。` : '';
-    const detail = [updates.checkError || '', checked, updates.stale && available ? '保留上次发现的新版本；可重新检查后下载。' : ''].filter(Boolean).join(' ');
+    const detail = [updates.downloadError || updates.checkError || '', checked, updates.stale && available ? '保留上次发现的新版本；可重新检查后下载。' : ''].filter(Boolean).join(' ');
     $('update-check-detail').hidden = !detail;
     $('update-check-detail').textContent = detail;
-    $('update-check-detail').dataset.error = String(failed);
+    $('update-check-detail').dataset.error = String(failed || !!updates.downloadError);
   }
   async function refresh() {
     if (disposed) return;
@@ -362,7 +605,8 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
         if (liveUpdates) current.updates = liveUpdates;
         if (current.service?.state === 'running') cfg = current.configuration || await serviceAPI.getConfig();
         const state = productState(current, cfg);
-        $('version').textContent = `v${current.version} · ${current.platform === 'win32' ? 'Windows' : 'macOS'} ${current.architecture}`;
+        $('version').textContent = `v${current.version}`;
+        if ($('settings-version')) $('settings-version').textContent = `v${current.version} · ${current.platform === 'win32' ? 'Windows' : 'macOS'} ${current.architecture}`;
         $('sidebar-status').textContent = state.running ? '本地连接正常' : state.preparing ? '正在准备本地连接' : '本地连接需要处理'; $('sidebar-dot').classList.toggle('ready', state.running);
         badge('service-badge', state.running ? '运行中' : state.preparing ? '准备中' : current.service?.state === 'external' ? '检测到旧服务' : '需要处理', state.running ? 'ok' : state.preparing ? '' : 'bad');
         $('service-message').textContent = current.service?.message || '正在准备本地连接…';
@@ -374,7 +618,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
           ? ['obscured', 'offscreen'].includes(menuPlacement) ? '菜单栏图标可能被刘海或屏幕边界遮挡。可从 Dock 打开；若使用菜单栏管理工具，请将 ContextFlow 设为始终显示。'
             : '点击右上角的 ContextFlow 图标可查看服务与任务状态，或重新打开窗口。若菜单栏空间不足，可从 Dock 打开。'
           : '可从系统托盘查看状态或重新打开窗口。Windows 可能将图标放入任务栏的隐藏图标区域。';
-        $('bridge-status').textContent = current.pairingError ? '浏览器授权记录需要处理，连接与撤销已暂停。原文件未修改；桥接注册状态不代表授权记录可用。' : current.bridgeReady ? '浏览器桥接已注册。每个 Chrome 用户配置需要独立发起连接并授权。' : current.packaged ? '浏览器桥接注册未成功，请重新打开应用或导出诊断。' : '开发运行不修改浏览器注册。端到端配对请使用打包后的应用。';
+        $('bridge-status').textContent = current.pairingError ? '浏览器授权记录需要处理，连接与撤销已暂停。原文件未修改；桥接注册状态不代表授权记录可用。' : current.bridgeReady ? '浏览器桥接已注册（支持 Chrome / Edge / Arc / Brave / Tabbit 等）。每个浏览器配置需要独立发起连接并授权。' : '浏览器桥接注册未成功，请重新打开应用或导出诊断。';
         for (const button of root.querySelectorAll('[data-action=browser]')) { button.disabled = !!current.pairingError; button.title = current.pairingError ? '请先查看授权记录处理指引' : ''; }
         $('home-title').textContent = state.action.title; $('home-detail').textContent = state.action.detail;
         $('home-primary').textContent = state.action.label; $('home-primary').disabled = state.action.kind === 'none';
@@ -400,12 +644,24 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     explicitPageRequested = true;
     (name === 'updates' ? showUpdates() : page(name)).catch(error => notice(error.message, true));
   });
+  const onKeyDown = event => {
+    if (event.key === 'Escape' && SETTINGS_PAGES.has(activePage) && !['INPUT', 'TEXTAREA', 'SELECT'].includes(root.activeElement?.tagName) && !settings?.sh?.activeElement?.matches?.('input,textarea,select')) {
+      event.preventDefault();
+      page('home').catch(error => notice(error.message, true));
+      return;
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key === ',' && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      page('ai').catch(error => notice(error.message, true));
+    }
+  };
+  win.addEventListener('keydown', onKeyDown);
   const onFocus = async () => { await refresh(); if (['ai', 'notes', 'setup'].includes(activePage)) await placeWorkspace({ force: true }); };
   win.addEventListener('focus', onFocus);
   const timer = poll ? win.setInterval(() => { if (!root.hidden) refresh(); }, desktop.onStatusChange ? 15000 : 1000) : null;
   const ready = refresh();
-  return { ready, refresh, page, get settings() { return settings; }, get state() { return current; },
-    dispose() { disposed = true; if (timer) win.clearInterval(timer); unsubscribeStatus?.(); unsubscribeUpdates?.(); unsubscribeNavigate?.(); disposeInputModality(); root.removeEventListener('focusin', skipFocus); win.removeEventListener('focus', onFocus); if (settings) { clearTimeout(settings.toastTimer); clearTimeout(settings.messageTimer); } },
+  return { ready, refresh, page, settingsTab: tab => page('support', { tab }), get settings() { return settings; }, get state() { return current; },
+    dispose() { disposed = true; clearToastTimer(); if (timer) win.clearInterval(timer); unsubscribeStatus?.(); unsubscribeUpdates?.(); unsubscribeNavigate?.(); disposeInputModality(); darkMedia?.removeEventListener?.('change', syncTheme); root.removeEventListener('focusin', skipFocus); win.removeEventListener('keydown', onKeyDown); win.removeEventListener('focus', onFocus); if (settings) { clearTimeout(settings.toastTimer); clearTimeout(settings.messageTimer); } },
   };
 }
 if (typeof window !== 'undefined' && window.contextflowDesktop) startDesktopUI();

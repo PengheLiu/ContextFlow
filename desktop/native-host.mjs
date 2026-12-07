@@ -7,6 +7,7 @@ import { EXTENSIONS } from './platform.mjs';
 export async function runNativeHost({ app, paths, development = false, input = process.stdin, output = process.stdout,
   now = Date.now, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), readinessTimeoutMs = 15000, spawnProcess = spawn }) {
   app.disableHardwareAcceleration();
+  app.dock?.hide?.();
   const origin = process.argv.find(value => /^chrome-extension:\/\/[a-p]{32}\/?$/.test(value));
   const id = origin?.match(/[a-p]{32}/)?.[0];
   const allowed = development ? EXTENSIONS : EXTENSIONS.slice(0, 1);

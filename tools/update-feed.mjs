@@ -6,12 +6,28 @@ import { validateUpdateFeed, UPDATE_DOWNLOAD_URL, UPDATE_STORE_URL } from '../sr
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 export function publishedUpdateFeed(state = sourceReleaseState()) {
-  const row = (version, url) => ({ version, url, releaseNotesUrl: `https://github.com/PengheLiu/ContextFlow/releases/tag/v${version}` });
+  const row = (version, url, extras = {}) => ({
+    version,
+    url,
+    releaseNotesUrl: `https://github.com/PengheLiu/ContextFlow/releases/tag/v${version}`,
+    ...extras,
+  });
   const desktop = {};
   for (const [target, release] of Object.entries(state.desktop.platforms)) {
-    if (['published', 'available-unsigned'].includes(release.status)) desktop[target] = row(release.version, UPDATE_DOWNLOAD_URL);
+    if (['published', 'available-unsigned'].includes(release.status)) {
+      const extras = {};
+      if (Array.isArray(release.highlights) && release.highlights.length) extras.highlights = release.highlights;
+      if (release.artifact && release.downloadUrl && release.sha256) {
+        extras.artifactName = release.artifact;
+        extras.artifactUrl = release.downloadUrl;
+        extras.sha256 = release.sha256;
+      }
+      desktop[target] = row(release.version, UPDATE_DOWNLOAD_URL, extras);
+    }
   }
-  return validateUpdateFeed({ schemaVersion: 1, extension: row(state.publishedExtension.version, UPDATE_STORE_URL), desktop });
+  const extExtras = Array.isArray(state.publishedExtension?.highlights) && state.publishedExtension.highlights.length
+    ? { highlights: state.publishedExtension.highlights } : {};
+  return validateUpdateFeed({ schemaVersion: 1, extension: row(state.publishedExtension.version, UPDATE_STORE_URL, extExtras), desktop });
 }
 export function checkUpdateFeed(repository = root) {
   const expected = publishedUpdateFeed(sourceReleaseState(repository));

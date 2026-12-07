@@ -10,8 +10,8 @@ import { join } from 'node:path';
 
 let pass=0;
 async function test(name,fn){try{await fn();pass++;console.log(`  ok   ${name}`);}catch(error){process.exitCode=1;console.error(`  FAIL ${name}\n${error.stack}`);}}
-const installed=async()=>[{id:'claude',label:'Claude Code',version:'test-version',available:true,safeSupport:'best-effort'},
-  {id:'gemini',label:'Gemini CLI',available:true,safeSupport:'unsupported'}];
+const installed=async()=>[{id:'claude',label:'Claude Code',version:'test-version',available:true,safeSupport:'verified'},
+  {id:'dsh',label:'DeepSeek Harness',available:true,safeSupport:'unsupported',connectionTestSupported:false}];
 console.log('Agent 连接验证与可逆折叠\n');
 
 await test('连接草稿严格限制字段，不写配置，不继承另一个CLI的路径、Full或凭证',async()=>{
@@ -47,7 +47,7 @@ await test('测试不修改配置；不将其他 Agent 的凭证传给草稿选�
   assert.deepEqual(prepared.env,{});assert.equal(JSON.stringify(cfg),original);
   await assert.rejects(()=>prepareAgentTest('/bin/sh',cfg,installed),e=>e.code==='BAD_AGENT');
   await assert.rejects(()=>prepareAgentTest('codex',cfg,installed),e=>e.code==='NO_AGENT');
-  await assert.rejects(()=>prepareAgentTest('gemini',cfg,installed),e=>e.code==='AGENT_SAFE_UNSUPPORTED');
+  await assert.rejects(()=>prepareAgentTest('dsh',cfg,installed),e=>e.code==='AGENT_SAFE_UNSUPPORTED');
 });
 
 await test('固定短消息、Safe、新会话、无笔记授权，成功只返回验证元数据',async()=>{
@@ -125,7 +125,7 @@ await test('完整选择→草稿测试→保存链保留HMAC成功结果，全�
     settings.$('s-exBackend').value='agent';settings.$('s-exBackend').dispatchEvent(new Event('change',{bubbles:true}));
     settings.$('s-agent').value='codex';settings.$('s-agent').dispatchEvent(new Event('change',{bubbles:true}));
     settings.$('s-agentExecutable').value='/fixture/custom-codex';settings.$('s-agentExecutable').dispatchEvent(new Event('input',{bubbles:true}));
-    assert.equal(settings.$('s-testAgent').disabled,false);assert.equal(settings.$('s-save').disabled,true);
+    assert.equal(settings.$('s-testAgent').disabled,false);assert.equal(settings.$('s-save').disabled,false);
     await settings.testAgent();assert.equal(writes,0);assert.equal(saved.agent.id,'claude');assert.equal(settings.$('s-save').disabled,false);
     await settings.save();assert.equal(writes,1);assert.equal(executions,1);assert.equal(saved.agent.id,'codex');assert.deepEqual(saved.agent.env,{});
     assert.equal(settings.cfg.connectionChecks.agents.codex.ok,true);assert.equal(settings.agentResult().ok,true);assert.equal(settings.saving,false);assert.equal(settings.dirty,false);

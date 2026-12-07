@@ -1,16 +1,21 @@
 // Local metadata only: these two endpoints never call a model, authenticate
 // third-party accounts, read note contents or grant access to discovered paths.
 export class LocalDiscovery {
-  constructor({ request, timeoutMs = 10000, now = Date.now, changed = () => {} }) {
-    Object.assign(this, { request, timeoutMs, now, changed });
-    this.value = { agents: { state: 'idle', items: [] }, notes: { state: 'idle', items: [] }, updatedAt: null };
+  constructor({ request, timeoutMs = 10000, now = Date.now, changed = () => {}, includeLocalModels = false }) {
+    Object.assign(this, { request, timeoutMs, now, changed, includeLocalModels });
+    this.value = {
+      agents: { state: 'idle', items: [] },
+      notes: { state: 'idle', items: [] },
+      ...(includeLocalModels ? { localModels: { state: 'idle', items: [] } } : {}),
+      updatedAt: null,
+    };
   }
   snapshot() { return structuredClone(this.value); }
   async run({ fresh = false } = {}) {
     if (this.pending) return this.pending;
     if (!fresh && this.value.updatedAt && this.now() - this.value.updatedAt < 10 * 60 * 1000) return this.snapshot();
     const part = async (key, path, field) => {
-      this.value[key] = { state: 'running', items: this.value[key].items }; this.changed();
+      this.value[key] = { state: 'running', items: this.value[key]?.items || [] }; this.changed();
       let timer;
       try {
         const response = await Promise.race([
@@ -23,10 +28,12 @@ export class LocalDiscovery {
       } catch { this.value[key] = { state: 'error', items: [], error: '暂时无法完成检测。你可以重试，或手动选择。' }; }
       clearTimeout(timer); this.changed();
     };
-    this.pending = Promise.all([
+    const tasks = [
       part('agents', `/agents/detect${fresh ? '?fresh=1' : ''}`, 'agents'),
       part('notes', '/obsidian/vaults', 'vaults'),
-    ]).then(() => { this.value.updatedAt = this.now(); return this.snapshot(); }).finally(() => { this.pending = null; });
+    ];
+    if (this.includeLocalModels) tasks.push(part('localModels', '/llm/local-servers', 'servers'));
+    this.pending = Promise.all(tasks).then(() => { this.value.updatedAt = this.now(); return this.snapshot(); }).finally(() => { this.pending = null; });
     return this.pending;
   }
 }

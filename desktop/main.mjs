@@ -1,12 +1,12 @@
-import { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog, shell, safeStorage, systemPreferences, screen, powerMonitor } from 'electron';
+import { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, ipcMain, dialog, shell, safeStorage, systemPreferences, screen, powerMonitor } from 'electron';
 import { createServer } from 'node:http';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync, unlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync, unlinkSync, createWriteStream } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { desktopPaths, nativeManifest, chromeHostFile, atomicJSON, readJSON, HOST_NAME, EXTENSIONS, STORE_URL, WEBSITE } from './platform.mjs';
+import { desktopPaths, nativeManifest, chromeHostFile, browserHostTargets, atomicJSON, readJSON, HOST_NAME, EXTENSIONS, STORE_URL, WEBSITE } from './platform.mjs';
 import { ServiceManager } from './service.mjs';
 import { runNativeHost } from './native-host.mjs';
 import { diagnosticReport } from './diagnostics.mjs';
@@ -58,6 +58,17 @@ if (isHost) {
   let window, tray, menuBar, statusTimer, service, bridge, discovery, lastConfig = {}, quitting = false, pairing = false, bridgeReady = false, recovering = false, exitPending = false;
   let pendingShow = false, secondInstanceEvents = 0;
   let healthResponding = true, healthRefresh, nativeMenu, updateChecker, updateTimer;
+  let downloadedUpdate = null, downloadState = null, downloadingArtifact = false;
+  function currentUpdates(base = updateChecker?.snapshot() || initialUpdateState) {
+    if (downloadState && downloadState.version === base.latestVersion) return { ...base, ...downloadState };
+    return base;
+  }
+  function pushUpdates(base) {
+    if (quitting) return;
+    const merged = currentUpdates(base);
+    trayMenu();
+    if (window && !window.isDestroyed()) window.webContents.send('desktop:updates', merged);
+  }
   const visibility = createVisibility({ app, getTray: () => menuBar?.getTray() || tray });
   let preferences, preferencesWarning = '';
   try {
@@ -87,6 +98,7 @@ if (isHost) {
         title: 'ContextFlow', backgroundColor: '#fbfaf7', autoHideMenuBar: true,
         webPreferences: { preload: join(ROOT, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
       });
+      if (nativeTheme?.shouldUseDarkColors) window.setBackgroundColor('#302c27');
       window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
       window.webContents.on('will-navigate', event => event.preventDefault());
       window.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
@@ -122,7 +134,7 @@ if (isHost) {
       }
     }
     return { version: app.getVersion(), platform: process.platform, architecture: process.arch, service: snapshot,
-      ...browserPairingState(() => listPairings(paths.data)), bridgeReady, preferences, updates: updateChecker?.snapshot() || initialUpdateState, dataDir: paths.data,
+      ...browserPairingState(() => listPairings(paths.data)), bridgeReady, preferences, updates: typeof currentUpdates === 'function' ? currentUpdates() : (updateChecker?.snapshot() || initialUpdateState), dataDir: paths.data,
       discovery: discovery.snapshot(), journey: journeyView(preferences, destinationKey(lastConfig), service.lastHealth?.syncStatus, destinationIdentity(lastConfig)),
       recoveryPoints: await listRecoveryPoints(paths), packaged: app.isPackaged,
       systemIntegration: systemIntegration(), configuration: snapshot.state === 'running' ? lastConfig : null,
@@ -193,13 +205,40 @@ if (isHost) {
     try { await healthRefresh; } finally { healthRefresh = null; }
   }
   async function registerHost() {
-    // Production executables load this app directly. A development Electron
-    // binary has no fixed app entrypoint, so never register it as a valid host.
-    if (!app.isPackaged || (process.platform === 'darwin' && !app.isInApplicationsFolder())) return false;
-    const file = chromeHostFile({ resources: process.resourcesPath });
-    atomicJSON(file, nativeManifest(app.getPath('exe'), { development: preview }));
-    if (process.platform === 'win32') await execute('reg.exe', ['add',
-      `HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\${HOST_NAME}`, '/ve', '/t', 'REG_SZ', '/d', file, '/f'], { windowsHide: true });
+    if (smoke) return false;
+    if (app.isPackaged && process.platform === 'darwin' && !app.isInApplicationsFolder()) return false;
+    let hostExecutable = app.getPath('exe');
+    if (!app.isPackaged) {
+      // Development Electron needs a fixed launcher pointing at ROOT so
+      // Chrome / Edge / Arc / Brave / Tabbit can invoke the dev native host.
+      mkdirSync(paths.state, { recursive: true, mode: 0o700 });
+      if (process.platform === 'win32') {
+        hostExecutable = join(paths.state, 'native-host-dev.cmd');
+        const tmp = `${hostExecutable}.${process.pid}.tmp`;
+        writeFileSync(tmp, `@echo off\r\n"${app.getPath('exe')}" "${ROOT}" %*\r\n`, 'utf8');
+        renameSync(tmp, hostExecutable);
+      } else {
+        const shQuote = value => `'${String(value).replace(/'/g, "'\\''")}'`;
+        hostExecutable = join(paths.state, 'native-host-dev.sh');
+        const tmp = `${hostExecutable}.${process.pid}.tmp`;
+        writeFileSync(tmp, `#!/bin/sh\nexec ${shQuote(app.getPath('exe'))} ${shQuote(ROOT)} "$@"\n`, { mode: 0o700 });
+        renameSync(tmp, hostExecutable);
+      }
+    }
+    const resources = app.isPackaged ? process.resourcesPath : paths.state;
+    const manifest = nativeManifest(hostExecutable, { development: preview });
+    const targets = browserHostTargets({ resources });
+    for (const file of targets.files) atomicJSON(file, manifest);
+    if (process.platform === 'win32') {
+      const primaryFile = targets.files[0] || chromeHostFile({ resources });
+      for (const [index, regKey] of targets.registryKeys.entries()) {
+        try {
+          await execute('reg.exe', ['add', regKey, '/ve', '/t', 'REG_SZ', '/d', primaryFile, '/f'], { windowsHide: true });
+        } catch (err) {
+          if (index === 0) throw err;
+        }
+      }
+    }
     return true;
   }
   async function startBridge() {
@@ -270,7 +309,15 @@ if (isHost) {
   if (process.platform === 'darwin') {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       { label: 'ContextFlow', submenu: [ { role: 'about', label: '关于 ContextFlow' },
-        { type: 'separator' }, { label: '打开 ContextFlow', click: show },
+        { label: '检查更新…', click: () => { showUpdateSettings(); if (!smoke) updateChecker?.check({ force: true }).catch(() => {}); } },
+        { type: 'separator' },
+        { label: '设置…', accelerator: 'CmdOrCtrl+,', click: () => {
+          show();
+          if (!window || window.isDestroyed()) return;
+          const navigate = () => { if (!window.isDestroyed()) window.webContents.send('desktop:page', 'support'); };
+          if (window.webContents.isLoading()) window.webContents.once('did-finish-load', navigate); else navigate();
+        } },
+        { label: '打开 ContextFlow', click: show },
         { role: 'hide', label: '隐藏 ContextFlow' }, { type: 'separator' },
         { label: '退出 ContextFlow', accelerator: 'Command+Q', click: () => app.quit() } ] },
       { role: 'editMenu', label: '编辑' },
@@ -292,16 +339,15 @@ if (isHost) {
   }
   if (app.isPackaged) preferences.openAtLogin = app.getLoginItemSettings({ path: app.getPath('exe'), args: ['--hidden'] }).openAtLogin;
   mkdirSync(paths.state, { recursive: true, mode: 0o700 });
+  nativeTheme?.on?.('updated', () => {
+    if (window && !window.isDestroyed()) window.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#302c27' : '#fbfaf7');
+  });
   if (!smoke) {
     const cacheFile = join(paths.state, 'update-cache.json');
     updateChecker = createUpdateChecker({ currentVersion: app.getVersion(), kind: 'desktop', platform: process.platform, architecture: process.arch,
       fetch: globalThis.fetch, loadCache: () => { try { return readJSON(cacheFile, null); } catch { return null; } },
       saveCache: cache => atomicJSON(cacheFile, cache),
-      onChange: updates => {
-        if (quitting) return;
-        trayMenu();
-        if (window && !window.isDestroyed()) window.webContents.send('desktop:updates', updates);
-      } });
+      onChange: updates => pushUpdates(updates) });
     updateTimer = setInterval(() => updateChecker.check().catch(() => {}), 6 * 60 * 60 * 1000); updateTimer.unref();
     void updateChecker.check().catch(() => {});
   }
@@ -314,7 +360,7 @@ if (isHost) {
     if (path === '/config' && result.status === 200) lastConfig = result.body;
     return result;
   };
-  discovery = new LocalDiscovery({ request });
+  discovery = new LocalDiscovery({ request, includeLocalModels: !smoke });
   handler('status', state);
   handler('request', request);
   handler('discover', options => {
@@ -408,12 +454,96 @@ if (isHost) {
     throw new Error('不支持的桌面操作');
   });
   handler('updates', async action => {
-    if (action === 'check') return updateChecker ? updateChecker.check({ force: true }) : initialUpdateState;
+    if (action === 'check') return updateChecker ? currentUpdates(await updateChecker.check({ force: true })) : initialUpdateState;
     if (action === 'download') {
       if (updateChecker?.snapshot().state !== 'available') throw new Error('尚未发现适合本机的新版本，请先检查更新。');
-      // The public feed never supplies an executable shell target. Installation
-      // remains explicit; checking/opening downloads cannot stop active work.
       return shell.openExternal(UPDATE_DOWNLOAD_URL);
+    }
+    if (action === 'download-artifact') {
+      const snap = updateChecker?.snapshot();
+      if (snap?.state !== 'available' || !snap.artifactUrl || !snap.sha256 || !snap.artifactName) {
+        throw new Error('当前版本暂未提供应用内直接下载包，请前往官网下载。');
+      }
+      if (downloadingArtifact) return currentUpdates(snap);
+      downloadingArtifact = true;
+      const version = snap.latestVersion;
+      const stagingDir = join(paths.state, 'downloads');
+      mkdirSync(stagingDir, { recursive: true, mode: 0o700 });
+      const partFile = join(stagingDir, `${snap.artifactName}.${process.pid}.part`);
+      let finalFile = join(stagingDir, snap.artifactName);
+      try {
+        const userDownloads = app.getPath('downloads');
+        if (userDownloads && existsSync(userDownloads)) finalFile = join(userDownloads, snap.artifactName);
+      } catch {}
+      downloadState = { version, downloading: true, downloadPercent: 0, downloadError: null, downloadedPath: null, artifactName: snap.artifactName };
+      pushUpdates(snap);
+      try {
+        const res = await fetch(snap.artifactUrl, { credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(10 * 60 * 1000) });
+        if (!res.ok || !res.body) throw new Error(`下载安装包失败（HTTP ${res.status}）`);
+        const total = Number(res.headers.get('content-length')) || 0;
+        const hasher = createHash('sha256');
+        const out = createWriteStream(partFile, { mode: 0o600 });
+        let received = 0, lastPct = -1;
+        const reader = res.body.getReader();
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            hasher.update(value);
+            received += value.byteLength;
+            if (!out.write(value)) await new Promise(resolve => out.once('drain', resolve));
+            if (total > 0) {
+              const pct = Math.min(99, Math.floor((received / total) * 100));
+              if (pct !== lastPct) { lastPct = pct; downloadState = { ...downloadState, downloadPercent: pct }; pushUpdates(snap); }
+            }
+          }
+        } finally {
+          reader.releaseLock();
+          await new Promise((resolve, reject) => { out.end(); out.once('finish', resolve); out.once('error', reject); });
+        }
+        const actualSha = hasher.digest('hex');
+        if (actualSha !== snap.sha256) {
+          try { unlinkSync(partFile); } catch {}
+          throw new Error('安装包 SHA-256 校验不一致，已自动丢弃，请稍后重试或从官网下载。');
+        }
+        try { renameSync(partFile, finalFile); }
+        catch {
+          finalFile = join(stagingDir, snap.artifactName);
+          renameSync(partFile, finalFile);
+        }
+        downloadedUpdate = { version, artifactName: snap.artifactName, filePath: finalFile, sha256: snap.sha256 };
+        downloadState = { version, downloading: false, downloadPercent: 100, downloadError: null, downloadedPath: finalFile, artifactName: snap.artifactName };
+        pushUpdates(snap);
+        return currentUpdates(snap);
+      } catch (error) {
+        try { if (existsSync(partFile)) unlinkSync(partFile); } catch {}
+        downloadState = { version, downloading: false, downloadPercent: 0, downloadError: error.message || '下载失败，请重试或前往官网下载。', downloadedPath: null, artifactName: snap.artifactName };
+        pushUpdates(snap);
+        throw error;
+      } finally { downloadingArtifact = false; }
+    }
+    if (action === 'install-downloaded') {
+      if (!downloadedUpdate?.filePath || !existsSync(downloadedUpdate.filePath)) {
+        throw new Error('未找到已下载的安装包，请重新下载。');
+      }
+      const digest = createHash('sha256').update(readFileSync(downloadedUpdate.filePath)).digest('hex');
+      if (digest !== downloadedUpdate.sha256) {
+        throw new Error('安装包完整性复核未通过，请重新下载。');
+      }
+      if (service && !await confirmExit()) return false;
+      await service?.stop();
+      quitting = true;
+      if (readJSON(paths.bridge).pid === process.pid) { try { unlinkSync(paths.bridge); } catch {} }
+      const openErr = await shell.openPath(downloadedUpdate.filePath);
+      if (openErr) {
+        quitting = false;
+        await service?.start();
+        throw new Error(`无法打开安装包：${openErr}`);
+      }
+      clearInterval(statusTimer); clearInterval(updateTimer); updateChecker?.dispose(); bridge?.close(); menuBar?.destroy();
+      const exitFallback = setTimeout(() => app.exit(0), 2000); exitFallback.unref();
+      app.quit();
+      return true;
     }
     throw new Error('不支持的更新操作');
   });

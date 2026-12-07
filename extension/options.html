@@ -26,29 +26,29 @@
       <article class="update-card"><div class="section-head"><h2>Chrome 扩展</h2><span class="small">自动检查公开发行版本</span></div>
         <dl class="update-versions"><div><dt>当前版本</dt><dd id="update-current"></dd></div><div><dt>最新公开版本</dt><dd id="update-latest">尚未确认</dd></div><div><dt>上次检查</dt><dd id="update-checked">尚未检查</dd></div></dl>
         <p id="update-message" role="status" aria-live="polite">正在读取更新状态…</p>
-        <div class="actions"><button id="check-updates" type="button">检查更新</button><button id="update-manage" type="button" class="secondary" hidden>打开扩展管理 ↗</button><button id="update-store" type="button" class="secondary">Chrome 商店 ↗</button></div>
-        <p id="update-install-help" class="small">Chrome 会自动安装商店更新。更新后先确认草稿已保存，再刷新原文章。</p>
+        <ul id="update-highlights" class="update-highlights" hidden></ul>
+        <div class="actions"><button id="check-updates" type="button">检查更新</button><button id="update-apply" type="button" hidden>保存草稿并立即更新</button><button id="update-manage" type="button" class="secondary" hidden>打开扩展管理 ↗</button><button id="update-store" type="button" class="secondary">Chrome 商店 ↗</button></div>
+        <p id="update-install-help" class="small">Chrome 会自动下载商店更新，下载就绪后可在此一键应用更新。</p>
       </article>
-      <article class="update-card"><h2>桌面客户端</h2><p>在桌面端左下角或「设置与帮助」查看版本和更新状态；有适配版本时会显示更新入口。</p><a href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer">查看桌面端下载与更新说明 ↗</a></article>
-      <p class="small">版本检查仅请求公开版本清单，不发送文章、笔记、模型配置或浏览器授权信息。检查失败时可以稍后重试，基础阅读仍可用。</p>
+      <article class="update-card"><h2>桌面客户端</h2><p>在桌面端左下角或「设置与帮助」查看版本，支持端内下载校验并一键打开安装器。</p><a href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer">查看桌面端下载与更新说明 ↗</a></article>
+      <p class="small">版本检查仅请求公开版本清单，不发送文章、笔记、模型配置或浏览器授权信息。</p>
     </section>
     <div id="reading-library" hidden></div>
     <section id="reading-help" class="first-note" hidden aria-labelledby="reading-help-title">
-      <div class="section-head"><span class="eyebrow">回到阅读</span><h2 id="reading-help-title">当前页面还不能打开阅读侧栏</h2></div>
-      <p>这不代表模型配置或配对失败。批注和导出不需要连接 AI。</p>
+      <div class="section-head"><span class="eyebrow">回到阅读</span><h2 id="reading-help-title">当前页面暂不支持打开阅读侧栏</h2></div>
+      <p>普通网页点击扩展图标即可直接开启批注与导出，无需连接 AI。</p>
       <ol class="steps">
-        <li><span class="step-number">01</span><div><h3>先刷新原来的文章</h3><p>安装或更新扩展之前已经打开的页面，需要刷新一次才能使用。</p></div></li>
-        <li><span class="step-number">02</span><div><h3>确认是普通网页</h3><p>Chrome 内部页面、扩展商店、内置 PDF 阅读器和本地文件暂不支持。PDF 可寻找对应 HTML 版本。</p></div></li>
-        <li><span class="step-number">03</span><div><h3>检查网站访问权限</h3><p>普通文章刷新后仍无反应，可在 Chrome 的扩展管理中检查 ContextFlow 的网站访问权限。</p></div></li>
+        <li><span class="step-number">01</span><div><h3>确认是普通 HTTP / HTTPS 网页</h3><p>浏览器内部页面（<code>chrome://</code>）、扩展商店、内置 PDF 阅读器和本地文件暂不支持注入侧栏。</p></div></li>
+        <li><span class="step-number">02</span><div><h3>检查站点访问权限</h3><p>若普通文章页仍无法展开，可在浏览器扩展管理中确认 ContextFlow 的网站访问权限未被限制。</p></div></li>
       </ol>
-      <a class="button" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer">用练习文章验证 →</a>
+      <a class="button" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer">打开练习文章即刻体验 →</a>
     </section>
     <section class="welcome" aria-labelledby="welcome-title">
       <div class="welcome-copy"><p class="eyebrow">一切从阅读开始</p>
       <h1 id="welcome-title">读到这里，<br>留下自己的理解。</h1>
       <p class="lead">选中原文，就地批注。把值得留下的想法，变成真正属于你的阅读笔记。</p>
       <div class="actions"><a class="button" id="start-reading" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer">打开练习文章 →</a><a class="text-link" href="#connect">我想开启 AI 或笔记同步 ↓</a></div>
-      <p class="small">批注和导出现在就能用，无需注册、AI 或桌面端。<br>也可以回到自己的文章；刚安装后先刷新页面。</p></div>
+      <p class="small">批注和导出现在就能用，无需注册、AI 或桌面端。<br>之前已打开的网页点击右上角扩展图标即可立即启用，无需手动刷新。</p></div>
       <aside class="welcome-preview" aria-label="就地批注示意"><div class="preview-top"><span class="preview-dot"></span> 阅读，在自己的上下文里</div><p class="preview-article">好的阅读，不止是记住原文，<br>更是<mark>形成自己的理解。</mark></p><div class="preview-note"><span class="preview-note-label">我的批注</span><p>这段让我想到正在研究的问题。<br>先记下来，稍后回到笔记里继续。</p><span class="preview-saved">✓ 自动保存在此浏览器</span></div><p class="preview-caption">在原文旁写下想法，不打断阅读。</p></aside>
     </section>
     <section class="first-note" aria-labelledby="first-note-title">
@@ -58,22 +58,20 @@
         <li><span class="step-number">02</span><div><h3>点「批注」，写下想法</h3><p>直接在原文旁输入。也可以粘贴截图，右侧栏会同步保存。</p></div></li>
         <li><span class="step-number">03</span><div><h3>把记录带走</h3><p>点扩展图标或页面右侧把手展开侧栏，再点底部「下载」得到 Markdown。</p></div></li>
       </ol>
-      <p class="tip">建议把 ContextFlow 固定到工具栏：点击 Chrome 右上角的拼图图标，再点击 ContextFlow 旁的图钉。</p>
+      <p class="tip">建议把 ContextFlow 固定到工具栏：点击浏览器右上角的拼图图标，再点击 ContextFlow 旁的图钉。</p>
     </section>
     <details class="connection" id="connect">
-      <summary><span><span class="eyebrow" id="connection-label">按需开启</span><strong>连接你的 AI 与笔记</strong><small id="connection-summary">扩展已经就绪，桌面端让本地能力接入阅读</small></span><span class="summary-mark"><span data-disclosure-label>展开</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></summary>
+      <summary><span><span class="eyebrow" id="connection-label">按需开启</span><strong>连接你的 AI 与笔记</strong><small id="connection-summary">扩展已经就绪，桌面端让本地 Agent 与笔记库接入阅读</small></span><span class="summary-mark"><span data-disclosure-label>展开</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></summary>
       <div class="connection-body">
-        <p class="connection-intro">Chrome 负责阅读，ContextFlow 桌面端连接你自己的模型、Agent 和笔记。安装一次，之后在后台陪你阅读。</p>
+        <p class="connection-intro">浏览器负责沉浸阅读，ContextFlow 桌面端连接本机 8 款本地 Agent、主流/本地模型与 Obsidian 笔记库。</p>
         <div class="connection-status"><span class="state-dot" aria-hidden="true"></span><div><p class="connection-state" id="connection-state" role="status" aria-live="polite">正在读取连接状态…</p><p class="small" id="connection-next">基础批注不受影响，你可以随时返回阅读。</p></div><button id="check-connection" class="secondary" type="button" hidden>检查本地服务连接</button></div>
         <section class="setup-step" id="desktop-connect">
-          <div class="section-head"><div><p class="eyebrow">从扩展，到你的本地工作台</p><h2>接下来，连接桌面端</h2></div><div class="connection-shortcuts"><span class="small">无需 Node.js 或终端命令</span><button id="jump-connect" class="text-action" type="button">已安装，直接连接 ↓</button></div></div>
+          <div class="section-head"><div><p class="eyebrow">从扩展，到你的本地工作台</p><h2>连接 ContextFlow 桌面端</h2></div><div class="connection-shortcuts"><span class="small">无需 Node.js 或粘贴配对码</span><button id="jump-connect" class="text-action" type="button">已安装，直接连接 ↓</button></div></div>
           <ol class="desktop-journey" aria-label="桌面端连接步骤">
-            <li id="journey-download"><span class="journey-number">1</span><div><h3>从官网下载</h3><p>选择 macOS 或 Windows，核对版本与发布状态。</p><a id="download-desktop" class="button secondary" href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer">前往官网下载 ↗</a><p class="small" id="download-progress">下载页不接收你的模型密钥或配对信息。</p></div></li>
-            <li><span class="journey-number">2</span><div><h3>安装并打开</h3><p>打开 ContextFlow，等待本地服务就绪。桌面端会帮助你发现本机能力。</p><p class="small">已经安装？直接打开应用，继续下一步。</p></div></li>
-            <li id="journey-connect"><span class="journey-number">3</span><div><h3>回到这里，确认连接</h3><p>点击连接，再在桌面端批准这一次浏览器申请。</p><label class="consent"><input id="desktop-consent" type="checkbox"><span>我了解：使用 AI 时，文章、问题及授权笔记可能发送给我配置的模型或 Agent；使用自己的账号和额度。</span></label><button id="connect-desktop" type="button" disabled>连接桌面端</button><p class="small" id="desktop-consent-help">先确认数据使用说明；桌面端仍会单独征求授权。</p></div></li>
+            <li id="journey-download"><span class="journey-number">1</span><div><h3>下载并打开桌面端</h3><p>从官网下载安装 ContextFlow，打开后自动启动本地连接并发现本机 Agent 与笔记库。</p><a id="download-desktop" class="button secondary" href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer">前往官网下载 ↗</a><p class="small" id="download-progress">已安装桌面端可直接进行下一步。</p></div></li>
+            <li id="journey-connect"><span class="journey-number">2</span><div><h3>一键发起连接</h3><p>点击下方按钮（或在任意文章右侧栏点击「开启 AI / 同步」），在弹出的桌面端窗口中点击「允许连接」即可完成配对。</p><button id="connect-desktop" type="button">连接桌面端</button><p class="small" id="desktop-consent-help">仅在主动使用 AI 时才会将选区与上下文发送给你配置的模型或本地 Agent。</p></div></li>
           </ol>
           <p id="desktop-status" class="desktop-feedback" role="status" aria-live="polite"></p>
-          <p class="small release-note">可用版本、系统要求与安装说明以官网下载页为准。尚无适配安装包时，基础阅读仍可用；熟悉终端的用户可选择下方高级方式。</p>
         </section>
         <section class="setup-step" id="update-help" hidden>
           <h3>更新本地连接，不需要重新配对</h3>

@@ -44,7 +44,7 @@ export class ReadingStatus {
   }
   answer(cfg, result, { translation = false } = {}) {
     if (!result || result.cached || !String(result.answer || result.summary || result.translation || '').trim()) return false;
-    const kind = translation || result.via === 'llm' ? 'model' : result.via === `agent:${cfg.agent?.id}` ? 'agent' : '';
+    const kind = result.via === `agent:${cfg.agent?.id}` ? 'agent' : (translation || result.via === 'llm' ? 'model' : '');
     return !!kind && this.save(this.key(kind, cfg, result[AGENT_EXECUTION_IDENTITY] ? [result[AGENT_EXECUTION_IDENTITY]] : []), 'answer');
   }
   agentFailure(cfg, error) {

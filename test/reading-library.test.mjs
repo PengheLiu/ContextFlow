@@ -164,4 +164,30 @@ await t('阅读库预览共用公式与 GFM 渲染，下载不改写 LaTeX 原�
   assert.ok(downloaded.includes(String.raw`\[L_{\text{Brier}}=(q-c)^2\]`));
   assert.ok(!downloaded.includes('<math'));
 });
+await t('搜索对左侧摘要与右侧预览安全高亮，支持单篇文章即时刷新与匹配跳转',async()=>{
+  const events=[
+    ev('m1',{urlKey:'single',title:'深入理解 Codex 架构',action:'comment',value:'第一条普通批注',updatedAt:100}),
+    ev('m2',{urlKey:'single',title:'深入理解 Codex 架构',action:'explain',text:'Agent 协议细节',value:'这里详细解释了 Codex 架构与 <script> 标签安全',updatedAt:200}),
+  ];
+  const ui=make({snapshot:async()=>({events,assets:[]})});await ui.refresh();
+  assert.equal(ui.sh.querySelectorAll('mark.search-hit').length,0);
+  // Single article stays selected, yet preview must re-render with highlights when query changes.
+  ui.$('library-query').value='Codex <script>';ui.$('library-query').dispatchEvent(new Event('input'));
+  const listMarks=[...ui.$('library-list').querySelectorAll('mark.search-hit')].map(el=>el.textContent);
+  assert.ok(listMarks.includes('Codex'));
+  assert.ok(listMarks.includes('<script>'));
+  assert.equal(ui.sh.querySelector('script'),null,'高亮不能把搜索词解析成 HTML/脚本');
+  const previewMarks=[...ui.$('library-preview').querySelectorAll('mark.search-hit')];
+  assert.ok(previewMarks.length>=3);
+  assert.equal(previewMarks[0].classList.contains('current'),true);
+  assert.match(ui.$('library-preview-tools').textContent,/第 1 \/ \d+ 处匹配/);
+  ui.stepHit(1);
+  assert.equal(previewMarks[0].classList.contains('current'),false);
+  assert.equal(previewMarks[1].classList.contains('current'),true);
+  assert.match(ui.$('library-preview-tools').textContent,/第 2 \/ \d+ 处匹配/);
+  // Clearing query removes all highlights and jumper.
+  ui.$('library-query').value='';ui.$('library-query').dispatchEvent(new Event('input'));
+  assert.equal(ui.sh.querySelectorAll('mark.search-hit').length,0);
+  assert.doesNotMatch(ui.$('library-preview-tools').textContent,/处匹配/);
+});
 console.log(`\n${pass} 项通过`);

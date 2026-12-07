@@ -65,6 +65,7 @@ const startup=createContentStartup({
   start:()=>{
   app = boot();
   if (app) {
+    app.connectDesktopNative = () => request({ type: 'cf-connect-native', consent: true });
     app.openConnectionSettings = () => request({ type: 'cf-open-settings' });
     app.openReadingLibrary = () => request({type:'cf-open-library'});
     app.openUpdateSettings = () => request({ type: 'cf-open-update' });

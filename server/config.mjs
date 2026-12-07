@@ -56,9 +56,10 @@ const DEFAULTS = {
   requireToken: false,
 
   translate: {
+    preset: '',                               // 服务商预设标识（deepseek | openai | anthropic | ollama 等）
     provider: 'openai',                       // 'openai'（OpenAI 兼容网关）| 'anthropic'
     baseUrl: '',                              // OpenAI 兼容无通用默认地址，必须显式配
-    apiKey: '',                               // 留空则回退 env ANTHROPIC_API_KEY
+    apiKey: '',                               // 留空则回退 env ANTHROPIC_API_KEY（本地 Ollama/LM Studio 免密钥）
     model: '',                                // 用配置界面「获取可选模型」挑
     target: '简体中文',
     thinking: false,                          // 开启推理模式。翻译任务通常不需要，默认关
@@ -72,12 +73,16 @@ const DEFAULTS = {
     tailChars: 1000,
   },
 
+  network: {
+    proxyUrl: '',                             // 可选本地代理地址，透传给模型请求与本地 Agent
+  },
+
   // 解释的后端：'llm' 走上面那套；'agent' 走本机已装的编码 agent（异步作业）
   explain: { backend: 'llm' },
 
   // 本地 agent。id 由配置界面「检测」后选择
   agent: {
-    id: '',                                   // claude | codex | dsh | gemini
+    id: '',                                   // codex | claude | antigravity | dsh | opencode | kimicode | zcode | pi
     executable: '',                           // optional absolute executable path
     notesDir: '',                             // 授予**只读**访问的笔记库；空则不授权
     maxTurns: 12,
@@ -90,7 +95,7 @@ const DEFAULTS = {
   },
 
   // 同步后端。加新后端见 server/sync.mjs
-  sync: { backend: 'markdown' },
+  sync: { backend: 'markdown', autoSync: false },
 
   obsidian: {
     vaultPath: '',                 // vault 根目录；配置界面可自动探测
@@ -221,6 +226,9 @@ export function saveConfig(patch) {
   }
   // This public form field is an adapter, never a second persisted setting.
   delete next.agent.codexHome;
+  next.network = { proxyUrl: validateProxyUrl(next.network?.proxyUrl || '') };
+  next.sync = { backend: next.sync.backend, autoSync: !!next.sync?.autoSync };
+  next.translate = { ...next.translate, preset: typeof next.translate?.preset === 'string' ? next.translate.preset.trim().slice(0, 40) : '' };
   next.markdown.dir = normalizeRoot(next.markdown.dir);
   next.obsidian.vaultPath = normalizeRoot(next.obsidian.vaultPath);
   next.agent.notesDir = normalizeRoot(next.agent.notesDir);
@@ -252,10 +260,34 @@ export function saveConfig(patch) {
   return next;
 }
 
+export function validateProxyUrl(raw = '') {
+  const value = String(raw ?? '').trim();
+  if (!value) return '';
+  if (value.length > 512 || /[\u0000-\u0020\u007f]/.test(value)) {
+    throw Object.assign(new Error('代理地址格式无效，请填写如 http://127.0.0.1:7890 的有效地址'), { code: 'BAD_PROXY_URL' });
+  }
+  try {
+    const u = new URL(value);
+    if (!['http:', 'https:', 'socks5:', 'socks5h:'].includes(u.protocol) || u.search || u.hash) throw new Error('invalid');
+    return value;
+  } catch {
+    throw Object.assign(new Error('代理地址格式无效，请填写 http://、https:// 或 socks5:// 开头的地址'), { code: 'BAD_PROXY_URL' });
+  }
+}
+
+export function isLocalOpenAIEndpoint(translate = {}) {
+  if (translate?.provider !== 'openai' || !translate?.baseUrl) return false;
+  try {
+    const u = new URL(String(translate.baseUrl).trim());
+    return ['http:', 'https:'].includes(u.protocol) && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname.toLowerCase());
+  } catch { return false; }
+}
+
 /** 交给前端的安全视图：不含任何密钥明文 */
 export function publicView(cfg) {
   return {
     explain: { backend: cfg.explain?.backend || 'llm' },
+    network: { proxyUrl: cfg.network?.proxyUrl || '' },
     agent: {
       id: cfg.agent?.id || '',
       executable: cfg.agent?.executable || '',
@@ -272,6 +304,7 @@ export function publicView(cfg) {
       fullWarningHash: warningHash(),
     },
     translate: {
+      preset: cfg.translate?.preset || '',
       provider: cfg.translate.provider,
       baseUrl: cfg.translate.baseUrl,
       model: cfg.translate.model,
@@ -283,7 +316,7 @@ export function publicView(cfg) {
       apiKeyFromEnv: !cfg.translate.apiKey ? false
         : cfg.translate.apiKey === process.env.ANTHROPIC_API_KEY,
     },
-    sync: { backend: cfg.sync.backend },
+    sync: { backend: cfg.sync.backend, autoSync: !!cfg.sync?.autoSync },
     obsidian: { vaultPath: cfg.obsidian.vaultPath, folder: cfg.obsidian.folder },
     markdown: { dir: cfg.markdown.dir, folder: cfg.markdown.folder },
     siyuan: {
@@ -302,7 +335,7 @@ export const CONFIG_PATH = FILE;
 /** Only configuration completeness; this does not assert model connectivity or billing. */
 export function setupStatus(cfg) {
   const t = cfg.translate || {};
-  const llmConfigured = !!(t.apiKey && t.model && (t.provider === 'anthropic' || t.baseUrl));
+  const llmConfigured = !!((t.apiKey || isLocalOpenAIEndpoint(t)) && t.model && (t.provider === 'anthropic' || t.baseUrl));
   const explainConfigured = cfg.explain?.backend === 'agent' ? !!cfg.agent?.id : llmConfigured;
   return { llmConfigured, explainConfigured };
 }

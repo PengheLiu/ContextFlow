@@ -9,6 +9,28 @@ const BASE = 'http://127.0.0.1:7317';
 const TOKEN = typeof __CONTEXTFLOW_TOKEN__ === 'string' ? __CONTEXTFLOW_TOKEN__ : '';
 const OK_PATH = /^\/(health|events|assets|article|translate|explain|summary|jobs|config|llm|agents|obsidian|fs|siyuan|sync)(\/|\?|$)/;
 const preferenceKeys = ['contextflow:ui', 'contextflow:pop', 'contextflow:blocklist'];
+
+export function validLoopbackBaseUrl(raw) {
+  if (typeof raw !== 'string') return '';
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1' || u.pathname !== '/' || u.search || u.hash) return '';
+    const port = Number(u.port || 80);
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) return '';
+    return `http://127.0.0.1:${port}`;
+  } catch { return ''; }
+}
+
+function detectBrowserLabel() {
+  const ua = String(globalThis.navigator?.userAgent || '');
+  if (/Tabbit/i.test(ua)) return 'Tabbit';
+  if (/Edg\//i.test(ua)) return 'Edge';
+  if (/Vivaldi/i.test(ua)) return 'Vivaldi';
+  if (/Arc\//i.test(ua)) return 'Arc';
+  if (/Dia\//i.test(ua)) return 'Dia';
+  if (/Brave/i.test(ua)) return 'Brave';
+  return 'Chrome';
+}
 const offlineMethods = new Set([
   'saveOfflineEvents', 'tombstoneOfflineEvents', 'listOfflineEvents',
   'saveOfflineAsset', 'getOfflineAsset', 'listPendingAssets', 'markOfflineAssetUploaded',
@@ -22,10 +44,18 @@ const updates = typeof chrome.runtime.getManifest === 'function'
   ? createExtensionUpdates({ chrome, storageReady }) : null;
 if (updates) void updates.check();
 
-async function connectionToken() {
+async function connectionInfo() {
   await storageReady;
   const { connection } = await chrome.storage.local.get('connection');
-  return connection ? connection.token || '' : TOKEN;
+  return {
+    token: connection ? connection.token || '' : TOKEN,
+    baseUrl: validLoopbackBaseUrl(connection?.baseUrl) || BASE,
+    connection,
+  };
+}
+
+async function connectionToken() {
+  return (await connectionInfo()).token;
 }
 
 async function instanceHeaders(token, instanceId) {
@@ -36,16 +66,17 @@ async function instanceHeaders(token, instanceId) {
   return instanceId ? { 'X-ContextFlow-Instance': instanceId } : {};
 }
 
-async function fetchService(path, init = {}, token, instanceId) {
+async function fetchService(path, init = {}, token, instanceId, explicitBaseUrl) {
   if (typeof path !== 'string' || !OK_PATH.test(path) || path.includes('\\') || path.includes('..')) {
     return { status: 400, body: { error: `路径不被放行：${path}` } };
   }
-  if (!token) return { status: 428, body: { error: 'AI 和笔记同步尚未开启，请在侧栏点击「开启 AI / 同步」；批注和导出可直接使用', code: 'PAIRING_REQUIRED' } };
+  if (!token) return { status: 428, body: { error: 'AI 和笔记同步尚未开启，请在侧栏点击「连接桌面端」；批注和导出可直接使用', code: 'PAIRING_REQUIRED' } };
   if (!['GET', 'POST', 'DELETE'].includes(init.method || 'GET')) {
     return { status: 400, body: { error: '不支持的请求方法' } };
   }
+  const baseUrl = explicitBaseUrl || (await connectionInfo()).baseUrl;
   try {
-    const response = await fetch(BASE + path, {
+    const response = await fetch(baseUrl + path, {
       method: init.method || 'GET', body: init.body,
       headers: { 'Content-Type': 'application/json', 'X-ContextFlow': '1', Authorization: `Bearer ${token}`,
         ...(token !== TOKEN ? { 'X-ContextFlow-Extension': chrome.runtime.id } : {}), ...await instanceHeaders(token, instanceId) },
@@ -77,11 +108,11 @@ chrome.runtime.onConnect?.addListener((port) => {
     started = true;
     try {
       if (!/^[A-Za-z0-9_-]{1,160}$/.test(message?.id || '')) throw new Error('无效的作业编号');
-      const token = await connectionToken();
+      const { token, baseUrl } = await connectionInfo();
       if (!token) throw new Error('本地服务尚未配对');
       if (closed) return;
       headerTimer = setTimeout(() => controller.abort(), 15000);
-      const response = await fetch(`${BASE}/jobs/${encodeURIComponent(message.id)}/stream`, {
+      const response = await fetch(`${baseUrl}/jobs/${encodeURIComponent(message.id)}/stream`, {
         headers: { 'X-ContextFlow': '1', Authorization: `Bearer ${token}`,
           ...(token !== TOKEN ? { 'X-ContextFlow-Extension': chrome.runtime.id } : {}), ...await instanceHeaders(token) },
         signal: controller.signal, redirect: 'error',
@@ -106,10 +137,75 @@ async function notifyConnectionChanged() {
   } catch { /* Tab refresh is best-effort; successful pairing must still succeed. */ }
 }
 
+async function flushReadingTabs() {
+  const tabs = await chrome.tabs.query?.({}) || [];
+  const results = await Promise.allSettled(tabs.filter(tab => tab.id != null).map(async tab => {
+    let timer;
+    try {
+      return await Promise.race([
+        chrome.tabs.sendMessage(tab.id, { type: 'cf-flush-edits' }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('保存确认超时')), 15000); }),
+      ]);
+    } finally { clearTimeout(timer); }
+  }));
+  if (results.some(row => row.status === 'fulfilled'
+    ? row.value?.contextflow === true && row.value.ok === false
+    : !/Receiving end does not exist|Could not establish connection|No tab with id|The tab was closed/.test(row.reason?.message || ''))) {
+    throw new Error('有文章的编辑尚未确认保存，请回到原页面处理后重试；未生成不完整备份或恢复记录。');
+  }
+  return true;
+}
+
+async function connectNativeDesktop({ consent = true } = {}) {
+  if (consent === false) throw new Error('请先确认本地连接的数据使用说明');
+  if (typeof chrome.runtime.connectNative !== 'function') throw new Error('当前扩展尚不支持桌面连接，请更新扩展。');
+  const stored = await chrome.storage.local.get('desktopInstanceId');
+  const instanceId = stored.desktopInstanceId || randomUUID();
+  await chrome.storage.local.set({ desktopInstanceId: instanceId });
+  const browserName = detectBrowserLabel();
+  const result = await new Promise((resolve, reject) => {
+    const port = chrome.runtime.connectNative('io.github.pengheliu.contextflow');
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return; settled = true; port.disconnect(); reject(new Error('桌面端授权超时，请返回桌面端处理后重试。'));
+    }, 90000);
+    port.onMessage.addListener(response => {
+      if (settled) return; settled = true; clearTimeout(timer); resolve(response); port.disconnect();
+    });
+    port.onDisconnect.addListener(() => {
+      const reason = chrome.runtime.lastError?.message || '';
+      if (settled) return; settled = true; clearTimeout(timer);
+      if (/forbidden/i.test(reason)) {
+        reject(new Error('桌面端未连接：当前扩展版本未在桌面端授权列表中。若正在使用本地开发版扩展，请打开开发版桌面端或安装商店版扩展后重试。'));
+      } else if (/not found/i.test(reason)) {
+        reject(new Error('桌面端未连接：当前浏览器尚未检测到桌面端桥接。请先安装并重新打开最新版 ContextFlow 桌面端（macOS 需放在「应用程序」文件夹），再重试连接。'));
+      } else {
+        reject(new Error('桌面端未连接。请先安装并打开 ContextFlow 桌面端，再重试连接。'));
+      }
+    });
+    port.postMessage({ type: 'pair', protocolVersion: 1, consent: true, instanceId, label: `${browserName} · ${instanceId.slice(0, 8)}` });
+  });
+  if (!result?.ok) throw new Error(result?.error || '桌面端未完成连接授权');
+  const baseUrl = validLoopbackBaseUrl(result.baseUrl);
+  if (result.protocolVersion !== 1 || !baseUrl || !/^[A-Za-z0-9_-]{43}$/.test(result.token || '')) {
+    throw new Error('桌面端连接协议或端口不兼容，请更新配套桌面端。');
+  }
+  const health = await fetchService('/health', {}, result.token, instanceId, baseUrl);
+  if (health.status !== 200 || health.body.extensionPaired !== true) throw new Error('桌面端已授权，但服务连接未验证成功；请检查本地服务后重试。');
+  await chrome.storage.local.set({ connection: { token: result.token, baseUrl, instanceId, consentVersion: 1, pairedAt: Date.now(), source: 'desktop' } });
+  await notifyConnectionChanged();
+  return { paired: true, baseUrl };
+}
+
 async function handleMessage(message, sender, kind) {
   await storageReady;
-  if (['cf-update-status', 'cf-check-updates', 'cf-open-update'].includes(message.type)) {
+  if (['cf-update-status', 'cf-check-updates', 'cf-open-update', 'cf-apply-update'].includes(message.type)) {
     if (!updates) throw new Error('当前扩展不支持版本检查，请重新打开设置页。');
+    if (message.type === 'cf-apply-update') {
+      if (kind !== 'settings') throw new Error('请在扩展更新页应用更新');
+      await flushReadingTabs();
+      return updates.apply();
+    }
     if (message.type === 'cf-check-updates') return updates.check({ force: true });
     if (message.type === 'cf-open-update') return updates.open(message.operation || 'details');
     await updates.ready; return updates.snapshot();
@@ -136,36 +232,31 @@ async function handleMessage(message, sender, kind) {
   }
   if (message.type === 'cf-open-settings') {
     if (kind !== 'page') throw new Error('仅网页扩展界面可打开连接设置');
-    const view=message.view==='support' ? 'support' : 'connect';
+    const view = message.view === 'support' ? 'support' : message.view === 'updates' ? 'updates' : 'connect';
     await chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#${view}`) });
     return true;
   }
   if (message.type === 'cf-open-library') {
-    if(kind!=='page')throw new Error('仅阅读界面可打开阅读库');
-    await chrome.tabs.create({url:chrome.runtime.getURL('options.html#library')});return true;
-  }
-  if (kind !== 'settings') throw new Error('只能在扩展自己的设置页进行配对');
-  if(message.type==='cf-flush-reading') {
-    const tabs=await chrome.tabs.query?.({}) || [];
-    const results=await Promise.allSettled(tabs.filter(tab=>tab.id!=null).map(async tab=>{
-      let timer;
-      try{return await Promise.race([chrome.tabs.sendMessage(tab.id,{type:'cf-flush-edits'}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('保存确认超时')),15000);})]);}
-      finally{clearTimeout(timer);}
-    }));
-    if(results.some(row=>row.status==='fulfilled' ? row.value?.contextflow===true && row.value.ok===false
-      : !/Receiving end does not exist|Could not establish connection|No tab with id|The tab was closed/.test(row.reason?.message || '')))throw new Error('有文章的编辑尚未确认保存，请回到原页面处理后重试；未生成不完整备份或恢复记录。');
+    if (kind !== 'page') throw new Error('仅阅读界面可打开阅读库');
+    await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#library') });
     return true;
   }
+  if (message.type === 'cf-connect-native') {
+    if (kind !== 'settings' && kind !== 'page') throw new Error('不可信的桌面连接来源');
+    return connectNativeDesktop({ consent: message.consent });
+  }
+  if (kind !== 'settings') throw new Error('只能在扩展自己的设置页进行配对');
+  if (message.type === 'cf-flush-reading') return flushReadingTabs();
   if (message.type === 'cf-configuration-changed') { await notifyConnectionChanged(); return true; }
   if (message.type === 'cf-status') {
-    const { connection } = await chrome.storage.local.get('connection');
-    return { paired: !!(await connectionToken()), extensionId: chrome.runtime.id,
+    const { token, baseUrl, connection } = await connectionInfo();
+    return { paired: !!token, extensionId: chrome.runtime.id, baseUrl,
       source: connection?.source === 'desktop' ? 'desktop' : 'companion' };
   }
   if (message.type === 'cf-check') {
-    const token = await connectionToken();
+    const { token, baseUrl } = await connectionInfo();
     if (!token) return { state: 'unpaired' };
-    const result = await fetchService('/health', {}, token);
+    const result = await fetchService('/health', {}, token, undefined, baseUrl);
     if (result.status === 0) return { state: 'unavailable' };
     if (result.status === 401 || result.status === 403) return { state: 'unauthorized' };
     if (result.status === 200 && result.body.ok && (token === TOKEN || result.body.extensionPaired === true)) {
@@ -179,51 +270,17 @@ async function handleMessage(message, sender, kind) {
     await notifyConnectionChanged();
     return true;
   }
-  if (message.type === 'cf-connect-native') {
-    if (message.consent !== true) throw new Error('请先确认本地连接的数据使用说明');
-    if (typeof chrome.runtime.connectNative !== 'function') throw new Error('当前扩展尚不支持桌面连接，请更新扩展。');
-    const stored = await chrome.storage.local.get('desktopInstanceId');
-    const instanceId = stored.desktopInstanceId || randomUUID();
-    await chrome.storage.local.set({ desktopInstanceId: instanceId });
-    const result = await new Promise((resolve, reject) => {
-      // An explicit native port keeps the MV3 worker alive while the user is
-      // reading the desktop approval dialog. Always close it after one reply.
-      const port = chrome.runtime.connectNative('io.github.pengheliu.contextflow');
-      let settled = false;
-      const timer = setTimeout(() => {
-        if (settled) return; settled = true; port.disconnect(); reject(new Error('桌面端授权超时，请返回桌面端处理后重试。'));
-      }, 90000);
-      port.onMessage.addListener(response => {
-        if (settled) return; settled = true; clearTimeout(timer); resolve(response); port.disconnect();
-      });
-      port.onDisconnect.addListener(() => {
-        const error = chrome.runtime.lastError; // consume even after a handled response
-        if (settled) return; settled = true; clearTimeout(timer);
-        reject(new Error('桌面端未连接。请先安装并打开 ContextFlow 桌面端，再重试；如使用组织管理的 Chrome，请确认原生消息未被策略禁用。'));
-      });
-      port.postMessage({ type: 'pair', protocolVersion: 1, consent: true, instanceId, label: `Chrome · ${instanceId.slice(0, 8)}` });
-    });
-    if (!result?.ok) throw new Error(result?.error || '桌面端未完成连接授权');
-    if (result.protocolVersion !== 1 || result.baseUrl !== BASE || !/^[A-Za-z0-9_-]{43}$/.test(result.token || '')) {
-      throw new Error('桌面端连接协议或端口不兼容，请更新配套桌面端。');
-    }
-    const health = await fetchService('/health', {}, result.token, instanceId);
-    if (health.status !== 200 || health.body.extensionPaired !== true) throw new Error('桌面端已授权，但服务连接未验证成功；请检查本地服务后重试。');
-    await chrome.storage.local.set({ connection: { token: result.token, instanceId, consentVersion: 1, pairedAt: Date.now(), source: 'desktop' } });
-    await notifyConnectionChanged();
-    return { paired: true };
-  }
   if (message.type === 'cf-connect') {
     const token = typeof message.token === 'string' ? message.token.trim() : '';
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) throw new Error('配对码格式不正确，请重新从本地命令复制');
     if (message.consent !== true) throw new Error('请先阅读并确认数据使用说明');
-    const result = await fetchService('/health', {}, token);
+    const result = await fetchService('/health', {}, token, undefined, BASE);
     if (result.status !== 200 || !result.body.ok || result.body.extensionPaired !== true) {
       if (result.status === 0) throw new Error('本地服务没有响应。保持运行服务的终端打开，看到 127.0.0.1:7317 后再点「验证并连接」；已填写的配对码可以重试。');
       if (result.status === 401 || result.status === 403) throw new Error('配对码不属于当前扩展、已失效或被撤销。请用本页命令重新生成，只复制 43 位配对码。');
       throw new Error('本地服务响应不兼容。请下载本页提供的配套服务包，启动后重新验证；不要把模型 API key 当作配对码。');
     }
-    await chrome.storage.local.set({ connection: { token, consentVersion: 1, pairedAt: Date.now() } });
+    await chrome.storage.local.set({ connection: { token, baseUrl: BASE, consentVersion: 1, pairedAt: Date.now() } });
     await notifyConnectionChanged();
     return { paired: true };
   }
@@ -235,7 +292,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const kind = senderKind(sender);
   if (!kind) { reply({ ok: false, error: '不可信的消息来源' }); return false; }
   if (message.type === 'cf-fetch') {
-    connectionToken().then((token) => fetchService(message.path, message.init, token))
+    connectionInfo().then(({ token, baseUrl }) => fetchService(message.path, message.init, token, undefined, baseUrl))
       .then(reply).catch(() => reply({ status: 0, body: { error: '扩展安全存储不可用' } }));
   } else {
     handleMessage(message, sender, kind).then(encodeMessage)
@@ -250,13 +307,17 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
 });
 
 chrome.action.onClicked.addListener(async (tab) => {
-  // 离线批注是完整可用的起点，未配对也应先打开文章侧栏。
-  if (tab?.id != null) {
-    try { await chrome.tabs.sendMessage(tab.id, { type: 'cf-toggle' }); }
-    catch {
-      // No new permissions and no page URL is collected. Explain the missing
-      // reading surface instead of implying a failed click requires AI pairing.
-      await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#reading-help') });
+  if (tab?.id == null) return;
+  try {
+    await chrome.tabs.sendMessage(tab.id, { type: 'cf-toggle' });
+  } catch {
+    if (/^https?:\/\//.test(tab.url || '') && typeof chrome.scripting?.executeScript === 'function') {
+      try {
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['app.js'] });
+        await chrome.tabs.sendMessage(tab.id, { type: 'cf-toggle' });
+        return;
+      } catch { /* Restricted web store or browser page; fall back to reading-help. */ }
     }
+    await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#reading-help') });
   }
 });

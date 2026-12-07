@@ -73,11 +73,11 @@ try {
       assert.match(document.body.textContent, /卸载扩展会清除/);
       assert.ok(document.querySelector('a[href="download.html"]'), '桌面端后续步骤从官网承接');
       assert.match(document.body.textContent, /不要求最终用户安装 Node.js/);
-      assert.match(document.querySelector('.hero-copy .release-notice').textContent,/未使用 Developer ID 签名、未通过 Apple 公证/);
       const releaseNotice = document.querySelector('.hero-copy .release-notice');
       assert.equal(releaseNotice.dataset.desktopVersion, desktopRelease.version);
       assert.equal(releaseNotice.dataset.publishedVersion, release.publishedExtension.version);
       assert.ok(releaseNotice.textContent.includes(release.desktop.platforms['darwin-arm64'].version), '公开下载提示绑定实际可下载桌面版本，不能冒充尚未发布的源码候选');
+      assert.match(document.querySelector('.destinations').textContent, /Codex.*Claude Code.*Antigravity.*OpenCode.*Pi/);
       assert.match(document.querySelector('.product-figure figcaption').textContent, /实际阅读界面/);
       assert.doesNotMatch(document.body.textContent, /目前通过终端安装和启动|本地服务需要 Node.js 22.13\+/,'CLI 不再是普通用户默认路径');
       assert.equal(document.querySelectorAll('.desktop-journey .journey-steps > li').length, 4);
@@ -117,10 +117,9 @@ try {
       assert.equal(document.querySelector('.release-status').dataset.publishedVersion, release.publishedExtension.version);
       assert.match(document.body.textContent, /不会仅凭浏览器名称猜测你的芯片/);
       assert.match(document.body.textContent, /不会扫描整块磁盘/);
-      assert.match(document.body.textContent, /发现不等于登录、授权或测试通过/);
       assert.match(document.body.textContent, /Obsidian 已登记/);
-      assert.match(document.body.textContent, /先测试当前草稿，通过后保存/);
       assert.match(document.body.textContent, /只发送固定短消息/);
+      assert.match(document.body.textContent, /隐私与安全性.*仍要打开/);
       assert.doesNotMatch(document.body.textContent, /安装之后，只需一次确认/);
       assert.match(document.querySelector('#connect').textContent, /连接桌面端/);
       assert.match(document.querySelector('#connect').textContent, /允许连接/);

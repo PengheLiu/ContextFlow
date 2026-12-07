@@ -547,15 +547,15 @@ await t('简洁回答方式旁的问号可点击展开，Esc 收起并返回焦�
   trigger.click();trigger.click();assert.equal(help.hidden,true);
 });
 
-await t('新 Agent 路径可直接测试草稿；通过前不能保存，通过后一次保存全部明确更改',async()=>{
+await t('新 Agent 路径可直接测试草稿，且未测试前不禁用保存按钮',async()=>{
   const s=make(),states=[];let writes=0,tests=0,savedState;
   s.cfg={...s.cfg,explain:{backend:'llm'},translate:{apiKeySet:false},siyuan:{tokenSet:false}};
   s.service={agentTestSupported:true,agentDraftTestSupported:true};
   s.onStateChange=state=>states.push({...state});s.onSaved=()=>{savedState={dirty:s.dirty,saving:s.saving};};
   s.$('s-exBackend').value='agent';s.$('s-exBackend').dispatchEvent(new Event('change',{bubbles:true}));
   s.$('s-agentExecutable').value='/fixture/new-claude';s.$('s-agentExecutable').dispatchEvent(new Event('input',{bubbles:true}));
-  assert.equal(s.$('s-testAgent').disabled,false);assert.equal(s.$('s-save').disabled,true);
-  assert.throws(()=>s.patch(),e=>e.code==='AGENT_TEST_REQUIRED');
+  assert.equal(s.$('s-testAgent').disabled,false);assert.equal(s.$('s-save').disabled,false);
+  assert.equal(s.patch().agent.executable,'/fixture/new-claude');
   s.api.testAgent=async(id,{draft})=>{tests++;assert.deepEqual(draft,{executable:'/fixture/new-claude',profile:'safe'});return {ok:true,agent:id,path:'/fixture/new-claude',executable:draft.executable,version:'new',configuredProfile:draft.profile,scope:'connection-only',checkedAt:3000};};
   s.api.putConfig=async patch=>{writes++;return {...s.cfg,...patch,translate:{...patch.translate,apiKeySet:false},siyuan:{...patch.siyuan,tokenSet:false},connectionChecks:{agents:{claude:{ok:true,path:'/fixture/new-claude',version:'new',profile:'safe',checkedAt:3000}}}};};
   await s.testAgent();assert.equal(tests,1);assert.equal(writes,0);assert.equal(s.$('s-save').disabled,false);
@@ -569,7 +569,7 @@ await t('Agent id、路径、版本或权限档变化即失效，测试不授予
   const s=make();s.cfg.explain={backend:'llm'};s.$('s-exBackend').value='agent';
   s.api.testAgent=async(id,{draft})=>({ok:true,agent:id,path:'/fixture/claude',version:'v1',configuredProfile:draft.profile,scope:'connection-only',checkedAt:4000});
   await s.testAgent();assert.equal(s.agentResult().ok,true);
-  s.agents.find(row=>row.id==='claude').version='v2';s.renderAgentState();assert.equal(s.agentResult(),null);assert.equal(s.$('s-save').disabled,true);
+  s.agents.find(row=>row.id==='claude').version='v2';s.renderAgentState();assert.equal(s.agentResult(),null);
   s.agents.find(row=>row.id==='claude').version='v1';
   s.$('s-agentExecutable').value='/fixture/changed';s.$('s-agentExecutable').dispatchEvent(new Event('input',{bubbles:true}));assert.equal(s.agentResult(),null);
   s.$('s-agentExecutable').value='';s.$('s-profileFull').checked=true;s.$('s-profileFull').dispatchEvent(new Event('change',{bubbles:true}));assert.equal(s.agentResult(),null);
@@ -585,14 +585,14 @@ await t('既有已保存Agent不因只改语言或笔记等无关设置被测试
   await s.save();assert.equal(writes,1);assert.equal(s.saving,false);
 });
 
-await t('测试中再改草稿不能让旧结果变绿或放开保存，失败重试不触碰配置',async()=>{
+await t('测试中再改草稿不能让旧结果变绿，失败重试不触碰配置',async()=>{
   const s=make();s.cfg.explain={backend:'llm'};s.$('s-exBackend').value='agent';let finish,writes=0;
   s.api.putConfig=async()=>writes++;s.api.testAgent=()=>new Promise(resolve=>{finish=resolve;});
   const checking=s.testAgent();s.$('s-agentExecutable').value='/fixture/newer';s.$('s-agentExecutable').dispatchEvent(new Event('input',{bubbles:true}));
   finish({ok:true,agent:'claude',path:'/fixture/old',version:'v1',configuredProfile:'safe',scope:'connection-only'});await checking;
-  assert.equal(s.agentResult(),null);assert.equal(s.$('s-save').disabled,true);assert.match(s.$('s-toastText').textContent,/当前选择已变化/);assert.equal(writes,0);
+  assert.equal(s.agentResult(),null);assert.match(s.$('s-toastText').textContent,/当前选择已变化/);assert.equal(writes,0);
   s.api.testAgent=async()=>{throw Object.assign(new Error('请登录后重试'),{code:'AGENT_AUTH'});};await s.testAgent();
-  assert.equal(s.$('s-testAgent').disabled,false);assert.equal(s.$('s-save').disabled,true);assert.equal(writes,0);
+  assert.equal(s.$('s-testAgent').disabled,false);assert.equal(writes,0);
 });
 
 await t('自定义路径允许未检测到的已选Agent测试；旧服务只保留未更改配置的ID测试',async()=>{
@@ -629,7 +629,7 @@ await t('Codex 配置目录仅在所选 Codex 显示，草稿测试与保存绑�
   await s.testAgent();assert.equal(s.agentResult().ok,true);assert.equal(writes,0);
   assert.equal(s.patch().agent.codexHome,'/fixture/Personal');assert.equal(s.patch().agent.notesDir,'');
   s.$('s-codexHome').value='/fixture/other';s.$('s-codexHome').dispatchEvent(new Event('input',{bubbles:true}));
-  assert.equal(s.agentResult(),null);assert.equal(s.$('s-save').disabled,true);
+  assert.equal(s.agentResult(),null);
   s.$('s-agent').value='dsh';s.$('s-agent').dispatchEvent(new Event('change',{bubbles:true}));
   assert.equal(s.$('s-codexHomeField').hidden,true);assert.equal(s.$('s-codexHome').value,'');
   assert.equal(Object.hasOwn(s.agentDraft(),'codexHome'),false);
@@ -675,6 +675,24 @@ await t('桌面 Codex 文件夹选择仅填草稿，使用专属用途，不保�
   await picker.onclick();
   assert.deepEqual(purposes,['codex-config']);assert.equal(s.$('s-codexHome').value,'/fixture/selected');
   assert.equal(s.dirty,true);assert.equal(writes+tests,0);assert.equal(s.$('s-notesDir').value,'');
+});
+
+await t('服务商预设、本地免密钥模型、网络代理与自动同步开关正常工作', () => {
+  const s = make();
+  s.$('s-preset').value = 'deepseek';
+  s.applyPreset('deepseek');
+  assert.equal(s.$('s-provider').value, 'openai');
+  assert.equal(s.$('s-baseUrl').value, 'https://api.deepseek.com');
+  assert.equal(s.$('s-model').value, 'deepseek-chat');
+  s.$('s-preset').value = 'ollama';
+  s.applyPreset('ollama');
+  assert.equal(s.$('s-baseUrl').value, 'http://127.0.0.1:11434/v1');
+  assert.match(s.$('s-summary-translate').textContent, /本地免密钥/);
+  s.$('s-proxyUrl').value = 'http://127.0.0.1:7890';
+  s.$('s-autoSync').checked = true;
+  const p = s.patch();
+  assert.equal(p.network.proxyUrl, 'http://127.0.0.1:7890');
+  assert.equal(p.sync.autoSync, true);
 });
 
 console.log(`\n${pass} 项通过`);

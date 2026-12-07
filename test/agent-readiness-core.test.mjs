@@ -22,7 +22,7 @@ let input='';process.stdin.on('data',x=>input+=x);process.stdin.on('end',()=>{
  const fail=fs.readFileSync(${JSON.stringify(mode)},'utf8').trim()==='auth';
  console.log(JSON.stringify({type:'result',subtype:fail?'error_auth':'success',is_error:fail,result:fail?'Not logged in':input.includes('Connection check only.')?'OK':'isolated agent answer',session_id:'fixture-session',num_turns:1}));
 });\n`;
-  for(const name of ['claude','codex','dsh','gemini']){const path=join(bin,name);writeFileSync(path,program('fixture-v1'));chmodSync(path,0o755);}
+  for(const name of ['claude','codex','agy','dsh','opencode','kimi','zcode','pi']){const path=join(bin,name);writeFileSync(path,program('fixture-v1'));chmodSync(path,0o755);}
   const reservation=createServer();reservation.listen(0,'127.0.0.1');await once(reservation,'listening');
   const port=reservation.address().port;await new Promise(resolve=>reservation.close(resolve));
   writeFileSync(join(data,'config.json'),JSON.stringify({port,token:'fixture-core-token',requireToken:true,

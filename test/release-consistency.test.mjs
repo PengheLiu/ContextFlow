@@ -36,7 +36,7 @@ let previous=-1;
 for(const category of CATEGORIES) {const at=demo.indexOf(`## ${category.label}`);assert.ok(at>previous,`官网 Markdown 分类顺序与导出不一致：${category.label}`);previous=at;}
 assert.match(website.body.textContent,/翻译需配置 LLM/);
 assert.match(website.body.textContent,/32 MB/);
-assert.match(read('src/skill/settings.js'),/翻译始终使用上方的 LLM/);
+assert.match(read('src/skill/settings.js'),/翻译始终优先使用上方的 LLM/);
 for(const path of ['assets/readme/inline-annotation.png','assets/readme/reading-library.png']) {
   const png=readFileSync(path);assert.ok(png.readUInt32BE(16)>=1280);assert.ok(png.readUInt32BE(20)>=800);
 }

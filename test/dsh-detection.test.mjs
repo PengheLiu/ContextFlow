@@ -15,7 +15,7 @@ try {
     '#!' + process.execPath + '\n' +
     'require("node:fs").appendFileSync(' + JSON.stringify(log) + ', JSON.stringify({bin:process.argv[1],sentinel:process.env.CF_DETECT_SENTINEL})+"\\n");\n' +
     'console.log(' + JSON.stringify(version) + ');\n', { mode: 0o700 });
-  for (const name of ['claude', 'codex', 'gemini', 'dsh']) fixture(join(bin, name), 'fixture');
+  for (const name of ['claude', 'codex', 'agy', 'dsh', 'opencode', 'kimi', 'zcode', 'pi']) fixture(join(bin, name), 'fixture');
   const first = join(root, 'custom dsh'), second = join(root, 'second dsh');
   fixture(first, '0.2.1-rc.2'); fixture(second, '0.2.2-fixture');
   process.env.PATH = bin + ':' + dirname(process.execPath);
@@ -29,7 +29,7 @@ try {
   assert.equal(selected.source, 'explicit');
   assert.equal(selected.available, true);
   const calls = readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 8);
   assert.ok(calls.filter(call => call.bin !== first).every(call => call.sentinel === undefined));
   assert.equal(calls.find(call => call.bin === first).sentinel, 'only-dsh');
   assert.equal(await detect(false, config), result);

@@ -57,7 +57,7 @@ try {
   await assert.rejects(() => testConnection(cfg), /401/);
   globalThis.fetch = async () => { throw Object.assign(new Error('timeout'), { name: 'TimeoutError' }); };
   await assert.rejects(() => testConnection(cfg), /超时/);
-  await assert.rejects(() => testConnection({ translate: {} }), /未配置 API key/);
+  await assert.rejects(() => testConnection({ translate: {} }), /未配置.*API [Kk]ey/);
   await assert.rejects(() => testConnection({ translate: { ...cfg.translate, baseUrl: 'not-a-url' } }), /http:\/\//);
   globalThis.fetch = async (url, init) => {
     assert.equal(url, 'http://example.test/v1/models');
@@ -145,24 +145,17 @@ try {
   assert.ok($('advanced-connection').contains($('pair-form')));
   assert.ok($('advanced-connection').contains($('install-command')));
   assert.equal($('download-desktop').href, 'https://pengheliu.github.io/ContextFlow/download.html');
-  assert.equal($('connect-desktop').disabled, true);
+  assert.equal($('connect-desktop').disabled, false, '连接桌面端按钮应可直接一键点击');
   assert.equal(calls.some(call => call.type === 'cf-connect-native'), false, '首次打开不能自动唤醒或授权');
   $('download-desktop').addEventListener('click', event => event.preventDefault());
   $('download-desktop').click();
   await until(() => !!stored.desktopSetup?.downloadViewedAt);
-  assert.match($('download-progress').textContent, /不代表安装已经完成/);
+  assert.match($('download-progress').textContent, /已打开过下载页/);
   assert.equal(calls.some(call => call.type === 'cf-connect-native'), false, '前往官网下载不应调用 Native Messaging');
-  $('desktop-consent').checked = true;
-  $('desktop-consent').dispatchEvent(new window.Event('change'));
-  await until(() => stored.desktopSetup?.consent === true);
-  assert.deepEqual(Object.keys(stored.desktopSetup).sort(), ['consent', 'downloadViewedAt', 'version']);
-  assert.equal($('connect-desktop').disabled, false);
   control.nativeError = '已取消连接，未授予浏览器访问权限。';
   $('connect-desktop').click();
   await until(() => $('desktop-status').dataset.error === 'true');
-  assert.equal($('desktop-consent').checked, true, '取消后保留已确认说明，允许用户主动重试');
   assert.equal($('connect-desktop').disabled, false);
-  assert.equal($('desktop-consent').disabled, false);
   assert.match($('desktop-status').textContent, /已取消/);
   control.nativeError = '';
   $('connect-desktop').click();
@@ -180,7 +173,6 @@ try {
   assert.equal(field.value, 'unsaved-draft', '重新检查连接不得覆盖未保存的设置草稿');
   $('disconnect').click();
   await until(() => !$('desktop-connect').hidden && $('connection-tools').hidden);
-  assert.equal($('desktop-consent').checked, false, '主动断开后重新确认数据说明');
   assert.match($('desktop-status').textContent, /未删除/);
 } finally { fresh.dom.window.close(); }
 
@@ -188,7 +180,6 @@ for (const source of ['desktop', 'companion']) {
   const resumed = await harness({ paired: true, source, state: 'unavailable',
     setup: { version: 1, consent: true, downloadViewedAt: 1 } });
   try {
-    assert.equal(resumed.$('desktop-consent').checked, true, '返回扩展应续接非敏感说明勾选');
     assert.equal(resumed.$('advanced-connection').open, source === 'companion');
     assert.match(resumed.$('connection-next').textContent, source === 'desktop' ? /打开 ContextFlow 桌面端/ : /命令行服务/);
     assert.equal(resumed.calls.some(call => call.type === 'cf-connect-native'), false, '重开与离线检查不能自动唤醒桌面端');

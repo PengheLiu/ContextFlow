@@ -36,7 +36,7 @@ if(m.method==='turn/start'){const threadId=m.params.threadId,turnId='fixture-tur
 }
 }});
 `;
-  for (const name of ['codex', 'claude', 'dsh', 'gemini']) { writeFileSync(join(bin, name), program); chmodSync(join(bin, name), 0o755); }
+  for (const name of ['codex', 'claude', 'agy', 'dsh', 'opencode', 'kimi', 'zcode', 'pi']) { writeFileSync(join(bin, name), program); chmodSync(join(bin, name), 0o755); }
   const reserve = createServer(); reserve.listen(0, '127.0.0.1'); await once(reserve, 'listening');
   const port = reserve.address().port; await new Promise(resolve => reserve.close(resolve));
   writeFileSync(join(data, 'config.json'), JSON.stringify({ port, token: 'fixture-token', requireToken: true, explain: { backend: 'agent' },

@@ -3,6 +3,7 @@ export const UPDATE_FEED_URL = 'https://pengheliu.github.io/ContextFlow/updates.
 export const UPDATE_DOWNLOAD_URL = 'https://pengheliu.github.io/ContextFlow/download.html';
 export const UPDATE_STORE_URL = 'https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm';
 const RELEASE_ROOT = 'https://github.com/PengheLiu/ContextFlow/releases/tag/v';
+const DOWNLOAD_ASSET_ROOT = 'https://github.com/PengheLiu/ContextFlow/releases/download/v';
 const MAX_BYTES = 64 * 1024;
 const INTERVAL = 6 * 60 * 60 * 1000;
 const platforms = new Set(['darwin-arm64', 'darwin-x64', 'win32-x64', 'win32-arm64']);
@@ -17,12 +18,39 @@ export function compareVersions(left, right) {
   return 0;
 }
 
+function cleanHighlights(list) {
+  if (list === undefined) return undefined;
+  if (!Array.isArray(list) || list.length > 8) throw new Error('更新摘要格式无效');
+  const items = list.map(item => {
+    if (typeof item !== 'string' || !item.trim() || item.length > 200 || /[\u0000-\u001f\u007f]/.test(item)) {
+      throw new Error('更新摘要内容无效');
+    }
+    return item.trim();
+  });
+  return items.length ? items : undefined;
+}
+
 export function validateUpdateFeed(value) {
   if (!record(value) || value.schemaVersion !== 1 || !record(value.desktop) || !record(value.extension)) throw new Error('更新清单格式无效');
   const row = (input, kind) => {
     if (!record(input) || !parts(input.version) || input.url !== (kind === 'extension' ? UPDATE_STORE_URL : UPDATE_DOWNLOAD_URL)
       || input.releaseNotesUrl !== `${RELEASE_ROOT}${input.version}`) throw new Error('更新清单来源或版本无效');
-    return { version: input.version, url: input.url, releaseNotesUrl: input.releaseNotesUrl };
+    const out = { version: input.version, url: input.url, releaseNotesUrl: input.releaseNotesUrl };
+    const highlights = cleanHighlights(input.highlights);
+    if (highlights) out.highlights = highlights;
+    if (kind === 'desktop' && (input.artifactName !== undefined || input.artifactUrl !== undefined || input.sha256 !== undefined)) {
+      const expectedPrefix = `ContextFlow-${input.version}-`;
+      if (typeof input.artifactName !== 'string' || !input.artifactName.startsWith(expectedPrefix)
+        || !/^ContextFlow-\d+\.\d+\.\d+-(?:mac-(?:arm64|x64)\.dmg|win-(?:x64|arm64)\.exe)$/.test(input.artifactName)
+        || input.artifactUrl !== `${DOWNLOAD_ASSET_ROOT}${input.version}/${input.artifactName}`
+        || typeof input.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(input.sha256)) {
+        throw new Error('更新清单安装包校验信息无效');
+      }
+      out.artifactName = input.artifactName;
+      out.artifactUrl = input.artifactUrl;
+      out.sha256 = input.sha256;
+    }
+    return out;
   };
   const desktop = {};
   for (const [platform, input] of Object.entries(value.desktop)) {
@@ -41,7 +69,9 @@ export function getUpdateState({ feed, currentVersion, kind, platform, architect
   const compared = compareVersions(latest.version, currentVersion);
   return { state: compared > 0 ? 'available' : 'current', currentVersion, latestVersion: latest.version,
     url: latest.url, releaseNotesUrl: latest.releaseNotesUrl, checkedAt, checking: false,
-    message: compared > 0 ? `发现新版本 v${latest.version}。${kind === 'extension' ? 'Chrome 会自动分发更新；请先保存未完成的批注。' : '可前往官网下载，完成当前任务后覆盖安装。'}`
+    ...(compared > 0 && latest.highlights ? { highlights: [...latest.highlights] } : {}),
+    ...(compared > 0 && latest.artifactUrl ? { artifactName: latest.artifactName, artifactUrl: latest.artifactUrl, sha256: latest.sha256 } : {}),
+    message: compared > 0 ? `发现新版本 v${latest.version}。${kind === 'extension' ? 'Chrome 会自动分发更新；若已下载完成可一键应用更新。' : latest.artifactUrl ? '可在应用内直接下载并校验安装包，完成后一键退出旧版安装。' : '可前往官网下载，完成当前任务后覆盖安装。'}`
       : compared < 0 ? '未发现比当前版本更新的已发布版本。' : '当前已是最新公开版本。' };
 }
 

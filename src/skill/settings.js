@@ -10,6 +10,7 @@ import { icon } from './icons.js';
 import { blocklistEntries, unblockPageKey } from './blocklist.js';
 import { companionInfo } from '../core/companion-info.js';
 import { wireDisclosure } from '../core/disclosure.js';
+import { LLM_PRESETS, findPreset, inferPresetFromConfig } from '../core/llm-presets.js';
 
 export const SETTINGS_CSS = `
   .set{display:none;margin:0 -18px -28px}.set.on{display:block}
@@ -41,6 +42,8 @@ export const SETTINGS_CSS = `
   .chapter-summary{display:block;margin-top:4px;color:${T.quote};font:11.5px/1.5 ${T.sans};overflow-wrap:anywhere}
   .settings-status{margin:14px 18px 0;padding:11px 12px;background:${T.paperRaised};border:1px solid ${T.line};border-radius:6px;color:${T.quote};font-size:12px}
   .settings-status.bad{color:${T.bad};border-left:3px solid ${T.bad}}
+  .quick-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 12px 0;padding:11px 13px;border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised}}
+  .quick-copy{min-width:0}.quick-copy strong{display:block;font-size:12.5px;color:${T.ink}}.quick-copy span{display:block;margin-top:2px;font-size:11px;color:${T.quote};line-height:1.45}
   .chapter-intro{margin:0 0 17px;color:${T.inkSoft};font:12.5px/1.62 ${T.serif}}
 
   .field{display:block;margin:0 0 14px;min-width:0}
@@ -152,40 +155,47 @@ export const SETTINGS_CSS = `
 const FORM = `
   <div class="folio">
     <div class="folio-kicker">Settings</div>
-    <div id="s-serviceStatus" class="settings-status" role="status">只有点击「保存更改」才会写入配置。获取模型和测试连接不会保存。</div>
+    <div id="s-quickHeader" class="quick-header" hidden>
+      <div class="quick-copy"><strong>快捷阅读设置</strong><span>完整模型、Agent 与笔记库管理可在设置中心完成。</span></div>
+      <button id="s-openFullSettings" class="quiet-action" type="button">打开完整设置 ↗</button>
+    </div>
+    <div id="s-serviceStatus" class="settings-status" role="status">修改后点击「保存更改」生效。</div>
     <div class="chapter-deck">
         <details class="chapter" id="s-chapter-translate" open>
           <summary class="chapter-head"><h3>AI 模型与翻译</h3><span class="chapter-summary" id="s-summary-translate">配置自己的模型服务</span></summary>
-          <p class="chapter-intro">模型连接供翻译、LLM 解释与速览共用。只同步笔记可以跳过本节，无需购买模型服务。</p>
+          <p class="chapter-intro">供翻译、LLM 解释与速览共用；支持主流 API 与本地 Ollama / LM Studio 免密钥直连。</p>
+          <div class="field-row"><label class="field"><span class="field-label">服务商预设</span>
+            <select id="s-preset"></select></label>
+            <button id="s-detectLocalModels" type="button" title="自动检测本机运行的 Ollama 或 LM Studio">探测本地模型</button></div>
           <label class="field"><span class="field-label">接口类型</span>
             <select id="s-provider"><option value="openai">OpenAI 兼容（/v1/chat/completions）</option><option value="anthropic">Anthropic（官方 SDK / 兼容网关）</option></select></label>
-          <div class="field-row"><label class="field"><span class="field-label">模型</span><input id="s-model" spellcheck="false" placeholder="点右侧获取可选模型"></label>
+          <div class="field-row"><label class="field"><span class="field-label">模型</span><input id="s-model" spellcheck="false" placeholder="选择预设后自动填入，或点右侧获取"></label>
             <button id="s-fetchModels" type="button" title="从上游拉取可选模型">获取模型</button></div>
           <p id="s-modelListStatus" class="hint model-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="field" id="s-modelPickWrap" hidden><label class="field-label" for="s-modelPick">可选模型</label><select id="s-modelPick"></select></div>
           <label class="field"><span class="field-label">目标语言</span><input id="s-target" placeholder="简体中文"></label>
-          <details class="disclosure" id="s-translateAdvanced"><summary>连接与上下文</summary><div class="disclosure-body">
-            <label class="field"><span class="field-label">Base URL</span><input id="s-baseUrl" placeholder="https://api.anthropic.com" spellcheck="false"></label>
+          <details class="disclosure" id="s-translateAdvanced"><summary>连接、密钥与代理</summary><div class="disclosure-body">
+            <label class="field"><span class="field-label">Base URL</span><input id="s-baseUrl" placeholder="https://api.deepseek.com" spellcheck="false"></label>
             <label class="field"><span class="field-label">API Key</span><input id="s-apiKey" type="password" spellcheck="false" autocomplete="off" aria-describedby="s-keyHint"><span class="hint" id="s-keyHint"></span></label>
-            <label class="field check-row"><input type="checkbox" id="s-thinking"><span class="check-copy">开启 think 模式<span class="hint">翻译通常不需要推理；开启后会增加延迟与费用，不支持时自动退回。</span></span></label>
-            <label class="field"><span class="field-label">原文段上下文长度</span><input id="s-chunkChars" type="number" min="0" step="500" placeholder="5000"><span class="hint">按字符数分段，只喂到覆盖当前选区为止；填 <code>0</code> 则不带正文。</span></label>
+            <label class="field"><span class="field-label">网络代理（可选）</span><input id="s-proxyUrl" placeholder="http://127.0.0.1:7890 或 socks5://127.0.0.1:7890" spellcheck="false"><span class="hint">填写后同时作用于模型接口与所有本地 Agent。</span></label>
+            <label class="field check-row"><input type="checkbox" id="s-thinking"><span class="check-copy">开启 think 模式<span class="hint">开启推理会增加耗时，不支持时自动退回。</span></span></label>
+            <label class="field"><span class="field-label">原文段上下文长度</span><input id="s-chunkChars" type="number" min="0" step="500" placeholder="5000"><span class="hint">按字符数分段；填 <code>0</code> 则不带正文。</span></label>
           </div></details>
           <button class="quiet-action" id="s-testModel" type="button">测试模型连接</button>
           <p id="s-modelStatus" class="hint model-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-          <span class="hint">仅测试当前填写内容，不保存配置。会发送固定短消息，可能产生少量费用；不会发送文章或笔记。测试成功后请点击「保存更改」。</span>
         </details>
 
         <details class="chapter" id="s-chapter-explain">
           <summary class="chapter-head"><h3>解释与 Agent</h3><span class="chapter-summary" id="s-summary-explain">模型回答或本地 Agent</span></summary>
-          <p class="chapter-intro">选择直接调用模型，或使用本地 Agent 的工具能力。</p>
+          <p class="chapter-intro">直接调用模型快速回答，或启用本机已安装的 8 款本地 Agent 联动个人笔记库。</p>
           <div class="field">
             <div class="field-heading"><label class="field-label" for="s-exBackend">回答方式</label><button class="answer-help-button" id="s-answerHelp" type="button" aria-label="了解两种回答方式的能力范围" aria-expanded="false" aria-controls="s-answerHelpContent">${icon('help')}</button></div>
             <select id="s-exBackend"><option value="llm">LLM</option><option value="agent">本地 Agent</option></select>
             <section class="answer-help" id="s-answerHelpContent" role="region" aria-labelledby="s-answerHelpTitle" hidden>
               <h4 id="s-answerHelpTitle">两种回答方式有什么不同？</h4>
-              <dl><dt>LLM · 直接回答</dt><dd>使用上方配置的模型，根据选中文字与提供的文章上下文生成回答。通常更快；不能主动读取本机笔记，也不能执行本地工具。</dd>
-              <dt>本地 Agent · 工具辅助</dt><dd>调用本机已安装并登录的 CLI，可在授权范围内检索笔记、使用工具。Safe 档限制写入与命令，笔记目录需单独授权；Full 档可使用文件写入、命令等高级能力，需确认风险。具体隔离边界取决于 CLI，通常耗时更长。</dd></dl>
-              <p>此选择用于解释与文章速览；翻译始终使用上方的 LLM。两种方式都可能产生模型费用。连接测试仅验证实际回答，不验证笔记访问或工具权限。</p>
+              <dl><dt>LLM · 直接回答</dt><dd>使用上方配置的模型，根据选中文字与文章上下文流式生成回答。响应更快；不能主动读取本机笔记，也不能执行本地工具。</dd>
+              <dt>本地 Agent · 工具辅助</dt><dd>支持 Codex、Claude Code、Antigravity、DeepSeek Harness、OpenCode、Kimi Code、ZCode 与 Pi，可在授权范围内检索个人笔记与使用工具。</dd></dl>
+              <p>翻译始终优先使用上方的 LLM（未配齐 LLM 但已启用 Agent 时自动兜底）。连接测试仅验证回答，不验证笔记访问或工具权限。</p>
             </section>
           </div>
           <div class="agent-box" id="s-agentBox" hidden>
@@ -199,10 +209,10 @@ const FORM = `
               <p id="s-agentTestStatus" class="hint model-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
               <p id="s-agentRuntimeStatus" class="hint model-feedback" role="status" aria-live="polite"></p>
               <p id="s-agentSaveHint" class="hint model-feedback" role="status" aria-live="polite"></p>
-              <span class="hint">仅向所选 Agent 发送固定短消息，验证登录与模型回答；不发送文章或笔记、不保存配置，可能产生少量费用。测试不验证笔记读取或完整权限。</span>
+              <span class="hint">发送固定短消息验证登录与回答，测试不验证笔记读取或完整权限。</span>
             </div>
-            <label class="field"><span class="field-label">Agent 程序路径（可选）</span><input id="s-agentExecutable" spellcheck="false" placeholder="留空自动检测；也可填写程序的完整路径"><span class="hint">仅用于所选 Agent。可直接测试当前路径，测试通过后再保存；不支持终端别名或自定义批处理。</span></label>
-            <label class="field" id="s-codexHomeField" hidden><span class="field-label">Codex 配置目录（可选）</span><input id="s-codexHome" spellcheck="false" autocomplete="off" maxlength="4096"><span class="hint" id="s-codexHomeHint">用于选择 Codex 的登录与模型配置，不会授予笔记目录权限。留空使用默认目录；修改后请先测试再保存。</span></label>
+            <label class="field"><span class="field-label">Agent 程序路径（可选）</span><input id="s-agentExecutable" spellcheck="false" placeholder="留空自动检测；也可填写程序的完整路径"></label>
+            <label class="field" id="s-codexHomeField" hidden><span class="field-label">Codex 配置目录（可选）</span><input id="s-codexHome" spellcheck="false" autocomplete="off" maxlength="4096"><span class="hint" id="s-codexHomeHint">用于选择 Codex 的登录与模型配置，不会授予笔记目录权限。</span></label>
             <label class="field"><span class="field-label">允许读取的笔记库</span><input id="s-notesDir" placeholder="/path/to/notes（留空则不授权目录）"><span class="hint">Safe 档只授予指定目录的只读访问。</span></label>
             <fieldset class="permission-set field"><legend>Agent 权限</legend>
               <div class="profile"><label><input type="radio" name="agent-profile" id="s-profileSafe" value="safe"><span class="profile-copy">安全<span class="hint">只读文件与检索；隔离写入、命令、MCP 和持久会话。</span></span><span class="tag">SAFE</span></label></div>
@@ -222,16 +232,17 @@ const FORM = `
           <p class="chapter-intro">每篇文章持续写回同一份文档，目的地始终由你掌握。</p>
           <label class="field"><span class="field-label">笔记后端</span><select id="s-backend"><option value="markdown">本地 Markdown（零依赖）</option><option value="obsidian">Obsidian（直接写 Vault）</option><option value="siyuan">思源笔记（Kernel API）</option></select></label>
           <div class="destination" id="s-destination" role="status" aria-live="polite"><strong>本地 Markdown</strong><span>读取配置中…</span></div>
+          <label class="field check-row"><input type="checkbox" id="s-autoSync"><span class="check-copy">批注与解释更改后自动同步至笔记库<span class="hint">保存后延迟自动写入，同时保留底部手动「同步」按钮。</span></span></label>
           <div data-be="obsidian">
             <div class="field-row"><label class="field"><span class="field-label">Vault</span><select id="s-vault"></select></label><button id="s-reloadVault" type="button" title="重新探测本机 Vault">探测</button></div>
-            <label class="field"><span class="field-label">或手填 Vault 根目录（填了以此为准）</span><input id="s-vaultPath" spellcheck="false" placeholder="完整路径，例如 ~/Documents/MyVault"><span class="hint">未探测到、使用便携版或自定义目录时可手填。请选 Vault 本身，不是它的阅读记录子目录。</span></label>
+            <label class="field"><span class="field-label">或手填 Vault 根目录（填了以此为准）</span><input id="s-vaultPath" spellcheck="false" placeholder="完整路径，例如 ~/Documents/MyVault"></label>
             <div class="field-row"><label class="field"><span class="field-label">Vault 内目录</span><select id="s-obsFolder"></select></label><button id="s-reloadObsDir" type="button" title="探测 Vault 内已有目录">探测</button></div>
-            <label class="field"><span class="field-label">或新建目录（填了以此为准）</span><input id="s-obsFolderCustom" placeholder="/阅读记录" spellcheck="false"><span class="hint">直接写入 Vault，不需要额外安装 Obsidian 插件。</span></label>
+            <label class="field"><span class="field-label">或新建目录（填了以此为准）</span><input id="s-obsFolderCustom" placeholder="/阅读记录" spellcheck="false"></label>
           </div>
           <div data-be="markdown">
             <label class="field"><span class="field-label">导出根目录</span><input id="s-mdDir" placeholder="~/ContextFlow" spellcheck="false"></label>
             <div class="field-row"><label class="field"><span class="field-label">子目录</span><select id="s-mdFolder"></select></label><button id="s-reloadMdDir" type="button" title="探测已有子目录">探测</button></div>
-            <label class="field"><span class="field-label">或新建目录（填了以此为准）</span><input id="s-mdFolderCustom" placeholder="/阅读记录" spellcheck="false"><span class="hint">每篇文章持续更新同一份 Markdown，不依赖笔记软件。保存配置后，在文章侧栏点击「同步」才会写入。</span></label>
+            <label class="field"><span class="field-label">或新建目录（填了以此为准）</span><input id="s-mdFolderCustom" placeholder="/阅读记录" spellcheck="false"></label>
           </div>
           <div data-be="siyuan">
             <label class="field"><span class="field-label">Kernel 地址</span><input id="s-origin" placeholder="http://127.0.0.1:6806" spellcheck="false"></label>
@@ -249,7 +260,7 @@ const FORM = `
             <button class="scope-action" id="s-blockPage" type="button">${icon('power')}<strong>仅停用此页面</strong><span>其他页面照常使用</span></button>
             <button class="scope-action" id="s-blockSite" type="button">${icon('power')}<strong>停用整个站点</strong><span>同一来源下都不再启动</span></button>
           </div>
-          <span class="hint">名单只保存在本站点的浏览器本地，不会写入服务端或笔记库。重新运行脚本或点扩展图标可恢复。</span>
+          <span class="hint">名单只保存在本站点的浏览器本地，重新运行脚本或点击扩展图标可恢复。</span>
           <div class="block-list" id="s-blockList"></div>
         </details>
     </div>
@@ -272,6 +283,8 @@ export class Settings {
     this.onSaved = options.onSaved;
     this.onStateChange = options.onStateChange;
     this.standalone = !!options.standalone;
+    this.compact = !!options.compact;
+    this.onOpenFullSettings = options.onOpenFullSettings;
     this.persistentFeedback = !!options.desktop;
     mount.innerHTML = FORM;
     this.form = mount.querySelector('.folio');
@@ -280,6 +293,12 @@ export class Settings {
     this.loadingNotice.setAttribute('role', 'status'); this.loadingNotice.hidden = true;
     mount.append(this.loadingNotice);
     this.$ = (id) => sh.getElementById(id);
+    this.$('s-preset').innerHTML = '<option value="">自定义 / 手动填写</option>' + LLM_PRESETS.map(p =>
+      `<option value="${esc(p.id)}">${esc(p.label)}${p.local ? ' · 本地免密钥' : ''}</option>`).join('');
+    if (this.compact && typeof this.onOpenFullSettings === 'function') {
+      this.$('s-quickHeader').hidden = false;
+      this.$('s-openFullSettings').onclick = this.guard(() => this.onOpenFullSettings());
+    }
     const chapterIcons = {translate:'translate',explain:'explain',archive:'folder',scope:'power'};
     for (const chapter of mount.querySelectorAll('.chapter')) {
       const name=chapter.id.replace('s-chapter-',''), summary=[...chapter.children].find(child=>child.tagName==='SUMMARY');
@@ -325,6 +344,8 @@ export class Settings {
     const on = (id, evt, fn) => { this.$(id)[evt] = this.guard(fn); };
 
 
+    on('s-preset', 'onchange', (e) => this.applyPreset(e.target.value));
+    on('s-detectLocalModels', 'onclick', () => this.modelAction('s-detectLocalModels', '探测中…', () => this.detectLocalModelServers()));
     on('s-fetchModels', 'onclick', () => this.modelAction('s-fetchModels', '获取中…', () => this.fetchModels()));
     on('s-testModel', 'onclick', () => this.modelAction('s-testModel', '测试中…', () => this.testModel()));
     on('s-dismissToast', 'onclick', () => this.dismissToast());
@@ -426,11 +447,11 @@ export class Settings {
   }
 
   refreshSaveState() {
-    const blocked = this.needsAgentTest() && this.agentResult()?.ok !== true;
-    const text = blocked ? '请先测试当前 Agent 选择，测试通过后再保存；也可还原 Agent 选择后保存其他设置。' : '';
-    this.$('s-save').disabled = !!(this.saving || this.agentWorking || this.modelWorking || blocked);
-    this.$('s-save').title = text; this.$('s-save').setAttribute('aria-describedby', 's-agentSaveHint');
-    this.$('s-agentSaveHint').textContent = text;
+    const untestHint = this.needsAgentTest() && this.agentResult()?.ok !== true
+      ? '建议测试连接确认已登录；也可直接保存更改。' : '';
+    this.$('s-save').disabled = !!(this.saving || this.agentWorking || this.modelWorking);
+    this.$('s-save').title = ''; this.$('s-save').setAttribute('aria-describedby', 's-agentSaveHint');
+    this.$('s-agentSaveHint').textContent = untestHint;
   }
 
   setPresentation(mode = 'all') {
@@ -474,7 +495,9 @@ export class Settings {
   refreshSummaries() {
     const provider = this.$('s-provider').value === 'anthropic' ? 'Anthropic' : 'OpenAI 兼容';
     const model = this.$('s-model').value.trim() || '未选模型';
-    const keyState = this.cfg?.translate?.apiKeySet
+    const baseUrl = this.$('s-baseUrl').value.trim();
+    const keylessLocal = this.$('s-provider').value === 'openai' && /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(baseUrl);
+    const keyState = keylessLocal ? '本地免密钥' : this.cfg?.translate?.apiKeySet
       ? (this.cfg.translate.apiKeyFromEnv ? '环境变量密钥' : '密钥已配置') : '密钥未配置';
     const translate = `${provider} · ${model} · ${keyState}`;
 
@@ -493,7 +516,8 @@ export class Settings {
           this.$('s-obsFolderCustom').value || this.$('s-obsFolder').value].filter(Boolean).join(' · ')
         : [this.$('s-notebook').selectedOptions?.[0]?.textContent || this.$('s-notebook').value,
           this.$('s-pathCustom').value || this.$('s-path').value].filter(Boolean).join(' · ');
-    const archive = `${backendName}${destination ? ` · ${destination}` : ' · 尚未选择位置'}`;
+    const autoSyncTag = this.$('s-autoSync')?.checked ? ' · 自动同步' : '';
+    const archive = `${backendName}${destination ? ` · ${destination}` : ' · 尚未选择位置'}${autoSyncTag}`;
 
     const pageCount = blocklistEntries().pages.length;
     const scope = pageCount ? `当前可用 · 本站另有 ${pageCount} 个页面停用` : '当前页面可用';
@@ -501,8 +525,8 @@ export class Settings {
     for (const [name, value] of Object.entries(values)) {
       this.$(`s-summary-${name}`).textContent = value;
     }
-    const modelReady = !!(this.$('s-model').value.trim() && (this.$('s-apiKey').value.trim() || this.cfg?.translate?.apiKeySet)
-      && (this.$('s-provider').value === 'anthropic' || this.$('s-baseUrl').value.trim()));
+    const modelReady = !!(this.$('s-model').value.trim() && (keylessLocal || this.$('s-apiKey').value.trim() || this.cfg?.translate?.apiKeySet)
+      && (this.$('s-provider').value === 'anthropic' || baseUrl));
     const tested = this.modelTest?.fingerprint === JSON.stringify(this.modelDraft());
     this.chapterState('translate', tested ? this.modelTest.ok ? '连接已通过' : '连接失败' : modelReady ? '已填写 · 待测试' : '待配置', tested ? this.modelTest.ok ? 'ok':'bad' : '');
     const result = this.agentResult();
@@ -542,12 +566,77 @@ export class Settings {
     this.modelWorking = true;
     this.renderAgentState();
     this.notifyState();
-    const other = this.$(id === 's-fetchModels' ? 's-testModel' : 's-fetchModels');
+    const others = ['s-fetchModels', 's-testModel', 's-detectLocalModels'].filter(k => k !== id).map(k => this.$(k)).filter(Boolean);
     const save = this.$('s-save'), saveDisabled = save.disabled;
-    other.disabled = true;
+    for (const el of others) el.disabled = true;
     save.disabled = true;
     try { return await this.busy(id, label, fn); }
-    finally { other.disabled = false; save.disabled = saveDisabled; this.modelWorking = false; this.renderAgentState(); this.notifyState(); }
+    finally { for (const el of others) el.disabled = false; save.disabled = saveDisabled; this.modelWorking = false; this.renderAgentState(); this.notifyState(); }
+  }
+
+  applyPreset(presetId) {
+    const preset = findPreset(presetId);
+    if (!preset) return;
+    this.$('s-provider').value = preset.provider;
+    this.$('s-baseUrl').value = preset.baseUrl;
+    const currentModel = this.$('s-model').value.trim();
+    if (!currentModel || LLM_PRESETS.some(p => p.defaultModel && p.defaultModel === currentModel)) {
+      this.$('s-model').value = preset.defaultModel || '';
+    }
+    if (preset.requiresKey === false) {
+      this.$('s-keyHint').textContent = '本地模型无需填写 API Key';
+    } else {
+      this.$('s-keyHint').textContent = preset.keyHint || '填写服务商提供的 API Key';
+      if (!this.cfg?.translate?.apiKeySet && !this.$('s-apiKey').value.trim()) {
+        this.$('s-translateAdvanced').open = true;
+        this.$('s-translateAdvanced').disclosure?.sync();
+      }
+    }
+    this.$('s-modelPickWrap').hidden = true;
+    this.syncProviderDefaults();
+    this.markDirty();
+    this.refreshSummaries();
+  }
+
+  async detectLocalModelServers() {
+    if (typeof this.api.detectLocalModels !== 'function') {
+      this.msg('当前服务暂不支持本地模型探测，请更新桌面端', true, { footer: false });
+      return;
+    }
+    this.modelFeedback('s-modelListStatus', '正在探测本机 Ollama / LM Studio…', null);
+    try {
+      const response = await this.api.detectLocalModels();
+      const servers = Array.isArray(response?.servers) ? response.servers.filter(s => s?.available) : [];
+      if (!servers.length) {
+        const text = '未检测到运行中的 Ollama（11434）或 LM Studio（1234）。请先启动本地模型软件后再试。';
+        this.modelFeedback('s-modelListStatus', text, true);
+        this.msg(text, true, { footer: false });
+        return;
+      }
+      const chosen = servers.find(s => s.models?.length) || servers[0];
+      this.$('s-preset').value = chosen.id || '';
+      this.$('s-provider').value = 'openai';
+      this.$('s-baseUrl').value = chosen.baseUrl;
+      this.$('s-keyHint').textContent = '本地模型无需填写 API Key';
+      if (chosen.models?.length) {
+        this.$('s-model').value = chosen.models[0];
+        const pick = this.$('s-modelPick');
+        pick.innerHTML = '<option value="">选择本地模型</option>' + chosen.models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+        pick.value = chosen.models[0];
+        this.$('s-modelPickWrap').hidden = false;
+      }
+      this.markDirty();
+      this.refreshSummaries();
+      const text = chosen.models?.length
+        ? `已发现 ${chosen.label}（${chosen.models.length} 个本地模型），已填入 ${chosen.models[0]}，点击「保存更改」即可免密钥使用。`
+        : `已发现运行中的 ${chosen.label}，请先拉取模型后再选择。`;
+      this.modelFeedback('s-modelListStatus', text, !chosen.models?.length);
+      this.msg(text, !chosen.models?.length, { footer: false });
+    } catch (e) {
+      const text = `探测本地模型失败：${describeError(e)}`;
+      this.modelFeedback('s-modelListStatus', text, true);
+      this.msg(text, true, { footer: false });
+    }
   }
 
   modelFeedback(id, text, bad = false) {
@@ -761,6 +850,8 @@ export class Settings {
       this.cfg = c;
       this.$('s-provider').value = c.translate.provider;
       this.$('s-baseUrl').value = c.translate.baseUrl || '';
+      this.$('s-preset').value = c.translate.preset || inferPresetFromConfig(c.translate)?.id || '';
+      this.$('s-proxyUrl').value = c.network?.proxyUrl || '';
       this.$('s-model').value = c.translate.model || '';
       this.$('s-target').value = c.translate.target || '';
       this.$('s-thinking').checked = !!c.translate.thinking;
@@ -777,25 +868,28 @@ export class Settings {
       this.syncAgentSel();
       this.syncProfileUi();
       this.toggleAgentBox();
-      // 自动探测：服务端有缓存（10 分钟），所以这在每个页面上都近乎免费。
-      // 不这么做的话，配置早就存好了，界面上却永远显示"未检测"——
-      // 用户会以为换个页面就得重新配一次。不 await，别拖慢面板显示。
       if ((c.explain?.backend || 'llm') === 'agent' && !this.agents) this.detectAgents(false);
       this.$('s-apiKey').value = '';
       this.$('s-apiKey').placeholder = c.translate.apiKeySet
         ? (c.translate.apiKeyFromEnv ? '来自环境变量（留空不改）' : '已配置（留空不改）')
         : '未配置';
-      this.$('s-keyHint').textContent = c.translate.apiKeySet
-        ? '只写不读：服务端不会回传明文'
-        : '填写你选择的模型服务所提供的 API key；不是上一步的本机配对码。';
+      const inferredPreset = findPreset(this.$('s-preset').value);
+      this.$('s-keyHint').textContent = inferredPreset?.requiresKey === false
+        ? '本地模型无需填写 API Key'
+        : c.translate.apiKeySet
+          ? '只写不读：服务端不会回传明文'
+          : (inferredPreset?.keyHint || '填写模型服务提供的 API Key');
       if (!this.chaptersInitialized) {
-        this.$('s-translateAdvanced').open = !c.translate.apiKeySet || !c.translate.model || (c.translate.provider === 'openai' && !c.translate.baseUrl);
-        this.$('s-chapter-translate').open = this.$('s-translateAdvanced').open;
+        const keylessLocal = c.translate.provider === 'openai' && /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(c.translate.baseUrl || '');
+        this.$('s-translateAdvanced').open = (!c.translate.apiKeySet && !keylessLocal) || !c.translate.model || (c.translate.provider === 'openai' && !c.translate.baseUrl);
+        this.$('s-chapter-translate').open = this.compact ? false : this.$('s-translateAdvanced').open;
+        if (this.compact) this.$('s-chapter-scope').open = true;
         this.chaptersInitialized = true;
       }
       for(const el of this.sh.querySelectorAll('.chapter,.disclosure')) el.disclosure?.sync();
 
       this.$('s-backend').value = c.sync?.backend || 'markdown';
+      this.$('s-autoSync').checked = !!c.sync?.autoSync;
       this.$('s-mdDir').value = c.markdown?.dir || '';
       this.$('s-vaultPath').value = c.obsidian?.vaultPath || '';
       this.$('s-obsFolderCustom').value = '';
@@ -974,7 +1068,7 @@ export class Settings {
     const explicit=!!this.$('s-agentExecutable').value.trim();
     // A new DSH executable may be a supported desktop build even when the old
     // discovered entry is not. The server freshly validates its test isolation.
-    const testUnsupported=id==='gemini' || selected && !(selected.connectionTestSupported ?? selected.safeSupport!=='unsupported') && !(id==='dsh' && explicit);
+    const testUnsupported=selected && !(selected.connectionTestSupported ?? selected.safeSupport!=='unsupported') && !(id==='dsh' && explicit);
     button.disabled=this.saving || this.detecting || this.agentWorking || this.modelWorking || outdated || !id || (!selected?.available && !explicit) || !!testUnsupported;
     button.setAttribute('aria-busy',String(!!this.agentWorking));
     button.textContent=this.agentWorking ? '测试中…' : '测试 Agent 连接';
@@ -983,10 +1077,10 @@ export class Settings {
     this.$('s-detectAgent').textContent=this.detecting ? '检测中…' : '检测安装';
     this.$('s-detectAgent').setAttribute('aria-busy',String(!!this.detecting));
     this.$('s-agent').disabled=!!this.agentWorking;
-    if(!this.modelWorking) for(const id of ['s-fetchModels','s-testModel']) this.$(id).disabled=!!(this.agentWorking || this.saving);
+    if(!this.modelWorking) for(const id of ['s-fetchModels','s-testModel','s-detectLocalModels']) if(this.$(id)) this.$(id).disabled=!!(this.agentWorking || this.saving);
     if(!this.agentWorking) this.modelFeedback('s-agentTestStatus',outdated ? '当前本地服务暂不支持 Agent 草稿连接测试，请更新并重启配套服务。无需重新配对，已有配置保留。' : result?.message || (testUnsupported
       ? selected?.id==='dsh' ? '连接测试需要 DeepSeek Harness 桌面版。请选择桌面版入口；若已安装桌面版，请更新 ContextFlow 后重新检测安装。' : '此 Agent 暂不支持受限连接测试，请改选支持受限测试的 Agent。'
-      : selected?.id==='dsh' ? '连接测试使用独立会话并禁用全部工具，仅验证登录和模型回答。' : this.agentChoiceChanged() ? '测试当前 Agent 草稿，成功后再保存；不会保存配置或授权笔记。' : ''),result && !result.ok && !result.canceled ? true : result?.ok ? false : null);
+      : selected?.id==='dsh' ? '连接测试使用独立会话并禁用全部工具，仅验证登录和模型回答。' : this.agentChoiceChanged() ? '可测试当前 Agent 连接，也可直接保存更改。' : ''),result && !result.ok && !result.canceled ? true : result?.ok ? false : null);
     this.refreshSaveState();
   }
 
@@ -1013,7 +1107,7 @@ export class Settings {
       const changed=choice!==JSON.stringify([this.$('s-agent').value,this.agentDraft()]);
       const path=result.path ?? selected?.path ?? '',version=result.version ?? selected?.version ?? '',identity=result.identity ?? selected?.identity ?? '';
       if(!changed) {
-        const support=result.safeSupport ?? selected?.safeSupport ?? ({claude:'best-effort',codex:'verified',dsh:'unsupported',gemini:'unsupported'})[id] ?? 'unsupported';
+        const support=result.safeSupport ?? selected?.safeSupport ?? ({codex:'verified',pi:'verified',claude:'best-effort',antigravity:'best-effort',opencode:'best-effort',kimicode:'best-effort',zcode:'best-effort',dsh:'unsupported'})[id] ?? 'unsupported';
         const installation = { available: true, path, version, identity, safeSupport: support };
         if (id === 'dsh') installation.readingRuntimeSupported = result.readingRuntimeSupported ?? null;
         if(!this.agents?.some(row=>row.id===id)) this.agents=[...(this.agents || []),{id,label:result.label || id,...installation,connectionTestSupported:result.connectionTestSupported ?? true}];
@@ -1095,9 +1189,6 @@ export class Settings {
 
   /** 收集表单 → PATCH。密钥留空即不提交该字段。 */
   patch() {
-    if (this.needsAgentTest() && this.agentResult()?.ok !== true) {
-      throw Object.assign(new Error('请先测试当前 Agent 选择，测试通过后再保存；测试不会授权笔记或工具。'), { code: 'AGENT_TEST_REQUIRED' });
-    }
     const profile = this.$('s-profileFull').checked ? 'full' : 'safe';
     const agentId = this.$('s-agent').value.trim();
     const previous = this.cfg?.agent || {};
@@ -1117,19 +1208,21 @@ export class Settings {
     }
     const selected = this.agents?.find((a) => a.id === agentId);
     if (profile === 'safe' && selected?.safeSupport === 'unsupported') {
-      throw Object.assign(new Error(`${selected.label} 不支持安全档，请改选 Claude Code / Codex 或在高级能力中确认完整权限`),
+      throw Object.assign(new Error(`${selected.label} 的安全权限边界未验证，请在高级能力中确认完整权限或改选其他 Agent`),
         { code: 'AGENT_SAFE_UNSUPPORTED' });
     }
+    const proxyUrl = this.$('s-proxyUrl').value.trim();
     const p = {
       translate: {
+        preset: this.$('s-preset').value || '',
         provider: this.$('s-provider').value,
         baseUrl: this.$('s-baseUrl').value.trim(),
         model: this.$('s-model').value.trim(),
         target: this.$('s-target').value.trim() || '简体中文',
         thinking: this.$('s-thinking').checked,
-        // 空着按默认 5000，而不是当成 0 —— 后者会静默关掉正文上下文
         chunkChars: this.$('s-chunkChars').value === '' ? 5000 : Math.max(0, Number(this.$('s-chunkChars').value) || 0),
       },
+      ...(proxyUrl || this.cfg?.network ? { network: { proxyUrl } } : {}),
       explain: { backend: this.$('s-exBackend').value },
       agent: {
         id: agentId,
@@ -1140,7 +1233,7 @@ export class Settings {
         profileSource: profile === 'full' && this.preservesLegacyFull() ? 'legacy-migrated' : 'user',
         ...(fullAccessAcknowledgement ? { fullAccessAcknowledgement } : {}),
       },
-      sync: { backend: this.$('s-backend').value },
+      sync: { backend: this.$('s-backend').value, autoSync: this.$('s-autoSync').checked },
       obsidian: {
         vaultPath: this.$('s-vaultPath').value.trim() || this.$('s-vault').value.trim(),
         folder: normPath(this.$('s-obsFolderCustom').value.trim()
@@ -1207,8 +1300,8 @@ export class Settings {
       this.service=service;this.renderAgentState();
       el.classList.toggle('bad', !service.modelDraftSupported);
       el.textContent = service.modelDraftSupported
-        ? `本地服务 ${service.serviceVersion || ''} 已连接。模型${service.llmConfigured ? '已配置' : '尚未配齐'}。${service.connectionChecksSupported ? '连接测试记录在欢迎页与阅读页间共用。' : '当前服务不支持跨页面保留测试记录，请更新并重启配套服务；无需重新配对。'}获取与测试不会保存配置，修改后请点击「保存更改」。`
-        : `本地服务 ${service.serviceVersion || '版本未知'} 需更新并重启，暂不支持当前模型测试。批注与导出不受影响；更新服务无需重新配对。`;
+        ? `本地服务 v${service.serviceVersion || ''} 已连接 · 模型${service.llmConfigured ? '已配置' : '待配置'}`
+        : `本地服务 ${service.serviceVersion || '版本未知'} 需更新并重启，暂不支持当前模型测试。`;
     } catch {
       if (this.serviceCheck !== check) return;
       el.classList.add('bad');

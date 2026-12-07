@@ -9,56 +9,146 @@
 <body>
   <a href="#main" class="skip-link">跳到主要内容</a>
   <aside class="sidebar">
-    <div class="brand"><img src="icon.png" width="32" height="32" alt=""><span>ContextFlow<small>让理解留在阅读现场</small></span></div>
-    <nav aria-label="主导航">
-      <button data-page="home" aria-current="page"><span data-icon="home"></span><span>首页</span></button>
-      <button data-page="ai"><span data-icon="spark"></span><span>AI 助手</span></button>
-      <button data-page="notes"><span data-icon="folder"></span><span>笔记</span></button>
-      <button data-page="support"><span data-icon="settings"></span><span>设置与帮助</span></button>
-    </nav>
-    <div class="sidebar-bottom"><p><span class="dot" id="sidebar-dot"></span><span id="sidebar-status">正在准备本地连接</span></p><button class="update-prompt" id="update-prompt" type="button" aria-label="应用更新"><span data-icon="update"></span><span id="update-prompt-label">应用更新</span><span class="update-dot" aria-hidden="true" hidden></span></button><small id="version">桌面阅读助手</small><button class="text-button" id="resume-setup">继续首次准备</button></div>
+    <div id="sidebar-workspace" class="sidebar-panel">
+      <div class="brand"><img src="icon.png" width="32" height="32" alt=""><span>ContextFlow<small>让理解留在阅读现场</small></span></div>
+      <nav aria-label="主导航">
+        <button data-page="home" aria-current="page"><span data-icon="home"></span><span>首页</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <p><span class="dot" id="sidebar-dot"></span><span id="sidebar-status">正在准备本地连接</span></p>
+        <button class="text-button" id="resume-setup" hidden>继续首次准备</button>
+        <div class="sidebar-footer-bar">
+          <button class="settings-trigger" id="open-settings" type="button" aria-label="打开设置" title="设置 (⌘,)"><span data-icon="settings"></span><span>设置</span><span class="tab-dot" id="sidebar-update-dot" hidden></span></button>
+          <small id="version">桌面阅读助手</small>
+        </div>
+      </div>
+    </div>
+    <div id="sidebar-settings" class="sidebar-panel" hidden>
+      <div class="settings-back-bar">
+        <button class="back-button" id="exit-settings" type="button" aria-label="返回首页" title="返回 (Esc)"><span data-icon="back"></span><span>返回</span></button>
+      </div>
+      <div class="settings-sidebar-heading">设置</div>
+      <nav class="settings-nav" aria-label="设置导航">
+        <div class="nav-group-label">阅读与配置</div>
+        <button data-page="ai"><span data-icon="spark"></span><span>AI 与翻译</span></button>
+        <button data-page="notes"><span data-icon="folder"></span><span>笔记同步</span></button>
+        <div class="nav-group-label">系统与连接</div>
+        <button data-page="support" data-settings-tab="browser"><span data-icon="browser"></span><span>浏览器授权</span></button>
+        <button data-page="support" data-settings-tab="general"><span data-icon="settings"></span><span>通用与后台</span></button>
+        <button data-page="support" data-settings-tab="data"><span data-icon="archive"></span><span>数据与恢复</span></button>
+        <button data-page="support" data-settings-tab="updates"><span data-icon="update"></span><span>关于与更新</span><span class="tab-dot" id="settings-update-dot" hidden></span></button>
+      </nav>
+      <small class="settings-version" id="settings-version">ContextFlow</small>
+    </div>
   </aside>
   <div id="toast" role="status" aria-live="polite" aria-atomic="true" hidden><span data-icon="info"></span><span id="toast-message" tabindex="0"></span><button id="dismiss-toast" class="icon-button" aria-label="关闭提示"><span data-icon="close"></span></button></div>
   <main id="main" tabindex="-1">
     <section data-view="home">
-      <header><p class="eyebrow">你的阅读工作台</p><h1 tabindex="-1">让理解顺着阅读发生</h1><p class="intro">Chrome 里阅读与批注，这里管理 AI 和笔记连接。</p></header>
+      <header><p class="eyebrow">你的阅读工作台</p><h1 tabindex="-1">让理解顺着阅读发生</h1><p class="intro">在浏览器中沉浸批注，在这里集中连接本地 Agent、模型与个人笔记库。</p></header>
       <article class="hero"><div class="hero-mark" data-icon="reading"></div><div><p class="eyebrow">下一步</p><h2 id="home-title">正在准备你的阅读环境</h2><p id="home-detail">本地连接正在后台准备。</p><button class="primary" id="home-primary" disabled>正在准备本地连接…</button></div></article>
       <h2 class="section-title">各项准备情况</h2>
       <div class="status-grid">
-        <article class="status-tile"><span class="tile-icon" data-icon="browser"></span><h3>Chrome 扩展</h3><span class="badge" id="browser-badge">尚未授权</span><p id="browser-summary">在 Chrome 中发起连接，由你确认授权。</p><button class="text-button" data-action="browser">连接或管理浏览器</button></article>
-        <article class="status-tile"><span class="tile-icon" data-icon="spark"></span><h3>AI 回答</h3><span class="badge" id="model-badge">尚未验证</span><p id="model-summary">发现已安装的 Agent，不等于已经可以回答。</p><button class="text-button" data-page="ai">配置与测试</button></article>
-        <article class="status-tile"><span class="tile-icon" data-icon="folder"></span><h3>笔记保存</h3><span class="badge" id="notes-badge">尚未确认位置</span><p id="notes-summary">选择目的地，再在阅读页面主动同步。</p><button class="text-button" data-page="notes">管理保存位置</button></article>
+        <article class="status-tile"><span class="tile-icon" data-icon="browser"></span><h3>浏览器扩展</h3><span class="badge" id="browser-badge">尚未授权</span><p id="browser-summary">在阅读侧栏点击「开启 AI / 同步」即可一键连接。</p><button class="text-button" data-action="browser">连接或管理浏览器</button></article>
+        <article class="status-tile"><span class="tile-icon" data-icon="spark"></span><h3>AI 回答</h3><span class="badge" id="model-badge">尚未验证</span><p id="model-summary">支持 8 款本地 Agent 与主流/本地模型。</p><button class="text-button" data-page="ai">选择与配置</button></article>
+        <article class="status-tile"><span class="tile-icon" data-icon="folder"></span><h3>笔记保存</h3><span class="badge" id="notes-badge">尚未确认位置</span><p id="notes-summary">支持 Obsidian、Markdown 文件夹与思源笔记。</p><button class="text-button" data-page="notes">管理保存位置</button></article>
       </div>
-      <p class="quiet-note">基础高亮、批注、图片补充与 Markdown 下载不需要连接 AI。关闭桌面窗口会继续后台运行。</p>
+      <p class="quiet-note">基础高亮、批注、截图补充与 Markdown 下载离线可用。关闭桌面窗口会继续在菜单栏/托盘静默运行。</p>
     </section>
     <section data-view="setup" hidden>
-      <header class="setup-header"><div><p class="eyebrow">首次准备</p><h1 tabindex="-1">把阅读环境准备好</h1><p class="intro">按你的需要设置；可跳过、返回，稍后接着完成。</p></div><button class="quiet" id="defer-setup">稍后继续</button></header>
+      <header class="setup-header"><div><p class="eyebrow">首次准备</p><h1 tabindex="-1">三步连好你的阅读工作流</h1><p class="intro">可随时跳过或稍后修改，所有配置即时同步至浏览器。</p></div><button class="quiet" id="defer-setup">稍后继续</button></header>
       <ol class="steps" aria-label="准备步骤"><li><button data-step="connect"><span>1</span>连接浏览器</button></li><li><button data-step="tools"><span>2</span>选择 AI</button></li><li><button data-step="notes"><span>3</span>笔记位置</button></li><li><button data-step="finish"><span>4</span>开始阅读</button></li></ol>
-      <div id="setup-connect" class="setup-pane"><article class="card connect-card"><span class="large-icon" data-icon="browser"></span><h2>由你允许 Chrome 连接</h2><p>先打开 Chrome 扩展的「连接与设置」，勾选数据说明并点击「连接桌面端」。回来确认「允许连接」即可，不用粘贴配对码。</p><p class="inline-status" id="setup-browser-status" role="status">等待本地连接准备完成…</p><div class="actions"><button class="primary" data-action="browser">打开浏览器连接指引</button><button id="setup-pairing-help" hidden>查看授权记录处理指引</button><button data-action="store">还没安装扩展？</button></div><p class="quiet-note">Chrome 的每个用户配置独立授权。首次操作可能需要在 Chrome 里选择正确的配置；此处不会替你授权。</p></article></div>
-      <div id="setup-tools" class="setup-pane" hidden><div class="step-intro"><h2>发现你已有的工具，再决定要不要使用</h2><p>本机检查不读取笔记正文，不调用模型，也不自动选择 Agent。模型和 Agent 的实际连接测试由你主动触发，可能产生少量费用。</p></div><div id="setup-tools-slot"></div></div>
-      <div id="setup-notes" class="setup-pane" hidden><div class="step-intro"><h2>给阅读记录选一个去处</h2><p>自动发现只是候选，不会访问笔记内容。选择位置并保存后，再明确确认；真正写入发生在网页侧栏点击「同步」时。</p></div><div id="setup-notes-slot"></div></div>
-      <div id="setup-finish" class="setup-pane" hidden><article class="card"><span class="large-icon" data-icon="reading"></span><h2>开始一段完整的阅读</h2><ol class="reading-steps"><li>在普通网页中选中文字，试试就地批注。</li><li>已测试 AI？点「解释」或「翻译」，验证实际回答。</li><li>确认好笔记位置后，在侧栏点「同步」，再检查生成的笔记。</li></ol><div class="finish-summary" id="finish-summary"></div><p class="quiet-note">跳过的设置不会变成「已完成」，也不影响基础批注与下载。</p></article></div>
+      <div id="setup-connect" class="setup-pane"><article class="card connect-card"><span class="large-icon" data-icon="browser"></span><h2>一键连接你的浏览器</h2><p>在任意网页展开 ContextFlow 右侧栏，点击「开启 AI / 同步」，再回到桌面端点击「允许连接」即可（支持 Chrome、Edge、Arc、Brave、Tabbit 等主流 Chromium 浏览器）。</p><p class="inline-status" id="setup-browser-status" role="status">等待本地连接准备完成…</p><div class="actions"><button class="primary" data-action="browser">查看浏览器连接提示</button><button id="setup-pairing-help" hidden>查看授权记录处理指引</button><button data-action="store">前往商店安装扩展</button></div></article></div>
+      <div id="setup-tools" class="setup-pane" hidden><div class="step-intro"><h2>启用本机已有的 Agent 或模型</h2><p>点击下方已发现的本地 Agent 或本地模型即可一步启用，后台自动验证连接。</p></div><div id="setup-tools-slot"></div></div>
+      <div id="setup-notes" class="setup-pane" hidden><div class="step-intro"><h2>选择阅读笔记的落地位置</h2><p>点击已发现的 Obsidian 库或保存自定义目录即刻生效；支持手动同步或批注后自动同步。</p></div><div id="setup-notes-slot"></div></div>
+      <div id="setup-finish" class="setup-pane" hidden><article class="card"><span class="large-icon" data-icon="reading"></span><h2>一切就绪，开始阅读</h2><ol class="reading-steps"><li>在任意网页划选文字，试试原位高亮与批注。</li><li>点击「解释」或「翻译」，体验实时流式回答。</li><li>在侧栏点击「同步」（或开启自动同步），将思考沉淀回笔记库。</li></ol><div class="finish-summary" id="finish-summary"></div></article></div>
       <p id="setup-next-hint" class="quiet-note" role="status" aria-live="polite" hidden></p>
       <footer class="setup-footer"><button id="setup-back">返回</button><div class="actions"><button class="quiet" id="setup-skip">暂时跳过</button><button class="primary" id="setup-next" aria-describedby="setup-next-hint">继续</button></div></footer>
     </section>
-    <section data-view="ai" hidden><header><p class="eyebrow">按需开启</p><h1 tabindex="-1">AI 助手</h1><p class="intro">模型直接回答，或用本地 Agent 的工具能力。使用自己的账号和额度，先测试，再回到文章。</p></header><div id="ai-slot"></div></section>
-    <section data-view="notes" hidden><header><p class="eyebrow">由你掌握</p><h1 tabindex="-1">笔记</h1><p class="intro">把文章、引用与自己的想法保存在一起。选择位置不会自动写入，网页侧栏「同步」才会执行。</p></header><div id="notes-slot"></div></section>
+    <section data-view="ai" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">AI 与翻译</h1><p class="intro">管理 Codex、Claude Code、Antigravity、DeepSeek Harness、OpenCode、Kimi Code、ZCode、Pi 八大本地 Agent，以及翻译模型与本地 Ollama / LM Studio。</p></header><div id="ai-slot"></div></section>
+    <section data-view="notes" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">笔记同步</h1><p class="intro">管理 Obsidian、Markdown 文件夹或思源笔记保存位置，以及批注后自动同步策略。</p></header><div id="notes-slot"></div></section>
     <section data-view="support" hidden>
-      <header><p class="eyebrow">安心使用</p><h1 tabindex="-1">设置与帮助</h1><p class="intro">管理浏览器授权、后台运行、数据与更新。常规阅读不需要操作本地服务。</p></header>
-      <article class="card"><h2>浏览器授权</h2><p id="bridge-status">正在检查浏览器桥接…</p><div class="actions"><button data-action="browser">连接另一个 Chrome 配置</button><button data-action="download">安装与下载</button></div><div id="pairings" class="pairings"></div>
-        <details id="pairing-repair-guide" hidden><summary>处理无法读取的浏览器授权记录</summary><div class="details-body"><p>授权数量暂时无法确认，当前连接已暂停；不会将损坏记录当成空记录覆盖。阅读数据、模型配置和本机恢复点仍保留。</p><ol><li>先在扩展「我的阅读库」导出需要保留的浏览器记录，再点击「打开数据文件夹」，保留这个文件夹窗口。</li><li>退出所有 ContextFlow 服务后，先复制保留 <code>extension-pairings.json</code> 原文件。不要删除数据库、配置或系统密钥。</li><li>需要重新建立授权时，将这个文件重命名为保留副本，再重新打开 ContextFlow，并在每个 Chrome 用户配置中重新连接与确认授权。历史授权不会自动恢复。</li></ol><div class="actions"><button data-action="data">打开数据文件夹</button><button data-action="diagnostics">导出脱敏诊断</button></div><p class="quiet-note">本机恢复点不会覆盖浏览器授权记录。若不确定如何处理，请保留原文件并导出诊断后联系支持。</p></div></details>
-        <p class="quiet-note">撤销只会停止该浏览器访问本地服务，不会删除笔记或浏览器内的记录。</p></article>
-      <article class="card"><h2>后台运行</h2><label class="switch-row"><span><strong>登录后自动启动</strong><small>启动后显示在菜单栏或系统托盘，不打断当前工作。</small></span><input id="open-at-login" type="checkbox"></label><p class="quiet-note">关闭窗口会继续后台运行，不会停止服务。Mac 同时保留 Dock 入口；Windows 托盘不可用时保留最小化窗口。选择「退出 ContextFlow」才会停止后台服务。</p><p class="quiet-note" id="menu-bar-status" role="status">可从菜单栏、系统托盘或应用程序重新打开已有窗口。</p><details id="service-controls"><summary>本地连接管理<span class="badge" id="service-badge">正在准备</span></summary><div class="details-body"><p id="service-message">正在准备本地连接…</p><div class="actions"><button data-action="start" id="start-service">启动服务</button><button data-action="restart">重启服务</button><button data-action="stop">停止本地服务</button><button data-action="takeover" id="takeover" hidden>接管旧版服务</button></div><p class="quiet-note">运行中或排队的任务会影响服务管理；不会强制接管未知进程。</p></div></details></article>
-      <article class="card" id="updates-card" tabindex="-1"><div class="section-heading"><div><h2>应用更新</h2><p id="update-versions">正在读取当前版本…</p></div><span class="badge" id="update-badge">尚未检查</span></div><p id="update-status" role="status" aria-live="polite">会定期检查官网发布的新版本；也可以手动检查。</p><p class="update-check-detail" id="update-check-detail" hidden></p><div class="actions"><button id="check-updates" type="button"><span data-icon="update"></span><span>检查更新</span></button><button id="download-update" type="button" class="primary" hidden>前往官网下载更新 ↗</button><button class="quiet" data-action="download">所有下载 ↗</button></div><p class="quiet-note">更新检查只获取公开版本信息，不发送文章、笔记或配置。下载匹配本机的新版本，完成或取消当前任务后，从菜单退出旧版并覆盖安装；已保存的配置与阅读数据保留。Chrome 扩展由商店单独更新。</p></article>
-      <article class="card"><h2>本机恢复点</h2><p>保存服务端阅读记录、图片和配置。创建时短暂停止服务；有任务时不会执行。启动失败时仍可选择已有的有效恢复点，密钥原文件不会被静默覆盖。</p><div class="actions"><button id="create-recovery">创建恢复点</button><button data-action="recovery-protection">查看故障保护副本</button></div><div id="recovery-points" class="pairings"></div><p class="quiet-note">只适用于当前电脑与系统账号，不含浏览器尚未同步的记录，也不还原已写入的笔记文件。恢复前需先退出其他旧版 CLI 服务；新服务的数据占用锁不能检测没有该协议的历史程序。故障保护副本原样保留操作前文件，不作为普通恢复点自动导入。阅读数据本身未加密，请勿公开共享。</p></article>
-      <article class="card"><h2>诊断与数据</h2><p>脱敏诊断只包含版本、服务能力和任务计数，不含文章、网址、路径、密钥或原始日志。</p><div class="actions"><button data-action="diagnostics">导出脱敏诊断</button><button data-action="data">打开数据文件夹</button><button data-action="logs">打开本地日志</button><button data-action="website">查看使用指南</button></div><p class="quiet-note">原始日志可能含个人信息，请勿直接公开。浏览器完整备份请在扩展「我的阅读库」中单独导出。</p></article>
+      <header><p class="eyebrow">设置 · 系统与连接</p><h1 id="settings-panel-title" tabindex="-1">通用与后台</h1><p class="intro" id="settings-panel-intro">管理开机自启、菜单栏常驻与本地服务运行状态。</p></header>
+      <div class="settings-pane" data-settings-pane="general" role="tabpanel">
+        <div class="settings-group">
+          <div class="setting-row">
+            <label class="switch-row" for="open-at-login"><span><strong>登录后自动启动</strong><small>启动后常驻菜单栏或系统托盘，随开随读。</small></span><input id="open-at-login" class="toggle-switch" type="checkbox"></label>
+          </div>
+          <div class="setting-row setting-row-block">
+            <p class="quiet-note" id="menu-bar-status" role="status">关闭窗口会继续后台运行；选择「退出 ContextFlow」才会停止本地服务。</p>
+            <details id="service-controls"><summary>本地连接管理<span class="badge" id="service-badge">正在准备</span></summary><div class="details-body"><p id="service-message">正在准备本地连接…</p><div class="actions"><button data-action="start" id="start-service">启动服务</button><button data-action="restart">重启服务</button><button class="quiet" data-action="stop">停止服务</button><button data-action="takeover" id="takeover" hidden>接管旧版服务</button></div></div></details>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-settings-pane="browser" role="tabpanel" hidden>
+        <div class="settings-group">
+          <div class="setting-row">
+            <div class="setting-copy"><strong>已连接的浏览器</strong><p id="bridge-status">正在检查浏览器桥接…</p></div>
+            <div class="row-actions"><button data-action="browser">连接新浏览器</button><button class="quiet" data-action="download">安装与下载 ↗</button></div>
+          </div>
+          <div class="setting-sub">
+            <div id="pairings" class="pairings"></div>
+            <details id="pairing-repair-guide" hidden><summary>处理无法读取的浏览器授权记录</summary><div class="details-body"><p>授权记录读取异常时连接会暂停，原文件与阅读数据均完整保留。</p><ol><li>先在扩展「我的阅读库」导出需要保留的浏览器记录，再点击「打开数据文件夹」。</li><li>退出 ContextFlow 后，将 <code>extension-pairings.json</code> 重命名为备份文件，重新打开应用并在浏览器侧栏重新连接。</li></ol><div class="actions"><button data-action="data">打开数据文件夹</button><button data-action="diagnostics">导出脱敏诊断</button></div></div></details>
+            <p class="quiet-note">撤销授权仅停止该浏览器访问本地服务，不会删除已有笔记或阅读记录。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-settings-pane="data" role="tabpanel" hidden>
+        <div class="settings-group">
+          <div class="setting-row">
+            <div class="setting-copy"><strong>本机恢复点</strong><p>为阅读数据库、附件与配置创建快照，需要时一键回滚。</p></div>
+            <div class="row-actions"><button id="create-recovery">创建恢复点</button><button class="quiet" data-action="recovery-protection">故障保护副本</button></div>
+          </div>
+          <div class="setting-sub"><div id="recovery-points" class="pairings"></div></div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>数据文件夹</strong><p>查看本机数据库、附件与配置文件所在位置。</p></div>
+            <button class="quiet" data-action="data">打开 ›</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>运行日志</strong><p>查看本地服务与 Agent 调用记录，便于排查异常。</p></div>
+            <button class="quiet" data-action="logs">打开 ›</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>脱敏诊断报告</strong><p>仅包含版本、服务能力与计数，不含文章、路径或密钥。</p></div>
+            <button data-action="diagnostics">导出诊断</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>首次配置引导</strong><p>重新运行浏览器连接、AI 助手与笔记库三步设置。</p></div>
+            <button class="quiet" id="reopen-setup" type="button">重新配置 ›</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane" data-settings-pane="updates" role="tabpanel" hidden>
+        <div class="settings-group">
+          <div class="setting-row setting-row-block" id="updates-card" tabindex="-1">
+            <div class="setting-row-head">
+              <div class="setting-copy"><strong>应用更新</strong><p id="update-versions">正在读取当前版本…</p></div>
+              <div class="row-actions"><span class="badge" id="update-badge">尚未检查</span><button id="check-updates" type="button"><span data-icon="update"></span><span>检查更新</span></button></div>
+            </div>
+            <p class="setting-desc" id="update-status" role="status" aria-live="polite">定期检查公开发布的新版本，也可随时手动检查。</p>
+            <ul class="update-highlights" id="update-highlights" hidden></ul>
+            <div class="update-progress" id="update-progress" hidden><div class="update-progress-bar"><span id="update-progress-fill"></span></div><small id="update-progress-text"></small></div>
+            <p class="update-check-detail" id="update-check-detail" hidden></p>
+            <div class="actions"><button id="download-artifact" type="button" class="primary" hidden>应用内下载更新</button><button id="install-update" type="button" class="primary" hidden>退出旧版并打开安装器</button><button id="download-update" type="button" class="primary" hidden>前往官网下载更新 ↗</button><button class="text-button" data-action="download">查看所有版本下载 ↗</button></div>
+            <p class="quiet-note">无运行任务时退出旧版并覆盖安装，现有配置与阅读数据完整保留。</p>
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy"><strong>在线使用指南</strong><p>前往官网查看完整功能介绍与常见问题解答。</p></div>
+            <button class="quiet" data-action="website">查看指南 ↗</button>
+          </div>
+        </div>
+      </div>
     </section>
     <div id="workspace-parking" hidden><div id="settings-workspace">
-      <section class="discovery-panel" id="agent-discovery"><div class="section-heading"><div><h2>本机发现</h2><p>已安装不等于已登录，更不等于已获笔记权限。</p></div><button class="discover-button" data-discover>重新检查</button></div><div id="agent-candidates" class="candidate-list" aria-live="polite"></div></section>
-      <section class="discovery-panel" id="note-discovery"><div class="section-heading"><div><h2>发现的笔记库</h2><p>仅检查笔记软件登记的位置，不读取笔记正文。</p></div><button class="discover-button" data-discover>重新检查</button></div><div id="note-candidates" class="candidate-list" aria-live="polite"></div></section>
-      <p id="settings-unavailable" class="inline-status" role="status">本地连接准备完成后，即可配置。</p><p class="draft-note" id="draft-note">AI 与笔记共用一份配置。切换页面保留草稿；「保存更改」会提交所有未保存的改动。</p><div id="configuration"></div>
-      <article id="note-confirmation" class="confirmation-card"><div><h2 id="note-confirm-title">确认保存位置</h2><p id="note-confirm-detail">保存设置后，再确认使用这个位置。</p><p class="destination-path" id="note-confirm-path"></p></div><div class="actions"><button class="primary" id="confirm-notes" disabled>确认使用这个位置</button><button class="primary" id="verify-sync" data-action="practice" hidden>去网页验证同步</button><button id="edit-notes">更改保存位置</button></div></article>
+      <section class="discovery-panel" id="agent-discovery"><div class="section-heading"><div><h2>本机已发现的工具</h2><p>点击「一键启用」即可保存并在后台测试连接。</p></div><button class="discover-button" data-discover>重新检查</button></div><div id="agent-candidates" class="candidate-list" aria-live="polite"></div></section>
+      <section class="discovery-panel" id="note-discovery"><div class="section-heading"><div><h2>已发现的笔记库</h2><p>点击「使用此笔记库」即可一步启用。</p></div><button class="discover-button" data-discover>重新检查</button></div><div id="note-candidates" class="candidate-list" aria-live="polite"></div></section>
+      <p id="settings-unavailable" class="inline-status" role="status">本地连接准备完成后，即可配置。</p><p class="draft-note" id="draft-note">AI 与笔记共用一份配置，切换页面自动保留未保存草稿。</p><div id="configuration"></div>
+      <article id="note-confirmation" class="confirmation-card"><div><h2 id="note-confirm-title">当前保存位置</h2><p id="note-confirm-detail">选择或保存笔记位置后即刻生效。</p><p class="destination-path" id="note-confirm-path"></p></div><div class="actions"><button class="primary" id="confirm-notes" disabled>使用当前位置</button><button class="primary" id="verify-sync" data-action="practice" hidden>去网页开始阅读</button><button id="edit-notes">修改目录</button></div></article>
     </div></div>
-  </main><script src="app.js"></script>
+  </main>
+  <button class="update-fab" id="update-prompt" type="button" aria-label="发现新版本，点击更新" hidden><span data-icon="updateArrow"></span><span id="update-prompt-label">发现新版本</span></button>
+  <script src="app.js"></script>
 </body>
 </html>

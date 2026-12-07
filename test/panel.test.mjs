@@ -644,4 +644,26 @@ await t('扩展更新入口常驻右上角，有新版才高亮，打开时保�
   p.dispose();
 });
 
+await t('扩展侧栏支持一键触发原生桌面连接，并在扩展重载断链时提供显式刷新按钮', async () => {
+  let nativeCalls = 0, opened = 0;
+  const p = mk({
+    isOnline: () => false,
+    canConnectService: () => true,
+    canConnectNative: () => true,
+    getConnectionIssue: () => 'PAIRING_REQUIRED',
+    onConnectNative: async () => { nativeCalls++; },
+    onOpenConnection: () => { opened++; },
+  });
+  p.renderStatus();
+  assert.equal(p.$('connectService').textContent, '开启 AI / 同步');
+  assert.equal(p.$('openConnectHelp').hidden, false);
+  p.$('connectService').click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(nativeCalls, 1);
+  assert.equal(opened, 0);
+  p.onHandlerError(Object.assign(new Error('扩展已更新或重载'), { code: 'EXTENSION_CONTEXT_INVALIDATED' }));
+  assert.ok(p.$('syncmsg').querySelector('.reload-page'), '断链提示应包含单键刷新恢复按钮');
+  p.dispose();
+});
+
 console.log(`\n${pass} 项通过`);
