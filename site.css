@@ -49,10 +49,10 @@ h1{font:500 clamp(46px,4.9vw,68px)/1.25 var(--serif);letter-spacing:-.04em;margi
 figcaption{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-top:15px;color:var(--muted);font-size:10px}
 figcaption>span:first-child{display:flex;align-items:center;gap:7px;color:var(--muted)}
 .status-dot{width:5px;height:5px;border-radius:50%;background:var(--cf-ok);display:inline-block}
-.destinations{display:flex;justify-content:center;align-items:center;gap:40px;border-bottom:1px solid var(--line);padding:39px 0 43px}
+.destinations{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 34px;border-bottom:1px solid var(--line);padding:36px 0 40px}
 .destinations p{font-size:12px;color:var(--muted)}
-.destinations>div{display:flex;gap:33px;align-items:center}
-.destinations>div span{font-size:16px;font-family:var(--serif);color:var(--cf-ink-soft)}
+.destinations>div{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;align-items:center}
+.destinations>div span{font-size:15px;font-family:var(--serif);color:var(--cf-ink-soft)}
 .section-space{padding-top:104px;padding-bottom:104px}
 h2{font:500 clamp(30px,3.2vw,43px)/1.5 var(--serif);letter-spacing:-.025em}
 .section-heading{text-align:center;margin-bottom:74px}
@@ -186,6 +186,7 @@ details[open] summary>span{transform:rotate(45deg)}
 .platform-section{padding-top:45px;padding-bottom:70px;border-top:1px solid var(--line)}
 .download-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .download-option{padding:27px 29px 23px;border:1px solid var(--line);background:var(--card);border-radius:var(--cf-radius-card);min-width:0}
+.download-option:has([data-availability="available-unsigned"]),.download-option:has([data-availability="published"]){border-color:var(--accent);box-shadow:var(--cf-shadow-control)}
 .platform-heading{display:flex;gap:20px;align-items:center;justify-content:space-between}
 .platform-heading h3{font-size:23px;font-weight:600;letter-spacing:-.5px}
 .platform-heading>span{font-size:11px;color:var(--muted);text-align:right}
