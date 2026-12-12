@@ -1,16 +1,16 @@
-# 1.1.6 审核指引
+# 1.1.7 审核指引
 
-2026-12-07 11:04（北京时间），1.1.6 在 ContextFlow 原商店条目提交审核并勾选自动发布；2026-12-07 11:48（北京时间）已通过审核并在 Chrome 商店公开页面核实上线为 **1.1.6**，官网更新清单已同步更新为 **1.1.6**。
+2026-12-12 21:17（北京时间），1.1.7 在 ContextFlow 原商店条目（`aemncphfnlpbhlddifhohpgegejjejfm`）提交审核并勾选审核通过后自动发布，后台回执显示「已将您的扩展程序提交送审」与「状态：待审核」。公开商店当前版本记录保持 **1.1.6**，待 1.1.7 通过审核并在公开页面核实上线后再同步更新 `product/release.json` 与 `store/updates.json`。
 
-冻结功能源码为 `7bc7036496125ce4f69ca9e720b847de8dcbb600`。上传文件为 `contextflow-chrome-1.1.6.zip`，SHA-256 为 `7dccc01ddf4cf796e0593a442425fa7db0d02f51ceb4adf5d63a8631ebef0900`。本版改动和验证范围见[更新说明](../docs/RELEASE_1_1_6.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
+冻结功能源码为 `5b0c5c6b847fd12358fb7fcb1c495effa40b8827`。上传文件为 `contextflow-chrome-1.1.7.zip`（11 个顶层文件），SHA-256 为 `308b7358784f2831283bdc0e6e1dc77b50b3059098494b98118cdd1cf79e838c`。本次同步更新了商品详情说明（1,945 字）、5 张 `1280×800` 宣传截图、`440×280` 小型宣传图块与 `1400×560` 顶部大型宣传图块（`store/media/`），manifest 权限集合与 1.1.6 完全一致，无新增权限。本版改动和验证范围见[更新说明](../docs/RELEASE_1_1_7.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
 
 历史回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
 
-后台保存的审核说明如下，用户名与密码字段留空。相比公开版 1.1.5，本版新增 `activeTab`、`scripting` 权限并将本机回环主机权限由 `http://127.0.0.1:7317/*` 放宽为 `http://127.0.0.1/*` 以支持动态本地端口。
+后台保存的审核说明如下（421 字，2026-12-12 保存），用户名与密码字段留空。
 
 ## 可粘贴说明
 
-无需账号即可测试基础功能。打开 https://pengheliu.github.io/ContextFlow/demo.html ，选中正文点「批注」，写下内容或贴图，刷新确认保留；侧栏可一键导出 Markdown。点击「我的阅读库」搜索关键词，可看到列表与预览实时高亮及上下匹配跳转。安装后在已有普通网页点击扩展图标可即时注入激活（仅当前标签页，使用 activeTab 与 scripting）。可选 AI / 同步测试：从 https://pengheliu.github.io/ContextFlow/download.html 安装 Mac ARM64 桌面端（需 macOS 13.5+，未签名/未公证），在侧栏点「开启 AI / 同步」并在桌面端点击「允许连接」，可一键启用本机 Agent 或模型，体验流式解释、翻译与批注自动同步。
+无需账号即可测试基础功能。打开 https://pengheliu.github.io/ContextFlow/demo.html ，选中正文点「批注」，写下内容或贴图，刷新确认保留；侧栏可一键导出 Markdown。点击「我的阅读库」搜索关键词，可看到列表与预览实时高亮定位。在已打开的普通网页点击扩展图标可即时注入激活（仅当前标签页，使用 activeTab 与 scripting）。可选 AI / 同步测试：从 https://pengheliu.github.io/ContextFlow/download.html 下载对应桌面端（提供 macOS ARM64/Intel 与 Windows x64/ARM64，未签名），点击「连接桌面端」并在桌面端「允许连接」，可一键启用 Claude Code / Codex / Antigravity 等 8 款本地 Agent 或自有模型，体验流式解释与 Obsidian 自动同步。
 
 ## 权限与远程代码理由
 
@@ -24,8 +24,8 @@
 
 ## 提交前及提交后核对
 
-- 原商店 ID 为 `aemncphfnlpbhlddifhohpgegejjejfm`。已核对上传包版本（1.1.6）、11 个顶层文件、SHA-256，以及 manifest 无 `key` 和维护者凭据。
-- 在 Chrome 开发者控制台的「隐私权做法」中补充说明 `activeTab`、`scripting` 与 `http://127.0.0.1/*` 权限理由。
+- 原商店 ID 为 `aemncphfnlpbhlddifhohpgegejjejfm`。已核对上传包版本（1.1.7）、11 个顶层文件、SHA-256，以及 manifest 无 `key` 和维护者凭据。
+- manifest 权限与 1.1.6 完全一致（`storage`、`nativeMessaging`、`alarms`、`activeTab`、`scripting`、`http://127.0.0.1/*`、`https://pengheliu.github.io/ContextFlow/*`）。
 - 隐私政策为 https://pengheliu.github.io/ContextFlow/privacy.html 。网站内容、功能涉及的 URL / 标题及认证信息按真实用途披露；不勾选“不处理任何用户数据”，不宣称所有 AI 请求离线，也不提供私人账号、API key、配对码或 Agent 凭据。
-- 保存后台审核说明，在原条目提交审核。提交后核对 **1.1.6** 和审核状态。
+- 已于 2026-12-12 21:17（北京时间）完成商品详情、全套宣传图与测试说明更新并在原条目提交审核，后台状态为「待审核」，勾选通过后自动发布。
 - 实际公开后再更新 `publishedExtension.version` 和官网更新清单。
