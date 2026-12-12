@@ -109,18 +109,21 @@ await t('OpenCode Safe 使用内置只读 plan agent，Full 支持续接会话',
 
 await t('Kimi Code 与 ZCode 按 Safe / Full 区分权限与目录参数', () => {
   const kimiSafe = argv('kimicode', 'safe', { notesDir: '/vault', prompt: 'K1' });
-  assert.ok(kimiSafe.includes('--print'));
+  assert.ok(has(kimiSafe, '--output-format', 'stream-json'));
   assert.ok(!kimiSafe.includes('--yolo'));
-  assert.ok(has(kimiSafe, '--work-dir', '/vault'));
+  assert.ok(has(kimiSafe, '--add-dir', '/vault'));
   const kimiFull = argv('kimicode', 'full', { resume: true, sessionId: 'k-sid', prompt: 'K2' });
   assert.ok(kimiFull.includes('--yolo'));
   assert.ok(has(kimiFull, '--session', 'k-sid'));
 
   const zSafe = argv('zcode', 'safe', { notesDir: '/vault', prompt: 'Z1' });
-  assert.ok(has(zSafe, '--mode', 'plan'));
+  assert.ok(has(zSafe, '--output-format', 'stream-json'));
+  assert.ok(has(zSafe, '--mode', 'guarded'));
+  assert.ok(zSafe.includes('--disallowed-tools'));
   assert.ok(has(zSafe, '--cwd', '/vault'));
   const zFull = argv('zcode', 'full', { resume: true, sessionId: 'z-sid', prompt: 'Z2' });
   assert.ok(has(zFull, '--mode', 'yolo'));
+  assert.ok(!zFull.includes('--disallowed-tools'));
   assert.ok(has(zFull, '--resume', 'z-sid'));
 });
 
@@ -237,9 +240,34 @@ await t('OpenCode / Kimi Code / Antigravity / ZCode JSON 输出与认证错误�
   assert.equal(agy.answer, 'Antigravity 解析完成');
   assert.equal(agy.meta.sessionId, 'agy-1');
 
+  const agyEvents = [];
+  const agyObs = _createStreamObserver('antigravity', ev => agyEvents.push(ev));
+  const agyStream = [
+    JSON.stringify({ event: 'init', conversation_id: 'agy-s2' }),
+    JSON.stringify({ event: 'step_update', step_update: { step_type: 'agent_response', text_delta: '流式' } }),
+    JSON.stringify({ event: 'step_update', step_update: { step_type: 'agent_response', text_delta: '回答' } }),
+    JSON.stringify({ event: 'result', result: { conversation_id: 'agy-s2', status: 'SUCCESS', response: '流式回答', usage: { input_tokens: 100, output_tokens: 20, cache_read_tokens: 50 } } }),
+  ].join('\n') + '\n';
+  agyObs.push(agyStream);
+  assert.ok(agyEvents.some(e => e.type === 'answer' && e.text === '流式回答'));
+  const agyStreamParsed = _parseOut('antigravity', agyStream);
+  assert.equal(agyStreamParsed.answer, '流式回答');
+  assert.equal(agyStreamParsed.meta.sessionId, 'agy-s2');
+  assert.equal(agyStreamParsed.meta.cacheRead, 50);
+
   const zc = _parseOut('zcode', JSON.stringify({ sessionId: 'zc-1', result: 'ZCode 解析完成' }));
   assert.equal(zc.answer, 'ZCode 解析完成');
   assert.equal(zc.meta.sessionId, 'zc-1');
+
+  const zcStream = [
+    'ZCode Built-in skipped (not-due)',
+    JSON.stringify({ type: 'turn.completed', sessionId: 'zc-2', payload: { response: 'ZCode 流式完成' } }),
+    JSON.stringify({ type: 'result', sessionId: 'zc-2', response: 'ZCode 流式完成', usage: { inputTokens: 80, outputTokens: 10, cacheReadTokens: 40, cacheWriteTokens: 0 } }),
+  ].join('\n');
+  const zcParsed = _parseOut('zcode', zcStream);
+  assert.equal(zcParsed.answer, 'ZCode 流式完成');
+  assert.equal(zcParsed.meta.sessionId, 'zc-2');
+  assert.equal(zcParsed.meta.cacheRead, 40);
 });
 
 await t('Codex 中间回答后 turn.failed 不能当作成功答案', () => {

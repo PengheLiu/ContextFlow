@@ -1,15 +1,18 @@
 # ContextFlow visual system
 
-ContextFlow is one reading product across the website, Chrome extension and
-desktop companion: warm paper, ink-like text and a restrained burnt-orange accent.
+ContextFlow is one reading instrument across the website, Chrome extension and
+desktop companion: archival alabaster light canvas, obsidian specular dark
+mode, a restrained signal-orange accent, and physical spring motion.
 The desktop is a companion to reading, not a separate green dashboard brand.
 
 ## One source of truth
 
-`src/core/design-tokens.js` defines colour, typography, radii, focus and shadow
-tokens. Injected Shadow UI consumes that module directly. Static pages consume
-generated CSS blocks in their existing stylesheets, without runtime scripts,
-remote fonts or new requests.
+`src/core/design-tokens.js` defines colour, typography, radii, motion physics
+(`--cf-motion-spring`, `--cf-motion-ease-out`, `--cf-motion-press-ease`),
+specular highlight, glass backdrop, focus and shadow tokens. Injected Shadow UI
+consumes that module directly. Static pages consume generated CSS blocks in
+their existing stylesheets, without runtime scripts, remote fonts or new
+requests.
 Native startup background and website `theme-color` metadata are generated from
 the same paper token, so the window cannot briefly show a different canvas.
 

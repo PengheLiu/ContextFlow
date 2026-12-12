@@ -1,63 +1,74 @@
-// ContextFlow's paper / ink / burnt-orange visual system.
+// ContextFlow's archival alabaster / obsidian / signal-orange visual system.
 // Shared by injected Shadow UI and generated static styles. Brand is not status:
 // green means success, red means error; neither is a navigation/CTA colour.
 export const FONTS = Object.freeze({
-  sans: '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif',
-  serif: 'Georgia,"Songti SC","Noto Serif CJK SC",serif',
-  mono: 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace',
+  sans: '-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif',
+  serif: 'Georgia,"New York","Songti SC","Noto Serif CJK SC",serif',
+  mono: 'ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace',
 });
-export const RADII = Object.freeze({ control: '7px', card: '10px', panel: '14px' });
+export const RADII = Object.freeze({ control: '8px', card: '12px', panel: '16px' });
+export const MOTION = Object.freeze({
+  spring: 'cubic-bezier(.3,1.38,.48,1)',
+  'ease-out': 'cubic-bezier(.16,1,.3,1)',
+  'press-ease': 'cubic-bezier(.2,.8,.2,1)',
+  'return-ease': 'cubic-bezier(.2,.9,.34,1.16)',
+});
 const common = {
   ...Object.fromEntries(Object.entries(FONTS).map(([key, value]) => [`font-${key}`, value])),
   ...Object.fromEntries(Object.entries(RADII).map(([key, value]) => [`radius-${key}`, value])),
-  'inverse-paper': '#302c27', 'inverse-ink': '#f3ede3', 'inverse-muted': '#c8bdad',
-  'inverse-line': '#554d43', 'inverse-accent': '#e1a05f',
+  ...Object.fromEntries(Object.entries(MOTION).map(([key, value]) => [`motion-${key}`, value])),
+  'inverse-paper': '#0c0c0e', 'inverse-surface': '#151518', 'inverse-ink': '#f4f4f6',
+  'inverse-muted': '#9d9da8', 'inverse-line': '#27272e', 'inverse-accent': '#ff7238',
 };
 export const LIGHT = Object.freeze({
   ...common,
-  paper: '#fbfaf7', 'paper-raised': '#fffefa',
-  sunk: '#f4f1eb', 'sunk-hover': '#ece7de',
-  line: '#dcd5ca', 'line-soft': '#ebe6de', 'line-strong': '#bdb3a4',
-  ink: '#24211d', 'ink-soft': '#4e4840', quote: '#655e55', placeholder: '#71695f',
-  accent: '#a6530e', 'accent-hover': '#87410b', 'on-accent': '#fffefa',
-  'accent-soft': 'rgba(166,83,14,.16)', 'accent-wash': 'rgba(166,83,14,.085)',
-  blue: '#496f9f', 'blue-soft': 'rgba(73,111,159,.12)',
-  ok: '#356f3f', 'ok-soft': '#edf5ee', 'ok-line': '#c6dccb',
-  bad: '#a8322a', 'bad-soft': '#fff4f1', 'bad-line': '#e7c9c2',
-  warning: '#7d5a16', 'warning-soft': '#fff6de', 'warning-line': '#e7d7aa',
-  'focus-line': '#bc7332', 'focus-ring': 'rgba(166,83,14,.17)', hover: 'rgba(54,45,35,.065)',
-  'shadow-float': '0 1px 2px rgba(28,26,23,.06),0 18px 44px -16px rgba(28,26,23,.28)',
-  'shadow-panel': '-18px 0 48px -26px rgba(28,26,23,.34)',
-  'shadow-control': '0 6px 20px -8px rgba(28,26,23,.30)',
-  scroll: '#c9c0b3', 'scroll-hover': '#aea393', grain: 'rgba(72,59,45,.035)',
+  paper: '#f7f7f5', 'paper-raised': '#ffffff',
+  sunk: '#f0f0ec', 'sunk-hover': '#e7e6e1',
+  line: '#e2e1da', 'line-soft': '#ecebe5', 'line-strong': '#c8c6bc',
+  ink: '#141413', 'ink-soft': '#3d3c39', quote: '#5e5d57', placeholder: '#686761',
+  accent: '#be3c0c', 'accent-hover': '#9c2f08', 'on-accent': '#ffffff',
+  'accent-soft': 'rgba(190,60,12,.14)', 'accent-wash': 'rgba(190,60,12,.075)',
+  blue: '#2f65a8', 'blue-soft': 'rgba(47,101,168,.11)',
+  ok: '#1c6b42', 'ok-soft': '#ecf7f1', 'ok-line': '#bce0cb',
+  bad: '#b42318', 'bad-soft': '#fef3f2', 'bad-line': '#f5c2be',
+  warning: '#854d0e', 'warning-soft': '#fef9e7', 'warning-line': '#ecd58a',
+  'focus-line': '#be3c0c', 'focus-ring': 'rgba(190,60,12,.16)', hover: 'rgba(20,20,19,.05)',
+  specular: 'rgba(255,255,255,.92)', glass: 'rgba(247,247,245,.82)', 'glass-raised': 'rgba(255,255,255,.86)',
+  'grid-line': 'rgba(20,20,19,.045)',
+  'shadow-float': '0 0 0 1px rgba(20,20,19,.05),0 14px 38px -12px rgba(20,20,19,.20),0 4px 12px -4px rgba(20,20,19,.08)',
+  'shadow-panel': '-1px 0 0 rgba(20,20,19,.06),-20px 0 54px -24px rgba(20,20,19,.24)',
+  'shadow-control': '0 1px 2px rgba(20,20,19,.06),0 8px 20px -10px rgba(20,20,19,.18)',
+  scroll: '#cfcec6', 'scroll-hover': '#aeada4', grain: 'rgba(20,20,19,.028)',
 });
 export const DARK = Object.freeze({
   ...common,
-  paper: '#302c27', 'paper-raised': '#39342e',
-  sunk: '#292621', 'sunk-hover': '#403a33',
-  line: '#554d43', 'line-soft': '#423c35', 'line-strong': '#746959',
-  ink: '#f3ede3', 'ink-soft': '#ddd4c7', quote: '#c8bdad', placeholder: '#aaa091',
-  accent: '#e1a05f', 'accent-hover': '#edb77f', 'on-accent': '#292621',
-  'accent-soft': 'rgba(225,160,95,.22)', 'accent-wash': 'rgba(225,160,95,.105)',
-  blue: '#8fb4e2', 'blue-soft': 'rgba(143,180,226,.14)',
-  ok: '#8bc596', 'ok-soft': '#293b2d', 'ok-line': '#4d7257',
-  bad: '#f09a91', 'bad-soft': '#442d29', 'bad-line': '#88534b',
-  warning: '#e3bf77', 'warning-soft': '#403622', 'warning-line': '#7c6843',
-  'focus-line': '#dda05f', 'focus-ring': 'rgba(225,160,95,.22)', hover: 'rgba(255,247,235,.075)',
-  'shadow-float': '0 1px 2px rgba(0,0,0,.24),0 20px 50px -15px rgba(0,0,0,.56)',
-  'shadow-panel': '-18px 0 48px -22px rgba(0,0,0,.56)',
-  'shadow-control': '0 8px 24px -8px rgba(0,0,0,.54)',
-  scroll: '#62594d', 'scroll-hover': '#7a7061', grain: 'rgba(255,244,227,.025)',
+  paper: '#0c0c0e', 'paper-raised': '#151518',
+  sunk: '#08080a', 'sunk-hover': '#1e1e23',
+  line: '#27272e', 'line-soft': '#1e1e24', 'line-strong': '#3d3d47',
+  ink: '#f4f4f6', 'ink-soft': '#d4d4dc', quote: '#9d9da8', placeholder: '#8b8b97',
+  accent: '#ff7238', 'accent-hover': '#ff8b5c', 'on-accent': '#0c0c0e',
+  'accent-soft': 'rgba(255,114,56,.20)', 'accent-wash': 'rgba(255,114,56,.10)',
+  blue: '#7cb3f4', 'blue-soft': 'rgba(124,179,244,.14)',
+  ok: '#4ade80', 'ok-soft': '#0d2418', 'ok-line': '#1f5136',
+  bad: '#f87171', 'bad-soft': '#2c1215', 'bad-line': '#63262c',
+  warning: '#fbbf24', 'warning-soft': '#281f0b', 'warning-line': '#5c4518',
+  'focus-line': '#ff7238', 'focus-ring': 'rgba(255,114,56,.24)', hover: 'rgba(255,255,255,.06)',
+  specular: 'rgba(255,255,255,.08)', glass: 'rgba(12,12,14,.80)', 'glass-raised': 'rgba(21,21,24,.84)',
+  'grid-line': 'rgba(255,255,255,.038)',
+  'shadow-float': '0 0 0 1px rgba(255,255,255,.07),0 22px 54px -14px rgba(0,0,0,.72)',
+  'shadow-panel': '-1px 0 0 rgba(255,255,255,.06),-24px 0 56px -18px rgba(0,0,0,.72)',
+  'shadow-control': '0 1px 2px rgba(0,0,0,.45),0 10px 26px -10px rgba(0,0,0,.62)',
+  scroll: '#34343d', 'scroll-hover': '#4b4b57', grain: 'rgba(255,255,255,.03)',
 });
 const HIGH_CONTRAST = {
-  light: { quote: '#514a41', placeholder: '#5c554d', line: '#b6ac9d' },
-  dark: { quote: '#e4dbcf', placeholder: '#cfc4b4', line: '#7b7162' },
+  light: { quote: '#494842', placeholder: '#55544e', line: '#b2b0a5' },
+  dark: { quote: '#c8c8d2', placeholder: '#b4b4c0', line: '#4e4e5a' },
 };
 export function declarations(tokens) {
   return Object.entries(tokens).map(([key, value]) => `--cf-${key}:${value};`).join('');
 }
-// A surface makes its tone policy explicit. The website/desktop stay light;
-// options can follow the OS; injected UI sets data-theme from the page canvas.
+// A surface makes its tone policy explicit. The website stays light;
+// desktop and options follow the OS; injected UI sets data-theme from the page canvas.
 export function themeCSS(selector, { systemDark = false } = {}) {
   const dark = selector === ':host' ? ':host([data-theme=dark])' : `${selector}[data-theme=dark]`;
   const auto = selector === ':host' ? ':host(:not([data-theme=light]))' : `${selector}:not([data-theme=light])`;

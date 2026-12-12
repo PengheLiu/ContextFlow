@@ -32,53 +32,55 @@ const saveUI = (ui) => { try { browserStorage().setItem(UI_KEY, JSON.stringify(u
 
 const CSS = `${FLOAT}
   .card{display:none;flex-direction:column;padding:0 0 11px;overflow:hidden;
-        width:min(500px,calc(100vw - 24px));max-height:calc(100vh - 24px);border-radius:7px;
-        background-color:${T.paper};
-        background-image:radial-gradient(circle at 1px 1px,var(--cf-grain) .65px,transparent .75px);background-size:5px 5px}
-  .card::before{content:'';position:absolute;top:0;left:17px;width:42px;height:2px;background:${T.accent}}
-  .card.on{display:flex}
+        width:min(500px,calc(100vw - 24px));max-height:calc(100vh - 24px);border-radius:12px;
+        background:${T.glassRaised}}
+  .card::before{content:'';position:absolute;top:0;left:18px;width:44px;height:2px;border-radius:0 0 2px 2px;background:${T.accent}}
+  .card.on{display:flex;animation:cf-pop-card .26s ${T.spring}}
+  @keyframes cf-pop-card{from{opacity:0;transform:translateY(6px) scale(.975)}to{opacity:1;transform:none}}
   .card.has-input{min-height:380px}
   .hd{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;
-      min-height:54px;padding:9px 9px 9px 14px;border-bottom:1px solid ${T.line};
+      min-height:54px;padding:9px 10px 9px 14px;border-bottom:1px solid ${T.lineSoft};
       background:${T.paper};cursor:move;user-select:none}
   .hd-lock{display:flex;align-items:center;gap:9px;min-width:0}
-  .hd-seal{width:28px;height:28px;display:grid;place-items:center;border:1px solid ${T.lineStrong};
-      border-radius:4px;background:${T.paperRaised};color:${T.inkSoft}}
+  .hd-seal{width:28px;height:28px;display:grid;place-items:center;border:1px solid ${T.line};
+      border-radius:7px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular};color:${T.inkSoft}}
   .hd-seal .mk{width:17px;height:17px}
-  .hd-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .hd-copy b{font-size:13.5px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:${T.ink}}
-  .hd-copy small{font-size:12px;line-height:1.25;font-weight:650;letter-spacing:.085em;color:${T.quote}}
+  .hd-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .hd-copy b{font-size:13.5px;line-height:1.15;font-weight:680;letter-spacing:-.02em;color:${T.ink}}
+  .hd-copy small{font:600 10.5px/1.2 ${T.mono};letter-spacing:.085em;color:${T.quote}}
   .hd .r{gap:1px}
-  .x,.exp{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;border-radius:6px;
-     display:grid;place-items:center;color:${T.quote};transition:background .14s ease,color .14s ease}
+  .x,.exp{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;border-radius:7px;
+     display:grid;place-items:center;color:${T.quote};transition:background .16s ${T.easeOut},color .16s ${T.easeOut},transform .24s ${T.spring}}
   .x .ico,.exp .ico{width:16px;height:16px}
   .x:hover,.exp:hover{background:${T.hover};color:${T.ink}}
+  .x:active,.exp:active{transform:scale(.92)}
   .x:focus-visible,.exp:focus-visible{outline:2px solid ${T.focusLine};outline-offset:1px}
 
   .source{position:relative;flex:0 0 auto;margin:17px 17px 0;padding:0 28px 0 14px;border-left:2px solid ${T.accent}}
-  .eyebrow{font:680 12px/1.3 ${T.sans};letter-spacing:.075em;color:${T.quote}}
+  .eyebrow{font:600 10.5px/1.3 ${T.mono};letter-spacing:.09em;text-transform:uppercase;color:${T.quote}}
   .src{padding:7px 0 0;font:italic 14px/1.7 ${T.serif};color:${T.quote};
        cursor:zoom-in;position:relative;overflow-wrap:anywhere}
   .src.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .src.clip.clipped::after{content:'继续阅读';position:absolute;right:0;bottom:0;
-       background:linear-gradient(90deg,transparent 0,${T.paper} 28%);padding-left:26px;
+       background:linear-gradient(90deg,transparent 0,${T.paperRaised} 28%);padding-left:26px;
        font:650 12px/1.7 ${T.sans};color:${T.accent}}
   .src:not(.clipped){cursor:default}.src.open{cursor:zoom-out;max-height:40vh;overflow-y:auto}
   .source .exp{position:absolute;right:-4px;top:-5px}
 
   .ask{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:end;flex:0 0 auto;padding:17px 17px 0}
   .ask-field{min-width:0}
-  .ask label{display:block;margin-bottom:6px;font-size:12px;font-weight:680;letter-spacing:.075em;color:${T.quote}}
-  .ask textarea{display:block;width:100%;border:1px solid ${T.line};border-radius:6px;background:${T.paperRaised};
-      color:${T.ink};font:13.5px/1.55 ${T.sans};padding:8px 10px;outline:none;resize:none;min-height:38px;
-      overflow-y:auto;transition:border-color .14s ease,box-shadow .14s ease,background .14s ease}
+  .ask label{display:block;margin-bottom:6px;font:600 10.5px/1.2 ${T.mono};letter-spacing:.09em;text-transform:uppercase;color:${T.quote}}
+  .ask textarea{display:block;width:100%;border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised};
+      color:${T.ink};font:13.5px/1.55 ${T.sans};padding:8px 11px;outline:none;resize:none;min-height:38px;
+      overflow-y:auto;transition:border-color .16s ${T.easeOut},box-shadow .16s ${T.easeOut},background .16s ${T.easeOut}}
   .ask textarea::placeholder{color:${T.placeholder}}
   .ask textarea:hover{border-color:${T.lineStrong}}
   .ask textarea:focus{border-color:${T.focusLine};background:${T.paper};box-shadow:0 0 0 3px ${T.focusRing}}
   .ask button{min-height:38px;display:inline-flex;align-items:center;gap:6px;border:1px solid ${T.accent};
-      border-radius:var(--cf-radius-control);background:${T.accent};color:${T.onAccent};padding:7px 12px;font-size:13px;font-weight:680;white-space:nowrap}
-  .ask button:hover:not(:disabled){background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
-  .ask button:disabled{cursor:wait;opacity:.65;filter:none}
+      border-radius:var(--cf-radius-control);background:${T.accent};color:${T.onAccent};padding:7px 13px;font-size:13px;font-weight:620;white-space:nowrap;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
+  .ask button:hover:not(:disabled){background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent};transform:translateY(-1px)}
+  .ask button:disabled{cursor:wait;opacity:.65;filter:none;transform:none}
   .ask button .ico{width:14px;height:14px}
 
   .response{display:flex;min-height:0;flex:1 1 auto;flex-direction:column;margin:18px 17px 0;padding-top:14px;border-top:1px solid ${T.line}}

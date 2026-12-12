@@ -21,7 +21,7 @@ test('Every static surface is generated from the same canonical paper/ink/orange
     assert.equal(synchronizedSource(source(surface.path), surface), source(surface.path), 'generation is idempotent');
     const windows = source(surface.path).replaceAll('\n', '\r\n');
     assert.equal(synchronizedSource(windows, surface), windows, 'CRLF checkouts have the same tokens without rewriting line endings');
-    const changed = source(surface.path).replace('--cf-accent:#a6530e', '--cf-accent:#000000');
+    const changed = source(surface.path).replace(`--cf-accent:${LIGHT.accent}`, '--cf-accent:#000000');
     assert.notEqual(synchronizedSource(changed, surface), changed, 'manual drift is rejected');
   }
 });

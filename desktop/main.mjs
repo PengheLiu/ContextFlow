@@ -95,7 +95,7 @@ if (isHost) {
     if (quitting) return;
     if (!window || window.isDestroyed()) {
       window = new BrowserWindow({ width: 1080, height: 780, minWidth: 820, minHeight: 620, show: false,
-        title: 'ContextFlow', backgroundColor: '#fbfaf7', autoHideMenuBar: true,
+        title: 'ContextFlow', backgroundColor: '#f7f7f5', autoHideMenuBar: true,
         webPreferences: { preload: join(ROOT, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
       });
       if (nativeTheme?.shouldUseDarkColors) window.setBackgroundColor('#302c27');

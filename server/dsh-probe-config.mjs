@@ -14,7 +14,7 @@ export const DSH_ACCOUNT_PACKAGES = Object.freeze([
 
 const NAMES = {
   'agent-default-model': ['@deepseek-ai/dsh-agent-default-model'],
-  'llm-deepseek': ['@deepseek-ai/dsh-llm-deepseek'],
+  'llm-deepseek': ['@deepseek-ai/dsh-llm-deepseek', '@deepseek-ai/dsh-llm-deepseek-api-key'],
   'llm-deepseek-account': ['@deepseek-ai/dsh-llm-deepseek-account'],
   'deepseek-account': DSH_ACCOUNT_PACKAGES,
 };
@@ -23,10 +23,14 @@ const PROVIDERS = {
   'deepseek-account': ['llm-deepseek-account', 'deepseek-account'],
 };
 const CORE_TAGS = new Set(['str', 'int', 'float', 'bool', 'null', 'map', 'seq'].map(tag => 'tag:yaml.org,2002:' + tag));
-// Desktop 0.2.1-rc.2 may append this official voice-input bundle.
-// Its pinned patch only adds speech-to-text services/UI, without changing the
-// model defaults. Recognize the declaration but never resolve or load it here.
-const NON_MODEL_BUNDLES = new Set(['@deepseek-ai/dsh-experimental-voice-input-bundle']);
+// Desktop 0.2.1-rc.2+ may append official non-model bundles (voice input,
+// desktop host) and the companion deliverables review bundle. None change the
+// model defaults. Recognize the declaration but never resolve or load them here.
+const NON_MODEL_BUNDLES = new Set([
+  '@deepseek-ai/dsh-desktop-host',
+  '@deepseek-ai/dsh-experimental-voice-input-bundle',
+  'dsh-context-flow',
+]);
 const error = () => Object.assign(new Error('当前桌面模型配置无法用于受限连接测试。请使用普通数据配置的 DeepSeek 官方账号或 API 模型。'), { code: 'DSH_PROBE_UNSUPPORTED' });
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
   && [Object.prototype, null].includes(Object.getPrototypeOf(value));

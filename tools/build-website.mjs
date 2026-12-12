@@ -17,6 +17,8 @@ export const websiteFiles = [
   ['assets/mark.svg', 'assets/mark.svg'],
   ['assets/readme/inline-annotation.png', 'assets/inline-annotation.png'],
   ['assets/readme/reading-library.png', 'assets/reading-library.png'],
+  ['assets/promo/promo.mp4', 'assets/promo.mp4'],
+  ['assets/promo/promo-poster.jpg', 'assets/promo-poster.jpg'],
 ];
 
 export function stageWebsite(destination) {

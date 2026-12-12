@@ -31,8 +31,8 @@ test('默认选择与固定短消息不需要加载 profile、凭据或其他文
   assert.match(DSH_CONNECTION_PROMPT, /Reply with exactly OK/);
 });
 
-test('官方桌面语音输入组合不会把正常模型误判为不支持，也不加载语音 bundle', () => {
-  const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-experimental-voice-input-bundle'];
+test('官方桌面语音输入与桌面宿主组合不会把正常模型误判为不支持，也不加载这些 bundle', () => {
+  const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-desktop-host', '@deepseek-ai/dsh-experimental-voice-input-bundle', 'dsh-context-flow'];
   const result = read(undefined, [{ id: 'agent-default-model', config: { provider: 'deepseek-official', model: 'desktop-model', reasoningEffort: 'high' } }], JSON.parse, bundles);
   assert.deepEqual(result.selection, { provider: 'deepseek-official', model: 'desktop-model', reasoningEffort: 'high' });
   assert.deepEqual(result.configs, { 'llm-deepseek': {} });

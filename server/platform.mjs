@@ -37,6 +37,7 @@ export function userToolSearchDirs({ platform = process.platform, home = homedir
       path.join(localAppData, 'pnpm'),
       path.join(home, '.local', 'bin'),
       path.join(home, '.opencode', 'bin'),
+      path.join(home, '.kimi-code', 'bin'),
       path.join(home, '.kimi', 'bin'),
       path.join(home, '.zcode', 'bin'),
       path.join(home, '.bun', 'bin'),
@@ -75,6 +76,7 @@ export function userToolSearchDirs({ platform = process.platform, home = homedir
       path.join(home, '.local', 'share', 'mise', 'shims'),
       path.join(home, '.asdf', 'shims'),
       path.join(home, '.opencode', 'bin'),
+      path.join(home, '.kimi-code', 'bin'),
       path.join(home, '.kimi', 'bin'),
       path.join(home, '.zcode', 'bin'),
       path.join(home, '.cargo', 'bin'),
@@ -112,7 +114,7 @@ export function agentEnvironment(source = process.env, extra = {}, platform = pr
     'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'all_proxy', 'no_proxy',
     'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
     'NVM_DIR', 'VOLTA_HOME', 'BUN_INSTALL', 'PNPM_HOME', 'CARGO_HOME',
-    'OPENCODE_CONFIG_DIR', 'KIMI_HOME', 'ZCODE_HOME', 'PI_CODING_AGENT_DIR'];
+    'OPENCODE_CONFIG_DIR', 'KIMI_HOME', 'KIMI_CODE_HOME', 'ZCODE_HOME', 'PI_CODING_AGENT_DIR'];
   if (platform === 'win32') keys.push('SystemRoot', 'WINDIR', 'COMSPEC', 'PATHEXT', 'USERPROFILE',
     'APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP', 'HOMEDRIVE', 'HOMEPATH', 'USERNAME');
   const env = Object.fromEntries(keys.filter(k => source[k]).map(k => [k, source[k]]));

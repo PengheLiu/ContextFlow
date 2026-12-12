@@ -101,17 +101,26 @@ async function main() {
   const query = ctx.get('sessionQuery');
   const officeKit = ctx.get('officeKit');
   const privateRoot = (path, ...parts) => typeof path === 'string' && resolve(path) === resolve(stateDir, ...parts);
+  const baseUrl = ctx.webServer?.protocol === 'http:' && Number.isInteger(ctx.webServer.port) && ctx.webServer.port >= 1 && ctx.webServer.port <= 65535
+    ? `${ctx.webServer.protocol}//127.0.0.1:${ctx.webServer.port}` : '';
+  let authenticatedUrl = typeof ctx.connection?.authenticatedUrl === 'function' && baseUrl
+    ? ctx.connection.authenticatedUrl(baseUrl) : '';
+  if (!authenticatedUrl && baseUrl && typeof ctx.emit === 'function') {
+    const entries = [];
+    ctx.emit('webserver/entry-url', baseUrl, entries);
+    const match = entries.find(entry => typeof entry?.url === 'string' && entry.url.startsWith(baseUrl));
+    if (match) authenticatedUrl = match.url;
+  }
   if (ctx.get('schedule') !== undefined || ctx.get('productTelemetry') !== undefined
     || !privateRoot(ctx.get('sessionPersistence')?.root, 'sessions')
     || !privateRoot(ctx.get('storage.backend.json')?.root, 'storage')
     || !privateRoot(ctx.get('attachments')?.root, 'attachments', 'v1')
     || query?.config?.path !== ':memory:' || query.config.openAt !== 'never'
     || officeKit && !privateRoot(officeKit.outputDirectory, 'office-outputs')
-    || typeof ctx.connection?.authenticatedUrl !== 'function' || ctx.webServer?.protocol !== 'http:'
-    || !Number.isInteger(ctx.webServer.port) || ctx.webServer.port < 1 || ctx.webServer.port > 65535) throw incompatible();
+    || !authenticatedUrl) throw incompatible();
   if (!profileProvidesOffice) await mountLegacyOffice(ctx);
   if (process.connected) process.send({ type: 'ready', profile: 'desktop', contract: 1, isolatedState: true, backgroundScheduling: false,
-    url: ctx.connection.authenticatedUrl(`${ctx.webServer.protocol}//127.0.0.1:${ctx.webServer.port}`) });
+    url: authenticatedUrl });
 }
 
 main().catch(error => {

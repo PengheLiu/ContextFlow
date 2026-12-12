@@ -111,6 +111,9 @@ export class RichComposer {
       this.insertImage(index, ta.selectionStart, ta.selectionEnd, file);
     });
     this.list.append(ta); grow(ta);
+    if (block.value && !ta.isConnected && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => { if (ta.isConnected) grow(ta); });
+    }
   }
 
   renderImage(block, index) {

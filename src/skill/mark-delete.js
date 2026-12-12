@@ -10,11 +10,15 @@ import { EventScope } from './event-scope.js';
 const CSS = `
   .x{all:unset;display:none;position:fixed;box-sizing:border-box;
      width:23px;height:23px;border-radius:50%;cursor:pointer;
-     place-items:center;background:${T.paper};color:${T.quote};
-     border:1px solid ${T.line};box-shadow:${T.shadowControl};user-select:none}
-  .x.on{display:grid}
-  .x .ico{width:14px;height:14px}
-  .x:hover{color:${T.bad};border-color:${T.bad};background:${T.badSoft}}
+     place-items:center;background:${T.glassRaised};color:${T.quote};
+     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+     border:1px solid ${T.line};box-shadow:inset 0 1px 0 ${T.specular},${T.shadowControl};user-select:none;
+     transition:color .16s ${T.easeOut},border-color .16s ${T.easeOut},background .16s ${T.easeOut},transform .24s ${T.spring}}
+  .x.on{display:grid;animation:cf-del-pop .2s ${T.spring}}
+  @keyframes cf-del-pop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+  .x .ico{width:13.5px;height:13.5px}
+  .x:hover{color:${T.bad};border-color:${T.bad};background:${T.badSoft};transform:scale(1.1)}
+  .x:active{transform:scale(.92)}
   .x:focus-visible{outline:2px solid ${T.focusLine};outline-offset:2px}
   .sr{position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
       clip-path:inset(50%);white-space:nowrap}

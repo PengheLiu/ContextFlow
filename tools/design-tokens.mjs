@@ -10,8 +10,8 @@ export const surfaces = Object.freeze([
   { path: 'desktop/ui/styles.css', systemDark: true },
   { path: 'extension/options.css', systemDark: true },
   { path: 'store/site.css', systemDark: false },
-  { path: 'store/privacy.html', systemDark: false, html: true },
-  { path: 'store/demo.html', systemDark: false, html: true },
+  { path: 'store/privacy.html', systemDark: true, html: true },
+  { path: 'store/demo.html', systemDark: true, html: true },
 ]);
 // Native window startup and browser toolbar metadata cannot consume CSS vars.
 // Keep these small literals generated from the same canvas token as well.

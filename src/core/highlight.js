@@ -54,9 +54,13 @@ export const PENDING_MARK = {
   darkColor: 'rgba(226, 160, 93, .62)', darkTint: 'rgba(226, 160, 93, .075)',
 };
 
-// 定位闪烁用的临时色，不出现在调色板里
-const FLASH = 'rgba(180, 83, 9, .42)';
-const DARK_FLASH = 'rgba(226, 160, 93, .34)';
+// 定位闪烁与悬停联动用的临时色，不出现在调色板里
+const FLASH = 'rgba(190, 60, 12, .38)';
+const DARK_FLASH = 'rgba(255, 114, 56, .34)';
+const HOVER_BG = 'rgba(190, 60, 12, .20)';
+const DARK_HOVER_BG = 'rgba(255, 114, 56, .22)';
+const HOVER_LINE = 'rgba(190, 60, 12, .72)';
+const DARK_HOVER_LINE = 'rgba(255, 114, 56, .82)';
 
 // 所有标记样式（含 pending）。MARKS 只放"由 action 派生"的那些，
 // 因为 main.js 要用 Object.keys(MARKS) 判断哪些 action 需要画标记。
@@ -106,6 +110,7 @@ export class Highlighter {
         `::highlight(contextflow-mark-${name}){color:inherit;background:${dark ? m.darkTint : m.tint};`
         + `text-decoration:underline ${m.line};text-decoration-color:${dark ? m.darkColor : m.color};`
         + `text-decoration-thickness:2px;text-underline-offset:2px;}`),
+      `::highlight(contextflow-hover){background:${dark ? DARK_HOVER_BG : HOVER_BG};color:inherit;text-decoration:underline solid ${dark ? DARK_HOVER_LINE : HOVER_LINE};text-decoration-thickness:2px;text-underline-offset:3px;}`,
       `::highlight(contextflow-flash){background:${dark ? DARK_FLASH : FLASH};color:inherit;}`,
     ].join('\n');
     // 页面明暗已知时直接用对应色板；未知（扩展载体 / 无 watcher 的环境）退回媒体查询。
@@ -137,6 +142,9 @@ export class Highlighter {
     // 停用时的"清场"（main.js stop()）在这里不该因此炸掉
     if (typeof CSS === 'undefined' || !CSS.highlights) return;
     for (const name of CHANNELS) CSS.highlights.delete(`contextflow-${name}`);
+    CSS.highlights.delete('contextflow-hover');
+    CSS.highlights.delete('contextflow-flash');
+    this._hoverId = null;
   }
 
   /** 按通道分组重建 Highlight 对象。每次增删后调用一次即可。 */
@@ -179,6 +187,95 @@ export class Highlighter {
       if (len < hitLen) { hitLen = len; hitId = id; }
     }
     return hitId;
+  }
+
+  /** 侧栏悬停或连线预览时柔和点亮原文，避免生硬闪烁 */
+  setHover(id) {
+    if (this._hoverId === id) return;
+    this._hoverId = id || null;
+    if (typeof CSS === 'undefined' || !CSS.highlights) return;
+    if (!id) { CSS.highlights.delete('contextflow-hover'); return; }
+    const it = this.items.get(id);
+    if (!it) { CSS.highlights.delete('contextflow-hover'); return; }
+    this._ensureStyles();
+    CSS.highlights.set('contextflow-hover', new Highlight(it.range));
+  }
+
+  clearHover() { this.setHover(null); }
+
+  /** 返回某条记录对应的原始 Range，用于已有高亮一键追问/翻译 */
+  rangeOf(id) {
+    const it = this.items.get(id);
+    return it ? it.range : null;
+  }
+
+  /**
+   * 为虚线指引选择最佳锚点碎片：在多行高亮里优先取当前视口内最靠右的碎片，
+   * 这样曲线总是精准接在可见正文边缘，不会连到空白矩形角上。
+   */
+  anchorRectOf(id) {
+    const it = this.items.get(id);
+    if (!it) return null;
+    try {
+      const rects = Array.from(it.range.getClientRects?.() || []).filter((r) => r.width || r.height);
+      if (!rects.length) return this.rectOf(id);
+      const vh = globalThis.innerHeight || 900;
+      const visible = rects.filter((r) => r.bottom > 0 && r.top < vh);
+      const pool = visible.length ? visible : rects;
+      return pool.reduce((best, r) => (r.right > best.right ? r : best), pool[0]);
+    } catch { return this.rectOf(id); }
+  }
+
+  /**
+   * 返回锚点矩形、所在块级容器右缘、同行最右缘及右侧是否仍有同行正文，
+   * 以便虚线避开同行字符或下方段落，只在空白走廊中连接侧栏。
+   */
+  anchorMetaOf(id) {
+    const rect = this.anchorRectOf(id);
+    if (!rect) return null;
+    const it = this.items.get(id);
+    let blockRight = rect.right;
+    let lineRight = rect.right;
+    let trailingOnLine = false;
+    try {
+      let block = it?.range?.endContainer;
+      if (block && block.nodeType !== 1) block = block.parentElement;
+      while (block && block !== document.body && block !== document.documentElement) {
+        const display = typeof getComputedStyle === 'function' ? getComputedStyle(block).display : 'block';
+        if (display && !display.startsWith('inline')) {
+          const br = block.getBoundingClientRect?.();
+          if (br && br.width) { blockRight = br.right; break; }
+        }
+        block = block.parentElement;
+      }
+      if (block && it?.range && typeof document.createRange === 'function') {
+        const tail = document.createRange();
+        tail.setStart(it.range.endContainer, it.range.endOffset);
+        tail.setEnd(block, block.childNodes.length);
+        if (tail.toString().trim()) {
+          for (const tr of Array.from(tail.getClientRects?.() || [])) {
+            if (tr.width > 2 && tr.height > 2 && tr.top < rect.bottom - 2 && tr.bottom > rect.top + 2 && tr.left >= rect.right - 4) {
+              trailingOnLine = true;
+              if (tr.right > lineRight) lineRight = tr.right;
+            }
+          }
+        }
+      }
+    } catch { /* ignore */ }
+    return { rect, blockRight, lineRight, trailingOnLine };
+  }
+
+  /** 返回当前正处于阅读视口内的记录 ID 集合，用于侧栏「在读」同步指示 */
+  idsInViewport(margin = 20) {
+    const vh = globalThis.innerHeight || 900;
+    const out = new Set();
+    for (const [id, { range }] of this.items) {
+      try {
+        const r = range.getBoundingClientRect?.();
+        if (r && (r.width || r.height) && r.bottom >= margin && r.top <= vh - margin) out.add(id);
+      } catch { /* 跨文档或失效节点忽略 */ }
+    }
+    return out;
   }
 
   /** 从面板跳转过来时短暂加深，帮眼睛找到位置 */

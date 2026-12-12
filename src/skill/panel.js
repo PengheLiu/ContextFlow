@@ -50,14 +50,12 @@ const appendTransition = (current, extra) => [
 
 const PANEL_CSS = `
   .wrap{position:fixed;top:0;right:0;height:100vh;container-type:inline-size;
-        background-color:${T.paper};
-        background-image:radial-gradient(circle at 1px 1px,var(--cf-grain) .65px,transparent .75px);
-        background-size:5px 5px;border-left:1px solid ${T.line};
+        background-color:${T.paper};border-left:1px solid ${T.line};
         font:13.5px/1.62 ${T.sans};color:${T.ink};display:flex;flex-direction:column;overflow:hidden;
         transform:translateX(100%);visibility:hidden;pointer-events:none;
-        transition:transform .26s cubic-bezier(.22,.8,.3,1),visibility 0s linear .26s;
+        transition:transform .26s ${T.easeOut},visibility 0s linear .26s;
         will-change:transform;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-  .wrap::before{content:'';position:absolute;z-index:3;top:0;left:20px;width:46px;height:2px;background:${T.accent}}
+  .wrap::before{content:'';position:absolute;z-index:3;top:0;left:18px;width:44px;height:2px;border-radius:0 0 2px 2px;background:${T.accent}}
   .wrap.open{transform:translateX(0);visibility:visible;pointer-events:auto;transition-delay:0s}
   .wrap.float{box-shadow:${T.shadowPanel}}
 
@@ -65,41 +63,43 @@ const PANEL_CSS = `
   .grab{position:absolute;left:0;top:0;bottom:0;width:8px;cursor:col-resize;
         z-index:4;background:transparent}
   .grab::after{content:'';position:absolute;left:2px;top:0;bottom:0;width:2px;
-        background:transparent;transition:background .16s ease}
+        background:transparent;transition:background .16s ${T.easeOut}}
   .grab:hover::after,.grab.on::after{background:${T.accent}}
 
-  header{padding:18px 16px 0;flex:0 0 auto;background:${T.paper}}
+  header{padding:17px 16px 0;flex:0 0 auto;background:${T.paper}}
   .title{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brand{display:flex;align-items:center;gap:9px;min-width:0;color:${T.ink}}
   .brand-seal{width:32px;height:32px;display:grid;place-items:center;flex:0 0 auto;
-        border:1px solid ${T.lineStrong};border-radius:4px;background:${T.paperRaised}}
+        border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised};
+        box-shadow:inset 0 1px 0 ${T.specular},0 1px 2px rgba(20,20,19,.05)}
   .brand-seal .mk{width:19px;height:19px}
-  .brand-copy{display:flex;min-width:0;flex-direction:column;gap:1px}
-  .brand-name{font-size:14.5px;line-height:1.2;font-weight:680;letter-spacing:-.015em;white-space:nowrap}
+  .brand-copy{display:flex;min-width:0;flex-direction:column;gap:2px}
+  .brand-name{font-size:14.5px;line-height:1.15;font-weight:680;letter-spacing:-.025em;white-space:nowrap}
   .brand-name em{font-style:normal;color:${T.accent}}
-  .brand-sub{font-size:12px;line-height:1.25;font-weight:650;letter-spacing:.095em;color:${T.quote};white-space:nowrap}
+  .brand-sub{font:600 10px/1.2 ${T.mono};letter-spacing:.11em;color:${T.quote};white-space:nowrap}
   .title .r{gap:2px;flex:0 0 auto}
-  .title .icon-action{width:30px;height:30px;padding:0;display:grid;place-items:center;color:${T.quote}}
+  .title .icon-action{width:30px;height:30px;padding:0;border-radius:8px;display:grid;place-items:center;color:${T.quote}}
   .title .icon-action .ico{width:15px;height:15px}
   .title .icon-action > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .title .icon-action[hidden]{display:none}
-  .title.has-update .update-action{color:${T.accent};background:${T.accentWash};border:1px solid ${T.lineStrong}}
+  .title.has-update .update-action{color:${T.accent};background:${T.accentWash};border:1px solid ${T.accentSoft}}
 
-  .tabs{display:flex;align-items:stretch;gap:0;margin:17px -16px 0;padding:0 9px;
-        border-bottom:1px solid ${T.line};overflow-x:auto;scrollbar-width:none}
+  .tabs{display:flex;align-items:stretch;gap:0;margin:16px -16px 0;padding:0 10px;
+        border-bottom:1px solid ${T.lineSoft};overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{flex:1 1 0;min-width:52px;display:flex;align-items:center;justify-content:center;gap:5px;
-       height:42px;padding:0 5px;border-radius:0;color:${T.quote};font-size:12.5px;
+       height:40px;padding:0 5px;border-radius:0;color:${T.quote};font-size:12.5px;font-weight:520;letter-spacing:-.01em;
        position:relative;background:none;white-space:nowrap}
-  .tab::after{content:'';position:absolute;left:9px;right:9px;bottom:-1px;height:2px;
-       background:transparent;transition:background .16s ease}
-  .tab .ico{width:15px;height:15px}
+  .tab::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;
+       background:${T.accent};transform:scaleX(0);opacity:0;
+       transition:transform .28s ${T.spring},opacity .16s ${T.easeOut}}
+  .tab .ico{width:14.5px;height:14.5px;transition:color .16s ${T.easeOut},transform .26s ${T.spring}}
   .tab:hover{color:${T.ink};background:transparent}
-  .tab[aria-selected=true]{color:${T.ink};font-weight:670}
-  .tab[aria-selected=true] .ico{color:${T.accent}}
-  .tab[aria-selected=true]::after{background:${T.accent}}
+  .tab[aria-selected=true]{color:${T.ink};font-weight:640}
+  .tab[aria-selected=true] .ico{color:${T.accent};transform:scale(1.06)}
+  .tab[aria-selected=true]::after{transform:scaleX(1);opacity:1}
   .badge{display:inline-grid;place-items:center;min-width:0;height:17px;margin-left:1px;
-         color:${T.quote};font-size:12px;line-height:17px;text-align:center;font-weight:650;position:relative}
+         color:${T.quote};font:600 11px/17px ${T.mono};font-variant-numeric:tabular-nums;text-align:center;position:relative}
   .badge:empty{display:none}
   .badge.has-content{display:inline-grid;width:6px;min-width:6px;height:6px;border-radius:50%;background:${T.accent}}
   .badge.busy{padding-right:9px}
@@ -107,12 +107,14 @@ const PANEL_CSS = `
         background:${T.accent};animation:cfpulse 1.1s ease-in-out infinite}
 
   .body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:0 18px 28px;scrollbar-gutter:stable}
-  .pane{display:none}.pane.on{display:block;animation:cfenter .18s ease-out}
-  @keyframes cfenter{from{opacity:.5;transform:translateY(2px)}to{opacity:1;transform:none}}
+  .pane{display:none}.pane.on{display:block;animation:cfenter .24s ${T.easeOut}}
+  @keyframes cfenter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
   /* 条目是阅读边栏，不是卡片：编号、细标尺、引文和自己的话构成层级。 */
-  .item{--rail:${T.lineStrong};position:relative;padding:20px 0 18px 16px;border-bottom:1px solid ${T.lineSoft}}
-  .item::before{content:'';position:absolute;left:0;top:23px;bottom:20px;width:2px;background:var(--rail)}
+  .item{--rail:${T.lineStrong};position:relative;padding:19px 0 18px 16px;border-bottom:1px solid ${T.lineSoft};
+        transition:background .18s ${T.easeOut}}
+  .item::before{content:'';position:absolute;left:0;top:22px;bottom:20px;width:2px;border-radius:2px;background:var(--rail);
+        transition:background .18s ${T.easeOut}}
   .item:last-child{border-bottom:none}
   .item.comment{--rail:var(--mark,${T.accent})}
   .item.k-explain{--rail:${T.accent}}
@@ -202,8 +204,11 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   #sync .ico{width:14px;height:14px;color:${T.accent}}
   .anchor-stat{position:relative;min-width:0;padding:4px 5px;margin-left:-5px;font-size:12px}
   .stat-main{display:flex;align-items:center;gap:6px;min-width:0;color:${T.quote};white-space:nowrap}
-  .stat-main .led{width:6px;height:6px;border-radius:50%;background:${T.quote};flex:0 0 auto}.stat-main .led.online{background:${T.ok}}
-  .connection-note{flex:0 0 auto;margin:0 16px 12px;padding:10px 11px;border:1px solid ${T.line};border-radius:6px;font-size:12px;color:${T.quote};background:${T.paperRaised}}
+  .stat-main .led{position:relative;width:6.5px;height:6.5px;border-radius:50%;background:${T.quote};flex:0 0 auto}
+  .stat-main .led.online{background:${T.ok};box-shadow:0 0 0 2.5px ${T.okSoft}}
+  .stat-main .led.online::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid ${T.ok};opacity:0;animation:cf-led-sonar 2.6s ${T.easeOut} infinite}
+  @keyframes cf-led-sonar{0%{transform:scale(.75);opacity:.65}70%{transform:scale(2.1);opacity:0}100%{transform:scale(2.1);opacity:0}}
+  .connection-note{flex:0 0 auto;margin:0 16px 12px;padding:11px 13px;border:1px solid ${T.line};border-radius:10px;font-size:12px;color:${T.quote};background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular}}
   .connection-note[hidden]{display:none}.connection-note strong{display:block;color:${T.inkSoft};font-size:12px}.connection-note p{margin:3px 0 7px;line-height:1.55}
   .connection-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .connection-note button{font-size:12px;color:${T.accent};padding:3px 0;font-weight:600}
@@ -224,15 +229,21 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
 
   /* 展开与收起共用同一个固定按钮。手势过程中不替换命中目标，避免 pointerdown
      收起后新出现的展开按钮接到同一次手势，造成面板闪一下又展开。 */
-  .panel-toggle{position:fixed;z-index:5;top:calc(46% - 25px);right:0;width:31px;height:50px;padding:0;display:grid;place-items:center;
-        color:${T.inkSoft};border:1px solid ${T.line};border-right:none;border-radius:6px 0 0 6px;
-        background:${T.paper};box-shadow:${T.shadowControl};transition:left .26s cubic-bezier(.22,.8,.3,1)}
-  .panel-toggle::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:2px;background:${T.accent}}
-  .panel-toggle .ico{width:15px;height:15px}.panel-toggle:hover{color:${T.accent};background:${T.paperRaised}}
+  .panel-toggle{position:fixed;z-index:5;top:68px;right:0;width:32px;height:46px;padding:0;display:grid;place-items:center;
+        color:${T.inkSoft};border:1px solid ${T.line};border-right:none;border-radius:10px 0 0 10px;
+        background:${T.glassRaised};backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+        box-shadow:inset 0 1px 0 ${T.specular},${T.shadowControl};
+        transition:left .26s ${T.easeOut},background .16s ${T.easeOut},color .16s ${T.easeOut},width .24s ${T.spring}}
+  .panel-toggle::before{content:'';position:absolute;left:0;top:11px;bottom:11px;width:2px;border-radius:2px;background:${T.accent}}
+  .panel-toggle .ico{width:15px;height:15px;transition:transform .26s ${T.spring}}
+  .panel-toggle:hover{color:${T.accent};background:${T.paperRaised}}
+  .panel-toggle:hover .ico{transform:translateX(-1px)}
+  .panel-toggle.open:hover .ico{transform:translateX(1px)}
   .panel-toggle:active{transform:none}.panel-toggle:focus-visible{outline:2px solid ${T.focusLine};outline-offset:2px}
   .panel-toggle .toggle-close{display:none}.panel-toggle.open .toggle-open{display:none}.panel-toggle.open .toggle-close{display:block}
-  .panel-toggle #gn{position:absolute;right:2px;top:2px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;
-        border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised};color:${T.quote};font:600 10px/1 ${T.sans}}
+  .panel-toggle #gn{position:absolute;left:-6px;top:-6px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;
+        border:1px solid ${T.line};border-radius:999px;background:${T.paperRaised};color:${T.accent};
+        box-shadow:0 2px 6px rgba(20,20,19,.12);font:650 9.5px/1 ${T.mono};font-variant-numeric:tabular-nums}
   .panel-toggle #gn:empty,.panel-toggle.open #gn{display:none}
 
   .foot-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
@@ -248,7 +259,7 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
     header{padding-left:13px;padding-right:13px}.tabs{margin-left:-13px;margin-right:-13px}
     .brand-sub{display:none}.brand-seal{width:29px;height:29px}.brand-seal .mk{width:17px;height:17px}
     .title .r{gap:0}.brand{gap:6px}.brand-seal{width:24px;height:24px}.brand-name{font-size:13px}
-    .title .icon-action{width:28px;height:28px}.body{padding-left:14px;padding-right:14px}
+    .title .icon-action{width:28px;height:28px}.body{padding-left:14px;padding-right:14px}.record-controls{margin:0 -14px;padding-left:14px;padding-right:14px}
     .title:has(.update-action:not([hidden])) .brand-seal{display:none}
     footer{padding-left:13px;padding-right:13px}.tab{gap:4px;padding-left:3px;padding-right:3px;font-size:12px}
     .foot-actions .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.foot-actions button{width:28px;height:28px;justify-content:center;padding:0}
@@ -409,6 +420,8 @@ export class Panel {
     });
 
     this.wireResize();
+    this.bodyEl = this.sh.querySelector('.body');
+    this.bodyEl?.addEventListener('scroll', () => this.h.onPanelScroll?.(), { passive: true });
     this.$('wrap').addEventListener('keydown', e => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       e.preventDefault(); e.stopPropagation(); this.toggle(false);
@@ -441,6 +454,7 @@ export class Panel {
         { compact: true, onOpenFullSettings: this.h.canConnectService?.() ? () => this.h.onOpenConnection?.() : null, onSaved: () => this.h.onConfigurationSaved?.() });
       this.settings.load();
     }
+    this.h.onPanelScroll?.();
   }
 
   async connectFromSidebar() {
@@ -576,10 +590,10 @@ export class Panel {
         this.rootMarginBefore = root.style.marginRight;
         this.rootTransitionBefore = root.style.transition;
       }
-      root.style.transition = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? this.rootTransitionBefore || '' : appendTransition(this.rootTransitionBefore, 'margin-right .26s cubic-bezier(.22,.8,.3,1)');
+      root.style.transition = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? this.rootTransitionBefore || '' : appendTransition(this.rootTransitionBefore, 'margin-right .26s cubic-bezier(.16,1,.3,1)');
       root.style.marginRight = `${w}px`;
     } else if (this.rootMarginBefore !== null) {
-      root.style.transition = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? this.rootTransitionBefore || '' : appendTransition(this.rootTransitionBefore, 'margin-right .26s cubic-bezier(.22,.8,.3,1)');
+      root.style.transition = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? this.rootTransitionBefore || '' : appendTransition(this.rootTransitionBefore, 'margin-right .26s cubic-bezier(.16,1,.3,1)');
       root.style.marginRight = this.rootMarginBefore;
       const restore = this.rootTransitionBefore;
       clearTimeout(this._marginTimer);
@@ -594,6 +608,45 @@ export class Panel {
       ? '当前挤开正文，点击切换为浮层' : '当前浮在正文上，点击切换为挤开正文';
     this.$('mode').setAttribute('aria-label', modeHint);
     this.$('mode').title = modeHint;
+    this.h.onLayoutChange?.({ open: this.open, width: w, float, narrow });
+  }
+
+  layoutState() {
+    const w = this.clampWidth(this.ui.width);
+    const narrow = this.viewportWidth() < 700;
+    return { open: this.open, width: w, float: narrow || this.ui.mode === 'float', narrow };
+  }
+
+  panelBounds() {
+    if (this.disposed || !this.open || this.settingsOpen || this.tab !== 'records') {
+      return { open: false, left: 0, top: 0, bottom: 0 };
+    }
+    const wrapRect = this.$('wrap')?.getBoundingClientRect?.();
+    const bodyRect = this.bodyEl?.getBoundingClientRect?.();
+    const w = this.clampWidth(this.ui.width);
+    const left = wrapRect && (wrapRect.width || wrapRect.left)
+      ? wrapRect.left
+      : Math.max(0, this.viewportWidth() - w);
+    const controlsRect = this.records?.mount?.querySelector?.('.record-controls')?.getBoundingClientRect?.();
+    const rawTop = bodyRect && bodyRect.height ? bodyRect.top : 112;
+    const top = controlsRect && controlsRect.height ? Math.max(rawTop, controlsRect.bottom) : rawTop;
+    const bottom = bodyRect && bodyRect.height ? bodyRect.bottom : (globalThis.innerHeight || 800) - 64;
+    return { open: true, left, top, bottom };
+  }
+
+  recordRectOf(id) {
+    if (this.disposed || !this.open || this.settingsOpen || this.tab !== 'records') return null;
+    return this.records?.rectOf?.(id) || null;
+  }
+
+  setViewportActive(ids) {
+    if (this.disposed) return;
+    this.records?.setViewportActive?.(ids);
+  }
+
+  setLinkedHover(id) {
+    if (this.disposed) return;
+    this.records?.setLinkedHover?.(id);
   }
 
   setMode(mode) {
@@ -689,6 +742,7 @@ export class Panel {
     }
     if (tab === 'note') this.noteComposer?.setValue(this.h.getNote() ?? '');
     else this.render();
+    this.h.onPanelScroll?.();
   }
 
   /** 定位到某条批注并聚焦其评论框 */

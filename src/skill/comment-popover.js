@@ -9,33 +9,33 @@ import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
 
 const CSS = `${FLOAT}${RICH_COMPOSER_CSS}
   .card{display:none;flex-direction:column;width:min(430px,calc(100vw - 24px));padding:0 0 12px;
-        overflow:hidden;border-radius:7px;background-color:${T.paper};
-        background-image:radial-gradient(circle at 1px 1px,var(--cf-grain) .65px,transparent .75px);background-size:5px 5px}
-  .card::before{content:'';position:absolute;top:0;left:17px;width:42px;height:2px;background:${T.accent}}
-  .card.on{display:flex}
+        overflow:hidden;border-radius:12px;background:${T.glassRaised}}
+  .card::before{content:'';position:absolute;top:0;left:18px;width:44px;height:2px;border-radius:0 0 2px 2px;background:${T.accent}}
+  .card.on{display:flex;animation:cf-cmt-in .26s ${T.spring}}
+  @keyframes cf-cmt-in{from{opacity:0;transform:translateY(6px) scale(.975)}to{opacity:1;transform:none}}
   .card.recovering{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto}
-  .hd{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:9px 9px 8px 14px;
-      border-bottom:1px solid ${T.line};background:${T.paper}}
+  .hd{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:9px 10px 8px 14px;
+      border-bottom:1px solid ${T.lineSoft};background:${T.paper}}
   .hd-lock{display:flex;align-items:center;gap:9px;min-width:0}
-  .hd-seal{width:28px;height:28px;display:grid;place-items:center;flex:0 0 auto;border:1px solid ${T.lineStrong};
-      border-radius:4px;background:${T.paperRaised};color:${T.inkSoft}}
+  .hd-seal{width:28px;height:28px;display:grid;place-items:center;flex:0 0 auto;border:1px solid ${T.line};
+      border-radius:7px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular};color:${T.inkSoft}}
   .hd-seal .mk{width:17px;height:17px}
-  .hd-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .hd-copy b{font-size:13.5px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:${T.ink}}
-  .hd-copy small{font-size:12px;line-height:1.25;font-weight:650;letter-spacing:.06em;color:${T.quote}}
-  .x{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;border-radius:6px;
-     display:grid;place-items:center;color:${T.quote};transition:background .14s ease,color .14s ease}
-  .x .ico{width:16px;height:16px}.x:hover{background:${T.hover};color:${T.ink}}
+  .hd-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .hd-copy b{font-size:13.5px;line-height:1.15;font-weight:680;letter-spacing:-.02em;color:${T.ink}}
+  .hd-copy small{font:600 10.5px/1.2 ${T.mono};letter-spacing:.08em;color:${T.quote}}
+  .x{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;border-radius:7px;
+     display:grid;place-items:center;color:${T.quote};transition:background .16s ${T.easeOut},color .16s ${T.easeOut},transform .24s ${T.spring}}
+  .x .ico{width:16px;height:16px}.x:hover{background:${T.hover};color:${T.ink}}.x:active{transform:scale(.92)}
   .x:focus-visible{outline:2px solid ${T.focusLine};outline-offset:1px}
 
   .source{margin:15px 16px 0;padding:0 0 0 12px;border-left:2px solid ${T.accent}}
-  .eyebrow{font:680 12px/1.3 ${T.sans};letter-spacing:.07em;color:${T.quote}}
+  .eyebrow{font:600 10.5px/1.3 ${T.mono};letter-spacing:.09em;text-transform:uppercase;color:${T.quote}}
   .src{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
        padding-top:6px;font:italic 14px/1.62 ${T.serif};color:${T.quote};overflow-wrap:anywhere}
   .edit{padding:14px 16px 0}
-  .edit label{display:block;margin-bottom:6px;font-size:12px;font-weight:680;letter-spacing:.07em;color:${T.quote}}
-  .edit .rc{max-height:min(39vh,330px);padding:8px 10px;border:1px solid ${T.line};border-radius:6px;
-       background:${T.paperRaised};overflow-y:auto;transition:border-color .14s ease,box-shadow .14s ease}
+  .edit label{display:block;margin-bottom:6px;font:600 10.5px/1.2 ${T.mono};letter-spacing:.09em;text-transform:uppercase;color:${T.quote}}
+  .edit .rc{max-height:min(39vh,330px);padding:8px 11px;border:1px solid ${T.line};border-radius:8px;
+       background:${T.paperRaised};overflow-y:auto;transition:border-color .16s ${T.easeOut},box-shadow .16s ${T.easeOut}}
   .edit .rc:focus-within{border-color:${T.focusLine};background:${T.paper};box-shadow:0 0 0 3px ${T.focusRing}}
   .edit .rc-figure{margin-left:0;margin-right:0}.edit .rc-media img{max-height:190px}
   .ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px 0}
@@ -43,9 +43,10 @@ const CSS = `${FLOAT}${RICH_COMPOSER_CSS}
   .state .ico{width:14px;height:14px;color:${T.accent}}
   .state.saved{color:${T.ok}}.state.saved .ico{color:${T.ok}}
   .state.bad{color:${T.bad}}.state.bad .ico{color:${T.bad}}
-  .done{min-height:34px;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid ${T.accent};
-        border-radius:var(--cf-radius-control);background:${T.accent};color:${T.onAccent};font-size:13px;font-weight:680;white-space:nowrap}
-  .done:hover:not(:disabled){background:${T.accentHover};color:${T.onAccent}}
+  .done{min-height:34px;display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border:1px solid ${T.accent};
+        border-radius:var(--cf-radius-control);background:${T.accent};color:${T.onAccent};font-size:13px;font-weight:620;white-space:nowrap;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
+  .done:hover:not(:disabled){background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent};transform:translateY(-1px)}
   .done .ico{width:14px;height:14px}
   .draft-recovery{margin:12px 16px 0;padding:10px 11px;border:1px solid ${T.line};border-radius:6px;background:${T.paperRaised}}
   .draft-recovery[hidden]{display:none}.draft-actions{display:flex;flex-wrap:wrap;gap:8px}

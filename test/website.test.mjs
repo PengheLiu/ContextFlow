@@ -33,8 +33,9 @@ try {
     assert.equal(document.querySelectorAll('script, iframe, form').length, 0, '官网保持纯静态，不添加遥测或账户');
     const ids = Array.from(document.querySelectorAll('[id]'), element => element.id);
     assert.equal(ids.length, new Set(ids).size, '不应有重复的锚点 ID');
-    for (const element of document.querySelectorAll('[href], img[src]')) {
-      const href = element.getAttribute(element.hasAttribute('href') ? 'href' : 'src');
+    for (const element of document.querySelectorAll('[href], img[src], source[src], video[poster]')) {
+      const attr = element.hasAttribute('href') ? 'href' : element.hasAttribute('src') ? 'src' : 'poster';
+      const href = element.getAttribute(attr);
       const url = new URL(href, document.URL);
       assert.equal(url.protocol, 'https:', `链接必须安全：${href}`);
       if (url.origin !== new URL(base).origin) continue;
@@ -79,6 +80,10 @@ try {
       assert.ok(releaseNotice.textContent.includes(release.desktop.platforms['darwin-arm64'].version), '公开下载提示绑定实际可下载桌面版本，不能冒充尚未发布的源码候选');
       assert.match(document.querySelector('.destinations').textContent, /Codex.*Claude Code.*Antigravity.*OpenCode.*Pi/);
       assert.match(document.querySelector('.product-figure figcaption').textContent, /实际阅读界面/);
+      const promoVideo = document.querySelector('.product-figure video.product-video');
+      assert.ok(promoVideo, '首页主展示区应包含原生宣传视频');
+      assert.equal(promoVideo.getAttribute('poster'), 'assets/promo-poster.jpg');
+      assert.equal(promoVideo.querySelector('source[type="video/mp4"]')?.getAttribute('src'), 'assets/promo.mp4');
       assert.doesNotMatch(document.body.textContent, /目前通过终端安装和启动|本地服务需要 Node.js 22.13\+/,'CLI 不再是普通用户默认路径');
       assert.equal(document.querySelectorAll('.desktop-journey .journey-steps > li').length, 4);
     }
@@ -93,20 +98,29 @@ try {
       assert.match(document.querySelector('.download-breadcrumb li').textContent, /安装 Chrome 扩展/);
       const platforms = [...document.querySelectorAll('[data-platform]')];
       assert.deepEqual(platforms.map(el => el.dataset.platform), ['darwin-arm64', 'darwin-x64', 'win32-x64', 'win32-arm64']);
+      let expectedReleaseLinks = 0;
       for (const platform of platforms) {
-        assert.equal(platform.querySelector('[data-availability]').dataset.availability, release.desktop.platforms[platform.dataset.platform].status);
-        if (platform.dataset.platform === 'darwin-arm64') {
-          assert.equal(platform.querySelector('[data-download="desktop"]').href, desktopRelease.downloadUrl);
-          assert.equal(platform.querySelector('[data-download="checksum"]').href, desktopRelease.checksumUrl);
+        const key = platform.dataset.platform;
+        const row = release.desktop.platforms[key];
+        assert.equal(platform.querySelector('[data-availability]').dataset.availability, row.status);
+        if (row.status === 'available-unsigned' || row.status === 'published') {
+          assert.equal(platform.querySelector('[data-download="desktop"]').href, row.downloadUrl);
+          assert.equal(platform.querySelector('[data-download="checksum"]').href, row.checksumUrl);
           assert.equal(platform.querySelectorAll('a').length, 2);
-          assert.match(platform.textContent, /未使用 Developer ID 签名、未通过 Apple 公证/);
+          expectedReleaseLinks += 2;
+          assert.match(row.sha256, /^[a-f0-9]{64}$/);
+          if (key.startsWith('darwin-')) {
+            assert.match(platform.textContent, /未使用 Developer ID 签名、未通过 Apple 公证/);
+          } else {
+            assert.match(platform.textContent, /未签名|SmartScreen/);
+          }
         } else {
           assert.match(platform.textContent, /尚未公开下载|尚未开放下载/);
           assert.equal(platform.querySelector('a, button'), null, '未开放平台不提供下载按钮');
         }
       }
       assert.equal(document.querySelectorAll('a[download]').length, 0);
-      assert.equal(document.querySelectorAll('a[href*="/releases/download/"]').length, 2, '仅提供已指定Mac安装包及校验文件');
+      assert.equal(document.querySelectorAll('a[href*="/releases/download/"]').length, expectedReleaseLinks, '安装包及校验链接数须与已开放平台一致');
       assert.equal(desktopRelease.status, 'available-unsigned');
       assert.equal(desktopRelease.signing, 'unsigned-unnotarized');
       assert.match(desktopRelease.sha256, /^[a-f0-9]{64}$/);

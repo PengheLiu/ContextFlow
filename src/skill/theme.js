@@ -38,6 +38,14 @@ export const T = {
   shadowFloat: 'var(--cf-shadow-float)',
   shadowPanel: 'var(--cf-shadow-panel)',
   shadowControl: 'var(--cf-shadow-control)',
+  specular: 'var(--cf-specular)',
+  glass: 'var(--cf-glass)',
+  glassRaised: 'var(--cf-glass-raised)',
+  gridLine: 'var(--cf-grid-line)',
+  spring: 'var(--cf-motion-spring)',
+  easeOut: 'var(--cf-motion-ease-out)',
+  pressEase: 'var(--cf-motion-press-ease)',
+  returnEase: 'var(--cf-motion-return-ease)',
   blue: 'var(--cf-blue)',
   blueSoft: 'var(--cf-blue-soft)',
   radius: RADII.card,
@@ -55,31 +63,33 @@ export const BASE = `
   .ico{display:block;width:16px;height:16px;flex:0 0 auto;overflow:visible}
   .with-icon{display:inline-flex;align-items:center;justify-content:center;gap:5px}
   .icon-btn{display:grid;place-items:center;width:28px;height:28px;padding:0}
-  button{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;border-radius:7px;padding:5px 9px;
-         color:${T.inkSoft};transition:background .14s ease,color .14s ease,border-color .14s ease,transform .1s ease}
+  button{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;border-radius:var(--cf-radius-control);padding:5px 9px;
+         color:${T.inkSoft};transition:background .16s ${T.easeOut},color .16s ${T.easeOut},border-color .16s ${T.easeOut},box-shadow .16s ${T.easeOut},transform .24s ${T.spring}}
   button:hover{background:${T.hover};color:${T.ink}}
-  button:active{transform:translateY(.5px)}
+  button:active{transform:scale(.965);transition-duration:.045s;transition-timing-function:${T.pressEase}}
   button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
     outline:2px solid ${T.focusLine};outline-offset:2px}
-  button:disabled{cursor:default;opacity:.5}
+  button:disabled{cursor:default;opacity:.48;transform:none}
   .muted{color:${T.quote};font-size:12px}
   .ok{color:${T.ok}} .bad{color:${T.bad}}
   ::selection{background:${T.accentSoft}}
-  ::-webkit-scrollbar{width:10px;height:10px}
-  ::-webkit-scrollbar-thumb{background:var(--cf-scroll);border-radius:6px;
-    border:3px solid ${T.paper};background-clip:padding-box}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:var(--cf-scroll);border-radius:999px;
+    border:3px solid transparent;background-clip:padding-box}
   ::-webkit-scrollbar-thumb:hover{background:var(--cf-scroll-hover);background-clip:padding-box}
   @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;
-      animation-iteration-count:1!important;transition-duration:.01ms!important}
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;
+      animation-iteration-count:1!important;transition-duration:.001ms!important}
   }
 `;
 
 /** 浮层卡片（工具条、翻译气泡） */
 export const FLOAT = `
-  .card{position:fixed;background:${T.paper};color:${T.ink};
+  .card{position:fixed;background:${T.glassRaised};color:${T.ink};
+        backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
         font:13px/1.55 ${T.sans};border:1px solid ${T.line};
-        border-radius:${T.radius};padding:5px;box-shadow:${T.shadowFloat};
+        border-radius:${T.radius};padding:5px;
+        box-shadow:inset 0 1px 0 ${T.specular},${T.shadowFloat};
         -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 `;
 

@@ -23,6 +23,9 @@ import { Panel } from './panel.js';
 import { Popover, ticker } from './popover.js';
 import { CommentPopover } from './comment-popover.js';
 import { MarkDeleteControl } from './mark-delete.js';
+import { SpatialTether } from './tether.js';
+import { HoverPeek } from './hover-peek.js';
+import { AnnotationMinimap } from './minimap.js';
 import { icon } from './icons.js';
 import { cleanQuestion, lookupKey, lookupId, normalizeLookupPart, hashKey } from '../core/lookupkey.js';
 import { reconcile } from '../core/reconcile.js';
@@ -51,20 +54,21 @@ const mGet = (k) => { try { return JSON.parse(browserStorage().getItem(MIRROR + 
 const mSet = (k, v) => { try { browserStorage().setItem(MIRROR + k, JSON.stringify(v)); } catch { /* 配额 */ } };
 
 const TOOLBAR_CSS = `${FLOAT}
-  .card{display:none;gap:2px;align-items:center;padding:5px 6px;border-radius:7px;
-        background-color:${T.paper};
-        background-image:radial-gradient(circle at 1px 1px,var(--cf-grain) .6px,transparent .7px);background-size:5px 5px}
-  .sw{position:relative;width:18px;height:22px;margin:0 2px;border-radius:2px 2px 6px 2px;padding:0;
-      border:1px solid ${T.lineStrong};box-shadow:inset 0 -2px 2px ${T.hover};
-      transition:transform .14s ease,border-color .14s ease,filter .14s ease}
-  .sw::after{content:'';position:absolute;left:3px;right:3px;top:3px;height:4px;border-top:1px solid rgba(255,255,255,.58);opacity:.75}
-  .sw:hover{transform:translateY(-1px);border-color:${T.inkSoft};filter:saturate(1.08)}
+  .card{display:none;gap:3px;align-items:center;padding:5px 7px;border-radius:11px;
+        background:${T.glassRaised};animation:cf-tb-in .24s ${T.spring}}
+  @keyframes cf-tb-in{from{opacity:0;transform:translateY(5px) scale(.95)}to{opacity:1;transform:none}}
+  .sw{position:relative;width:18px;height:22px;margin:0 1.5px;border-radius:5px;padding:0;
+      border:1px solid rgba(20,20,19,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,0,0,.08);
+      transition:transform .28s ${T.spring},border-color .16s ${T.easeOut},filter .16s ${T.easeOut},box-shadow .16s ${T.easeOut}}
+  .sw::after{content:'';position:absolute;left:3px;right:3px;top:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.42)}
+  .sw:hover{transform:translateY(-2.5px) scale(1.08);border-color:${T.inkSoft};filter:saturate(1.12);box-shadow:0 4px 10px -3px rgba(0,0,0,.22)}
+  .sw:active{transform:scale(.92);transition-duration:45ms;transition-timing-function:${T.pressEase}}
 ${Object.entries(COLORS).map(([name, color]) => `  .sw[data-c="${name}"]{background:${color}}`).join('\n')}
-${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark]) .sw[data-c="${name}"]{background:${color}}`).join('\n')}
-  .sep{width:1px;height:23px;background:${T.line};margin:0 5px}
-  .txt{display:inline-flex;align-items:center;gap:5px;min-height:31px;font-size:12.5px;font-weight:620;padding:5px 8px;background:transparent}
-  .txt .ico{width:14px;height:14px;color:${T.quote}}
-  .txt:hover .ico{color:${T.accent}}
+${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark]) .sw[data-c="${name}"]{background:${color};border-color:rgba(255,255,255,.18)}`).join('\n')}
+  .sep{width:1px;height:20px;background:${T.line};margin:0 4px}
+  .txt{display:inline-flex;align-items:center;gap:5px;min-height:30px;border-radius:7px;font-size:12.5px;font-weight:580;letter-spacing:-.01em;padding:5px 8px;background:transparent}
+  .txt .ico{width:14px;height:14px;color:${T.quote};transition:color .16s ${T.easeOut},transform .26s ${T.spring}}
+  .txt:hover .ico{color:${T.accent};transform:scale(1.08)}
   .txt.off{padding:5px 7px}
 `;
 
@@ -123,6 +127,47 @@ export class App {
     if (this.initialPanelOpen !== null) this.panel.toggle(this.initialPanelOpen, false);
     if (this.pendingPanelToggle) this.panel.toggle(!this.panel.open, false);
     this.pendingPanelToggle = false;
+    this.tether = new SpatialTether({
+      sourceRectOf: (id) => this.hl.anchorRectOf(id),
+      sourceMetaOf: (id) => this.hl.anchorMetaOf(id),
+      targetRectOf: (id) => this.panel?.recordRectOf?.(id) || null,
+      colorOf: (id) => this.styleOf(id),
+      panelBounds: () => this.panel?.panelBounds?.() || null,
+    });
+    this.hoverPeek = new HoverPeek({
+      onRecolor: (id, color) => this.recolorHighlight(id, color),
+      onOpen: (id) => this.openRecord(id),
+      onAsk: (id) => this.askOnHighlight(id),
+      onLocatePanel: (id) => this.focusRecordInPanel(id),
+      onDelete: (id) => this.deleteMarked(id),
+      onHoverChange: (id) => {
+        if (id) {
+          this.hl.setHover(id);
+          this.panel?.setLinkedHover?.(id);
+          this.tether?.preview(id);
+        } else if (!this._pageHoverId) {
+          this.hl.clearHover();
+          this.panel?.setLinkedHover?.(null);
+          this.tether?.clearPreview();
+        }
+      },
+    });
+    this.minimap = new AnnotationMinimap({
+      onJump: (id) => this.jumpToRecord(id),
+      onHover: (id) => {
+        if (id) {
+          this.hl.setHover(id);
+          this.panel?.setLinkedHover?.(id);
+          this.tether?.preview(id);
+        } else {
+          this.hl.clearHover();
+          this.panel?.setLinkedHover?.(null);
+          this.tether?.clearPreview();
+        }
+      },
+    });
+    const layout = this.panel.layoutState?.();
+    if (layout) this.minimap.setRightOffset(layout.open ? layout.width : 0);
     this.reanchor();
     this.wire();
     this.resumePending();          // 接上刷新前没跑完的解释
@@ -145,7 +190,7 @@ export class App {
 
   suspend() {
     if (this.retired) return;
-    this.suspended = true; this.hideTb(); this.markDelete?.hide(); this.hl.clear();
+    this.suspended = true; this.hideTb(); this.markDelete?.hide(); this.hoverPeek?.hide(); this.tether?.hide(); this.hl.clear();
     if (this.panel?.sh?.host) { this.panel.sh.host.inert = true; this.panel.sh.host.setAttribute('aria-busy', 'true'); }
   }
 
@@ -180,17 +225,23 @@ export class App {
 
   deactivate() {
     this.retired = true; this.suspended = true;
-    this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.autoSyncTimer);
+    this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.autoSyncTimer); clearTimeout(this._jumpHoverTimer);
+    const cancelRaf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
+    if (this._hoverRaf) cancelRaf(this._hoverRaf);
+    if (this._scrollRaf) cancelRaf(this._scrollRaf);
+    if (this._resizeRaf) cancelRaf(this._resizeRaf);
+    this._hoverRaf = 0; this._scrollRaf = 0; this._resizeRaf = 0; this._pageHoverId = null;
     for (const [target, type, listener, options] of this.pageListeners || []) target.removeEventListener(type, listener, options);
     this.pageListeners = [];
     this.unsubscribeTheme?.(); this.unsubscribeTheme = null;
     this.hl.clear(); this.hl._styleEl?.remove();
     this.commentPop?.dispose?.();
     for (const pop of Object.values(this.pops || {})) pop.dispose?.();
+    this.tether?.dispose?.(); this.hoverPeek?.dispose?.(); this.minimap?.dispose?.();
     this.markDelete?.dispose?.(); this.blockMenu?.dispose?.(); this.panel?.dispose?.();
     const toolbarHost = this.tb?.getRootNode?.().host;
     releaseThemeHost(toolbarHost); toolbarHost?.remove();
-    this.commentPop = null; this.pops = null;
+    this.commentPop = null; this.pops = null; this.tether = null; this.hoverPeek = null; this.minimap = null;
     for (const url of this.assetUrls?.values?.() || []) URL.revokeObjectURL(url);
     this.assetUrls?.clear?.();
     // Background callbacks may persist their own article, but cannot repaint or
@@ -247,6 +298,26 @@ export class App {
       resolveAsset: (id) => this.resolveAsset(id),
       onDelete: (id) => this.deleteHighlight(id),
       onLocate: (id) => this.locate(id),
+      onRecordHover: (id, on) => {
+        if (on && id) {
+          this.hl.setHover(id);
+          this.panel?.setLinkedHover(id);
+          this.tether?.preview(id);
+        } else {
+          this.hl.clearHover();
+          this.panel?.setLinkedHover(null);
+          this.tether?.clearPreview(id || null);
+        }
+      },
+      onRecolorHighlight: (id, color) => this.recolorHighlight(id, color),
+      onAskHighlight: (id) => this.askOnHighlight(id),
+      onStepRecord: (delta) => this.stepRecord(delta),
+      onLayoutChange: ({ open, width }) => {
+        this.minimap?.setRightOffset(open ? width : 0);
+        if (!open) this.tether?.hide();
+        else this.tether?.draw();
+      },
+      onPanelScroll: () => this.tether?.draw(),
       api,
       onReanchor: () => this.reanchor(),
       // 只做筛选，排序统一交给 panel 的 byPosition（见 core/order.js）
@@ -309,6 +380,12 @@ export class App {
     this.observer?.disconnect();
     clearTimeout(this.timer);
     clearTimeout(this.autoSyncTimer);
+    clearTimeout(this._jumpHoverTimer);
+    const cancelRaf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
+    if (this._hoverRaf) cancelRaf(this._hoverRaf);
+    if (this._scrollRaf) cancelRaf(this._scrollRaf);
+    if (this._resizeRaf) cancelRaf(this._resizeRaf);
+    this._hoverRaf = 0; this._scrollRaf = 0; this._resizeRaf = 0; this._pageHoverId = null;
     for (const ctl of this.lookupRuns.values()) ctl.abort();
     this.lookupRuns.clear();
     this.briefController?.abort();
@@ -320,6 +397,8 @@ export class App {
     // 停用 / 重载插件前先提交未落盘的批注，不能丢掉最后 500ms 内的输入。
     this.commentPop?.close();
     for (const pop of Object.values(this.pops || {})) pop.close();
+    this.tether?.dispose?.(); this.hoverPeek?.dispose?.(); this.minimap?.dispose?.();
+    this.tether = null; this.hoverPeek = null; this.minimap = null;
     for (const url of this.assetUrls?.values?.() || []) URL.revokeObjectURL(url);
     this.assetUrls?.clear?.();
     this.hl.clear();
@@ -500,6 +579,7 @@ export class App {
     }
     this.hl.render();
     this.panel?.render();
+    this.refreshMinimap();
   }
 
   scheduleReanchor() {
@@ -542,6 +622,7 @@ export class App {
 
   openCommentEditor(item, rect) {
     if (!item) return;
+    this.hoverPeek?.hide();
     const prev = this.editingCommentId;
     const tip = this.commentTipFor();
     tip.open(rect, {
@@ -577,6 +658,7 @@ export class App {
       this.commentPop?.markSaved(id, raw);
     }
     this.panel?.renderStatus();
+    this.refreshMinimap();
   }
 
   async addAsset(file) {
@@ -617,12 +699,157 @@ export class App {
   locate(id) {
     const rect = this.hl.rectOf(id);
     if (!rect) return;
+    this.stepCursorId = id;
+    this.hoverPeek?.hide();
     // 优先让 Range 所在元素自行进入视口：它能同时处理 window 和正文内部滚动容器。
     // 极少数 Range 没有可滚动元素时，再退回页面级坐标定位。
     if (!this.hl.scrollIntoView(id)) {
       scrollTo({ top: scrollY + rect.top - innerHeight * 0.35, behavior: 'smooth' });
     }
     this.hl.flash(id);
+    this.tether?.lock(id, 1800);
+  }
+
+  styleOf(id) {
+    const ev = this.items.find((e) => e.id === id && !e.deletedAt);
+    if (!ev) return 'yellow';
+    return ev.action === 'highlight' ? (ev.color || 'yellow') : ev.action;
+  }
+
+  plainPreview(raw, fallback = '') {
+    const blocks = splitAssetDocument(String(raw || ''));
+    const text = blocks.map((b) => (b.type === 'image' ? `[图片: ${b.alt || '截图'}]` : b.value))
+      .join(' ').replace(/\s+/g, ' ').trim();
+    return text || String(fallback || '').replace(/\s+/g, ' ').trim();
+  }
+
+  peekDataFor(id) {
+    const ev = this.items.find((e) => e.id === id && !e.deletedAt);
+    if (!ev) return null;
+    if (ev.action === 'highlight') {
+      return {
+        kind: 'highlight',
+        color: ev.color || 'yellow',
+        preview: this.plainPreview(this.commentValue(id), ''),
+      };
+    }
+    return {
+      kind: ev.action,
+      color: ev.action,
+      preview: this.plainPreview(ev.value, ev.extra?.progress || ev.extra?.error || ''),
+    };
+  }
+
+  recolorHighlight(id, color) {
+    if (!this.isCurrentArticle() || !(color in COLORS)) return;
+    const ev = this.items.find((e) => e.id === id && e.action === 'highlight' && !e.deletedAt);
+    if (!ev || (ev.color || 'yellow') === color) return;
+    ev.color = color;
+    const range = this.hl.rangeOf(id);
+    if (range) {
+      this.hl.set(id, range, color);
+      this.hl.render();
+    }
+    this.persist([ev]);
+    this.panel?.render?.();
+    this.refreshMinimap();
+    this.tether?.draw();
+  }
+
+  askOnHighlight(id) {
+    if (!this.isCurrentArticle()) return;
+    const ev = this.items.find((e) => e.id === id && !e.deletedAt);
+    if (!ev) return;
+    const range = this.hl.rangeOf(id);
+    if (!range) {
+      this.panel?.syncMsg?.('原文暂未定位，无法就该段发起解释。', 'bad');
+      return;
+    }
+    this.hoverPeek?.hide();
+    this.locate(id);
+    this.doExplain(range);
+  }
+
+  focusRecordInPanel(id) {
+    const it = this.items.find((x) => x.id === id && !x.deletedAt);
+    if (!it) return;
+    this.stepCursorId = id;
+    if (MARKED.has(it.action)) this.panel?.focusLookup?.(it.action, id);
+    else this.panel?.focusItem?.(id);
+    this.tether?.lock(id, 1800);
+  }
+
+  jumpToRecord(id) {
+    if (!this.isCurrentArticle() || !id) return;
+    this.locate(id);
+    if (this.panel?.open && this.panel.tab === 'records' && !this.panel.settingsOpen) {
+      const el = this.panel.records?.reveal?.(id);
+      el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      this.panel.setLinkedHover?.(id);
+      clearTimeout(this._jumpHoverTimer);
+      this._jumpHoverTimer = setTimeout(() => { if (!this._pageHoverId) this.panel?.setLinkedHover?.(null); }, 1400);
+    }
+    this.tether?.lock(id, 1800);
+  }
+
+  orderedLocatedIds() {
+    return this.items
+      .filter((e) => !e.deletedAt && (e.action === 'highlight' || MARKED.has(e.action)) && this.hl.has(e.id))
+      .sort((a, b) => (this.pos.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (this.pos.get(b.id) ?? Number.MAX_SAFE_INTEGER)
+        || (a.createdAt || 0) - (b.createdAt || 0))
+      .map((e) => e.id);
+  }
+
+  stepRecord(delta = 1) {
+    if (!this.isCurrentArticle()) return;
+    const ids = this.orderedLocatedIds();
+    if (!ids.length) return;
+    let idx = this.stepCursorId ? ids.indexOf(this.stepCursorId) : -1;
+    if (idx < 0) {
+      const inView = this.hl.idsInViewport();
+      idx = ids.findIndex((id) => inView.has(id));
+    }
+    const nextIdx = idx < 0
+      ? (delta >= 0 ? 0 : ids.length - 1)
+      : (idx + delta + ids.length) % ids.length;
+    this.jumpToRecord(ids[nextIdx]);
+  }
+
+  syncViewportState() {
+    if (!this.isCurrentArticle()) return;
+    const active = this.hl.idsInViewport();
+    this.panel?.setViewportActive?.(active);
+    this.minimap?.setActiveIds?.(active);
+  }
+
+  refreshMinimap() {
+    if (!this.minimap || this.stopped || this.retired) return;
+    const doc = document.documentElement;
+    const sh = Math.max(globalThis.innerHeight || 800, doc?.scrollHeight || document.body?.scrollHeight || 800);
+    const sy = Math.max(0, globalThis.scrollY || doc?.scrollTop || 0);
+    const ids = this.orderedLocatedIds();
+    const entries = [];
+    for (const id of ids) {
+      const ev = this.items.find((e) => e.id === id);
+      const rect = this.hl.rectOf(id);
+      if (!ev || !rect) continue;
+      const absTop = sy + rect.top + rect.height / 2;
+      const ratio = Math.max(0, Math.min(1, absTop / sh));
+      const label = ev.action === 'highlight'
+        ? this.plainPreview(this.commentValue(id), ev.text)
+        : ev.action === 'explain'
+          ? (ev.extra?.question ? `问：${ev.extra.question}` : this.plainPreview(ev.value, ev.text))
+          : this.plainPreview(ev.value, ev.text);
+      entries.push({
+        id,
+        ratio,
+        style: ev.action === 'highlight' ? (ev.color || 'yellow') : ev.action,
+        kind: ev.action,
+        label,
+      });
+    }
+    this.minimap.render(entries);
+    this.syncViewportState();
   }
 
   // ---------- 划词工具条 ----------
@@ -687,8 +914,73 @@ export class App {
       this.tb.style.top = `${Math.round(top)}px`;
     }, 0));
 
-    // 翻译面板是常驻的（由 × 或点击页面空白关闭），滚动只收工具条
-    listen(win, 'scroll', () => this.hideTb(), { passive: true });
+    // 翻译面板是常驻的（由 × 或点击页面空白关闭），滚动只收工具条并更新视口同步状态
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+    listen(win, 'scroll', () => {
+      this.hideTb();
+      if (!this._scrollRaf) {
+        this._scrollRaf = raf(() => { this._scrollRaf = 0; this.syncViewportState(); });
+      }
+    }, { passive: true });
+
+    listen(win, 'resize', () => {
+      if (!this._resizeRaf) {
+        this._resizeRaf = raf(() => { this._resizeRaf = 0; this.refreshMinimap(); });
+      }
+    }, { passive: true });
+
+    // 正文标记悬停联动：同步点亮侧栏对应卡、连起虚线，并按需浮出悬停微卡
+    let lastMove = null;
+    listen(document, 'mousemove', (e) => {
+      if (!this.isCurrentArticle() || !this.hl.items.size) return;
+      if (e.buttons) return;
+      if (e.target?.closest?.('[data-contextflow]')) {
+        this._pageHoverId = null;
+        return;
+      }
+      lastMove = { x: e.clientX, y: e.clientY };
+      if (this._hoverRaf) return;
+      this._hoverRaf = raf(() => {
+        this._hoverRaf = 0;
+        if (!this.isCurrentArticle() || !lastMove) return;
+        const sel = getSelection();
+        if (sel && !sel.isCollapsed) return;
+        const id = this.hl.hitTest(lastMove.x, lastMove.y);
+        if (id === this._pageHoverId) return;
+        this._pageHoverId = id;
+        if (id) {
+          this.hl.setHover(id);
+          this.panel?.setLinkedHover?.(id);
+          this.tether?.preview(id);
+          const busyPop = (this.commentPop?.open$ && this.commentPop.id === id)
+            || this.pops?.explain?.open$ || this.pops?.translate?.open$
+            || this.markDelete?.id === id;
+          if (!busyPop) {
+            const data = this.peekDataFor(id);
+            const rect = this.hl.anchorRectOf(id) || this.hl.rectOf(id);
+            if (data && rect) this.hoverPeek?.scheduleShow(id, rect, data, 240);
+          }
+        } else {
+          this.hoverPeek?.scheduleHide(200);
+          if (!this.hoverPeek?.pointerInside) {
+            this.hl.clearHover();
+            this.panel?.setLinkedHover?.(null);
+            this.tether?.clearPreview();
+          }
+        }
+      });
+    }, { passive: true });
+
+    // 批注快速步进：Alt+[ 上一条，Alt+] 下一条
+    listen(document, 'keydown', (e) => {
+      if (!this.isCurrentArticle() || !e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.code !== 'BracketLeft' && e.code !== 'BracketRight') return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (t?.closest?.('[data-contextflow]')) return;
+      e.preventDefault();
+      this.stepRecord(e.code === 'BracketRight' ? 1 : -1);
+    });
 
     listen(document, 'click', (e) => {
       if (!this.isCurrentArticle()) return;
@@ -696,13 +988,16 @@ export class App {
       if (!getSelection()?.isCollapsed) { this.markDelete?.hide(); return; }
       const id = this.hl.hitTest(e.clientX, e.clientY);
       if (!id) { this.markDelete?.hide(); return; }
+      this.hoverPeek?.hide();
       this.hl.flash(id, 600);
       // 命中的可能是高亮，也可能是解释/翻译标记 —— 后者得切到对应 tab，
       // 否则跳去批注 tab 而那里根本没有这一条，表现为"点了没反应"
       const it = this.items.find((x) => x.id === id);
       const act = it?.action;
+      this.stepCursorId = id;
       if (MARKED.has(act)) this.panel.focusLookup(act, id);
       else this.panel.focusItem(id);
+      this.tether?.lock(id, 1800);
 
       // 打开 push 模式面板会挤窄正文并触发换行；必须等下一帧再量最后一个视觉碎片，
       // 否则 × 会停在重排前的旧坐标。
@@ -806,6 +1101,9 @@ export class App {
 
   async deleteHighlight(id) {
     this.markDelete?.hide();
+    this.hoverPeek?.hide();
+    this.tether?.unlock();
+    this.tether?.clearPreview(id);
     if (this.editingCommentId === id) this.commentPop?.close(false);
     const draft = this.commentDrafts.get(id);
     this.commentDrafts.delete(id);
@@ -827,6 +1125,9 @@ export class App {
 
   async deleteLookup(id) {
     this.markDelete?.hide();
+    this.hoverPeek?.hide();
+    this.tether?.unlock();
+    this.tether?.clearPreview(id);
     const ev = this.items.find((e) => e.id === id);
     if (!ev) return;
     const jobId = ev?.extra?.jobId;
@@ -994,6 +1295,7 @@ export class App {
 
   async doTranslate(range) {
     if (!this.isCurrentArticle()) return;
+    this.hoverPeek?.hide();
     const text = String(range).trim();
     const { anchor, offset } = this.snapshot(range);
     const pop = this.tipFor('translate');
@@ -1044,6 +1346,7 @@ export class App {
   /** 解释分两步：先弹输入框拿补充问题，再请求。留空也可直接提交。 */
   doExplain(range) {
     if (!this.isCurrentArticle()) return;
+    this.hoverPeek?.hide();
     const text = String(range).trim();
     // 锚点在这里就定下来，不留到提交时再算（那时 range 可能已失效）
     this.explainCtx = { text, rect: range.getBoundingClientRect(), ...this.snapshot(range) };

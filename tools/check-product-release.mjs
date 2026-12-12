@@ -20,7 +20,17 @@ export const UNSIGNED_MAC_RELEASES = Object.freeze([UNSIGNED_MAC_RELEASE,
   Object.freeze({ target: 'darwin-arm64', version: '1.1.3', releaseTag: 'v1.1.3', artifact: 'ContextFlow-1.1.3-mac-arm64.dmg' }),
   Object.freeze({ target: 'darwin-arm64', version: '1.1.4', releaseTag: 'v1.1.4', artifact: 'ContextFlow-1.1.4-mac-arm64.dmg' }),
   Object.freeze({ target: 'darwin-arm64', version: '1.1.5', releaseTag: 'v1.1.5', artifact: 'ContextFlow-1.1.5-mac-arm64.dmg' }),
-  Object.freeze({ target: 'darwin-arm64', version: '1.1.6', releaseTag: 'v1.1.6', artifact: 'ContextFlow-1.1.6-mac-arm64.dmg' })]);
+  Object.freeze({ target: 'darwin-arm64', version: '1.1.6', releaseTag: 'v1.1.6', artifact: 'ContextFlow-1.1.6-mac-arm64.dmg' }),
+  Object.freeze({ target: 'darwin-arm64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-mac-arm64.dmg' })]);
+export const UNSIGNED_DESKTOP_RELEASES = Object.freeze([
+  ...UNSIGNED_MAC_RELEASES,
+  Object.freeze({ target: 'darwin-x64', version: '1.1.6', releaseTag: 'v1.1.6', artifact: 'ContextFlow-1.1.6-mac-x64.dmg' }),
+  Object.freeze({ target: 'win32-x64', version: '1.1.6', releaseTag: 'v1.1.6', artifact: 'ContextFlow-1.1.6-win-x64.exe' }),
+  Object.freeze({ target: 'win32-arm64', version: '1.1.6', releaseTag: 'v1.1.6', artifact: 'ContextFlow-1.1.6-win-arm64.exe' }),
+  Object.freeze({ target: 'darwin-x64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-mac-x64.dmg' }),
+  Object.freeze({ target: 'win32-x64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-win-x64.exe' }),
+  Object.freeze({ target: 'win32-arm64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-win-arm64.exe' }),
+]);
 export const EVIDENCE_BOUNDARY = '本检查只核验文件、引用和验收证据的一致性；不亲自执行签名、公证、安装、升级或商店审核，不证明报告不可伪造，也不授权发布。';
 const fail = message => { throw new Error(message); };
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -32,13 +42,14 @@ const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*Z)?$
   && new Date(value).toISOString().slice(0, 10) === value.slice(0, 10);
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 function unsignedDownload(row, target) {
-  const approved = UNSIGNED_MAC_RELEASES.find(release => release.version === row.version);
-  if (!approved) fail(`未签名下载必须绑定已核对的 Mac ARM 发行、文件、摘要和验证范围：${target}`);
+  const approved = UNSIGNED_DESKTOP_RELEASES.find(release => release.target === target && release.version === row.version);
+  if (!approved) fail(`未签名下载必须绑定已核对的桌面发行、文件、摘要和验证范围：${target}`);
+  const expectedSigning = target.startsWith('darwin-') ? 'unsigned-unnotarized' : 'unsigned';
   const url = `https://github.com/PengheLiu/ContextFlow/releases/download/${approved.releaseTag}/${approved.artifact}`;
   if (target !== approved.target || row.version !== approved.version || row.releaseTag !== approved.releaseTag
-    || row.artifact !== approved.artifact || row.validation !== 'local-package-verified' || row.signing !== 'unsigned-unnotarized'
+    || row.artifact !== approved.artifact || row.validation !== 'local-package-verified' || row.signing !== expectedSigning
     || !sha256(row.sha256) || !date(row.checkedAt) || row.downloadUrl !== url || row.checksumUrl !== `${url}.sha256`
-    || ['signed', 'notarized'].some(key => key in row)) fail(`未签名下载必须绑定已核对的 Mac ARM 发行、文件、摘要和验证范围：${target}`);
+    || ['signed', 'notarized'].some(key => key in row)) fail(`未签名下载必须绑定已核对的桌面发行、文件、摘要和验证范围：${target}`);
 }
 const later = (a, b) => {
   const left = a.split('.').map(Number), right = b.split('.').map(Number);

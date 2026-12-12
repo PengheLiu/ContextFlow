@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { UNSIGNED_MAC_RELEASES } from './check-product-release.mjs';
+import { UNSIGNED_DESKTOP_RELEASES } from './check-product-release.mjs';
 
 export async function checkReleaseLinks(version, fetcher = fetch) {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('发行版本必须为 x.y.z。');
@@ -28,7 +28,7 @@ export async function checkDesktopDownloadLinks(state, fetcher = fetch) {
   for (const [target, row] of Object.entries(state.desktop?.platforms || {})) {
     if (row.status !== 'available-unsigned') continue;
     const base = 'https://github.com/PengheLiu/ContextFlow/releases/download/';
-    const approved = UNSIGNED_MAC_RELEASES.find(release => release.version === row.version);
+    const approved = UNSIGNED_DESKTOP_RELEASES.find(release => release.target === target && release.version === row.version);
     if (!approved || target !== approved.target || row.releaseTag !== approved.releaseTag
       || row.artifact !== approved.artifact
       || !/^[a-f0-9]{64}$/.test(row.sha256 || '')

@@ -6,6 +6,9 @@ import { Popover, ticker } from '../src/skill/popover.js';
 import { CommentPopover } from '../src/skill/comment-popover.js';
 import { MarkDeleteControl } from '../src/skill/mark-delete.js';
 import { BlockControl } from '../src/skill/blocklist.js';
+import { SpatialTether } from '../src/skill/tether.js';
+import { HoverPeek } from '../src/skill/hover-peek.js';
+import { AnnotationMinimap } from '../src/skill/minimap.js';
 import { shadowHost, releaseThemeHost } from '../src/skill/theme.js';
 
 const dom = new JSDOM('<!doctype html><html><body><button id="before">before</button><button id="next">next</button></body></html>', { pretendToBeVisual: true, url: 'https://fixture.invalid/reading' });
@@ -82,4 +85,29 @@ test('Retired deletion/block controls no longer observe global input; released h
   releaseThemeHost(sh); sh.host.remove(); document.body.style.background = 'rgb(20,20,20)'; await pause(40);
   assert.equal(sh.host.dataset.theme, 'light', 'a removed host is not retained and updated by the shared theme observer');
   document.body.style.background = 'rgb(255,255,255)';
+});
+
+test('Spatial tether, hover peek, and minimap detach all global listeners and hosts on dispose', () => {
+  const tether = new SpatialTether({
+    sourceRectOf: () => rect,
+    targetRectOf: () => ({ left: 1040, right: 1360, top: 200, bottom: 300, width: 320, height: 100 }),
+    colorOf: () => 'yellow',
+    panelBounds: () => ({ open: true, left: 1040, top: 100, bottom: 840 }),
+  });
+  const peek = new HoverPeek();
+  const minimap = new AnnotationMinimap({ onJump: () => {} });
+  tether.lock('h1', 1000);
+  peek.show('h1', rect, { kind: 'highlight', color: 'yellow', preview: 'hi' });
+  minimap.render([{ id: 'h1', ratio: 0.3, style: 'yellow', kind: 'highlight', label: 'hi' }]);
+
+  tether.dispose(); tether.dispose();
+  peek.dispose(); peek.dispose();
+  minimap.dispose(); minimap.dispose();
+
+  assert.equal(tether.events.cleanups.size, 0);
+  assert.equal(peek.events.cleanups.size, 0);
+  assert.equal(minimap.events.cleanups.size, 0);
+  assert.equal(tether.sh.host.isConnected, false);
+  assert.equal(peek.sh.host.isConnected, false);
+  assert.equal(minimap.sh.host.isConnected, false);
 });

@@ -23,18 +23,21 @@ export const SETTINGS_CSS = `
   /* Fixed-height headers establish four clear destinations. Content, not the
      heading, animates; status remains readable even while a chapter is closed. */
   .chapter-deck{min-width:0;display:grid;gap:12px;padding:14px 12px 22px;background:${T.sunk}}
-  .chapter{display:block;min-width:0;padding:0;border:1px solid ${T.line};border-radius:9px;background:${T.paperRaised};overflow:clip}
+  .chapter{display:block;min-width:0;padding:0;border:1px solid ${T.line};border-radius:11px;background:${T.paperRaised};
+    box-shadow:inset 0 1px 0 ${T.specular};overflow:clip;transition:border-color .18s ${T.easeOut}}
   .chapter[data-expanded=true]{border-color:${T.lineStrong}}
-  .chapter-head{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:9px;position:relative;padding:16px 13px;margin:0;cursor:pointer;list-style:none}
+  .chapter-head{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:9px;position:relative;padding:16px 13px;margin:0;cursor:pointer;list-style:none;
+    transition:background .16s ${T.easeOut}}
+  .chapter-head:hover{background:${T.hover}}
   .chapter-head::-webkit-details-marker{display:none}
-  .chapter-head:focus-visible{outline:2px solid ${T.focusLine};outline-offset:-3px;border-radius:8px}
-  .chapter-icon{color:${T.quote};padding-top:3px}.chapter-icon .ico{width:19px;height:19px}
+  .chapter-head:focus-visible{outline:2px solid ${T.focusLine};outline-offset:-3px;border-radius:10px}
+  .chapter-icon{color:${T.quote};padding-top:3px;transition:color .18s ${T.easeOut}}.chapter-icon .ico{width:19px;height:19px}
   .chapter[data-expanded=true] .chapter-icon{color:${T.accent}}
   .chapter-copy{min-width:0}.chapter-meta{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0}
-  .chapter-state{display:inline-flex;border-radius:4px;padding:2px 5px;background:${T.sunk};color:${T.quote};font-size:10.5px;line-height:1.5;white-space:nowrap}
-  .chapter-state[data-state=ok]{background:${T.okSoft};color:${T.ok}}.chapter-state[data-state=bad]{background:${T.badSoft};color:${T.bad}}
+  .chapter-state{display:inline-flex;border-radius:999px;padding:2px 8px;background:${T.sunk};border:1px solid ${T.lineSoft};color:${T.quote};font-size:10.5px;font-weight:560;font-variant-numeric:tabular-nums;line-height:1.5;white-space:nowrap}
+  .chapter-state[data-state=ok]{background:${T.okSoft};border-color:${T.okLine};color:${T.ok}}.chapter-state[data-state=bad]{background:${T.badSoft};border-color:${T.bad};color:${T.bad}}
   .chapter-affordance{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:${T.quote}}
-  .chapter-affordance .ico{width:12px;height:12px;transition:transform .18s ease}
+  .chapter-affordance .ico{width:12px;height:12px;transition:transform .28s ${T.spring}}
   .chapter[data-expanded=true] .chapter-affordance .ico{transform:rotate(90deg)}
   .chapter-body{display:flow-root;padding:16px 14px 19px;border-top:1px solid ${T.lineSoft};overflow-anchor:none}
   .chapter-eyebrow{display:block;margin-bottom:5px;color:${T.quote};font:700 10.5px/1 ${T.mono};letter-spacing:.12em;text-transform:uppercase}
@@ -55,9 +58,9 @@ export const SETTINGS_CSS = `
   .answer-help{margin:10px 0 0;padding:12px;border:1px solid ${T.line};border-radius:7px;background:${T.paper};font-size:12px;color:${T.inkSoft};line-height:1.65}
   .answer-help h4{margin:0 0 8px;font-size:12px;color:${T.ink}}.answer-help dl{margin:0}.answer-help dt{font-weight:680;color:${T.ink}}
   .answer-help dd{margin:2px 0 10px}.answer-help dd:last-child{margin-bottom:0}.answer-help p{margin:10px 0 0;padding-top:9px;border-top:1px solid ${T.lineSoft};color:${T.quote};font-size:11.5px}
-  .field input,.field select{display:block;width:100%;min-width:0;min-height:39px;padding:8px 10px;
-    border:1px solid ${T.line};border-radius:6px;background:${T.paperRaised};color:${T.ink};
-    font:13px/1.45 ${T.sans};outline:none;transition:border-color .14s,box-shadow .14s,background .14s}
+  .field input,.field select{display:block;width:100%;min-width:0;min-height:38px;padding:8px 11px;
+    border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised};color:${T.ink};
+    font:13px/1.45 ${T.sans};outline:none;transition:border-color .16s ${T.easeOut},box-shadow .16s ${T.easeOut},background .16s ${T.easeOut}}
   .field input:hover,.field select:hover{border-color:${T.lineStrong}}
   .field input:focus,.field select:focus{border-color:${T.focusLine};background:${T.paper};box-shadow:0 0 0 3px ${T.focusRing}}
   .field input::placeholder{color:${T.placeholder}}
@@ -65,16 +68,16 @@ export const SETTINGS_CSS = `
   .hint code{font-family:${T.mono}}
   .field-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end;margin-bottom:14px}
   .field-row > .field{margin:0}
-  .field-row > button,.quiet-action{min-height:39px;padding:7px 10px;border:1px solid ${T.line};border-radius:6px;
-    background:${T.paperRaised};font-size:12px;white-space:nowrap}
-  .field-row > button:hover,.quiet-action:hover{border-color:${T.lineStrong};background:${T.hover}}
+  .field-row > button,.quiet-action{min-height:38px;padding:7px 11px;border:1px solid ${T.line};border-radius:8px;
+    background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular};font-size:12px;font-weight:550;white-space:nowrap}
+  .field-row > button:hover,.quiet-action:hover{border-color:${T.lineStrong};background:${T.sunkHover}}
   button[aria-busy=true]{cursor:wait;opacity:.7}
 
   .disclosure{margin:4px 0 16px;border-top:1px solid ${T.lineSoft};border-bottom:1px solid ${T.lineSoft}}
   .disclosure > summary{display:flex;align-items:center;gap:7px;padding:11px 1px;cursor:pointer;
-    color:${T.inkSoft};font-size:12px;font-weight:680;list-style:none}
+    color:${T.inkSoft};font-size:12px;font-weight:650;list-style:none}
   .disclosure > summary::-webkit-details-marker{display:none}
-  .disclosure > summary::before{content:'';width:6px;height:6px;margin:0 5px 0 3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .18s ease}
+  .disclosure > summary::before{content:'';width:6px;height:6px;margin:0 5px 0 3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .26s ${T.spring}}
   .disclosure[data-expanded=true] > summary::before{transform:rotate(45deg)}
   .disclosure-body{padding:4px 1px 3px}
 
@@ -93,7 +96,10 @@ export const SETTINGS_CSS = `
 
   .permission-set{min-width:0;margin:0 0 14px;padding:0;border:0}
   .permission-set > legend{margin-bottom:7px}
-  .profile{position:relative;border:1px solid ${T.line};border-radius:7px;padding:10px;background:${T.paperRaised}}
+  .profile{position:relative;border:1px solid ${T.line};border-radius:9px;padding:10px 12px;background:${T.paperRaised};
+    transition:border-color .16s ${T.easeOut},background .16s ${T.easeOut}}
+  .profile:hover{border-color:${T.lineStrong}}
+  .profile:has(input:checked){border-color:${T.accent};background:${T.accentWash}}
   .profile + .profile{margin-top:7px}
   .profile label{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;cursor:pointer}
   .profile input[type=radio]{width:auto;min-height:0;margin:3px 0 0;accent-color:${T.accent}}
@@ -115,11 +121,12 @@ export const SETTINGS_CSS = `
   .destination span{display:block;margin-top:3px;color:${T.quote};font:11.5px/1.45 ${T.mono};overflow-wrap:anywhere}
 
   .scope-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
-  .scope-action{min-width:0;min-height:72px;padding:10px;border:1px solid ${T.line};border-radius:7px;background:${T.paperRaised};text-align:left}
+  .scope-action{min-width:0;min-height:72px;padding:11px 12px;border:1px solid ${T.line};border-radius:10px;background:${T.paperRaised};
+    box-shadow:inset 0 1px 0 ${T.specular};text-align:left;transition:border-color .16s ${T.easeOut},background .16s ${T.easeOut},transform .28s ${T.spring}}
   .scope-action .ico{width:16px;height:16px;margin-bottom:7px;color:${T.accent}}
-  .scope-action strong{display:block;color:${T.ink};font-size:12px;font-weight:680}
+  .scope-action strong{display:block;color:${T.ink};font-size:12px;font-weight:650}
   .scope-action span{display:block;margin-top:3px;color:${T.quote};font-size:11px;line-height:1.45}
-  .scope-action:hover{border-color:${T.lineStrong};background:${T.hover}}
+  .scope-action:hover{border-color:${T.lineStrong};background:${T.hover};transform:translateY(-1px)}
   .block-list:empty{display:none}
   .block-list{margin-top:17px;padding-top:14px;border-top:1px solid ${T.lineSoft};color:${T.quote};font-size:11.5px}
   .blk{display:flex;align-items:center;gap:8px;margin-top:7px;padding:7px 0;border-bottom:1px solid ${T.lineSoft}}
@@ -127,11 +134,13 @@ export const SETTINGS_CSS = `
   .blk button{flex:0 0 auto;padding:4px 7px;font-size:11.5px}
 
   .save{position:sticky;z-index:3;bottom:-28px;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    margin:0;padding:11px 18px 13px;border-top:1px solid ${T.line};background:${T.paper}}
+    margin:0;padding:11px 18px 13px;border-top:1px solid ${T.line};background:${T.glass};
+    backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
   .save::before{content:'';position:absolute;left:18px;top:-1px;width:40px;height:2px;background:${T.accent}}
-  .save > button{flex:0 0 auto;min-height:36px;padding:7px 15px;border:1px solid ${T.accent};
-    border-radius:var(--cf-radius-control);background:${T.accent};color:${T.onAccent};font-weight:680}
-  .save > button:hover:not(:disabled){background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
+  .save > button{flex:0 0 auto;min-height:35px;padding:7px 15px;border:1px solid ${T.accent};
+    border-radius:var(--cf-radius-control);background:${T.accent};color:${T.onAccent};font-weight:620;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.26)}
+  .save > button:hover:not(:disabled){background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent};transform:translateY(-1px)}
   .msg{min-width:0;color:${T.quote};font-size:11.5px;line-height:1.45}.msg.ok{color:${T.ok}}.msg.bad{color:${T.bad}}
   .model-feedback{margin:0 0 14px;overflow-wrap:anywhere}.model-feedback:empty{display:none}
   .model-feedback.ok{color:${T.ok}}.model-feedback.bad{color:${T.bad}}

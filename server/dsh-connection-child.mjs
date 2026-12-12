@@ -95,6 +95,12 @@ async function main() {
   for (const method of ['set', 'unset', 'modifyRecord', 'deleteRecord']) {
     Object.defineProperty(context.credentials, method, { value: readonly, writable: false, configurable: false });
   }
+  // DSH 0.3.0+ splits shared DeepSeek credential resolution into dsh-deepseek-auth.
+  const deepseekAuthEntry = resolveRuntimeEntry('@deepseek-ai/dsh-deepseek-auth');
+  if (deepseekAuthEntry) {
+    const deepseekAuth = await import(pathToFileURL(deepseekAuthEntry).href);
+    await context.plugin(deepseekAuth.default || deepseekAuth);
+  }
   if (config.selection.provider === 'deepseek-account') {
     // An explicit provider must match an installed official package. With no
     // explicit name, require one unambiguous, bundled implementation.

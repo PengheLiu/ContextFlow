@@ -7,34 +7,41 @@ import { renderMarkdownInto, MARKDOWN_CSS } from '../skill/markdown-view.js';
 
 const CSS=`
  [hidden]{display:none!important}
- :host{display:block;container-type:inline-size}.library{color:${T.ink};font:13px/1.65 ${T.sans};padding-top:30px}
- h1{font:600 30px/1.4 ${T.serif};margin:0 0 9px}h2{font-size:17px;line-height:1.5;margin:0;overflow-wrap:anywhere}
- p{margin:7px 0 15px;overflow-wrap:anywhere}.muted{color:${T.quote}}.kicker{font-size:11px;color:${T.accent};letter-spacing:.1em;font-weight:700;margin:0 0 10px}
+ :host{display:block;container-type:inline-size}.library{color:${T.ink};font:13.5px/1.65 ${T.sans};padding-top:30px}
+ h1{font:650 31px/1.3 ${T.serif};letter-spacing:-.03em;margin:0 0 9px}h2{font-size:17px;font-weight:620;letter-spacing:-.015em;line-height:1.45;margin:0;overflow-wrap:anywhere}
+ p{margin:7px 0 15px;overflow-wrap:anywhere}.muted{color:${T.quote}}
+ .kicker{display:inline-flex;align-items:center;gap:8px;font:600 10.5px/1.2 ${T.mono};color:${T.accent};letter-spacing:.13em;text-transform:uppercase;margin:0 0 10px}
+ .kicker::before{content:'';width:16px;height:1.5px;border-radius:2px;background:${T.accent}}
  .library-tools,.preview-tools,.data-actions,.pager{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
- button.action{padding:8px 12px;border:1px solid ${T.line};background:${T.paperRaised};font-size:12px;min-height:36px}
- button.primary{background:${T.accent};border-color:${T.accent};color:${T.onAccent}}
- button.primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
- .stats{margin:19px 0 15px;padding:12px 14px;border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised};color:${T.inkSoft}}
- .library-tools{margin:15px 0;align-items:end}.search{flex:1;min-width:170px}label{display:block;font-size:12px;color:${T.inkSoft}}
- input,select{width:100%;min-width:0;margin-top:5px;padding:9px 10px;border:1px solid ${T.line};border-radius:6px;background:${T.paperRaised};color:${T.ink};font:13px ${T.sans};min-height:38px}
- .results{margin:0 0 10px;color:${T.quote};font-size:12px}.library-grid{display:grid;grid-template-columns:minmax(230px, .8fr) minmax(0,1.5fr);gap:18px;align-items:start}
- .article-list{display:grid;gap:8px}.article-button{display:block;width:100%;min-width:0;text-align:left;padding:13px;border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised}}
- .article-button[aria-pressed=true]{border-color:${T.accent};background:${T.accentWash}}.article-title{display:block;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
- .article-meta,.article-excerpt{display:block;margin-top:5px;font-size:11.5px;color:${T.quote};overflow-wrap:anywhere}.article-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
- .preview{position:sticky;top:12px;max-height:calc(100vh - 32px);overflow-y:auto;min-width:0;border:1px solid ${T.line};border-radius:9px;background:${T.paperRaised};padding:18px}.preview-heading{outline-offset:4px}
- .preview-tools{padding:11px 0 14px;margin-bottom:14px;border-bottom:1px solid ${T.lineSoft};font-size:12px}.preview-tools a{color:${T.accent};text-underline-offset:3px}.preview-body{min-width:0}
- .preview-body figure{margin:12px 0}.preview-body img{max-width:100%;max-height:480px;border:1px solid ${T.line};border-radius:6px;object-fit:contain}.preview-body figcaption{font-size:11.5px;color:${T.quote}}
- .empty{padding:28px 17px;border:1px dashed ${T.line};border-radius:8px;text-align:center;color:${T.quote}}.empty strong{display:block;color:${T.inkSoft};font-size:14px}.empty p{margin-bottom:0}
- .pager{justify-content:space-between;margin:13px 0;font-size:12px;color:${T.quote}}.data-box{margin:30px 0 15px;border-top:1px solid ${T.line};padding-top:23px}.data-box h2{font-family:${T.serif};font-size:20px}
- .notice{position:sticky;top:12px;z-index:5;padding:10px 12px;border:1px solid ${T.line};border-radius:6px;background:${T.paperRaised};color:${T.inkSoft};margin:12px 0;font-size:12px;overflow-wrap:anywhere;box-shadow:${T.shadowControl}}.notice:empty{display:none}.notice.bad{background:${T.badSoft};color:${T.bad};border-color:${T.bad}}
- .restore-preview{margin-top:14px;padding:16px;border:1px solid ${T.lineStrong};border-radius:8px;background:${T.paperRaised}}.restore-preview p{font-size:12px}
+ button.action{padding:7px 13px;border:1px solid ${T.line};border-radius:var(--cf-radius-control);background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular},0 1px 2px rgba(20,20,19,.04);font-size:12px;font-weight:560;min-height:36px;color:${T.inkSoft}}
+ button.action:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
+ button.primary{background:${T.accent};border-color:${T.accent};color:${T.onAccent};box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 1px 2px rgba(20,20,19,.14)}
+ button.primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent};transform:translateY(-1px)}
+ .stats{margin:18px 0 14px;padding:12px 16px;border:1px solid ${T.lineSoft};border-left:2.5px solid ${T.accent};border-radius:12px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular},0 1px 2px rgba(20,20,19,.04);color:${T.inkSoft};font:560 12.5px/1.5 ${T.mono};font-variant-numeric:tabular-nums}
+ .library-tools{margin:14px 0 16px;padding:14px 16px;border:1px solid ${T.lineSoft};border-radius:14px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular};align-items:end}.search{flex:1;min-width:170px}label{display:block;font:600 10.5px/1.3 ${T.mono};letter-spacing:.07em;text-transform:uppercase;color:${T.quote}}
+ input,select{width:100%;min-width:0;margin-top:6px;padding:8px 11px;border:1px solid ${T.line};border-radius:8px;background:${T.paper};color:${T.ink};font:13px ${T.sans};min-height:38px;transition:border-color .16s ${T.easeOut},box-shadow .16s ${T.easeOut},background .16s ${T.easeOut}}
+ input:hover,select:hover{border-color:${T.lineStrong}}
+ input:focus,select:focus{outline:none;border-color:${T.focusLine};background:${T.paperRaised};box-shadow:0 0 0 3px ${T.focusRing}}
+ .results{margin:0 0 11px;color:${T.quote};font:520 11.5px/1.3 ${T.mono};font-variant-numeric:tabular-nums}.library-grid{display:grid;grid-template-columns:minmax(240px, .82fr) minmax(0,1.48fr);gap:18px;align-items:start}
+ .article-list{display:grid;gap:9px}.article-button{display:block;width:100%;min-width:0;text-align:left;padding:14px 16px;border:1px solid ${T.lineSoft};border-radius:12px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular};transition:border-color .16s ${T.easeOut},background .16s ${T.easeOut},transform .28s ${T.spring},box-shadow .2s ${T.easeOut}}
+ .article-button:hover{border-color:${T.lineStrong};transform:translateY(-1.5px);box-shadow:${T.shadowControl}}
+ .article-button[aria-pressed=true]{border-color:${T.accent};background:${T.accentWash};box-shadow:inset 2.5px 0 0 ${T.accent},inset 0 1px 0 ${T.specular};transform:none}
+ .article-title{display:block;font-weight:630;letter-spacing:-.012em;line-height:1.45;overflow-wrap:anywhere;color:${T.ink}}
+ .article-meta,.article-excerpt{display:block;margin-top:5px;font-size:11.5px;color:${T.quote};overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.article-meta{font-family:${T.mono};font-size:11px}.article-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:7px;line-height:1.6}
+ .preview{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y:auto;min-width:0;border:1px solid ${T.line};border-radius:16px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular},${T.shadowControl};padding:22px 24px}.preview-heading{font:600 20px/1.4 ${T.serif};letter-spacing:-.02em;outline-offset:4px}
+ .preview-tools{padding:12px 0 14px;margin-bottom:16px;border-bottom:1px solid ${T.lineSoft};font-size:12px}.preview-tools a{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid ${T.accentSoft};border-radius:8px;background:${T.accentWash};color:${T.accent};text-decoration:none;font-weight:580}.preview-tools a:hover{background:${T.accentSoft}}.preview-body{min-width:0}
+ .preview-body figure{margin:12px 0}.preview-body img{max-width:100%;max-height:480px;border:1px solid ${T.line};border-radius:10px;object-fit:contain}.preview-body figcaption{font-size:11.5px;color:${T.quote}}
+ .empty{padding:34px 20px;border:1px dashed ${T.line};border-radius:14px;background:${T.paperRaised};text-align:center;color:${T.quote}}.empty strong{display:block;color:${T.inkSoft};font:600 14.5px/1.45 ${T.serif}}.empty p{margin-bottom:0;font-size:12.5px}
+ .pager{justify-content:space-between;margin:13px 0;font:520 11.5px/1.3 ${T.mono};color:${T.quote};font-variant-numeric:tabular-nums}.data-box{margin:34px 0 15px;padding:24px 26px;border:1px solid ${T.lineSoft};border-radius:16px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular}}.data-box h2{font-family:${T.serif};font-size:21px}
+ .notice{position:sticky;top:12px;z-index:5;padding:10px 14px;border:1px solid ${T.line};border-left:2.5px solid ${T.accent};border-radius:10px;background:${T.glassRaised};backdrop-filter:blur(16px);color:${T.inkSoft};margin:12px 0;font-size:12px;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 ${T.specular},${T.shadowControl}}.notice:empty{display:none}.notice.bad{background:${T.badSoft};color:${T.bad};border-color:${T.bad}}
+ .restore-preview{margin-top:16px;padding:18px;border:1px solid ${T.lineStrong};border-radius:12px;background:${T.paper}}.restore-preview p{font-size:12.5px}
  .privacy-note{font-size:11.5px;color:${T.quote};line-height:1.65;margin-top:11px}.preview-body .md{font-size:13px}
- .library-shortcuts{margin:0 0 15px}.library-shortcuts button{padding:3px 0;color:${T.accent};font-size:12px}
- mark.search-hit{background:${T.warningSoft};color:${T.ink};padding:0 2px;border-radius:3px;box-shadow:inset 0 0 0 1px ${T.warningLine}}
- mark.search-hit.current{background:${T.accent};color:${T.onAccent};box-shadow:none}
- .match-nav{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:11.5px;color:${T.inkSoft}}
- .match-nav button{padding:3px 7px;min-height:26px;font-size:11px;border:1px solid ${T.line};border-radius:5px;background:${T.paperRaised};color:${T.ink}}
- .match-nav button:hover{background:${T.sunk}}
+ .library-shortcuts{margin:0 0 15px}.library-shortcuts button{padding:3px 0;color:${T.accent};font-size:12px;font-weight:580}
+ mark.search-hit{background:${T.warningSoft};color:${T.ink};padding:1px 3px;border-radius:4px;box-shadow:inset 0 0 0 1px ${T.warningLine}}
+ mark.search-hit.current{background:${T.accent};color:${T.onAccent};box-shadow:0 0 0 2px ${T.accentSoft}}
+ .match-nav{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font:550 11.5px/1 ${T.mono};font-variant-numeric:tabular-nums;color:${T.inkSoft}}
+ .match-nav button{padding:3px 8px;min-height:26px;font-size:11px;border:1px solid ${T.line};border-radius:6px;background:${T.paperRaised};color:${T.ink}}
+ .match-nav button:hover{background:${T.sunkHover};border-color:${T.lineStrong}}
  @container(max-width:700px){.library-grid{grid-template-columns:minmax(0,1fr)}.preview{position:static;max-height:none;overflow-y:visible;padding:15px}.library-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.library-tools>.search{grid-column:1/-1}.library-tools>button{grid-column:1/-1;justify-self:end}.library h1{font-size:27px}}
 `;
 const FORMAT_TIME=time=>time ? new Date(time).toLocaleString('zh-CN',{hour12:false}) : '时间未记录';
@@ -126,8 +133,8 @@ export class ReadingLibrary {
       <article class="preview" id="library-preview" aria-labelledby="library-preview-title"><h2 class="preview-heading" id="library-preview-title" tabindex="-1">在左侧选择一篇文章</h2><div class="preview-tools" id="library-preview-tools" hidden></div><div class="preview-body" id="library-preview-body"></div></article></div>
       <section class="data-box" aria-labelledby="library-data-title"><h2 id="library-data-title">备份与恢复</h2><p class="muted">卸载扩展会清除浏览器内记录。保留一份备份，换浏览器或重新安装后也能找回。</p>
       <div class="data-actions"><button class="action primary" type="button" id="library-backup">下载完整备份</button><button class="action" type="button" id="library-choose">选择备份文件</button><input id="library-file" type="file" accept=".json,application/json" hidden></div>
-      <p class="privacy-note">备份包含此扩展已保存的有效阅读记录、历史回答与引用图片，不含已删除内容、原网页全文、API key 或配对码，也不包含只存在于本地服务的记录。JSON 文件可读且未加密，请妥善保管；单个备份上限 32 MB，记录与图片不另设条数门槛。超限不会截断或删除原记录，可按文章下载 Markdown。</p>
-      <section class="restore-preview" id="library-restore-preview" aria-labelledby="library-restore-title" hidden><h3 id="library-restore-title">确认恢复内容</h3><p id="library-restore-info"></p><p>只补充缺失记录；已有记录（含已删除记录）保持不变。不会恢复运行中的 AI 任务或写入笔记软件。恢复后刷新原文章查看，记录按原有规则保存到已连接的本地服务。</p><div class="data-actions"><button class="action primary" type="button" id="library-restore">确认补充记录</button><button class="action" type="button" id="library-cancel">取消恢复</button></div></section>
+      <p class="privacy-note">备份包含当前有效记录、历史回答与引用图片（不含密钥、配对码或缓存全文）；单份上限 32 MB，未加密请妥善保管。</p>
+      <section class="restore-preview" id="library-restore-preview" aria-labelledby="library-restore-title" hidden><h3 id="library-restore-title">确认恢复内容</h3><p id="library-restore-info"></p><p>仅补充缺失记录，不覆盖已有或已删除内容，也不会自动触发 AI 或笔记同步。</p><div class="data-actions"><button class="action primary" type="button" id="library-restore">确认补充记录</button><button class="action" type="button" id="library-cancel">取消恢复</button></div></section>
       </section></section>`;
     this.$=id=>this.sh.getElementById(id);
     const query=this.$('library-query');
@@ -218,7 +225,7 @@ export class ReadingLibrary {
     appendHighlighted(heading,row.title,regex);
     if(row.url){const link=node('a','','打开原文 ↗');link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';tools.append(link);}
     const download=node('button','action','下载 Markdown');download.type='button';download.onclick=()=>this.action(()=>this.downloadArticle(row));tools.append(download);
-    const back=node('button','','返回列表');back.type='button';back.onclick=()=>{const selected=this.$('library-list').querySelector('[aria-pressed=true]') || this.$('library-query');selected.focus();selected.scrollIntoView({block:'center'});};tools.append(back);
+    const back=node('button','action','返回列表');back.type='button';back.onclick=()=>{const selected=this.$('library-list').querySelector('[aria-pressed=true]') || this.$('library-query');selected.focus();selected.scrollIntoView({block:'center'});};tools.append(back);
     const source=renderArticleMarkdown({title:row.title,url:row.url,events:row.events});
     for(const block of splitAssetDocument(source.replace(/^#[^\n]*\n/,'').slice(0,200000))) {
       if(block.type==='text'){const part=node('div');renderMarkdownInto(part,block.value);body.append(part);continue;}

@@ -18,14 +18,14 @@
         <p><span class="dot" id="sidebar-dot"></span><span id="sidebar-status">正在准备本地连接</span></p>
         <button class="text-button" id="resume-setup" hidden>继续首次准备</button>
         <div class="sidebar-footer-bar">
-          <button class="settings-trigger" id="open-settings" type="button" aria-label="打开设置" title="设置 (⌘,)"><span data-icon="settings"></span><span>设置</span><span class="tab-dot" id="sidebar-update-dot" hidden></span></button>
+          <button class="settings-trigger" id="open-settings" type="button" aria-label="打开设置" title="设置 (⌘,)"><span data-icon="settings"></span><span>设置</span><span class="tab-dot" id="sidebar-update-dot" hidden></span><kbd class="kbd" aria-hidden="true">⌘,</kbd></button>
           <small id="version">桌面阅读助手</small>
         </div>
       </div>
     </div>
     <div id="sidebar-settings" class="sidebar-panel" hidden>
       <div class="settings-back-bar">
-        <button class="back-button" id="exit-settings" type="button" aria-label="返回首页" title="返回 (Esc)"><span data-icon="back"></span><span>返回</span></button>
+        <button class="back-button" id="exit-settings" type="button" aria-label="返回首页" title="返回 (Esc)"><span data-icon="back"></span><span>返回</span><kbd class="kbd" aria-hidden="true">Esc</kbd></button>
       </div>
       <div class="settings-sidebar-heading">设置</div>
       <nav class="settings-nav" aria-label="设置导航">
@@ -44,7 +44,7 @@
   <div id="toast" role="status" aria-live="polite" aria-atomic="true" hidden><span data-icon="info"></span><span id="toast-message" tabindex="0"></span><button id="dismiss-toast" class="icon-button" aria-label="关闭提示"><span data-icon="close"></span></button></div>
   <main id="main" tabindex="-1">
     <section data-view="home">
-      <header><p class="eyebrow">你的阅读工作台</p><h1 tabindex="-1">让理解顺着阅读发生</h1><p class="intro">在浏览器中沉浸批注，在这里集中连接本地 Agent、模型与个人笔记库。</p></header>
+      <header><p class="eyebrow">你的阅读工作台</p><h1 tabindex="-1">让理解顺着阅读发生</h1><p class="intro">浏览器负责专注阅读，这里统一连接本地 Agent、模型与个人笔记库。</p></header>
       <article class="hero"><div class="hero-mark" data-icon="reading"></div><div><p class="eyebrow">下一步</p><h2 id="home-title">正在准备你的阅读环境</h2><p id="home-detail">本地连接正在后台准备。</p><button class="primary" id="home-primary" disabled>正在准备本地连接…</button></div></article>
       <h2 class="section-title">各项准备情况</h2>
       <div class="status-grid">
@@ -57,15 +57,15 @@
     <section data-view="setup" hidden>
       <header class="setup-header"><div><p class="eyebrow">首次准备</p><h1 tabindex="-1">三步连好你的阅读工作流</h1><p class="intro">可随时跳过或稍后修改，所有配置即时同步至浏览器。</p></div><button class="quiet" id="defer-setup">稍后继续</button></header>
       <ol class="steps" aria-label="准备步骤"><li><button data-step="connect"><span>1</span>连接浏览器</button></li><li><button data-step="tools"><span>2</span>选择 AI</button></li><li><button data-step="notes"><span>3</span>笔记位置</button></li><li><button data-step="finish"><span>4</span>开始阅读</button></li></ol>
-      <div id="setup-connect" class="setup-pane"><article class="card connect-card"><span class="large-icon" data-icon="browser"></span><h2>一键连接你的浏览器</h2><p>在任意网页展开 ContextFlow 右侧栏，点击「开启 AI / 同步」，再回到桌面端点击「允许连接」即可（支持 Chrome、Edge、Arc、Brave、Tabbit 等主流 Chromium 浏览器）。</p><p class="inline-status" id="setup-browser-status" role="status">等待本地连接准备完成…</p><div class="actions"><button class="primary" data-action="browser">查看浏览器连接提示</button><button id="setup-pairing-help" hidden>查看授权记录处理指引</button><button data-action="store">前往商店安装扩展</button></div></article></div>
-      <div id="setup-tools" class="setup-pane" hidden><div class="step-intro"><h2>启用本机已有的 Agent 或模型</h2><p>点击下方已发现的本地 Agent 或本地模型即可一步启用，后台自动验证连接。</p></div><div id="setup-tools-slot"></div></div>
-      <div id="setup-notes" class="setup-pane" hidden><div class="step-intro"><h2>选择阅读笔记的落地位置</h2><p>点击已发现的 Obsidian 库或保存自定义目录即刻生效；支持手动同步或批注后自动同步。</p></div><div id="setup-notes-slot"></div></div>
-      <div id="setup-finish" class="setup-pane" hidden><article class="card"><span class="large-icon" data-icon="reading"></span><h2>一切就绪，开始阅读</h2><ol class="reading-steps"><li>在任意网页划选文字，试试原位高亮与批注。</li><li>点击「解释」或「翻译」，体验实时流式回答。</li><li>在侧栏点击「同步」（或开启自动同步），将思考沉淀回笔记库。</li></ol><div class="finish-summary" id="finish-summary"></div></article></div>
+      <div id="setup-connect" class="setup-pane"><article class="card connect-card"><span class="large-icon" data-icon="browser"></span><h2>一键连接你的浏览器</h2><p>在任意网页展开 ContextFlow 侧栏点击「开启 AI / 同步」，再回到此处点「允许连接」即可（支持 Chrome、Edge、Arc、Brave 与 Tabbit）。</p><p class="inline-status" id="setup-browser-status" role="status">等待本地连接准备完成…</p><div class="actions"><button class="primary" data-action="browser">查看浏览器连接提示</button><button id="setup-pairing-help" hidden>查看授权记录处理指引</button><button data-action="store">前往商店安装扩展</button></div></article></div>
+      <div id="setup-tools" class="setup-pane" hidden><div class="step-intro"><h2>启用本机已有的 Agent 或模型</h2><p>点击下方已发现的工具即可一键启用，并在后台自动验证连接。</p></div><div id="setup-tools-slot"></div></div>
+      <div id="setup-notes" class="setup-pane" hidden><div class="step-intro"><h2>选择阅读笔记的落地位置</h2><p>点击已发现的 Obsidian 库或指定文件夹即刻生效，支持手动或自动同步。</p></div><div id="setup-notes-slot"></div></div>
+      <div id="setup-finish" class="setup-pane" hidden><article class="card"><span class="large-icon" data-icon="reading"></span><h2>一切就绪，开始阅读</h2><ol class="reading-steps"><li>在任意网页划选正文，体验原位高亮、悬停换色与空间虚线指引。</li><li>点击「解释」或「翻译」，就地获得流式 AI 回答并可继续追问。</li><li>在侧栏点「同步」（或开启自动同步），将思考沉淀回本地笔记库。</li></ol><div class="finish-summary" id="finish-summary"></div></article></div>
       <p id="setup-next-hint" class="quiet-note" role="status" aria-live="polite" hidden></p>
       <footer class="setup-footer"><button id="setup-back">返回</button><div class="actions"><button class="quiet" id="setup-skip">暂时跳过</button><button class="primary" id="setup-next" aria-describedby="setup-next-hint">继续</button></div></footer>
     </section>
-    <section data-view="ai" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">AI 与翻译</h1><p class="intro">管理 Codex、Claude Code、Antigravity、DeepSeek Harness、OpenCode、Kimi Code、ZCode、Pi 八大本地 Agent，以及翻译模型与本地 Ollama / LM Studio。</p></header><div id="ai-slot"></div></section>
-    <section data-view="notes" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">笔记同步</h1><p class="intro">管理 Obsidian、Markdown 文件夹或思源笔记保存位置，以及批注后自动同步策略。</p></header><div id="notes-slot"></div></section>
+    <section data-view="ai" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">AI 与翻译</h1><p class="intro">一键启用本机已发现的 8 款本地 Agent，或配置自有 API 与 Ollama / LM Studio。</p></header><div id="ai-slot"></div></section>
+    <section data-view="notes" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">笔记同步</h1><p class="intro">选择 Obsidian、Markdown 文件夹或思源笔记目录，并按需开启自动同步。</p></header><div id="notes-slot"></div></section>
     <section data-view="support" hidden>
       <header><p class="eyebrow">设置 · 系统与连接</p><h1 id="settings-panel-title" tabindex="-1">通用与后台</h1><p class="intro" id="settings-panel-intro">管理开机自启、菜单栏常驻与本地服务运行状态。</p></header>
       <div class="settings-pane" data-settings-pane="general" role="tabpanel">

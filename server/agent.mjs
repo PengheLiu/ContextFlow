@@ -289,17 +289,19 @@ function argvFor(id, { prompt, sessionId, resume, notesDir, maxTurns = 12, profi
       return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
     }
     case 'kimicode': {
-      const argv = ['--print', '--output-format', 'stream-json'];
+      const argv = ['--output-format', 'stream-json'];
       if (profile === 'full' && !connectionTest) argv.push('--yolo');
-      if (scopedNotes) argv.push('--work-dir', scopedNotes);
+      if (scopedNotes) argv.push('--add-dir', scopedNotes);
       if (profile === 'full' && resume && sessionId && !connectionTest) argv.push('--session', sessionId);
       argv.push('-p', prompt);
       return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
     }
     case 'zcode': {
-      const argv = ['--json', '--mode', profile === 'full' && !connectionTest ? 'yolo' : 'plan'];
+      const full = profile === 'full' && !connectionTest;
+      const argv = ['--output-format', 'stream-json', '--mode', full ? 'yolo' : 'guarded'];
+      if (!full) argv.push('--disallowed-tools', 'Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit');
       if (scopedNotes) argv.push('--cwd', scopedNotes);
-      if (profile === 'full' && resume && sessionId && !connectionTest) argv.push('--resume', sessionId);
+      if (full && resume && sessionId) argv.push('--resume', sessionId);
       argv.push('-p', prompt);
       return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
     }
@@ -402,10 +404,26 @@ function createStreamObserver(id, onEvent) {
       return;
     }
     if (id === 'antigravity' || id === 'zcode') {
+      if (row.event === 'step_update' && row.step_update) {
+        const su = row.step_update;
+        if (typeof su.text_delta === 'string' && su.text_delta) {
+          textAcc += su.text_delta;
+          emitAnswer(textAcc);
+        } else if (su.step_type && !['user_input', 'agent_response'].includes(su.step_type)) {
+          emitStatus('正在检索相关资料…');
+        }
+        return;
+      }
+      if (row.event === 'result' && row.result && typeof row.result === 'object') {
+        if (typeof row.result.response === 'string' && row.result.response.trim()) emitAnswer(row.result.response);
+        return;
+      }
       if (row.type === 'tool_use' || row.type === 'tool_call') emitStatus('正在检索相关资料…');
       else if (typeof row.delta === 'string') { textAcc += row.delta; emitAnswer(textAcc); }
-      else {
-        const candidate = row.result ?? row.response ?? row.output ?? row.text ?? extractContentText(row.content ?? row.message?.content);
+      else if (row.type === 'turn.completed' && typeof row.payload?.response === 'string') {
+        emitAnswer(row.payload.response);
+      } else {
+        const candidate = (typeof row.result === 'string' ? row.result : row.result?.response) ?? row.response ?? row.output ?? row.text ?? extractContentText(row.content ?? row.message?.content);
         if (typeof candidate === 'string' && candidate.trim()) emitAnswer(candidate);
       }
     }
@@ -605,7 +623,9 @@ function parseOut(id, stdout) {
   }
 
   if (id === 'antigravity' || id === 'zcode') {
-    const full = tryJson(text);
+    const trimmed = text.trim();
+    const firstBrace = trimmed.indexOf('{');
+    const full = tryJson(trimmed) || (firstBrace > 0 ? tryJson(trimmed.slice(firstBrace)) : null);
     const rows = full ? [full] : parseJsonLines(text);
     if (!rows.length) {
       if (AUTH_ERROR_RE.test(text)) throw authError(id);
@@ -613,22 +633,31 @@ function parseOut(id, stdout) {
     }
     let answer = '', sid = '', usage, failure = '';
     for (const row of rows) {
-      if (row.sessionId || row.session_id || row.conversation_id) sid = row.sessionId || row.session_id || row.conversation_id;
-      if (row.is_error || row.status === 'error' || row.type === 'error') {
-        failure = row.error?.message || row.error || row.message || row.result || `${AGENTS[id].label} 执行失败`;
+      const resObj = row.result && typeof row.result === 'object' ? row.result : null;
+      const su = row.step_update && typeof row.step_update === 'object' ? row.step_update : null;
+      const foundSid = row.sessionId || row.session_id || row.conversation_id || resObj?.conversation_id || su?.conversation_id;
+      if (foundSid) sid = foundSid;
+      if (row.is_error || row.status === 'error' || row.type === 'error' || row.type === 'turn.failed'
+        || resObj?.is_error || resObj?.status === 'ERROR' || resObj?.status === 'error' || row.event === 'error') {
+        failure = row.payload?.error?.message || resObj?.error?.message || resObj?.error || row.error?.message || row.error || row.message || (typeof row.result === 'string' ? row.result : '') || `${AGENTS[id].label} 执行失败`;
       }
       if (typeof row.delta === 'string') answer += row.delta;
-      else {
-        const candidate = row.result ?? row.response ?? row.output ?? row.answer ?? row.text ?? extractContentText(row.content ?? row.message?.content);
+      else if (typeof su?.text_delta === 'string') answer += su.text_delta;
+      else if (row.type === 'turn.completed' && typeof row.payload?.response === 'string' && row.payload.response.trim()) {
+        answer = row.payload.response;
+      } else if (resObj && typeof resObj.response === 'string' && resObj.response.trim()) {
+        answer = resObj.response;
+      } else {
+        const candidate = (typeof row.result === 'string' ? row.result : null) ?? row.response ?? row.output ?? row.answer ?? row.text ?? extractContentText(row.content ?? row.message?.content);
         if (typeof candidate === 'string' && candidate.trim()) answer = candidate;
       }
-      const u = row.usage || row.stats;
+      const u = row.usage || resObj?.usage || su?.usage || row.payload?.usage || row.stats;
       if (u && (Number.isFinite(u.input_tokens ?? u.inputTokens ?? u.prompt_tokens) || Number.isFinite(u.output_tokens ?? u.outputTokens ?? u.completion_tokens))) {
         usage = {
           in: Number(u.input_tokens ?? u.inputTokens ?? u.prompt_tokens) || 0,
           out: Number(u.output_tokens ?? u.outputTokens ?? u.completion_tokens) || 0,
-          cacheRead: Number(u.cache_read_input_tokens ?? u.cached_input_tokens ?? u.cacheRead) || 0,
-          cacheWrite: Number(u.cache_creation_input_tokens ?? u.cacheWrite) || 0,
+          cacheRead: Number(u.cache_read_input_tokens ?? u.cache_read_tokens ?? u.cached_input_tokens ?? u.cacheReadTokens ?? u.cacheRead) || 0,
+          cacheWrite: Number(u.cache_creation_input_tokens ?? u.cache_write_tokens ?? u.cacheWriteTokens ?? u.cacheWrite) || 0,
         };
       }
     }
