@@ -10,6 +10,7 @@
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>从 Chrome 商店安装</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>观看宣传片 (1:29)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/">产品官网</a>
   · <a href="https://pengheliu.github.io/ContextFlow/download.html">桌面端下载</a>
   · <a href="./docs/GETTING_STARTED.md">使用指南</a>
@@ -22,9 +23,18 @@
 
 > **浏览器负责沉浸阅读，桌面端连接你的工具。** 安装扩展即可开始高亮、原位批注与 Markdown 导出；需要 AI 解释或笔记同步时，再按需一键连接桌面端。
 
-<img src="./assets/readme/inline-annotation.png" alt="真实操作界面：零侵入原文高亮、贝塞尔空间虚线指引、边缘批注热力标尺与右侧阅读记录" width="100%">
+## 产品宣传片
 
-<p align="center"><sub>真实阅读界面：原文高亮、按需空间虚线指引、边缘批注标尺与侧栏「在读」同步。</sub></p>
+<a href="https://pengheliu.github.io/ContextFlow/#promo-video">
+  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 1:29 产品宣传片：从 Chat2HTML 升级为 Chat2Agent，展示原位批注、1px 空间虚线、8 款本地 Agent 与 Obsidian 无缝同步" width="100%">
+</a>
+
+<p align="center">
+  <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>▶ 前往官网观看完整宣传片（1:29 · 真人语音讲解 + 字幕）</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/assets/promo.mp4">直接播放 MP4 原片</a>
+</p>
+
+<p align="center"><sub>完整呈现深度阅读者的两大痛点、Chat2HTML → Chat2Agent 范式升级、Claude Code / Codex / Antigravity / DeepSeek Harness / OpenCode / Kimi Code / ZCode / Pi 八款本地 Agent 接入，以及一键同步 Obsidian。</sub></p>
 
 ---
 
@@ -35,6 +45,10 @@
 - **按需空间虚线指引**：常态零干扰；悬停或双向跳转瞬间以柔和贝塞尔虚线将原文锚点与侧栏卡片相连，滚出视口自动切换为方向胶囊（`↑ 原文在上方` / `↓ 原文在下方`）。
 - **悬停即窥与原地换色**：收起侧栏也能在正文上悬停速览批注、四色即点即换、一键发起 AI 解释。
 - **边缘批注热力标尺与键盘巡览**：正文右缘按文档比例展示全部标注分布，滚动实时点亮侧栏「在读」卡片，支持 `Alt+[` / `Alt+]` 快速步进。
+
+<img src="./assets/readme/inline-annotation.png" alt="真实操作界面：零侵入原文高亮、贝塞尔空间虚线指引、边缘批注热力标尺与右侧阅读记录" width="100%">
+
+<p align="center"><sub>真实阅读界面：原文高亮、按需空间虚线指引、边缘批注标尺与侧栏「在读」同步。</sub></p>
 
 ### 2. 从 Chat2HTML 到 Chat2Agent：突破单页孤岛
 - **不只读当前 HTML，更能检索域外与本地知识库**：传统网页 AI 插件只能围绕当前单页文本孤立作答；ContextFlow 升级为 **Chat2Agent**，直接调用本机 Agent 的联网搜索与文件检索能力，把当前文章、域外资料与你的历史笔记融会贯通。[了解产品理念 →](./docs/PRODUCT.md)

@@ -10,6 +10,7 @@
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Install from Chrome Web Store</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>Watch Film (1:29)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/">Website</a>
   · <a href="https://pengheliu.github.io/ContextFlow/download.html">Desktop app</a>
   · <a href="#quick-start">Quick start</a>
@@ -22,9 +23,18 @@
 
 > **Read in the extension. Connect your tools through the desktop app.** Start immediately with highlights, inline annotations, and Markdown export. Connect the desktop app only when you want AI or note sync—no terminal setup required.
 
-<img src="./assets/readme/inline-annotation.png" alt="Actual extension UI: zero-intrusion highlights, spatial dashed tether, edge annotation minimap, and synchronized reading margin" width="100%">
+## Product Film
 
-<p align="center"><sub>Actual reading workspace: zero-DOM highlights, on-demand spatial Bézier tether, edge minimap rail, and live viewport reading sync.</sub></p>
+<a href="https://pengheliu.github.io/ContextFlow/#promo-video">
+  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 1:29 Product Film: From Chat2HTML to Chat2Agent, spatial 1px tether, 8 local agents, and seamless Obsidian sync" width="100%">
+</a>
+
+<p align="center">
+  <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>▶ Watch the full film on the website (1:29 · Voiceover + Subtitles)</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/assets/promo.mp4">Open direct MP4</a>
+</p>
+
+<p align="center"><sub>Walks through deep-reading friction, the Chat2HTML → Chat2Agent shift, all 8 local agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and one-click Obsidian sync.</sub></p>
 
 ---
 
@@ -35,6 +45,10 @@
 - **On-Demand Spatial Bézier Tether**: Quiet by default; hovering or jumping draws a color-matched dashed curve from the highlighted passage straight to its margin card, switching to an off-screen directional pill (`↑` / `↓`) when scrolled out of view.
 - **Hover Peek & Instant Recolor**: Hover any mark while the sidebar is closed to peek at notes, switch across 4 colors in one click, or launch AI explain without re-selecting text.
 - **Edge Minimap & Keyboard Stepping**: A slender right-edge rail maps every highlight and AI lookup proportionally across the article, syncs active viewport cards, and steps cleanly via `Alt+[` / `Alt+]`.
+
+<img src="./assets/readme/inline-annotation.png" alt="Actual extension UI: zero-intrusion highlights, spatial dashed tether, edge annotation minimap, and synchronized reading margin" width="100%">
+
+<p align="center"><sub>Actual reading workspace: zero-DOM highlights, on-demand spatial Bézier tether, edge minimap rail, and live viewport reading sync.</sub></p>
 
 ### 2. From Chat2HTML to Chat2Agent
 - **Go Beyond Single-Page HTML Q&A**: Traditional page-chat extensions are trapped inside the current DOM. ContextFlow upgrades reading to **Chat2Agent**—tapping your local agent's web search and local vault retrieval to synthesize the current article with external research and your own past notes. [Product philosophy (Chinese) →](./docs/PRODUCT.md)

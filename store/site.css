@@ -225,7 +225,7 @@ mark{color:inherit;background:rgba(255,214,10,.38);padding:2px 4px;border-radius
 }
 .question-example{font:500 20px/1.55 var(--serif);letter-spacing:-.018em;margin:0 0 18px;color:var(--cf-inverse-ink)}
 .context-sources{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--cf-inverse-muted);font:500 11px/1 var(--cf-font-mono)}
-.context-sources span:not(:nth-child(2)){
+.context-sources span:not([aria-hidden="true"]){
   padding:6px 10px;border:1px solid var(--cf-inverse-line);border-radius:7px;
   background:#1c1c21;color:var(--cf-inverse-ink);
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f5">
-  <meta name="description" content="ContextFlow 是你的浏览器阅读工作台。在网页原文旁高亮、写批注、粘贴截图，用 AI 解释与追问，再将带来源的阅读记录导出 Markdown 或同步到自己的笔记。">
+  <meta name="description" content="ContextFlow 将网页阅读从 Chat2HTML 升级为 Chat2Agent：在原文旁高亮写批注，调用 Claude Code、Codex、Antigravity 等 8 款本地 Agent 联网搜寻并串联历史笔记，一键无缝同步回 Obsidian 与 Markdown。">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/">
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="stylesheet" href="site.css">
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="ContextFlow">
   <meta property="og:title" content="ContextFlow · 读过的，成为自己的理解。">
-  <meta property="og:description" content="在网页原文旁写批注、贴截图、继续追问。把原文、思考和来源，一起带回自己的笔记。免费开源，本地优先。">
+  <meta property="og:description" content="从 Chat2HTML 到 Chat2Agent：在原文旁写批注、调用 8 款本地 Agent 搜索域外资料并串联个人笔记，一键无缝同步回 Obsidian 与 Markdown。免费开源，本地优先。">
   <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/">
   <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg">
   <meta property="og:image:alt" content="ContextFlow 实际阅读界面：原文旁批注、极细空间虚线与右侧阅读工作台">
@@ -24,7 +24,7 @@
   <header class="site-header">
     <nav class="container nav" aria-label="主导航">
       <a class="brand" href="./" aria-label="ContextFlow 官网首页"><img src="assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
-      <div class="nav-links"><a href="#experience">核心体验</a><a href="#start">开始使用</a><a href="download.html">桌面端</a><a href="#faq">常见问题</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <div class="nav-links"><a href="#promo-video">产品宣传片</a><a href="#experience">核心体验</a><a href="#start">开始使用</a><a href="download.html">桌面端</a><a href="#faq">常见问题</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
       <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">安装扩展 <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -45,11 +45,11 @@
         </div>
       </div>
 
-      <figure class="product-figure cinema-stage">
+      <figure class="product-figure cinema-stage" id="promo-video">
         <div class="cinema-bezel">
           <div class="cinema-frame">
             <div class="video-shell">
-              <video class="product-video" autoplay muted loop playsinline controls preload="metadata" poster="assets/promo-poster.jpg" width="1920" height="1080" aria-label="ContextFlow 产品宣传片：从 Chat2HTML 升级为 Chat2Agent，展示原位批注、1px 避让虚线、本地 Agent 域外搜索与知识库联动以及 Obsidian 无缝同步">
+              <video class="product-video" autoplay muted loop playsinline controls preload="metadata" poster="assets/promo-poster.jpg" width="1920" height="1080" aria-label="ContextFlow 产品宣传片：从 Chat2HTML 升级为 Chat2Agent，展示原位批注、1px 避让虚线、8 款本地 Agent（Claude Code、Codex、Antigravity、DeepSeek Harness、OpenCode、Kimi Code、ZCode、Pi）与 Obsidian 无缝同步">
                 <source src="assets/promo.mp4" type="video/mp4">
                 <img class="product-shot" src="assets/inline-annotation.png" alt="真实操作界面：选中网页原文后就地写批注，同一条批注同时出现在右侧阅读记录中" width="1440" height="920">
               </video>
@@ -57,8 +57,8 @@
           </div>
         </div>
         <figcaption>
-          <span><span class="status-dot" aria-hidden="true"></span>实际阅读界面演示 · 1:22 真人语音讲解宣传片（含字幕）</span>
-          <span>默认静音循环 · 点击播放器右下角声音图标开启人声讲解</span>
+          <span><span class="status-dot" aria-hidden="true"></span>实际阅读界面演示 · 1:29 真人语音讲解宣传片（含字幕 · 8 款本地 Agent 介绍）</span>
+          <span>默认静音循环 · 点击右下角声音图标开启讲解 · <a href="assets/promo.mp4">独立播放 MP4 ↗</a></span>
         </figcaption>
       </figure>
 
