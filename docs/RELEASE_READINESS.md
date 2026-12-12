@@ -1,5 +1,11 @@
 # 1.1 独立桌面分发与当前状态
 
+## 1.1.7 发布核对（2026-12-12）
+
+- [1.1.7 更新说明](./RELEASE_1_1_7.md)记录从 `Chat2HTML` 到 `Chat2Agent` 的八大本地 Agent 全量实测修复（Antigravity `1.5.30`、Kimi Code `2.10.0`、ZCode `0.18.4`、DeepSeek Harness `0.3.0-rc.1`、Codex、Claude Code、OpenCode、Pi 8/8 通过探测、连接校验与阅读问答）、1px 避让字形极细虚线与两段式卡片精修、官网 `1:22` 真人语音讲解故事宣传片，以及 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端桌面安装包。GitHub 版本标签 `v1.1.7` 对应冻结提交 `5b0c5c6b847fd12358fb7fcb1c495effa40b8827`。
+- GitHub Release `v1.1.7` 的 12 个附件（`ContextFlow-1.1.7-mac-arm64.dmg`、`ContextFlow-1.1.7-mac-x64.dmg`、`ContextFlow-1.1.7-win-x64.exe`、`ContextFlow-1.1.7-win-arm64.exe`、`contextflow-chrome-1.1.7.zip`、`contextflow-companion-1.1.7.zip` 及对应 `.sha256`）均已上传并完成在线校验；官网已同步 1.1.7 四端桌面下载与公开更新清单。
+- Chrome 商店公开版本保持 1.1.6，待 1.1.7 扩展包送审通过并核实公开后再同步 `publishedExtension.version` 与 `updates.json`。
+
 ## 1.1.6 发布核对（2026-12-07）
 
 - [1.1.6 更新说明](./RELEASE_1_1_6.md)记录八大本地 Agent 全面兼容、直连 LLM 全流式与服务商预设、多浏览器桥接与侧栏一键连接、整窗设置视图与深色模式、阅读库搜索高亮以及应用内更新下载校验。GitHub 版本标签 `v1.1.6` 对应冻结提交 `7bc7036496125ce4f69ca9e720b847de8dcbb600`。

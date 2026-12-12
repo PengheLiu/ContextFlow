@@ -9,10 +9,10 @@
     "storeId": "aemncphfnlpbhlddifhohpgegejjejfm"
   },
   "publishedGithub": {
-    "version": "1.1.6",
-    "tag": "v1.1.6",
-    "commit": "7bc7036496125ce4f69ca9e720b847de8dcbb600",
-    "checkedAt": "2026-12-07"
+    "version": "1.1.7",
+    "tag": "v1.1.7",
+    "commit": "5b0c5c6b847fd12358fb7fcb1c495effa40b8827",
+    "checkedAt": "2026-12-12"
   },
   "desktop": {
     "updateMode": "manual",
