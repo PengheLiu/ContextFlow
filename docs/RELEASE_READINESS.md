@@ -4,7 +4,7 @@
 
 - [1.1.7 更新说明](./RELEASE_1_1_7.md)记录从 `Chat2HTML` 到 `Chat2Agent` 的八大本地 Agent 全量实测修复（Antigravity `1.5.30`、Kimi Code `2.10.0`、ZCode `0.18.4`、DeepSeek Harness `0.3.0-rc.1`、Codex、Claude Code、OpenCode、Pi 8/8 通过探测、连接校验与阅读问答）、1px 避让字形极细虚线与两段式卡片精修、官网与 GitHub README 同步上线的 `1:29` 真人语音讲解故事宣传片（逐一展示 8 款本地 Agent），以及 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端桌面安装包。GitHub 版本标签 `v1.1.7` 对应冻结提交 `5b0c5c6b847fd12358fb7fcb1c495effa40b8827`。
 - GitHub Release `v1.1.7` 的 12 个附件（`ContextFlow-1.1.7-mac-arm64.dmg`、`ContextFlow-1.1.7-mac-x64.dmg`、`ContextFlow-1.1.7-win-x64.exe`、`ContextFlow-1.1.7-win-arm64.exe`、`contextflow-chrome-1.1.7.zip`、`contextflow-companion-1.1.7.zip` 及对应 `.sha256`）均已上传并完成在线校验；官网（`gh-pages` `b4cde491`）已同步 `1:29` 宣传片、1.1.7 四端桌面下载与公开更新清单。
-- 1.1.7 商店 ZIP（SHA-256 `308b7358784f2831283bdc0e6e1dc77b50b3059098494b98118cdd1cf79e838c`）连同全新商品详情说明、5 张 `1280×800` 宣传截图、`440×280` 小型宣传图块、`1400×560` 顶部大型宣传图块与更新后的测试说明，已于 2026-12-12 21:17（北京时间）在原条目（`aemncphfnlpbhlddifhohpgegejjejfm`）提交审核并启用通过后自动发布，后台显示「状态：待审核」。Chrome 商店公开版本记录保持 **1.1.6**，待 1.1.7 审核通过并核实公开后再同步 `publishedExtension.version` 与 `updates.json`。见[审核回执与测试说明](../store/REVIEW_INSTRUCTIONS.zh-CN.md)。
+- 1.1.7 商店 ZIP（SHA-256 `308b7358784f2831283bdc0e6e1dc77b50b3059098494b98118cdd1cf79e838c`）于 2026-12-12 21:17 首次提交后因 `Yellow Argon`（说明中枚举第三方 Agent 品牌关键字）被拒；已于 **2026-12-14 10:13（北京时间）** 清理商品详情说明（1,463 字）、测试说明及 3 张宣传图中的第三方品牌枚举，在原条目（`aemncphfnlpbhlddifhohpgegejjejfm`）重新提交 1.1.7 审核并启用通过后自动发布，后台显示「状态：待审核」。Chrome 商店公开版本记录保持 **1.1.6**，待 1.1.7 审核通过并核实公开后再同步 `publishedExtension.version` 与 `updates.json`。见[审核回执与测试说明](../store/REVIEW_INSTRUCTIONS.zh-CN.md)。
 
 ## 1.1.6 发布核对（2026-12-07）
 

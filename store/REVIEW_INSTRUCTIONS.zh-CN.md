@@ -1,16 +1,16 @@
 # 1.1.7 审核指引
 
-2026-12-12 21:17（北京时间），1.1.7 在 ContextFlow 原商店条目（`aemncphfnlpbhlddifhohpgegejjejfm`）提交审核并勾选审核通过后自动发布，后台回执显示「已将您的扩展程序提交送审」与「状态：待审核」。公开商店当前版本记录保持 **1.1.6**，待 1.1.7 通过审核并在公开页面核实上线后再同步更新 `product/release.json` 与 `store/updates.json`。
+2026-12-12 21:17（北京时间）首次提交的 1.1.7 草稿因 Chrome 应用商店「垃圾内容和商店中的排名」（参考 ID：`Yellow Argon`——中文说明中列举多个第三方本地 Agent 品牌名称）被拒。已于 **2026-12-14 10:13（北京时间）** 清理商店说明、测试说明及宣传图中的第三方品牌词列表，在原商店条目（`aemncphfnlpbhlddifhohpgegejjejfm`）重新提交 1.1.7 审核并勾选通过后自动发布，后台回执显示「状态：待审核」。公开商店当前版本记录保持 **1.1.6**，待 1.1.7 通过审核并在公开页面核实上线后再同步更新 `product/release.json` 与 `store/updates.json`。
 
-冻结功能源码为 `5b0c5c6b847fd12358fb7fcb1c495effa40b8827`。上传文件为 `contextflow-chrome-1.1.7.zip`（11 个顶层文件），SHA-256 为 `308b7358784f2831283bdc0e6e1dc77b50b3059098494b98118cdd1cf79e838c`。本次同步更新了商品详情说明（1,945 字）、5 张 `1280×800` 宣传截图、`440×280` 小型宣传图块与 `1400×560` 顶部大型宣传图块（`store/media/`），manifest 权限集合与 1.1.6 完全一致，无新增权限。本版改动和验证范围见[更新说明](../docs/RELEASE_1_1_7.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
+冻结功能源码为 `5b0c5c6b847fd12358fb7fcb1c495effa40b8827`。上传文件为 `contextflow-chrome-1.1.7.zip`（11 个顶层文件），SHA-256 为 `308b7358784f2831283bdc0e6e1dc77b50b3059098494b98118cdd1cf79e838c`。本次重新送审同步更新了精简无关键字堆砌的商品详情说明（1,463 字）、替换第 3 张截图为桌面端配套界面 [03-desktop-companion.png](./media/03-desktop-companion.png)，并同步更新了 `440×280` 小型宣传图块与 `1400×560` 顶部宣传图块；manifest 权限集合与 1.1.6 完全一致，无新增权限。本版改动和验证范围见[更新说明](../docs/RELEASE_1_1_7.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
 
 历史回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
 
-后台保存的审核说明如下（421 字，2026-12-12 保存），用户名与密码字段留空。
+后台保存的审核说明如下（361 字，2026-12-14 保存），用户名与密码字段留空。
 
 ## 可粘贴说明
 
-无需账号即可测试基础功能。打开 https://pengheliu.github.io/ContextFlow/demo.html ，选中正文点「批注」，写下内容或贴图，刷新确认保留；侧栏可一键导出 Markdown。点击「我的阅读库」搜索关键词，可看到列表与预览实时高亮定位。在已打开的普通网页点击扩展图标可即时注入激活（仅当前标签页，使用 activeTab 与 scripting）。可选 AI / 同步测试：从 https://pengheliu.github.io/ContextFlow/download.html 下载对应桌面端（提供 macOS ARM64/Intel 与 Windows x64/ARM64，未签名），点击「连接桌面端」并在桌面端「允许连接」，可一键启用 Claude Code / Codex / Antigravity 等 8 款本地 Agent 或自有模型，体验流式解释与 Obsidian 自动同步。
+无需账号即可测试基础功能。打开 https://pengheliu.github.io/ContextFlow/demo.html ，选中正文点「批注」，写下内容或贴图，刷新确认保留；侧栏可一键导出 Markdown。点击「我的阅读库」搜索关键词，可看到列表与预览实时高亮定位。在已打开的普通网页点击扩展图标可即时注入激活（仅当前标签页，使用 activeTab 与 scripting）。可选 AI / 同步测试：从 https://pengheliu.github.io/ContextFlow/download.html 下载对应桌面端（提供 macOS 与 Windows 安装包，未签名），点击「连接桌面端」并在桌面端「允许连接」，可一键启用本机已发现的本地 Agent 或自有模型，体验流式解释与笔记自动同步。
 
 ## 权限与远程代码理由
 
@@ -27,5 +27,5 @@
 - 原商店 ID 为 `aemncphfnlpbhlddifhohpgegejjejfm`。已核对上传包版本（1.1.7）、11 个顶层文件、SHA-256，以及 manifest 无 `key` 和维护者凭据。
 - manifest 权限与 1.1.6 完全一致（`storage`、`nativeMessaging`、`alarms`、`activeTab`、`scripting`、`http://127.0.0.1/*`、`https://pengheliu.github.io/ContextFlow/*`）。
 - 隐私政策为 https://pengheliu.github.io/ContextFlow/privacy.html 。网站内容、功能涉及的 URL / 标题及认证信息按真实用途披露；不勾选“不处理任何用户数据”，不宣称所有 AI 请求离线，也不提供私人账号、API key、配对码或 Agent 凭据。
-- 已于 2026-12-12 21:17（北京时间）完成商品详情、全套宣传图与测试说明更新并在原条目提交审核，后台状态为「待审核」，勾选通过后自动发布。
+- 已于 2026-12-14 10:13（北京时间）完成 `Yellow Argon` 元数据整改（移除说明、测试说明及宣传图中的第三方品牌枚举）并在原条目重新提交 1.1.7 审核，后台状态为「待审核」，勾选通过后自动发布。
 - 实际公开后再更新 `publishedExtension.version` 和官网更新清单。

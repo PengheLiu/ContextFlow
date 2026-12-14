@@ -36,10 +36,10 @@
   <rect x="28" y="188" width="84" height="24" rx="12" fill="#1e1e23" stroke="#32323b"/>
   <text x="70" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="500" fill="#e4e4e7">原位空间批注</text>
   <rect x="119" y="188" width="98" height="24" rx="12" fill="#2a1912" stroke="#6c3119"/>
-  <text x="168" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="#ff9468">8 款本地 Agent</text>
+  <text x="168" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="#ff9468">本地 Agent</text>
   <rect x="224" y="188" width="112" height="24" rx="12" fill="#13261d" stroke="#24533c"/>
-  <text x="280" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="500" fill="#86efac">同步 Obsidian</text>
+  <text x="280" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="500" fill="#86efac">同步本地笔记</text>
   <!-- Footer -->
   <line x1="28" y1="234" x2="412" y2="234" stroke="#26262c"/>
-  <text x="28" y="256" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" fill="#a1a1aa">开源 · 本地优先 · Claude Code / Codex / Antigravity / DSH 等</text>
+  <text x="28" y="256" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" fill="#a1a1aa">免费开源 · 本地优先 · 让过去的理解参与此刻阅读</text>
 </svg>
