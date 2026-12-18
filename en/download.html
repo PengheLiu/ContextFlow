@@ -86,13 +86,20 @@
           </div>
         </details>
       </div>
-      <div class="actions"><a class="button" href="#platforms">Choose Your Platform <span aria-hidden="true">↓</span></a><a class="text-link" href="#connect">4-Step Connection Guide <span aria-hidden="true">→</span></a></div>
+      <div class="trust-card" id="trust-card" role="note" aria-label="Download security and verification summary">
+        <ul>
+          <li><strong>MIT Open Source · Verifiable Public Builds:</strong> Built from <a href="https://github.com/PengheLiu/ContextFlow">public source</a> with SHA-256 checksums—verify locally with <code>shasum -a 256 &lt;file&gt;</code> (macOS) or <code>Get-FileHash &lt;file&gt; -Algorithm SHA256</code> (Windows).</li>
+          <li><strong>Why Unsigned:</strong> We have not yet purchased an Apple Developer ID or commercial Authenticode certificate, so your OS displays a standard first-launch check; SHA-256 verifies file integrity only.</li>
+          <li><strong>Explicit Directory Scope Only:</strong> Never scans your disk, requires no reading account, and includes zero telemetry—local agents read only note folders you explicitly authorize.</li>
+        </ul>
+      </div>
+      <div class="actions"><a class="button" href="#platforms">Choose Your Platform <span aria-hidden="true">↓</span></a><a class="text-link" href="#first-launch">First-Launch Steps <span aria-hidden="true">↓</span></a><a class="text-link" href="#connect">4-Step Connection Guide <span aria-hidden="true">→</span></a></div>
     </section>
 
     <section class="container platform-section" id="platforms" aria-labelledby="platform-title">
       <div class="download-section-heading"><div><p class="eyebrow">SELECT INSTALLER</p><h2 id="platform-title">Download by OS &amp; architecture.</h2></div><p>This static page never guesses your chip from browser user-agent strings and never reads local files.</p></div>
       <div class="download-grid">
-        <article class="download-option" data-platform="darwin-arm64">
+        <article class="download-option" id="mac-arm64" data-platform="darwin-arm64">
           <div class="platform-heading"><h3>macOS</h3><span>Apple Silicon · ARM64</span></div>
           <div class="spec-pills"><span>macOS 13.5+</span><span>M1 / M2 / M3 / M4</span><span>DMG Installer</span></div>
           <p class="availability" data-availability="available-unsigned">v1.1.7 · Independent Build</p>
@@ -104,7 +111,7 @@
           </div>
         </article>
 
-        <article class="download-option" data-platform="darwin-x64">
+        <article class="download-option" id="mac-x64" data-platform="darwin-x64">
           <div class="platform-heading"><h3>macOS</h3><span>Intel · x64</span></div>
           <div class="spec-pills"><span>macOS 13.5+</span><span>Intel Processor</span><span>DMG Installer</span></div>
           <p class="availability" data-availability="available-unsigned">v1.1.7 · Independent Build</p>
@@ -116,7 +123,7 @@
           </div>
         </article>
 
-        <article class="download-option" data-platform="win32-x64">
+        <article class="download-option" id="win-x64" data-platform="win32-x64">
           <div class="platform-heading"><h3>Windows</h3><span>Intel / AMD · x64</span></div>
           <div class="spec-pills"><span>Windows 10 / 11</span><span>64-bit x64 CPU</span><span>EXE Installer</span></div>
           <p class="availability" data-availability="available-unsigned">v1.1.7 · Independent Build</p>
@@ -128,7 +135,7 @@
           </div>
         </article>
 
-        <article class="download-option" data-platform="win32-arm64">
+        <article class="download-option" id="win-arm64" data-platform="win32-arm64">
           <div class="platform-heading"><h3>Windows</h3><span>ARM64</span></div>
           <div class="spec-pills"><span>Windows 11 ARM</span><span>Snapdragon / ARM</span><span>EXE Installer</span></div>
           <p class="availability" data-availability="available-unsigned">v1.1.7 · Independent Build</p>
@@ -148,9 +155,10 @@
       <ol class="journey-steps">
         <li><span>01</span><h3>Install &amp; launch</h3><p>On macOS, drag ContextFlow into Applications; on Windows, run the user-scope installer and launch.</p></li>
         <li><span>02</span><h3>Connect Desktop</h3><p>In the extension's settings (连接与设置), click Connect Desktop (连接桌面端), then approve Allow Connection (允许连接) in the desktop window.</p></li>
-        <li><span>03</span><h3>Enable agents &amp; vault</h3><p>Toggle on auto-discovered local agents or your registered Obsidian vault in one click.</p></li>
+        <li><span>03</span><h3>Enable an agent &amp; authorize a read-only vault</h3><p>After enabling an agent, choose “Allowed read-only notes folder” so it can cross-check your past notes. Sync write destinations and agent read authorization are confirmed separately.</p></li>
         <li><span>04</span><h3>Return to reading</h3><p>Ask local agents with your vault beside the prose and sync source-linked Markdown straight into one living file.</p></li>
       </ol>
+      <p class="version-note">Note: Guided read-only vault authorization right after enabling an agent arrives in 1.2; in 1.1.7, configure it under Explain &amp; Agent settings in the desktop app.</p>
       <div class="actions"><a class="text-link" href="demo.html">Open Practice Article <span aria-hidden="true">→</span></a><a class="text-link" href="https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md">English Quick-Start Docs <span aria-hidden="true">↗</span></a></div>
     </section>
 
@@ -162,11 +170,11 @@
       </div>
     </section>
 
-    <section class="download-support container" aria-labelledby="download-support-title">
+    <section class="download-support container" id="first-launch" aria-labelledby="download-support-title">
       <h2 id="download-support-title">Updates &amp; first-launch verification</h2>
       <p>ContextFlow Desktop uses manual updates: verify the SHA-256 digest, quit the running app once tasks are idle, and overwrite-install from the latest installer. Your configuration and reading data stay intact.</p>
-      <details><summary>macOS first launch: how to open an unsigned build safely (without disabling Gatekeeper)<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>1. Verify the downloaded DMG against its SHA-256 checksum using <code>shasum -a 256 ContextFlow-1.1.7-mac-*.dmg</code>, drag ContextFlow into <strong>Applications</strong>, and double-click it once.</p><p>2. When macOS blocks the unnotarized app, click <strong>Done</strong>, open <strong>System Settings → Privacy &amp; Security</strong>, scroll to Security, click <strong>Open Anyway</strong> beside ContextFlow, and authenticate. Never disable Gatekeeper or system protection.</p><p>3. Need help? Open an issue on <a href="https://github.com/PengheLiu/ContextFlow/issues">GitHub Issues</a> or review Apple's <a href="https://support.apple.com/en-us/102445">official Open Anyway guide ↗</a>.</p></div></details>
-      <details><summary>Windows first launch: how to proceed past SmartScreen safely<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>1. Open-source builds distributed without a commercial Authenticode certificate trigger Windows SmartScreen on first run.</p><p>2. Verify the EXE integrity with <code>Get-FileHash ContextFlow-1.1.7-win-*.exe -Algorithm SHA256</code> against the published digest above, then click <strong>More info → Run anyway</strong>. The installer writes only to your current user directory and requires no administrator privileges.</p></div></details>
+      <details open id="mac-open-guide"><summary>macOS first launch: 3 safe steps to open an unsigned build<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>1. <strong>Verify &amp; drag to Applications:</strong> Run <code>shasum -a 256 ContextFlow-1.1.7-mac-*.dmg</code> to match the SHA-256 digest above, drag ContextFlow into <strong>Applications</strong>, and double-click it once.</p><p>2. <strong>Click “Open Anyway” in System Settings:</strong> When macOS blocks the unnotarized app, click <strong>Done</strong>, open <strong>System Settings → Privacy &amp; Security</strong>, scroll to Security, click <strong>Open Anyway</strong> beside ContextFlow, and authenticate. <strong>Never disable Gatekeeper or system protection.</strong></p><p>3. <strong>Official Apple guidance &amp; support:</strong> Review Apple's <a href="https://support.apple.com/en-us/102445">official Open Anyway guide ↗</a>; if macOS warns of a damaged file or you hit another issue, stop and report via <a href="../feedback.html#in-english">Feedback &amp; Troubleshooting</a> or <a href="https://github.com/PengheLiu/ContextFlow/issues">GitHub Issues</a>.</p></div></details>
+      <details open id="win-open-guide"><summary>Windows first launch: 3 safe steps past SmartScreen<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>1. <strong>Verify SHA-256 integrity:</strong> Run <code>Get-FileHash ContextFlow-1.1.7-win-*.exe -Algorithm SHA256</code> in PowerShell and confirm it matches the digest on the matching card above.</p><p>2. <strong>Choose “Run anyway” in SmartScreen:</strong> Independent open-source installers without a commercial Authenticode certificate trigger Windows SmartScreen on first run. After matching the hash, click <strong>More info → Run anyway</strong>. <strong>Never disable Windows Defender or system protection.</strong></p><p>3. <strong>Complete user-scope install:</strong> Follow the wizard (writes only to your current user directory—no administrator privileges needed). Need help? Visit <a href="../feedback.html#in-english">Feedback &amp; Troubleshooting</a> or <a href="https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md">English Docs ↗</a>.</p></div></details>
     </section>
   </main>
 

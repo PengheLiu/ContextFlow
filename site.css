@@ -454,10 +454,14 @@ details[open] summary>span{transform:rotate(45deg);color:var(--accent)}
 .platform-section{padding-top:46px;padding-bottom:68px;border-top:1px solid var(--cf-line-soft)}
 .download-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .download-option{
-  display:flex;flex-direction:column;
+  display:flex;flex-direction:column;scroll-margin-top:96px;
   padding:24px 26px 22px;border:1px solid var(--cf-line-soft);background:var(--card);border-radius:16px;min-width:0;
   box-shadow:inset 0 1px 0 var(--cf-specular),0 1px 2px rgba(20,20,19,.04);
   transition:border-color .18s var(--cf-motion-ease-out),transform .3s var(--cf-motion-spring),box-shadow .22s var(--cf-motion-ease-out);
+}
+.download-option:target{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--cf-focus-ring),0 14px 32px -16px rgba(190,60,12,.24);
 }
 .spec-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .spec-pills span{
@@ -596,6 +600,23 @@ html[lang="en"] .hero h1{font-size:clamp(36px,4.3vw,58px);line-height:1.2}
   .compare-section{padding-top:34px;padding-bottom:46px}
   .fit-grid,.workflow-steps{grid-template-columns:1fr}
 }
+/* Download page trust card & discreet version notes */
+.trust-card{
+  max-width:780px;margin:16px 0 22px;padding:15px 20px;
+  border:1px solid var(--cf-ok-line);border-left:3px solid var(--cf-ok);border-radius:13px;
+  background:linear-gradient(90deg,var(--cf-ok-soft),var(--card) 26%);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 1px 2px rgba(20,20,19,.04);
+}
+.trust-card ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.trust-card li{font-size:12.5px;line-height:1.72;color:var(--cf-ink-soft)}
+.trust-card strong{color:var(--ink);font-weight:620}
+.trust-card code{
+  font:550 11px/1.4 var(--cf-font-mono);padding:1.5px 6px;border-radius:5px;
+  background:var(--paper);border:1px solid var(--cf-line);color:var(--ink);overflow-wrap:anywhere;
+}
+.trust-card a{color:var(--accent);text-decoration:underline}
+.version-note{font-size:11.5px;line-height:1.75;color:var(--muted);margin-top:10px}
+@media(max-width:760px){.trust-card{padding:14px 16px;margin:14px 0 18px}.trust-card li{font-size:12px}}
 @media(max-width:480px){
   .ink{background:none;padding:0;color:var(--accent)}
   .brand-zh{display:none}

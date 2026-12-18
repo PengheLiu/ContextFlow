@@ -280,6 +280,21 @@ body.try-page{background:var(--paper);color:var(--ink)}
 .conversion-copy strong{display:block;font:600 17px/1.4 var(--serif);color:var(--ink);margin-bottom:4px}
 .conversion-copy p{font-size:13px;color:var(--muted);margin:0}
 
+.installed-notice{
+  display:none;align-items:center;gap:10px;margin-bottom:20px;padding:12px 16px;
+  border:1px solid var(--cf-ok-line);border-radius:12px;background:var(--cf-ok-soft);
+  color:var(--cf-ok);font:550 13px/1.55 var(--sans);
+}
+.installed-dot{width:7px;height:7px;border-radius:50%;background:var(--cf-ok);flex:none}
+html[data-contextflow-installed] .installed-notice{display:flex}
+html[data-contextflow-installed] .sandbox-sidebar,
+html[data-contextflow-installed] .tether-layer,
+html[data-contextflow-installed] .float-bar,
+html[data-contextflow-installed] .try-ribbon,
+html[data-contextflow-installed] .conversion-banner{display:none!important}
+html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,780px);justify-content:center}
+.sidebar-version-note{margin-top:6px;font:500 10.5px/1.5 var(--sans);color:var(--muted)}
+
 @media(max-width:960px){
   .sandbox-stage{grid-template-columns:1fr;gap:22px}
   .tether-layer{display:none}
@@ -317,6 +332,10 @@ body.try-page{background:var(--paper);color:var(--ink)}
   </section>
 
   <main id="main" class="container sandbox-wrap">
+    <div class="installed-notice" id="installed-notice" role="status">
+      <span class="installed-dot" aria-hidden="true"></span>
+      <span><strong>你已安装扩展</strong>，直接在本页正文选中文字试用真实工具条与侧栏。</span>
+    </div>
     <div class="sandbox-stage" id="sandbox-stage">
       <svg class="tether-layer" id="tether-layer" aria-hidden="true"></svg>
 
@@ -357,6 +376,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
             <button type="button" class="export-btn obsidian" id="btn-obsidian">发送到 Obsidian ↗</button>
           </div>
           <div class="export-status" id="export-status" role="status" aria-live="polite"></div>
+          <p class="sidebar-version-note">注：新版精简记录卡片、快捷「对照我的笔记」与引导式只读授权自 1.2 起提供。</p>
         </div>
       </aside>
     </div>
@@ -797,6 +817,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
     };
 
     articleBody.addEventListener('mouseup', () => {
+      if (document.documentElement.hasAttribute('data-contextflow-installed')) return;
       requestAnimationFrame(() => {
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed || !sel.rangeCount) return hideFloatBar();
