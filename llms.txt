@@ -6,13 +6,13 @@
 
 - **Complementary to Obsidian Web Clipper**: Web Clipper excels at fast full-page archival clipping; ContextFlow 笺流 is the deep-reading workbench right beside the live prose—capturing marginalia, checking your existing notes and external sources on demand, and updating one living file per article without duplicate clips.
 - **Tier 1 — Extension Only (Zero Setup)**: Install the free Chrome extension to start immediately with zero-DOM highlights (CSS Custom Highlight API, never mutating host React/Vue DOM), inline margin notes, pasted screenshots, hover peek & 4-color recolor, proportional right-edge minimap, offline cross-article reading library with 32 MB JSON backup, and source-linked Markdown export.
-- **Tier 2 — Optional Desktop Companion (On Demand)**: Connect ContextFlow Desktop (`v1.1.7`, bundled local runtime—no Node.js required) to invoke 8 local coding agents (**Codex, Claude Code, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi**) plus OpenAI/Anthropic-compatible APIs and local **Ollama / LM Studio** against your explicitly authorized local notes and external sources, and sync continuously into one living Obsidian, Markdown, or SiYuan file.
+- **Tier 2 — Optional Desktop Companion (On Demand)**: Connect ContextFlow Desktop (`v1.2.0`, bundled local runtime—no Node.js required) to invoke 8 local coding agents (**Codex, Claude Code, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi**) plus OpenAI/Anthropic-compatible APIs and local **Ollama / LM Studio** against your explicitly authorized local notes and external sources, and sync continuously into one living Obsidian, Markdown, or SiYuan file.
 - **Privacy & Local-First Boundaries**: No cloud reading account, no ads, no analytics or telemetry. New local agents default to Safe mode restricted to explicitly authorized note directories.
 
 ## Honest Scope & Boundaries
 
 - **Supported browsers**: Desktop Chrome / Chromium 111+ (Chrome, Edge, Arc, Brave, Tabbit) on standard HTTP/HTTPS web pages. Chrome internal pages, Chrome Web Store, Chrome's built-in PDF viewer, `file://` URLs, and mobile browsers are not supported extension runtimes.
-- **Independent Desktop Installers**: Current `v1.1.7` desktop installers for macOS (ARM64 / Intel, macOS 13.5+) and Windows (x64 / ARM64, Windows 10/11) are distributed independently without Apple Developer ID notarization or commercial Windows code signing. Official SHA-256 checksums and safe first-launch instructions (never disabling Gatekeeper) are published on the download page. Desktop updates are manual.
+- **Independent Desktop Installers**: Current `v1.2.0` desktop installers for macOS (ARM64 / Intel, macOS 13.5+) and Windows (x64 / ARM64, Windows 10/11) are distributed independently without Apple Developer ID notarization or commercial Windows code signing. Official SHA-256 checksums and safe first-launch instructions (never disabling Gatekeeper) are published on the download page. Desktop updates are manual; check the live Chrome Web Store listing for the published extension version.
 - **AI costs**: ContextFlow is free and open source (MIT License) and does not bundle AI credits; optional AI usage is billed directly by the model or agent provider you configure.
 
 ## Canonical Pages (English)
@@ -20,7 +20,7 @@
 - [English Homepage](https://pengheliu.github.io/ContextFlow/en/): Overview, 1:29 product walkthrough, two-tier reading workbench architecture, and FAQ.
 - [Zero-Install Interactive Sandbox](https://pengheliu.github.io/ContextFlow/en/try.html): Client-side live sandbox with drag-selection highlights, live passage tethers, a Desktop-unlocked local agent vault example, and Markdown / Obsidian export.
 - [Obsidian Web Highlighter & Comparison](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html): Why ContextFlow complements Obsidian Web Clipper, plus fair comparison vs. Readwise Reader, Glasp, and Hypothes.is.
-- [Desktop Companion Downloads (v1.1.7)](https://pengheliu.github.io/ContextFlow/en/download.html): macOS (ARM64 / Intel) and Windows (x64 / ARM64) installers, SHA-256 digests, and Connect Desktop steps.
+- [Desktop Companion Downloads (v1.2.0)](https://pengheliu.github.io/ContextFlow/en/download.html): macOS (ARM64 / Intel) and Windows (x64 / ARM64) installers, SHA-256 digests, and Connect Desktop steps.
 - [Practice Article](https://pengheliu.github.io/ContextFlow/en/demo.html): Clean English essay for testing the installed Chrome extension.
 
 ## Canonical Pages (中文 · ContextFlow 笺流)
@@ -28,7 +28,7 @@
 - [中文官网首页](https://pengheliu.github.io/ContextFlow/): 在网页原文旁，带着你的笔记和本地 AI 一起读——两层渐进体验、1:29 实机演示与常见问题。
 - [免安装在线试玩](https://pengheliu.github.io/ContextFlow/try.html): 零安装试玩原位高亮批注、连桌面端解锁的本地 Agent 对照笔记示例，以及 Markdown / Obsidian 导出。
 - [Obsidian 对比指南](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html): 说明与 Obsidian Web Clipper 的共存互补关系，并客观对比 Readwise Reader、Glasp 与 Hypothes.is。
-- [桌面端全平台下载 (v1.1.7)](https://pengheliu.github.io/ContextFlow/download.html): macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 安装包、SHA-256 校验与连接桌面端步骤。
+- [桌面端全平台下载 (v1.2.0)](https://pengheliu.github.io/ContextFlow/download.html): macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 安装包、SHA-256 校验与连接桌面端步骤。
 - [扩展阅读练习文章](https://pengheliu.github.io/ContextFlow/demo.html): 安装扩展后 10 秒体验原位批注闭环。
 - [隐私政策](https://pengheliu.github.io/ContextFlow/privacy.html): 本地存储边界、AI 请求时机、备份与撤销说明。
 
@@ -37,6 +37,6 @@
 - [Chrome Web Store Listing](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm)
 - [GitHub Repository](https://github.com/PengheLiu/ContextFlow)
 - [English README](https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md)
-- [Releases (v1.1.7)](https://github.com/PengheLiu/ContextFlow/releases/tag/v1.1.7)
+- [Releases (v1.2.0)](https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0)
 - [Public Update Manifest (JSON)](https://pengheliu.github.io/ContextFlow/updates.json)
 - [XML Sitemap](https://pengheliu.github.io/ContextFlow/sitemap.xml)
