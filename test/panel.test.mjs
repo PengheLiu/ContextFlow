@@ -218,7 +218,7 @@ await t('锚点术语隐藏在 0/0 的悬浮说明里', () => {
     getItems: () => [{}, {}, {}, {}] });
   p.renderStatus();
   const stat = p.sh.getElementById('stat');
-  assert.match(stat.querySelector('.stat-main').textContent, /4 条想法/);
+  assert.match(stat.querySelector('.stat-main').textContent, /4 条高亮/);
   assert.doesNotMatch(stat.querySelector('.stat-main').textContent, /已定位/);
   const tip = stat.querySelector('[role=tooltip]');
   assert.match(tip.textContent, /精确 2 · 文本匹配 1 · 模糊恢复 1/);

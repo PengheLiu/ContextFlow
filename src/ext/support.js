@@ -69,7 +69,7 @@ function localizedGuidance(state) {
   return t(key, DIAGNOSTIC_GUIDANCE[state] || DIAGNOSTIC_GUIDANCE.error);
 }
 
-export function setupSupport({ request, version, storageStats = offlineStorageStats, root = document }) {
+export function setupSupport({ request, version, build = typeof __CONTEXTFLOW_BUILD__ === 'string' ? __CONTEXTFLOW_BUILD__ : '', storageStats = offlineStorageStats, root = document }) {
   const $ = id => root.getElementById(id);
   let report = null, busy = false;
   const check = $('support-check'), copy = $('support-copy'), status = $('support-status');
@@ -98,7 +98,7 @@ export function setupSupport({ request, version, storageStats = offlineStorageSt
     // Only the three-part Chromium version is useful for compatibility. Exclude
     // platform, full user agent, extension ID and all account information.
     const browserVersion = globalThis.navigator?.userAgent?.match(/(?:Chrome|Chromium)\/(\d+\.\d+\.\d+)/)?.[1];
-    report = JSON.stringify(diagnosticReport({ extensionVersion: version, connection, storage, browserVersion }), null, 2);
+    report = JSON.stringify(diagnosticReport({ extensionVersion: version, build, connection, storage, browserVersion }), null, 2);
     $('support-report').textContent = report;
     syncFeedbackLinks();
     status.textContent = localizedGuidance(connection?.state)

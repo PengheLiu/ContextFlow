@@ -6,7 +6,7 @@ import { T, FLOAT, shadowHost, releaseThemeHost } from './theme.js';
 import { EventScope } from './event-scope.js';
 import { brandMark, icon } from './icons.js';
 import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
-import { t } from '../core/i18n.js';
+import { t, quoteWrap } from '../core/i18n.js';
 
 const CSS = `${FLOAT}${RICH_COMPOSER_CSS}
   .card{display:none;flex-direction:column;width:min(430px,calc(100vw - 24px));padding:0 0 12px;
@@ -166,7 +166,7 @@ export class CommentPopover {
     }
     this.id = data.id;
     this.anchorRect = rect;
-    this.$('src').textContent = data.source ? `「${data.source}」` : '';
+    this.$('src').textContent = data.source ? quoteWrap(data.source) : '';
     this.composer.setValue(String(data.value ?? ''), true);
     this.dirty = false;
     this.status(t('comment_live_sync', '与右侧栏实时同步'));

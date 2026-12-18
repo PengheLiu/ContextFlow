@@ -12,6 +12,7 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 6, 1, 12, 0, 0);
+const INSTALLED_8D = NOW - 8 * DAY_MS;
 
 const dom = new JSDOM('<!doctype html><html><body><div id="lib"></div></body></html>', { pretendToBeVisual: true });
 for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Event']) {
@@ -28,29 +29,35 @@ test('REVIEW_URL 指向 ContextFlow Chrome Web Store 评价页', () => {
   );
 });
 
-test('未达到真实价值里程碑时不展示评价邀请', () => {
+test('未达到真实价值里程碑或安装不满 7 天时不展示评价邀请', () => {
   assert.equal(shouldShowReviewPrompt(null, NOW), false);
   assert.equal(shouldShowReviewPrompt({}, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 0, exportsCount: 0 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 2, exportsCount: 1 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 3, exportsCount: 0 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 1, exportsCount: 2 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 0, exportsCount: 0 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 2, exportsCount: 1 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 3, exportsCount: 0 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 1, exportsCount: 2 }, NOW), false);
+  // P2-7：安装不满 7 天即使达成里程碑也不展示
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW, annotatedArticles: 5, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 6 * DAY_MS, annotatedArticles: 5, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 7 * DAY_MS + 1, annotatedArticles: 5, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 5, exportsCount: 5 }, NOW), false);
 });
 
-test('达到里程碑（>=3 篇批注文章且 >=1 次导出，或 >=3 次导出）后展示评价邀请', () => {
-  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 3, exportsCount: 1 }, NOW), true);
-  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 0, exportsCount: 3 }, NOW), true);
+test('安装满 7 天且达到里程碑（>=3 篇批注文章且 >=1 次导出，或 >=3 次导出）后展示评价邀请', () => {
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 7 * DAY_MS, annotatedArticles: 3, exportsCount: 1 }, NOW), true);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 0, exportsCount: 3 }, NOW), true);
 
-  // recordExportMilestone 不可变递增
-  const initial = { annotatedArticles: 3, exportsCount: 0 };
+  // recordExportMilestone 不可变递增并保留 installedAt
+  const initial = { installedAt: INSTALLED_8D, annotatedArticles: 3, exportsCount: 0 };
   const afterExport = recordExportMilestone(initial, NOW);
   assert.equal(initial.exportsCount, 0, '不得修改原状态对象');
   assert.equal(afterExport.exportsCount, 1);
+  assert.equal(afterExport.installedAt, INSTALLED_8D);
   assert.equal(shouldShowReviewPrompt(afterExport, NOW), true);
 });
 
 test('延后 14 天后在窗口期内隐藏，满 14 天后重新符合条件', () => {
-  const eligible = { annotatedArticles: 4, exportsCount: 2 };
+  const eligible = { installedAt: INSTALLED_8D, annotatedArticles: 4, exportsCount: 2 };
   assert.equal(shouldShowReviewPrompt(eligible, NOW), true);
 
   const snoozed = snoozeReviewPrompt(eligible, NOW);
@@ -107,7 +114,7 @@ test('ReadingLibrary 仅在满足里程碑时展示温和评价栏，并支持�
     title: `文章 ${i}`, action: 'highlight', text: '原文', createdAt: 100 + i, updatedAt: 200 + i,
   }));
 
-  let state = { status: 'eligible', exportsCount: 0, snoozedUntil: 0, updatedAt: 0 };
+  let state = { status: 'eligible', installedAt: Date.now() - 8 * DAY_MS, exportsCount: 0, snoozedUntil: 0, updatedAt: 0 };
   const actions = [];
   const ui = new ReadingLibrary(document.getElementById('lib'), {
     snapshot: async () => ({ events: makeEvents(3), assets: [] }),

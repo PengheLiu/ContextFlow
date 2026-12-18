@@ -52,8 +52,52 @@ export const MARKDOWN_CSS = `
 `;
 
 const MAX_SOURCE = 200000;
+
+// CommonMark 对 CJK 标点与汉字紧贴 ** 时（如 **《标题》**高度支持、在**「概念」**中）
+// 会误判非左右侧分隔符导致粗体不渲染；仅对当前 parser 实例的 * 分隔符做 CJK 友好增强。
+const isCjkCode = (c) => (
+  (c >= 0x2E80 && c <= 0x9FFF)
+  || (c >= 0xAC00 && c <= 0xD7AF)
+  || (c >= 0xF900 && c <= 0xFAFF)
+  || (c >= 0xFE30 && c <= 0xFE4F)
+  || (c >= 0xFF00 && c <= 0xFFEF)
+  || (c >= 0x20000 && c <= 0x2FFFF)
+);
+const isCjkPunctCode = (c) => (
+  (c >= 0x3000 && c <= 0x303F)
+  || (c >= 0xFE30 && c <= 0xFE4F)
+  || (c >= 0xFF01 && c <= 0xFF0F)
+  || (c >= 0xFF1A && c <= 0xFF20)
+  || (c >= 0xFF3B && c <= 0xFF40)
+  || (c >= 0xFF5B && c <= 0xFF65)
+  || c === 0x2018 || c === 0x2019 || c === 0x201C || c === 0x201D
+);
+const isSpaceCode = (c) => c === 0x20 || c === 0x09 || c === 0x0A || c === 0x0D || c === 0x0C || c === 0x3000;
+
+function cjkEmphasisPlugin(md) {
+  const BaseState = md.inline.State;
+  class CjkStateInline extends BaseState {
+    scanDelims(start, canSplitWord) {
+      const res = super.scanDelims(start, canSplitWord);
+      if (!canSplitWord || this.src.charCodeAt(start) !== 0x2A) return res;
+      const pos = start + res.length;
+      const prevIdx = start >= 2 && (this.src.charCodeAt(start - 1) & 0xFC00) === 0xDC00 ? start - 2 : start - 1;
+      const lastChar = start > 0 ? this.src.codePointAt(prevIdx) : 0x20;
+      const nextChar = pos < this.posMax ? this.src.codePointAt(pos) : 0x20;
+      if (!res.can_open && !isSpaceCode(nextChar) && (isCjkCode(lastChar) || isCjkPunctCode(nextChar))) {
+        res.can_open = true;
+      }
+      if (!res.can_close && !isSpaceCode(lastChar) && (isCjkCode(nextChar) || isCjkPunctCode(lastChar))) {
+        res.can_close = true;
+      }
+      return res;
+    }
+  }
+  md.inline.State = CjkStateInline;
+}
+
 const parser = new MarkdownIt({ html: false, breaks: true, linkify: true, typographer: false, maxNesting: 24 })
-  .use(mathPlugin).use(footnote);
+  .use(cjkEmphasisPlugin).use(mathPlugin).use(footnote);
 
 function splitTableRow(source) {
   const value = source.trim(), cells = [];

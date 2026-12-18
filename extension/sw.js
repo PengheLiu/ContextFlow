@@ -8,11 +8,26 @@ import {
   REVIEW_STORAGE_KEY, normalizeReviewState, recordExportMilestone,
   snoozeReviewPrompt, dismissReviewPrompt,
 } from '../src/core/review-prompt.js';
+import {
+  PROGRESS_STORAGE_KEY, normalizeProgressEntry, pruneProgressMap,
+} from '../src/core/reading-progress.js';
 
 const BASE = 'http://127.0.0.1:7317';
 const TOKEN = typeof __CONTEXTFLOW_TOKEN__ === 'string' ? __CONTEXTFLOW_TOKEN__ : '';
 const OK_PATH = /^\/(health|events|assets|article|translate|explain|summary|jobs|config|llm|agents|obsidian|fs|siyuan|sync)(\/|\?|$)/;
-const preferenceKeys = ['contextflow:ui', 'contextflow:pop', 'contextflow:blocklist'];
+const preferenceKeys = ['contextflow:ui', 'contextflow:ui-global', 'contextflow:pop', 'contextflow:blocklist'];
+const globalPreferenceKeys = new Set(['contextflow:ui-global']);
+const GLOBAL_UI_STORAGE_KEY = 'preferences:global:contextflow:ui-global';
+const PENDING_JUMP_STORAGE_KEY = 'pendingSourceJumps';
+const PENDING_JUMP_TTL_MS = 60 * 1000;
+const INSTALLED_AT_KEY = 'installedAt';
+let nativeProbeCache = null;
+
+function currentExtensionVersion() {
+  try {
+    return typeof chrome.runtime?.getManifest === 'function' ? (chrome.runtime.getManifest()?.version || '') : '';
+  } catch { return ''; }
+}
 
 export function validLoopbackBaseUrl(raw) {
   if (typeof raw !== 'string') return '';
@@ -160,7 +175,69 @@ async function flushReadingTabs() {
   return true;
 }
 
+async function probeNativeDesktop({ force = false } = {}) {
+  if (!force && nativeProbeCache && (Date.now() - nativeProbeCache.at) < 15000) {
+    return nativeProbeCache.result;
+  }
+  if (typeof chrome.runtime.connectNative !== 'function') {
+    return { installed: false, reason: 'unsupported' };
+  }
+  const extVer = currentExtensionVersion();
+  const result = await new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { port?.disconnect(); } catch { /* ignore */ }
+      resolve(value);
+    };
+    let port;
+    const timer = setTimeout(() => finish({ installed: false, reason: 'timeout' }), 1500);
+    try {
+      port = chrome.runtime.connectNative('io.github.pengheliu.contextflow');
+    } catch {
+      finish({ installed: false, reason: 'unavailable' });
+      return;
+    }
+    port.onMessage.addListener((response) => {
+      const ver = typeof response?.serviceVersion === 'string'
+        ? response.serviceVersion
+        : (typeof response?.desktopVersion === 'string' ? response.desktopVersion : '');
+      if (ver) {
+        const info = companionInfo({ serviceVersion: ver, capabilities: ['llm.draft'] }, { extensionVersion: extVer });
+        finish({
+          installed: true,
+          serviceVersion: info.serviceVersion,
+          requiredServiceVersion: info.requiredServiceVersion,
+          updateRequired: info.serviceTooOld,
+        });
+      } else {
+        finish({ installed: true });
+      }
+    });
+    port.onDisconnect.addListener(() => {
+      const reason = chrome.runtime.lastError?.message || '';
+      if (/forbidden/i.test(reason)) {
+        finish({ installed: true, forbidden: true });
+      } else if (/not found|no such/i.test(reason)) {
+        finish({ installed: false, reason: 'not-found' });
+      } else {
+        finish({ installed: false, reason: reason || 'disconnected' });
+      }
+    });
+    try {
+      port.postMessage({ type: 'probe', protocolVersion: 1 });
+    } catch {
+      finish({ installed: false, reason: 'post-failed' });
+    }
+  });
+  nativeProbeCache = { at: Date.now(), result };
+  return result;
+}
+
 async function connectNativeDesktop({ consent = true } = {}) {
+  nativeProbeCache = null;
   if (consent === false) throw new Error('请先确认本地连接的数据使用说明');
   if (typeof chrome.runtime.connectNative !== 'function') throw new Error('当前扩展尚不支持桌面连接，请更新扩展。');
   const stored = await chrome.storage.local.get('desktopInstanceId');
@@ -182,7 +259,7 @@ async function connectNativeDesktop({ consent = true } = {}) {
       if (/forbidden/i.test(reason)) {
         reject(new Error('桌面端未连接：当前扩展版本未在桌面端授权列表中。若正在使用本地开发版扩展，请打开开发版桌面端或安装商店版扩展后重试。'));
       } else if (/not found/i.test(reason)) {
-        reject(new Error('桌面端未连接：当前浏览器尚未检测到桌面端桥接。请先安装并重新打开最新版 ContextFlow 桌面端（macOS 需放在「应用程序」文件夹），再重试连接。'));
+        reject(new Error('没有找到 ContextFlow 桌面端。请先安装并打开最新版 ContextFlow 桌面端（macOS 需放在「应用程序」文件夹），再重试连接。'));
       } else {
         reject(new Error('桌面端未连接。请先安装并打开 ContextFlow 桌面端，再重试连接。'));
       }
@@ -196,9 +273,10 @@ async function connectNativeDesktop({ consent = true } = {}) {
   }
   const health = await fetchService('/health', {}, result.token, instanceId, baseUrl);
   if (health.status !== 200 || health.body.extensionPaired !== true) throw new Error('桌面端已授权，但服务连接未验证成功；请检查本地服务后重试。');
+  const service = companionInfo(health.body, { extensionVersion: currentExtensionVersion() });
   await chrome.storage.local.set({ connection: { token: result.token, baseUrl, instanceId, consentVersion: 1, pairedAt: Date.now(), source: 'desktop' } });
   await notifyConnectionChanged();
-  return { paired: true, baseUrl };
+  return { paired: true, baseUrl, updateRequired: service.updateRequired, service };
 }
 
 async function openOrFocusOptions(hash = '') {
@@ -247,15 +325,114 @@ async function handleMessage(message, sender, kind) {
   if (message.type === 'cf-ui-snapshot' || message.type === 'cf-ui-write') {
     if (kind !== 'page') throw new Error('仅网页扩展界面可访问站点偏好');
     const origin = new URL(sender.url).origin;
-    const storageKey = (key) => `preferences:${origin}:${key}`;
+    const storageKey = (key) => (globalPreferenceKeys.has(key) ? GLOBAL_UI_STORAGE_KEY : `preferences:${origin}:${key}`);
     if (message.type === 'cf-ui-snapshot') {
       const stored = await chrome.storage.local.get(preferenceKeys.map(storageKey));
+      // 旧数据兼容迁移：将按站点存放的 openCount / connHintDismissed / wasPaired 合并迁入全局键
+      if (stored[GLOBAL_UI_STORAGE_KEY] == null) {
+        let legacyEntries = [];
+        try {
+          const all = await chrome.storage.local.get(null);
+          if (all && typeof all === 'object') {
+            legacyEntries = Object.entries(all)
+              .filter(([k, v]) => /^preferences:[^:]+:\/\/.+:contextflow:ui$/.test(k) && typeof v === 'string')
+              .map(([, v]) => v);
+          }
+        } catch { /* fallback to current origin only */ }
+        if (!legacyEntries.length && typeof stored[`preferences:${origin}:contextflow:ui`] === 'string') {
+          legacyEntries = [stored[`preferences:${origin}:contextflow:ui`]];
+        }
+        let openCount = 0, connHintDismissed = false, connHintDismissedIssue = '', wasPaired = false, foundLegacy = false;
+        for (const raw of legacyEntries) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') continue;
+            if ('openCount' in parsed || 'connHintDismissed' in parsed || 'wasPaired' in parsed || 'connHintDismissedIssue' in parsed) {
+              foundLegacy = true;
+              openCount += Number(parsed.openCount) || 0;
+              if (parsed.connHintDismissed) connHintDismissed = true;
+              if (parsed.wasPaired) wasPaired = true;
+              if (!connHintDismissedIssue && typeof parsed.connHintDismissedIssue === 'string' && parsed.connHintDismissedIssue) {
+                connHintDismissedIssue = parsed.connHintDismissedIssue;
+              }
+            }
+          } catch { /* ignore malformed legacy json */ }
+        }
+        if (foundLegacy) {
+          const migrated = JSON.stringify({ openCount, connHintDismissed, connHintDismissedIssue, wasPaired });
+          stored[GLOBAL_UI_STORAGE_KEY] = migrated;
+          await chrome.storage.local.set({ [GLOBAL_UI_STORAGE_KEY]: migrated });
+        }
+      }
       return Object.fromEntries(preferenceKeys.map((key) => [key, stored[storageKey(key)] ?? null]));
     }
     if (!preferenceKeys.includes(message.key) || (message.value !== null &&
       (typeof message.value !== 'string' || message.value.length > 65536))) throw new Error('无效的偏好设置');
     if (message.value === null) await chrome.storage.local.remove(storageKey(message.key));
     else await chrome.storage.local.set({ [storageKey(message.key)]: message.value });
+    return true;
+  }
+  if (message.type === 'cf-probe-native') {
+    if (kind !== 'page' && kind !== 'settings') throw new Error('不可信的桌面检测来源');
+    return probeNativeDesktop({ force: message.force === true });
+  }
+  if (message.type === 'cf-set-pending-jump') {
+    if (kind !== 'settings') throw new Error('仅阅读库页面可设置原文跳转目标');
+    const urlKey = typeof message.urlKey === 'string' ? message.urlKey.slice(0, 16384) : '';
+    if (!urlKey) throw new Error('缺少文章标识');
+    const now = Date.now();
+    const stored = await chrome.storage.local.get(PENDING_JUMP_STORAGE_KEY);
+    const prev = stored[PENDING_JUMP_STORAGE_KEY] && typeof stored[PENDING_JUMP_STORAGE_KEY] === 'object'
+      ? stored[PENDING_JUMP_STORAGE_KEY] : {};
+    const next = {};
+    for (const [k, v] of Object.entries(prev)) {
+      if (v && (now - (v.createdAt || 0)) < PENDING_JUMP_TTL_MS) next[k] = v;
+    }
+    next[urlKey] = {
+      recordId: typeof message.recordId === 'string' ? message.recordId.slice(0, 512) : '',
+      text: typeof message.text === 'string' ? message.text.slice(0, 512) : '',
+      createdAt: now,
+    };
+    const trimmed = Object.fromEntries(Object.entries(next).slice(-20));
+    await chrome.storage.local.set({ [PENDING_JUMP_STORAGE_KEY]: trimmed });
+    return true;
+  }
+  if (message.type === 'cf-consume-pending-jump') {
+    if (kind !== 'page') throw new Error('仅网页阅读界面可消费原文跳转目标');
+    const urlKey = typeof message.urlKey === 'string' ? message.urlKey : '';
+    if (!urlKey) return null;
+    const stored = await chrome.storage.local.get(PENDING_JUMP_STORAGE_KEY);
+    const map = stored[PENDING_JUMP_STORAGE_KEY];
+    if (!map || typeof map !== 'object' || !map[urlKey]) return null;
+    const hit = map[urlKey];
+    const now = Date.now();
+    const next = {};
+    for (const [k, v] of Object.entries(map)) {
+      if (k !== urlKey && v && (now - (v.createdAt || 0)) < PENDING_JUMP_TTL_MS) next[k] = v;
+    }
+    await chrome.storage.local.set({ [PENDING_JUMP_STORAGE_KEY]: next });
+    if ((now - (hit.createdAt || 0)) >= PENDING_JUMP_TTL_MS) return null;
+    return { recordId: hit.recordId || '', text: hit.text || '' };
+  }
+  if (message.type === 'cf-reading-progress-get') {
+    if (kind !== 'page') throw new Error('仅网页阅读界面可读取阅读进度');
+    const urlKey = typeof message.urlKey === 'string' ? message.urlKey : '';
+    if (!urlKey) return null;
+    const stored = await chrome.storage.local.get(PROGRESS_STORAGE_KEY);
+    const map = stored[PROGRESS_STORAGE_KEY];
+    return map && typeof map === 'object' ? normalizeProgressEntry(map[urlKey]) : null;
+  }
+  if (message.type === 'cf-reading-progress-save') {
+    if (kind !== 'page') throw new Error('仅网页阅读界面可保存阅读进度');
+    const urlKey = typeof message.urlKey === 'string' ? message.urlKey.slice(0, 16384) : '';
+    if (!urlKey) return false;
+    const entry = normalizeProgressEntry(message.entry);
+    if (!entry || !entry.lastVisitedAt) return false;
+    const stored = await chrome.storage.local.get(PROGRESS_STORAGE_KEY);
+    const prev = stored[PROGRESS_STORAGE_KEY] && typeof stored[PROGRESS_STORAGE_KEY] === 'object'
+      ? stored[PROGRESS_STORAGE_KEY] : {};
+    const merged = pruneProgressMap({ ...prev, [urlKey]: entry });
+    await chrome.storage.local.set({ [PROGRESS_STORAGE_KEY]: merged });
     return true;
   }
   if (message.type === 'cf-open-settings') {
@@ -274,27 +451,38 @@ async function handleMessage(message, sender, kind) {
   if (message.type === 'cf-review-action') {
     if (message.action === 'export') {
       if (kind !== 'page' && kind !== 'settings') throw new Error('不可信的来源');
-      const stored = await chrome.storage.local.get(REVIEW_STORAGE_KEY);
-      const next = recordExportMilestone(stored[REVIEW_STORAGE_KEY]);
-      await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next });
+      const stored = await chrome.storage.local.get([REVIEW_STORAGE_KEY, INSTALLED_AT_KEY]);
+      const installedAt = Number.isFinite(stored[INSTALLED_AT_KEY]) && stored[INSTALLED_AT_KEY] > 0
+        ? stored[INSTALLED_AT_KEY] : Date.now();
+      const next = recordExportMilestone({ ...stored[REVIEW_STORAGE_KEY], installedAt });
+      await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next, ...(stored[INSTALLED_AT_KEY] ? {} : { [INSTALLED_AT_KEY]: installedAt }) });
       return next;
     }
     if (kind !== 'settings') throw new Error('仅阅读库页面可更新评价提醒状态');
     if (!['snooze', 'dismiss', 'rate'].includes(message.action)) throw new Error('无效的评价提醒操作');
-    const stored = await chrome.storage.local.get(REVIEW_STORAGE_KEY);
+    const stored = await chrome.storage.local.get([REVIEW_STORAGE_KEY, INSTALLED_AT_KEY]);
+    const installedAt = Number.isFinite(stored[INSTALLED_AT_KEY]) && stored[INSTALLED_AT_KEY] > 0
+      ? stored[INSTALLED_AT_KEY] : Date.now();
+    const base = { ...stored[REVIEW_STORAGE_KEY], installedAt };
     const next = message.action === 'snooze'
-      ? snoozeReviewPrompt(stored[REVIEW_STORAGE_KEY])
-      : dismissReviewPrompt(stored[REVIEW_STORAGE_KEY]);
-    await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next });
+      ? snoozeReviewPrompt(base)
+      : dismissReviewPrompt(base);
+    await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next, ...(stored[INSTALLED_AT_KEY] ? {} : { [INSTALLED_AT_KEY]: installedAt }) });
     return next;
   }
   if (kind !== 'settings') throw new Error('只能在扩展自己的设置页进行配对');
   if (message.type === 'cf-review-state') {
-    const stored = await chrome.storage.local.get(REVIEW_STORAGE_KEY);
-    return normalizeReviewState(stored[REVIEW_STORAGE_KEY]);
+    const stored = await chrome.storage.local.get([REVIEW_STORAGE_KEY, INSTALLED_AT_KEY]);
+    let installedAt = Number.isFinite(stored[INSTALLED_AT_KEY]) && stored[INSTALLED_AT_KEY] > 0
+      ? stored[INSTALLED_AT_KEY] : 0;
+    if (!installedAt) {
+      installedAt = Date.now();
+      await chrome.storage.local.set({ [INSTALLED_AT_KEY]: installedAt });
+    }
+    return normalizeReviewState({ ...stored[REVIEW_STORAGE_KEY], installedAt });
   }
   if (message.type === 'cf-flush-reading') return flushReadingTabs();
-  if (message.type === 'cf-configuration-changed') { await notifyConnectionChanged(); return true; }
+  if (message.type === 'cf-configuration-changed') { nativeProbeCache = null; await notifyConnectionChanged(); return true; }
   if (message.type === 'cf-status') {
     const { token, baseUrl, connection } = await connectionInfo();
     return { paired: !!token, extensionId: chrome.runtime.id, baseUrl,
@@ -307,12 +495,13 @@ async function handleMessage(message, sender, kind) {
     if (result.status === 0) return { state: 'unavailable' };
     if (result.status === 401 || result.status === 403) return { state: 'unauthorized' };
     if (result.status === 200 && result.body.ok && (token === TOKEN || result.body.extensionPaired === true)) {
-      const service = companionInfo(result.body);
-      return { state: service.modelDraftSupported ? 'connected' : 'update-required', service };
+      const service = companionInfo(result.body, { extensionVersion: currentExtensionVersion() });
+      return { state: service.updateRequired ? 'update-required' : 'connected', service };
     }
     return { state: result.status === 200 || result.status === 404 ? 'incompatible' : 'error' };
   }
   if (message.type === 'cf-disconnect') {
+    nativeProbeCache = null;
     await chrome.storage.local.set({ connection: { disconnected: true } });
     await notifyConnectionChanged();
     return true;
@@ -327,9 +516,10 @@ async function handleMessage(message, sender, kind) {
       if (result.status === 401 || result.status === 403) throw new Error('配对码不属于当前扩展、已失效或被撤销。请用本页命令重新生成，只复制 43 位配对码。');
       throw new Error('本地服务响应不兼容。请下载本页提供的配套服务包，启动后重新验证；不要把模型 API key 当作配对码。');
     }
+    const service = companionInfo(result.body, { extensionVersion: currentExtensionVersion() });
     await chrome.storage.local.set({ connection: { token, baseUrl: BASE, consentVersion: 1, pairedAt: Date.now() } });
     await notifyConnectionChanged();
-    return { paired: true };
+    return { paired: true, updateRequired: service.updateRequired, service };
   }
   throw new Error('未知扩展消息');
 }
@@ -350,7 +540,12 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 });
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
-  if (reason === 'install') chrome.runtime.openOptionsPage();
+  if (reason === 'install') {
+    storageReady.then(() => chrome.storage.local.get(INSTALLED_AT_KEY)).then((s) => {
+      if (!s?.[INSTALLED_AT_KEY]) return chrome.storage.local.set({ [INSTALLED_AT_KEY]: Date.now() });
+    }).catch(() => {});
+    chrome.runtime.openOptionsPage();
+  }
 });
 
 chrome.action.onClicked.addListener(async (tab) => {

@@ -19,8 +19,8 @@
         <button class="text-button" id="resume-setup" hidden>继续首次准备</button>
         <div class="sidebar-footer-bar">
           <button class="settings-trigger" id="open-settings" type="button" aria-label="打开设置" title="设置 (⌘,)"><span data-icon="settings"></span><span>设置</span><span class="tab-dot" id="sidebar-update-dot" hidden></span><kbd class="kbd" aria-hidden="true">⌘,</kbd></button>
-          <small id="version">桌面阅读助手</small>
         </div>
+        <small class="sidebar-version" id="version">桌面阅读助手</small>
       </div>
     </div>
     <div id="sidebar-settings" class="sidebar-panel" hidden>
@@ -45,27 +45,29 @@
   <main id="main" tabindex="-1">
     <section data-view="home">
       <header><p class="eyebrow">ContextFlow 笺流 · 本地工作台</p><h1 tabindex="-1">让理解顺着阅读发生</h1><p class="intro">面向本地知识库与本地 Agent 用户的浏览器深度阅读工作台，在这里统一连接本地 Agent、模型与个人笔记库。</p></header>
-      <article class="hero" id="home-hero"><div class="hero-mark" data-icon="reading"></div><div class="hero-body"><p class="eyebrow" id="home-eyebrow">下一步</p><h2 id="home-title">正在准备你的阅读环境</h2><p id="home-detail">本地连接正在后台准备。</p><div class="waiting-guide" id="home-waiting-guide" hidden><ol class="waiting-steps" aria-label="连接浏览器步骤"><li><span class="waiting-step-num" aria-hidden="true">1</span><span>展开侧栏或打开扩展设置</span></li><li><span class="waiting-step-num" aria-hidden="true">2</span><span>点「连接桌面端」</span></li><li><span class="waiting-step-num" aria-hidden="true">3</span><span>回到本窗口点「允许连接」</span></li></ol><div class="waiting-footer"><p class="waiting-status" id="home-waiting-status" role="status"><span class="waiting-dot" aria-hidden="true"></span><span>等待浏览器连接…</span></p><div class="waiting-links"><button class="text-button" type="button" data-action="browser">没有看到按钮？打开连接指引 ↗</button><button class="text-button" type="button" data-action="store">前往商店安装扩展 ↗</button></div></div></div><div class="hero-actions" id="home-actions"><button class="primary" id="home-primary" type="button" disabled>正在准备本地连接…</button></div></div></article>
+      <article class="hero" id="home-hero"><div class="hero-mark" data-icon="reading"></div><div class="hero-body"><p class="eyebrow" id="home-eyebrow">下一步</p><h2 id="home-title">正在准备你的阅读环境</h2><p id="home-detail">本地连接正在后台准备。</p><div class="waiting-guide" id="home-waiting-guide" hidden><ol class="waiting-steps" aria-label="连接浏览器步骤"><li><span class="waiting-step-num" aria-hidden="true">1</span><span>在平时阅读的 Chrome 窗口展开侧栏，或打开扩展「连接与设置」页</span></li><li><span class="waiting-step-num" aria-hidden="true">2</span><span>点侧栏底部状态栏的橙色「连接桌面端」，或扩展设置页里的「连接桌面端」按钮</span></li><li><span class="waiting-step-num" aria-hidden="true">3</span><span>回到本窗口点「允许连接」</span></li></ol><p class="inline-status" id="home-pairing-warning" role="alert" hidden></p><div class="waiting-footer"><p class="waiting-status" id="home-waiting-status" role="status"><span class="waiting-dot" aria-hidden="true"></span><span>等待浏览器连接…</span></p><div class="waiting-links"><button class="text-button" type="button" data-action="browser">没有看到按钮？打开连接指引 ↗</button><button class="text-button" type="button" data-action="store">前往商店安装扩展 ↗</button></div></div></div><div class="hero-actions" id="home-actions"><button class="primary" id="home-primary" type="button" disabled>正在准备本地连接…</button></div></div></article>
       <div class="section-head"><h2 class="section-title">各项准备情况</h2><button class="setup-resume-chip" id="home-resume-setup" type="button" hidden>继续首次准备 →</button></div>
       <div class="status-grid">
-        <article class="status-tile"><span class="tile-icon" data-icon="browser"></span><h3>浏览器扩展</h3><span class="badge" id="browser-badge">尚未授权</span><p id="browser-summary">请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。</p><button class="text-button" id="browser-tile-action" type="button" data-page="support" data-settings-tab="browser">查看连接与授权</button></article>
+        <article class="status-tile"><span class="tile-icon" data-icon="browser"></span><h3>浏览器扩展</h3><span class="badge" id="browser-badge">尚未授权</span><p id="browser-summary">在平时阅读的 Chrome 窗口里，点侧栏底部状态栏的橙色「连接桌面端」，或扩展设置页里的「连接桌面端」按钮，再回到本窗口点「允许连接」。</p><button class="text-button" id="browser-tile-action" type="button" data-page="support" data-settings-tab="browser">查看连接与授权</button></article>
         <article class="status-tile"><span class="tile-icon" data-icon="spark"></span><h3>AI 回答</h3><span class="badge" id="model-badge">尚未验证</span><p id="model-summary">支持 8 款本地 Agent 与主流/本地模型。</p><button class="text-button" type="button" data-page="ai">选择与配置</button></article>
-        <article class="status-tile"><span class="tile-icon" data-icon="folder"></span><h3>笔记保存</h3><span class="badge" id="notes-badge">尚未确认位置</span><p id="notes-summary">选定 Obsidian / Markdown 目录后，本地 Agent 可检索历史笔记并持续写回同一份文件（读写权限分开确认）。</p><button class="text-button" type="button" data-page="notes">管理保存位置</button></article>
+        <article class="status-tile" id="notes-read-tile"><span class="tile-icon" data-icon="reading"></span><h3>笔记库读取授权</h3><span class="badge" id="notes-read-badge">尚未授权读取</span><p id="notes-read-summary">授权只读笔记目录后，本地 Agent 可在网页阅读旁「对照我的笔记」（与写入目标分开确认）。</p><button class="text-button" id="notes-read-action" type="button">授权读取笔记库</button></article>
+        <article class="status-tile"><span class="tile-icon" data-icon="folder"></span><h3>笔记写入目标</h3><span class="badge" id="notes-badge">尚未确认位置</span><p id="notes-summary">设置阅读批注的写入目标（持续写回同一份文件）；如需让本地 Agent 读取历史笔记，请再单独授权读取。</p><button class="text-button" type="button" data-page="notes">管理写入目标</button></article>
       </div>
       <p class="quiet-note">基础高亮、批注、截图补充与 Markdown 下载离线可用。关闭桌面窗口会继续在菜单栏/托盘静默运行。</p>
     </section>
     <section data-view="setup" hidden>
-      <header class="setup-header"><div><p class="eyebrow">ContextFlow 笺流 · 首次准备</p><h1 tabindex="-1">三步连好你的阅读工作流</h1><p class="intro">可随时跳过或稍后修改，所有配置即时同步至浏览器。</p></div><button class="quiet" id="defer-setup" type="button">稍后继续</button></header>
-      <ol class="steps" aria-label="准备步骤"><li><button data-step="connect"><span>1</span>连接浏览器</button></li><li><button data-step="tools"><span>2</span>选择 AI</button></li><li><button data-step="notes"><span>3</span>笔记位置</button></li><li><button data-step="finish"><span>4</span>开始阅读</button></li></ol>
-      <div id="setup-connect" class="setup-pane"><article class="card connect-card"><span class="large-icon" data-icon="browser"></span><h2>在浏览器里点「连接桌面端」</h2><p>请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」（支持 Chrome、Edge、Arc、Brave 与 Tabbit）。</p><ol class="waiting-steps" aria-label="连接浏览器步骤"><li><span class="waiting-step-num" aria-hidden="true">1</span><span>展开侧栏或打开扩展设置</span></li><li><span class="waiting-step-num" aria-hidden="true">2</span><span>点「连接桌面端」</span></li><li><span class="waiting-step-num" aria-hidden="true">3</span><span>回到本窗口点「允许连接」</span></li></ol><p class="inline-status" id="setup-browser-status" role="status">等待本地连接准备完成…</p><div class="actions"><button class="text-button" type="button" data-action="browser">没有看到按钮？打开连接指引 ↗</button><button id="setup-pairing-help" type="button" hidden>查看授权记录处理指引</button><button class="quiet" type="button" data-action="store">前往商店安装扩展 ↗</button></div></article></div>
-      <div id="setup-tools" class="setup-pane" hidden><div class="step-intro"><h2>启用本机已有的 Agent 或模型</h2><p>点击下方已发现的工具即可一键启用并自动验证连接；如需让本地 Agent 在网页阅读旁检索历史笔记，可在下方单独授权只读笔记目录。</p></div><div id="setup-tools-slot"></div></div>
-      <div id="setup-notes" class="setup-pane" hidden><div class="step-intro"><h2>选择你的本地笔记库</h2><p>选定你的 Obsidian / Markdown 目录后，本地 Agent 就能在网页阅读旁检索你的历史笔记，并把新批注持续写回同一份文件（读写权限分开确认）。</p></div><div id="setup-notes-slot"></div></div>
+      <header class="setup-header"><div><p class="eyebrow">ContextFlow 笺流 · 首次准备</p><h1 tabindex="-1">连好你的本地阅读工作流</h1><p class="intro">可随时跳过或稍后修改，所有配置即时同步至浏览器。</p></div><button class="quiet" id="defer-setup" type="button">稍后继续</button></header>
+      <ol class="steps" aria-label="准备步骤"><li><button data-step="connect"><span>1</span>连接浏览器</button></li><li><button data-step="tools"><span>2</span>选择 AI</button></li><li><button data-step="read"><span>3</span>授权读取</button></li><li><button data-step="notes"><span>4</span>写入目标</button></li><li><button data-step="finish"><span>5</span>开始阅读</button></li></ol>
+      <div id="setup-connect" class="setup-pane"><article class="card connect-card"><span class="large-icon" data-icon="browser"></span><h2>在浏览器里点「连接桌面端」</h2><p>在平时阅读的 Chrome 窗口里，点侧栏底部状态栏的橙色「连接桌面端」，或扩展设置页里的「连接桌面端」按钮，再回到本窗口点「允许连接」（支持 Chrome、Edge、Arc、Brave 与 Tabbit）。</p><ol class="waiting-steps" aria-label="连接浏览器步骤"><li><span class="waiting-step-num" aria-hidden="true">1</span><span>在平时阅读的 Chrome 窗口展开侧栏，或打开扩展「连接与设置」页</span></li><li><span class="waiting-step-num" aria-hidden="true">2</span><span>点侧栏底部状态栏的橙色「连接桌面端」，或扩展设置页里的「连接桌面端」按钮</span></li><li><span class="waiting-step-num" aria-hidden="true">3</span><span>回到本窗口点「允许连接」</span></li></ol><p class="inline-status" id="setup-pairing-warning" role="alert" hidden></p><p class="inline-status" id="setup-browser-status" role="status">等待本地连接准备完成…</p><div class="actions"><button class="text-button" type="button" data-action="browser">没有看到按钮？打开连接指引 ↗</button><button id="setup-pairing-help" type="button" hidden>查看授权记录处理指引</button><button class="quiet" type="button" data-action="store">前往商店安装扩展 ↗</button></div></article></div>
+      <div id="setup-tools" class="setup-pane" hidden><div class="step-intro"><h2>启用本机已有的 Agent 或模型</h2><p>点击下方已发现的本地 Agent 即可一键启用并自动验证连接；启用成功后将引导你授权要读取的笔记库。</p></div><div id="setup-tools-slot"></div></div>
+      <div id="setup-read" class="setup-pane" hidden><div class="step-intro"><h2>要让本地 Agent 读哪个笔记库？</h2><p>授权只读目录后，在网页阅读旁点「对照我的笔记」即可检索你的历史笔记；此处只授予读取权限，与下一步的批注写入目标分开确认。</p></div><div id="setup-read-slot"></div></div>
+      <div id="setup-notes" class="setup-pane" hidden><div class="step-intro"><h2>选择批注的写入目标</h2><p>选定你的 Obsidian / Markdown 目录后，新批注会持续写回同一份文件；此处设置的是写入目标，如需让本地 Agent 在网页阅读旁检索你的历史笔记，请在上一步或「笔记库读取授权」再单独授权读取（读写权限分开确认）。</p></div><div id="setup-notes-slot"></div></div>
       <div id="setup-finish" class="setup-pane" hidden><article class="card"><span class="large-icon" data-icon="reading"></span><h2>一切就绪，开始阅读</h2><ol class="reading-steps"><li>在任意网页划选正文，就地高亮并写下你的想法。</li><li>点「解释」或「翻译」，让本地 Agent 结合历史笔记给出流式回答并继续追问。</li><li>在侧栏点「同步」（或开启自动同步），把新批注持续写回同一份本地笔记文件。</li></ol><div class="finish-summary" id="finish-summary"></div></article></div>
       <p id="setup-next-hint" class="quiet-note" role="status" aria-live="polite" hidden></p>
       <footer class="setup-footer"><button id="setup-back" type="button">返回</button><div class="actions"><button class="quiet" id="setup-skip" type="button">暂时跳过</button><button class="primary" id="setup-next" type="button" aria-describedby="setup-next-hint">继续</button></div></footer>
     </section>
     <section data-view="ai" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">AI 与翻译</h1><p class="intro">一键启用本机已发现的 8 款本地 Agent，或配置自有 API 与 Ollama / LM Studio。需要联动历史笔记时，可在下方单独授权只读笔记目录。</p></header><div id="ai-slot"></div></section>
-    <section data-view="notes" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">笔记同步</h1><p class="intro">选定你的 Obsidian / Markdown 目录后，本地 Agent 就能在网页阅读旁检索你的历史笔记，并把新批注持续写回同一份文件（读写权限分开确认）。也支持思源笔记与按需自动同步。</p></header><div id="notes-slot"></div></section>
+    <section data-view="notes" hidden><header><p class="eyebrow">设置 · 阅读与配置</p><h1 tabindex="-1">笔记同步</h1><p class="intro">此处设置批注的「写入目标」：选定你的 Obsidian / Markdown 目录后，新批注会持续写回同一份文件。如需让本地 Agent 在网页阅读旁检索你的历史笔记，请在「AI 与翻译 → 笔记库读取授权」再单独授权读取（读写权限分开确认）。</p></header><div id="notes-slot"></div></section>
     <section data-view="support" hidden>
       <header><p class="eyebrow">设置 · 系统与连接</p><h1 id="settings-panel-title" tabindex="-1">通用与后台</h1><p class="intro" id="settings-panel-intro">重新运行首次配置、管理开机自启、菜单栏常驻与本地服务运行状态。</p></header>
       <div class="settings-pane" data-settings-pane="general" role="tabpanel">
@@ -87,10 +89,11 @@
       <div class="settings-pane" data-settings-pane="browser" role="tabpanel" hidden>
         <div class="settings-group">
           <div class="setting-row">
-            <div class="setting-copy"><strong>已连接的浏览器</strong><p id="bridge-status">正在检查浏览器桥接…</p></div>
+            <div class="setting-copy"><strong>已连接的浏览器</strong><p id="bridge-status">正在检查本地浏览器连接…</p></div>
             <div class="row-actions"><button type="button" data-action="browser">查看连接指引</button><button class="quiet" type="button" data-action="download">安装与下载 ↗</button></div>
           </div>
           <div class="setting-sub">
+            <p class="inline-status" id="browser-pairing-warning" role="alert" hidden></p>
             <div id="pairings" class="pairings"></div>
             <details id="pairing-repair-guide" hidden><summary>处理无法读取的浏览器授权记录</summary><div class="details-body"><p>授权记录读取异常时连接会暂停，原文件与阅读数据均完整保留。</p><ol><li>先在扩展「我的阅读库」导出需要保留的浏览器记录，再点击「打开数据文件夹」。</li><li>退出 ContextFlow 后，将 <code>extension-pairings.json</code> 重命名为备份文件，重新打开应用并在浏览器里重新点「连接桌面端」。</li></ol><div class="actions"><button data-action="data">打开数据文件夹</button><button data-action="diagnostics">导出脱敏诊断</button></div></div></details>
             <p class="quiet-note">撤销授权仅停止该浏览器访问本地服务，不会删除已有笔记或阅读记录。</p>
@@ -143,9 +146,27 @@
     </section>
     <div id="workspace-parking" hidden><div id="settings-workspace">
       <section class="discovery-panel" id="agent-discovery"><div class="section-heading"><div><h2>本机已发现的工具</h2><p>点击「一键启用」即可设为当前回答工具并在后台自动验证连接。</p></div><button class="discover-button" data-discover>重新检查</button></div><div id="agent-candidates" class="candidate-list" aria-live="polite"></div></section>
-      <section class="discovery-panel" id="note-discovery"><div class="section-heading"><div><h2>已发现的笔记库</h2><p>选定 Obsidian / Markdown 目录后，批注持续写回同一份文件；如需让本地 Agent 检索历史笔记，可在「AI 与翻译」单独授权只读目录。</p></div><button class="discover-button" data-discover>重新检查</button></div><div id="note-candidates" class="candidate-list" aria-live="polite"></div></section>
+      <section class="read-grant-panel" id="agent-read-grant" tabindex="-1" hidden>
+        <div class="read-grant-head">
+          <div class="read-grant-copy">
+            <p class="eyebrow" id="read-grant-eyebrow">下一步 · 只读权限（与写入目标分开）</p>
+            <h2 id="read-grant-title">要让它读哪个笔记库？</h2>
+            <p id="read-grant-detail">授权只读目录后，网页里的「对照我的笔记」即可检索你的历史笔记；此处只授予读取权限，不会修改批注写入目标。</p>
+          </div>
+          <span class="badge" id="read-grant-badge">尚未授权读取</span>
+        </div>
+        <p class="destination-path" id="read-grant-path" hidden></p>
+        <div id="read-grant-candidates" class="candidate-list" aria-live="polite"></div>
+        <div class="actions" id="read-grant-actions">
+          <button class="primary" id="read-grant-recommended" type="button" hidden>授权读取推荐目录</button>
+          <button id="read-grant-pick" type="button">选择其他目录…</button>
+          <button class="quiet" id="read-grant-defer" type="button">暂不授权</button>
+          <button class="quiet" id="read-grant-revoke" type="button" hidden>撤销读取授权</button>
+        </div>
+      </section>
+      <section class="discovery-panel" id="note-discovery"><div class="section-heading"><div><h2>已发现的笔记库（批注写入目标）</h2><p>点击「设为写入目标」仅设置批注持续写回的目录；如需让 Agent 读取历史笔记，请再单独授权读取。</p></div><button class="discover-button" data-discover>重新检查</button></div><div id="note-candidates" class="candidate-list" aria-live="polite"></div></section>
       <p id="settings-unavailable" class="inline-status" role="status">本地连接准备完成后，即可配置。</p><p class="draft-note" id="draft-note">AI 与笔记共用一份配置，切换页面自动保留未保存草稿。</p><div id="configuration"></div>
-      <article id="note-confirmation" class="confirmation-card"><div><h2 id="note-confirm-title">当前保存位置</h2><p id="note-confirm-detail">选择或保存笔记位置后即刻生效。</p><p class="destination-path" id="note-confirm-path"></p></div><div class="actions"><button class="primary" id="confirm-notes" disabled>使用当前位置</button><button class="primary" id="verify-sync" data-action="practice" hidden>去网页开始阅读</button><button id="edit-notes">修改目录</button></div></article>
+      <article id="note-confirmation" class="confirmation-card"><div><h2 id="note-confirm-title">当前写入目标</h2><p id="note-confirm-detail">选择或保存批注写入目标后即刻生效；如需让 Agent 读取历史笔记，请再单独授权读取。</p><p class="destination-path" id="note-confirm-path"></p><p class="quiet-note" id="note-read-separation-hint" hidden>提示：此处仅设定批注写入目标；当前尚未授权本地 Agent 读取历史笔记。</p></div><div class="actions"><button class="primary" id="confirm-notes" disabled>确认写入目标</button><button class="primary" id="verify-sync" data-action="practice" hidden>去网页开始阅读</button><button id="edit-notes">修改目录</button><button class="text-button" id="go-read-grant" type="button" hidden>去授权 Agent 读取笔记库 →</button></div></article>
     </div></div>
   </main>
   <button class="update-fab" id="update-prompt" type="button" aria-label="发现新版本，点击更新" hidden><span data-icon="updateArrow"></span><span id="update-prompt-label">发现新版本</span></button>

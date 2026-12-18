@@ -9,7 +9,7 @@ import { stageWebsite, websiteFiles } from './build-website.mjs';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const runtimeFiles = [
   'server/agent.mjs', 'server/agent-test.mjs', 'server/assets.mjs', 'server/config.mjs', 'server/connection-checks.mjs', 'server/convo.mjs',
-  'server/codex-app-server.mjs', 'server/codex-note-tools.mjs',
+  'server/codex-app-server.mjs', 'server/codex-note-tools.mjs', 'server/codex-safe-home.mjs',
   'server/platform.mjs', 'server/secrets.mjs',
   'server/dsh-runtime.mjs', 'server/dsh-installation.mjs', 'server/dsh-compatibility.mjs', 'server/dsh-desktop-host.mjs', 'server/dsh-desktop.patch.yml',
   'server/dsh-desktop-office.patch.yml',

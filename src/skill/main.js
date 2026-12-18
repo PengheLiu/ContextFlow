@@ -36,9 +36,12 @@ import {
   saveOfflineAsset, getOfflineAsset,
   migrateArticleIdentity,
 } from '../core/offline-store.js';
-import { renderArticleMarkdown, safeMarkdownFilename } from '../core/markdown.js';
+import { renderArticleMarkdown, safeMarkdownFilename, displayQuestion } from '../core/markdown.js';
+import { summarizeArticleCounts, formatArticleCounts } from '../core/reading-records.js';
+import { companionInfo, desktopDownloadUrl } from '../core/companion-info.js';
+import { shouldShowRevisitBanner, normalizeProgressEntry } from '../core/reading-progress.js';
 import { buildObsidianNewUri, openObsidianUri } from '../core/obsidian-uri.js';
-import { t } from '../core/i18n.js';
+import { isEnglishLocale, t } from '../core/i18n.js';
 import { assetIds, inlineAssetTokens, splitAssetDocument } from '../core/assets.js';
 import { urlKey, articleIdentity, eventIdentityKey } from '../core/urlkey.js';
 import { articleSession } from './article-session.js';
@@ -72,7 +75,16 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
   .txt{display:inline-flex;align-items:center;gap:5px;min-height:30px;border-radius:7px;font-size:12.5px;font-weight:580;letter-spacing:-.01em;padding:5px 8px;background:transparent}
   .txt .ico{width:14px;height:14px;color:${T.quote};transition:color .16s ${T.easeOut},transform .26s ${T.spring}}
   .txt:hover .ico{color:${T.accent};transform:scale(1.08)}
-  .txt.off{padding:5px 7px}
+  .txt.off{position:relative;padding:5px 7px}
+  .txt.off .off-tip{
+    position:absolute;right:0;bottom:calc(100% + 8px);z-index:2;
+    padding:4px 8px;border:1px solid ${T.line};border-radius:6px;
+    background:${T.paperRaised};color:${T.inkSoft};box-shadow:${T.shadowControl};
+    font:540 11.5px/1.35 ${T.sans};white-space:nowrap;
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(3px);
+    transition:opacity .14s ease,transform .14s ease,visibility .14s ease;
+  }
+  .txt.off:hover .off-tip,.txt.off:focus-visible .off-tip{opacity:1;visibility:visible;transform:none}
 `;
 
 export class App {
@@ -179,6 +191,7 @@ export class App {
     this.reanchor();
     this.wire();
     this.resumePending();          // 接上刷新前没跑完的解释
+    this.checkPendingJumpAndRevisit();
     if (this.panel.open) this.autoSummarize();   // 只恢复已有结果或生成入口，不发起 AI。
     // Local records are ready independently of a slow/offline companion. A
     // route switch must never wait for network reconciliation or asset upload.
@@ -233,8 +246,8 @@ export class App {
 
   deactivate() {
     this.retired = true; this.suspended = true;
-    this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.maxWaitTimer); clearTimeout(this.autoSyncTimer); clearTimeout(this._jumpHoverTimer);
-    this.timer = null; this.maxWaitTimer = null;
+    this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.maxWaitTimer); clearTimeout(this.autoSyncTimer); clearTimeout(this._jumpHoverTimer); clearTimeout(this._progressSaveTimer);
+    this.timer = null; this.maxWaitTimer = null; this._progressSaveTimer = null;
     const cancelRaf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
     if (this._hoverRaf) cancelRaf(this._hoverRaf);
     if (this._scrollRaf) cancelRaf(this._scrollRaf);
@@ -284,6 +297,7 @@ export class App {
       onConnectNative: async () => { await this.connectDesktopNative?.(); await this.refreshConnection(); },
       canConnectService: () => typeof this.openConnectionSettings === 'function',
       getConnectionIssue: () => this.connectionIssue,
+      getServiceCompatibility: () => this.serviceCompatibility,
       onOpenConnection: () => this.openConnectionSettings?.(),
       canOpenLibrary: () => typeof this.openReadingLibrary==='function',
       onOpenLibrary: () => this.openReadingLibrary?.(),
@@ -396,6 +410,8 @@ export class App {
     this.maxWaitTimer = null;
     clearTimeout(this.autoSyncTimer);
     clearTimeout(this._jumpHoverTimer);
+    clearTimeout(this._progressSaveTimer);
+    this._progressSaveTimer = null;
     const cancelRaf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
     if (this._hoverRaf) cancelRaf(this._hoverRaf);
     if (this._scrollRaf) cancelRaf(this._scrollRaf);
@@ -460,8 +476,13 @@ export class App {
     try {
       this.serviceInfo = await api.health();
       this.online = true;
-      this.connectionIssue = null;
+      const compat = companionInfo(this.serviceInfo, { extensionVersion: this.extensionVersion || '' });
+      this.serviceCompatibility = compat;
+      this.connectionIssue = compat.updateRequired ? 'UPDATE_REQUIRED' : null;
       this._offlineWarned = false;
+      try {
+        if (typeof api.getConfig === 'function') this.serviceConfig = await api.getConfig();
+      } catch { /* mocked or limited transport */ }
       await api.flushAssets();
       const flushed = await api.flushOutbox();
       if (flushed) console.log(`[ContextFlow] 补发 ${flushed} 条积压`);
@@ -482,6 +503,7 @@ export class App {
       this.reanchor();
     } catch (e) {
       this.online = false;
+      this.serviceCompatibility = null;
       this.connectionIssue = e.code || 'SERVICE_UNAVAILABLE';
       if (!this._offlineWarned && this.connectionIssue !== 'PAIRING_REQUIRED') {
         this._offlineWarned = true;
@@ -630,8 +652,10 @@ export class App {
         // 统计只算高亮：状态栏 ok/n 的分母是高亮条数，混入查询记录会出现 5/3 这种数
         if (isHl) this.stats[res.tier]++;
         // 还没拿到结果的画成 pending 样式（更浅），一眼能分出"在跑"与"已回来"
+        // #14：写过批注的高亮叠加 1px 细下划线，与纯高亮一目了然
         this.hl.set(it.id, res.range,
-          isHl ? (it.color || 'yellow') : (it.value ? it.action : 'pending'));
+          isHl ? (it.color || 'yellow') : (it.value ? it.action : 'pending'),
+          { noted: isHl && Boolean(String(this.commentValue(it.id) || '').trim()) });
         this.anchoredTexts.set(it.id, String(res.range));
         // 用解析出的真实位置排序，而不是存下来的旧偏移 —— 页面改版后旧偏移会乱序
         this.pos.set(it.id, charOffsetOf(this.index, res.range.startContainer, res.range.startOffset)
@@ -644,6 +668,7 @@ export class App {
     this.hl.render();
     this.panel?.render();
     this.refreshMinimap();
+    this.tryApplyPendingJump();
   }
 
   scheduleReanchor() {
@@ -733,6 +758,7 @@ export class App {
       this.commentDrafts.delete(id);
       this.commentPop?.markSaved(id, raw);
     }
+    this.hl.setNoted(id, Boolean(String(raw ?? '').trim()));
     this.panel?.renderStatus();
     this.refreshMinimap();
   }
@@ -939,7 +965,7 @@ export class App {
       <button class="txt" data-a="explain" title="${t('cf_tb_explain_tip', '就这段内容提问')}">${icon('explain')}<span>${t('btn_explain', '解释')}</span></button>
       <button class="txt" data-a="translate" title="${t('cf_tb_translate_tip', '翻译选中文本')}">${icon('translate')}<span>${t('btn_translate', '翻译')}</span></button>
       <span class="sep" aria-hidden="true"></span>
-      <button class="txt off" data-a="disable" title="${t('btn_disable_site', '在此页面或站点停用 ContextFlow')}" aria-label="${t('btn_disable_site', '停用 ContextFlow')}">${icon('power')}</button>
+      <button class="txt off" data-a="disable" title="${t('btn_disable_site', '在此页 / 此站停用')}" aria-label="${t('btn_disable_site', '在此页 / 此站停用')}">${icon('power')}<span class="off-tip" role="tooltip">${t('btn_disable_site', '在此页 / 此站停用')}</span></button>
     </div>`;
     this.tb = sh.getElementById('tb');
     // mousedown + preventDefault：点击若走 click 事件，选区已被清掉
@@ -997,7 +1023,10 @@ export class App {
       if (!this._scrollRaf) {
         this._scrollRaf = raf(() => { this._scrollRaf = 0; this.syncViewportState(); });
       }
+      this.scheduleProgressSave();
     }, { passive: true });
+    listen(win, 'pagehide', () => this.flushProgressSave());
+    listen(document, 'visibilitychange', () => { if (document.visibilityState === 'hidden') this.flushProgressSave(); });
 
     listen(win, 'resize', () => {
       if (!this._resizeRaf) {
@@ -1276,8 +1305,122 @@ export class App {
     this.doExplain(range);
     const pop = this.tipFor('explain');
     if (event.value) pop.answer(event.value);
-    pop.focus(event.extra?.question || '').supplement?.(id, event.extra?.supplement || '');
+    pop.focus(displayQuestion(event.extra) || '').supplement?.(id, event.extra?.supplement || '');
     this.syncExplainSubmit(pop);
+  }
+
+  // ---------- P1-2：阅读库定位回原文 & 回访上次位置 ----------
+
+  currentScrollMetrics() {
+    const doc = document.documentElement;
+    const scrollY = Math.max(0, Math.round(window.scrollY || doc?.scrollTop || 0));
+    const maxScroll = Math.max(0, (doc?.scrollHeight || 0) - (window.innerHeight || 0));
+    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
+    return { lastScrollRatio: Number(ratio.toFixed(4)), lastScrollY: scrollY };
+  }
+
+  scheduleProgressSave() {
+    if (!this.isCurrentArticle() || this._progressSaveTimer) return;
+    this._progressSaveTimer = setTimeout(() => {
+      this._progressSaveTimer = null;
+      this.flushProgressSave();
+    }, 1500);
+  }
+
+  flushProgressSave({ promptedAt = null } = {}) {
+    if (this.retired || this.stopped) return;
+    const { lastScrollRatio, lastScrollY } = this.currentScrollMetrics();
+    const prevPrompted = this._revisitPromptedAt || 0;
+    const nextPrompted = promptedAt != null ? promptedAt : prevPrompted;
+    this._revisitPromptedAt = nextPrompted;
+    const entry = {
+      lastScrollRatio,
+      lastScrollY,
+      lastVisitedAt: Date.now(),
+      lastPromptedAt: nextPrompted,
+    };
+    if (typeof this.saveReadingProgress === 'function') {
+      this.saveReadingProgress(this.key, entry).catch(() => {});
+    } else {
+      try { browserStorage().setItem(`contextflow:prog:${this.key}`, JSON.stringify(entry)); } catch { /* ignore */ }
+    }
+  }
+
+  async checkPendingJumpAndRevisit() {
+    if (this.retired || this.stopped || !this.panel) return;
+    // 1. 消费从「我的阅读库」跳转带来的目标记录（Text Fragment 之外的精确锚点定位 + 闪烁）
+    let pending = null;
+    if (typeof this.consumePendingJump === 'function') {
+      try { pending = await this.consumePendingJump(this.key); } catch { /* ignore */ }
+    }
+    if (!pending) {
+      try {
+        const raw = globalThis.sessionStorage?.getItem('contextflow:pending-jump');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.urlKey === this.key) {
+            pending = { recordId: parsed.recordId || '', text: parsed.text || '' };
+            globalThis.sessionStorage.removeItem('contextflow:pending-jump');
+          }
+        }
+      } catch { /* ignore */ }
+    }
+    if (pending && (pending.recordId || pending.text)) {
+      this._pendingJump = pending;
+      this.tryApplyPendingJump();
+    }
+
+    // 2. 读取上次阅读进度：距上次访问 >= 6 小时且不在顶部时，在把手旁显示 1 行回访提示（6s 自动收起，每篇每天最多 1 次）
+    if (this._revisitChecked) return;
+    this._revisitChecked = true;
+    let prev = null;
+    if (typeof this.getReadingProgress === 'function') {
+      try { prev = await this.getReadingProgress(this.key); } catch { /* ignore */ }
+    } else {
+      try {
+        const raw = browserStorage().getItem(`contextflow:prog:${this.key}`);
+        if (raw) prev = normalizeProgressEntry(JSON.parse(raw));
+      } catch { /* ignore */ }
+    }
+    const now = Date.now();
+    this._revisitPromptedAt = prev?.lastPromptedAt || 0;
+    if (!this._pendingJump && prev && shouldShowRevisitBanner(prev, { now })) {
+      const counts = summarizeArticleCounts(this.items, (id) => this.commentValue(id));
+      const countLabel = counts.units > 0 ? formatArticleCounts(counts, { localOnly: false, emptyLocal: false }) : '';
+      this._revisitPromptedAt = now;
+      this.flushProgressSave({ promptedAt: now });
+      this.panel?.showRevisitBanner?.({
+        countLabel,
+        onReturn: () => {
+          const doc = document.documentElement;
+          const maxScroll = Math.max(0, (doc?.scrollHeight || 0) - (window.innerHeight || 0));
+          const targetY = maxScroll > 0 && prev.lastScrollRatio > 0
+            ? Math.round(prev.lastScrollRatio * maxScroll)
+            : prev.lastScrollY;
+          const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo?.({ top: Math.max(0, targetY), behavior: reduced ? 'auto' : 'smooth' });
+        },
+      });
+    } else if (!prev) {
+      // 首次访问记录时间戳，不打扰用户
+      this.flushProgressSave();
+    }
+  }
+
+  tryApplyPendingJump() {
+    if (!this._pendingJump || this.retired || this.stopped) return false;
+    const { recordId, text } = this._pendingJump;
+    let targetId = recordId && this.hl.items.has(recordId) ? recordId : '';
+    if (!targetId && text) {
+      const needle = String(text).replace(/\s+/g, ' ').trim();
+      const hit = this.items.find((e) => !e.deletedAt && this.hl.items.has(e.id)
+        && String(e.text || '').replace(/\s+/g, ' ').trim().includes(needle.slice(0, 32)));
+      if (hit) targetId = hit.id;
+    }
+    if (!targetId) return false;
+    this._pendingJump = null;
+    this.hl.jump(targetId);
+    return true;
   }
 
   async cancelLookup(id) {
@@ -1340,21 +1483,24 @@ export class App {
         supplement: true,
         quickPrompts: [
           {
+            id: 'check-notes',
             label: t('cf_chip_check_notes', '对照我的笔记'),
             prompt: t('cf_prompt_check_notes', '请检查我授权的本地笔记库中是否记录过相关概念、结论或观点冲突，并注明来源笔记标题。'),
             featured: true,
           },
           {
+            id: 'verify-external',
             label: t('cf_chip_verify_external', '查证域外资料'),
             prompt: t('cf_prompt_verify_external', '请结合域外公开资料查证这段观点的背景、依据与常见反例，并说明出处。'),
           },
           {
+            id: 'plain-explain',
             label: t('cf_chip_plain_explain', '通俗解释'),
             prompt: t('cf_prompt_plain_explain', '请结合上下文用通俗直白的语言解释这段话的核心意思，并举一个具体例子。'),
           },
         ],
-        onSubmit: (q) => this.runExplain(q),
-        onRefresh: (q) => this.runExplain(q, true),
+        onSubmit: (q, meta) => this.runExplain(q, false, meta),
+        onRefresh: (q, meta) => this.runExplain(q, true, meta),
         onQuestionChange: () => this.syncExplainSubmit(),
         onSupplementInput: (id, value) => this.updateLookupSupplement(id, value, false, 'popover'),
         onSupplementCommit: (id, value) => this.updateLookupSupplement(id, value, true, 'popover'),
@@ -1388,25 +1534,179 @@ export class App {
     return { anchor, offset };
   }
 
-  showUnpairedAiHint(pop, { kind = 'explain', range = null } = {}) {
+  /** D3：检查当前服务配置是否具备「对照我的笔记」所需条件（本地 Agent + 已授权 notesDir）。 */
+  notesCompareStatus() {
+    const cfg = this.serviceConfig;
+    if (!cfg || typeof cfg !== 'object') return { ready: true, reason: '' };
+    if (cfg.explain?.backend !== 'agent') return { ready: false, reason: 'llm' };
+    if (!String(cfg.agent?.notesDir || '').trim()) return { ready: false, reason: 'no-notes-dir' };
+    return { ready: true, reason: '' };
+  }
+
+  /** D3：已连接但未授权笔记库或使用 LLM 时，将首枚芯片切为「先授权笔记库」引导入口，不再发出必然失败的请求。 */
+  syncExplainQuickChips(pop = this.pops?.explain) {
+    if (!pop?.setQuickPromptState) return;
+    if (!this.online) {
+      pop.setQuickPromptState(0, null);
+      return;
+    }
+    const status = this.notesCompareStatus();
+    if (status.ready) {
+      pop.setQuickPromptState(0, null);
+      return;
+    }
+    pop.setQuickPromptState(0, {
+      label: t('cf_chip_authorize_notes', '先授权笔记库'),
+      title: status.reason === 'llm'
+        ? t('cf_chip_auth_tip_llm', '当前回答方式为模型 API，切换到本地 Agent 并授权笔记库后可对照历史笔记')
+        : t('cf_chip_auth_tip_nodir', '尚未授权只读笔记库目录，点击前往设置授权'),
+      needsAuth: true,
+      featured: false,
+      onAction: () => this.showNotesAuthGuidance(pop, status.reason),
+    });
+  }
+
+  showNotesAuthGuidance(pop, reason = 'no-notes-dir') {
+    const title = reason === 'llm'
+      ? t('cf_notes_auth_llm_title', '「对照我的笔记」需要本地 Agent 与授权笔记库')
+      : t('cf_notes_auth_nodir_title', '请先授权要检索的本地笔记库');
+    const message = reason === 'llm'
+      ? t('cf_notes_auth_llm_body', '当前回答方式为模型 API，无法读取本机文件。在设置「解释与 Agent」切换为本地 Agent 并选择只读笔记库目录（或在桌面端直接选择），即可一键对照你的 Obsidian 笔记。')
+      : t('cf_notes_auth_nodir_body', '桌面端已连接，但尚未指定「允许读取的笔记库」。在设置「解释与 Agent」选择你的 Obsidian / Markdown 目录（仅只读检索），或直接在 ContextFlow 桌面端授权。');
+    pop?.notice?.(message, {
+      title,
+      ctaLabel: t('cf_open_notes_auth_setting', '前往授权笔记库'),
+      onCta: () => {
+        pop?.close?.();
+        this.panel?.openSettingsSection?.('explain', 's-notesDir');
+      },
+      secondaryLabel: t('cf_open_desktop_settings', '打开连接与设置'),
+      onSecondary: () => {
+        pop?.close?.();
+        this.openConnectionSettings?.();
+      },
+      hideInput: false,
+    });
+  }
+
+  attachNotesAuthActionIfNeeded(pop, answerText) {
+    if (!pop?.appendAnswerAction || !answerText) return;
+    const status = this.notesCompareStatus();
+    const looksUnauthorized = /未授权.*笔记|尚未授权|授权.*笔记库|没有授权.*目录|未发现可检索的本地笔记|notesDir|no authorized notes|authorize.*notes/i.test(answerText);
+    if (!status.ready || looksUnauthorized) {
+      pop.appendAnswerAction({
+        text: t('cf_answer_auth_prompt', '还没有授权可检索的本地笔记库？'),
+        buttonLabel: t('cf_open_notes_auth_setting', '前往授权笔记库'),
+        onClick: () => {
+          pop?.close?.();
+          this.panel?.openSettingsSection?.('explain', 's-notesDir');
+        },
+      });
+    }
+  }
+
+  async resolveDesktopInstallState() {
+    if (this._desktopProbe && (Date.now() - this._desktopProbe.at) < 15000) {
+      return this._desktopProbe.result;
+    }
+    if (typeof this.probeDesktopNative !== 'function') {
+      return { installed: true };
+    }
+    try {
+      const result = await Promise.race([
+        this.probeDesktopNative(),
+        new Promise((resolve) => setTimeout(() => resolve({ installed: false, reason: 'timeout' }), 350)),
+      ]);
+      this._desktopProbe = { at: Date.now(), result };
+      return result;
+    } catch {
+      return { installed: false, reason: 'error' };
+    }
+  }
+
+  async showUnpairedAiHint(pop, { kind = 'explain', range = null } = {}) {
     const title = kind === 'translate'
       ? t('cf_translate_need_desktop', '翻译需要连接桌面端')
       : t('cf_explain_need_desktop', '解释需要连接桌面端');
+    const valuePitch = kind === 'explain'
+      ? t('cf_unpaired_explain_value', '连上后可一键「对照我的笔记」：在你授权的 Obsidian 库里找呼应、补充或冲突，并注明来源笔记。')
+      : t('cf_unpaired_translate_value', '连上桌面端后可用你自己的模型在原文旁即时翻译，支持多语言对照与持续沉淀。');
     const hint = t('cf_ai_need_desktop_body', '桌面端在本机调用你自己的模型或 Agent，选中的文字不会经过 ContextFlow 服务器。高亮、批注和导出现在就能用。');
+    const previewChips = kind === 'explain' ? (pop?.o?.quickPrompts || []).map((c) => ({ label: c.label, featured: !!c.featured })) : null;
     const canConnect = typeof this.connectDesktopNative === 'function' || typeof this.openConnectionSettings === 'function';
-    const ctaLabel = canConnect ? t('cf_connect_desktop', '连接桌面端') : '';
-    const onCta = canConnect ? () => {
-      if (typeof this.panel?.connectFromSidebar === 'function') this.panel.connectFromSidebar();
-      else this.openConnectionSettings?.();
-    } : null;
+    const downloadHref = desktopDownloadUrl({ english: isEnglishLocale() });
     const secondaryLabel = range ? t('cf_use_annotate_first', '先只用批注') : '';
     const onSecondary = range ? () => {
       pop?.close?.();
       this.addHighlight(range, 'yellow', false);
     } : null;
+    const triggerConnect = () => {
+      if (typeof this.panel?.connectFromSidebar === 'function') this.panel.connectFromSidebar();
+      else this.openConnectionSettings?.();
+    };
+    const renderCard = (probe) => {
+      const installed = probe?.installed === true;
+      const outdated = probe?.updateRequired === true;
+      if (outdated) {
+        const outMsg = t(
+          'cf_unpaired_outdated_body',
+          '检测到本机桌面端版本（v$1）低于当前扩展要求（v$2+），请先下载最新桌面端覆盖安装后再连接（原有配置与笔记保留）。',
+          probe.serviceVersion || '?',
+          probe.requiredServiceVersion || '',
+        );
+        pop?.notice?.(outMsg, {
+          title: t('cf_conn_update_title', '请更新 ContextFlow 桌面端'),
+          valuePitch,
+          previewChips,
+          ctaLabel: t('cf_download_update_btn', '下载最新桌面端 ↗'),
+          ctaHref: downloadHref,
+          secondaryLabel,
+          onSecondary,
+          hideInput: true,
+        });
+        return;
+      }
+      if (!installed && typeof this.probeDesktopNative === 'function') {
+        pop?.notice?.(hint, {
+          title,
+          valuePitch,
+          previewChips,
+          ctaLabel: t('cf_download_desktop_cta', '下载桌面端（约 150 MB · 需手动放行）'),
+          ctaHref: downloadHref,
+          secondaryLabel,
+          onSecondary,
+          tertiaryLabel: canConnect ? t('cf_already_installed_connect', '已安装？直接连接') : '',
+          onTertiary: canConnect ? triggerConnect : null,
+          hideInput: true,
+        });
+        return;
+      }
+      pop?.notice?.(hint, {
+        title,
+        valuePitch,
+        previewChips,
+        ctaLabel: canConnect ? t('cf_connect_desktop', '连接桌面端') : '',
+        onCta: canConnect ? triggerConnect : null,
+        secondaryLabel,
+        onSecondary,
+        hideInput: true,
+      });
+    };
     this.panel?.nudgeConnection?.();
     if (typeof pop?.notice === 'function') {
-      pop.notice(hint, { title, ctaLabel, onCta, secondaryLabel, onSecondary, hideInput: true });
+      // 同步立刻切换未连接态，避免探测桌面端期间闪现输入框，也保证同步测试立即断言
+      pop.setUnpairedMode?.(true);
+      if (typeof this.probeDesktopNative !== 'function') {
+        renderCard({ installed: true });
+        return;
+      }
+      if (this._desktopProbe && (Date.now() - this._desktopProbe.at) < 15000) {
+        renderCard(this._desktopProbe.result);
+        return;
+      }
+      const probe = await this.resolveDesktopInstallState();
+      if (!pop.open$ || this.online) return;
+      renderCard(probe);
     } else {
       pop?.body?.(hint);
     }
@@ -1487,27 +1787,34 @@ export class App {
       .sort((a, b) => (b.e.updatedAt || b.e.createdAt || 0) - (a.e.updatedAt || a.e.createdAt || 0)
       || b.index - a.index)[0]?.e;
     const question = cleanQuestion(prev?.extra?.question);
+    const questionDisplay = displayQuestion(prev?.extra) || question;
     if (prev) pop.supplement?.(prev.id, prev.extra?.supplement || '');
     if (prev?.value) {
       pop.setQuickPromptsVisible?.(this.online);
+      this.syncExplainQuickChips(pop);
       pop.answer(prev.value).foot('本地已有回答 · 点击上方重新解释，或修改问题后提问').showRefresh(true);
+      this.attachNotesAuthActionIfNeeded(pop, prev.value);
     } else if (prev?.extra?.status === 'running') {
       pop.setQuickPromptsVisible?.(this.online);
+      this.syncExplainQuickChips(pop);
       pop.body(prev.extra.progress || '这段正在解释中…', 'prog');
     } else if (prev?.extra?.status === 'deferred') {
       pop.setQuickPromptsVisible?.(this.online);
+      this.syncExplainQuickChips(pop);
       pop.body('当前离线，记录已保留', 'bad');
     } else if (prev?.extra?.status === 'error') {
       pop.setQuickPromptsVisible?.(this.online);
+      this.syncExplainQuickChips(pop);
       pop.body(`解释失败：${prev.extra.error || '未知错误'}`, 'bad');
     } else if (!this.online) {
-      this.showUnpairedAiHint(pop, { kind: 'explain', range });
+      void this.showUnpairedAiHint(pop, { kind: 'explain', range });
       this.syncExplainSubmit(pop);
       return;
     } else {
       pop.setQuickPromptsVisible?.(true);
+      this.syncExplainQuickChips(pop);
     }
-    pop.focus(question);
+    pop.focus(questionDisplay);
     this.syncExplainSubmit(pop);
   }
 
@@ -1523,7 +1830,7 @@ export class App {
     pop.showRefresh(!busy && !!prev?.value);
   }
 
-  async runExplain(question, fresh = false) {
+  async runExplain(question, fresh = false, meta = null) {
     if (!this.isCurrentArticle()) return;
     const pop = this.tipFor('explain');
     const ctx = this.explainCtx;
@@ -1533,10 +1840,11 @@ export class App {
       return;
     }
     if (!this.online && typeof this.openConnectionSettings === 'function') {
-      this.showUnpairedAiHint(pop, { kind: 'explain', range: ctx.range || null });
+      void this.showUnpairedAiHint(pop, { kind: 'explain', range: ctx.range || null });
       return;
     }
     question = cleanQuestion(question);
+    const questionLabel = cleanQuestion(meta?.label || '');
     const seed = { action: 'explain', text: ctx.text, extra: { question } };
     const key = lookupKey(seed);
     const prev = this.items.find((e) => e.action === 'explain' && !e.deletedAt
@@ -1550,7 +1858,7 @@ export class App {
     pop.foot('').showRefresh(false);
     const tk = ticker(pop, '正在准备上下文');
     try {
-      const draft = { text: ctx.text, question, anchor: ctx.anchor, offset: ctx.offset };
+      const draft = { text: ctx.text, question, questionLabel, anchor: ctx.anchor, offset: ctx.offset };
       const { id, jobId } = this.beginLookup(draft);
       await this.uploadArticle();
       if (!this.items.some(e => e.id === id && e.extra?.status === 'running')) return;
@@ -1580,16 +1888,17 @@ export class App {
    * value 留空 —— 服务端的 lookupHistory / findLookup / 同步渲染都要求 value 非空，
    * 所以半成品不会污染对话历史、不会被当成缓存命中、也不会被同步进笔记。
    */
-  beginLookup({ text, question, anchor, offset }) {
+  beginLookup({ text, question, questionLabel = '', anchor, offset }) {
     const seed = { action: 'explain', text, extra: { question: question || '' } };
     const prev = this.items.find((e) => e.action === 'explain' && !e.deletedAt
       && lookupKey(e) === lookupKey(seed));
     const id = prev?.id ?? lookupId(this.key, seed);
+    const label = questionLabel || prev?.extra?.questionLabel || '';
     const ev = {
       id, urlKey: this.key, url: this.articleUrl, title: this.articleTitle,
       action: 'explain', text, value: prev?.value || null, color: null,
       anchor: anchor ?? prev?.anchor ?? null, parentId: null,
-      extra: { ...prev?.extra, question: question || '', status: 'running', offset, error: '', progress: '正在准备上下文…',
+      extra: { ...prev?.extra, question: question || '', ...(label ? { questionLabel: label } : {}), status: 'running', offset, error: '', progress: '正在准备上下文…',
         ...(prev?.extra?.supplement ? { supplement: prev.extra.supplement } : {}) },
       createdAt: prev?.createdAt ?? Date.now(),
     };
@@ -1650,10 +1959,11 @@ export class App {
       const ms = tk?.stop() ?? 0;
       this.saveLookup('explain', {
         text: draft.text, value: r.answer, anchor: draft.anchor,
-        extra: { question: r.question || draft.question || '' },
+        extra: { question: r.question || draft.question || '', ...(draft.questionLabel ? { questionLabel: draft.questionLabel } : {}) },
       });
       if (live()) {
         pop.answer(r.answer).foot(this.meta({ ...r, ms })).showRefresh(r.cached === 'local');
+        this.attachNotesAuthActionIfNeeded(pop, r.answer);
       }
     } catch (e) {
       tk?.stop();
@@ -1699,8 +2009,11 @@ export class App {
       if (!alive()) return;
       const ms = tk?.stop() ?? 0;
       this.saveLookup('explain', { text: draft.text, value: result.answer, anchor: draft.anchor,
-        extra: { question: draft.question || '' } });
-      if (live()) pop.answer(result.answer).foot(this.meta({ ...result, ms }));
+        extra: { question: draft.question || '', ...(draft.questionLabel ? { questionLabel: draft.questionLabel } : {}) } });
+      if (live()) {
+        pop.answer(result.answer).foot(this.meta({ ...result, ms }));
+        this.attachNotesAuthActionIfNeeded(pop, result.answer);
+      }
     } catch (e) {
       tk?.stop();
       if (ctl.signal.aborted || !this.items.some((x) => x.id === id)) return;
@@ -1970,8 +2283,8 @@ export class App {
     this.lastObsidianSentAt = now;
     this.recordExportMilestone?.();
     const text = result.mode === 'clipboard'
-      ? t('cf_obsidian_sent_clipboard', '正文已复制并发送到 Obsidian。没有打开？请确认已安装 Obsidian')
-      : t('cf_obsidian_sent', '已发送到 Obsidian。没有打开？请确认已安装 Obsidian');
+      ? t('cf_obsidian_sent_clipboard', '正文已复制并尝试打开 Obsidian。没有反应？')
+      : t('cf_obsidian_sent', '已尝试打开 Obsidian。没有反应？');
     return {
       text,
       duration: 5000,
@@ -2099,6 +2412,7 @@ export class App {
     const prev = this.items.find((e) => e.action === action && !e.deletedAt
       && lookupKey(e) === key);
     if (prev?.extra?.supplement) extra = { ...(extra || {}), supplement: prev.extra.supplement };
+    if (prev?.extra?.questionLabel && !extra?.questionLabel) extra = { ...(extra || {}), questionLabel: prev.extra.questionLabel };
     const history = [...(prev?.extra?.history || [])];
     if (prev?.value && value && prev.value !== value) history.push({ value: prev.value, at: prev.updatedAt || prev.createdAt });
     if (history.length) extra = { ...extra, history: history.slice(-5) };

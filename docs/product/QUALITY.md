@@ -132,7 +132,7 @@
   - **侧栏正文区域仍显示 3 处中文**：模式切换按钮 `"挤开正文"`、未连接提示 `"一键连接 ContextFlow 桌面端即可开启 AI 与笔记同步。"`、计数行 `"0 条记录 · 按原文顺序"`（此外工具条 `title`、状态栏详情 tooltip 等也仍为中文）；
   - **`options.html` 设置与引导页大面积未翻译**：`<title>` 为 `"欢迎使用 ContextFlow · 从第一条批注开始"`，右侧示意卡片、连接桌面端步骤、`#support` 帮助诊断、`#updates` 应用更新、`#reading-help` 阅读帮助等区块全部直接呈现中文。
 - **复现步骤**：
-  1. 运行 `CONTEXTFLOW_PLAYWRIGHT_DIR=/Users/liupenghe/.npm/_npx/e41f203b7505f1fb node test/compat/locale-check.mjs --mac-applelanguages`；
+  1. 运行 `CONTEXTFLOW_PLAYWRIGHT_DIR=<playwright-dir> node test/compat/locale-check.mjs --mac-applelanguages`；
   2. 或在系统语言为 English (US) 的 Chrome 中安装扩展，打开任意网页展开侧栏，并打开扩展选项页 `options.html`。
 - **根因与源码位置**：
   - [`src/skill/panel.js`](../../src/skill/panel.js#L608-L613)（`'挤开正文'` / `'浮在正文上'` 及 hint）；
@@ -233,7 +233,7 @@
 
 ## 5. 双语 `_locales` 构建与打包检查结果
 
-运行命令：`CONTEXTFLOW_PLAYWRIGHT_DIR=/Users/liupenghe/.npm/_npx/e41f203b7505f1fb node test/compat/locale-check.mjs --mac-applelanguages`
+运行命令：`CONTEXTFLOW_PLAYWRIGHT_DIR=<playwright-dir> node test/compat/locale-check.mjs --mac-applelanguages`
 
 ### 5.1 静态构建与键完整性
 
@@ -271,7 +271,7 @@
 
 ```bash
 export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-export CONTEXTFLOW_PLAYWRIGHT_DIR=/Users/liupenghe/.npm/_npx/e41f203b7505f1fb
+export CONTEXTFLOW_PLAYWRIGHT_DIR=<playwright-dir>
 
 # 1. 源码卫生、全量单元与构建一致性、商店包与桌面端测试
 npm run test:release

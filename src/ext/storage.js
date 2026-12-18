@@ -2,7 +2,7 @@ import { setBrowserStorage } from '../core/browser-storage.js';
 import { setOfflineTransport } from '../core/offline-store.js';
 import { request } from './rpc.js';
 
-const preferenceKeys = new Set(['contextflow:ui', 'contextflow:pop', 'contextflow:blocklist']);
+const preferenceKeys = new Set(['contextflow:ui', 'contextflow:ui-global', 'contextflow:pop', 'contextflow:blocklist']);
 const values = new Map();
 let pendingWrites = Promise.resolve();
 

@@ -1,0 +1,35 @@
+{
+  "step": "ask",
+  "tag": "claude-external",
+  "chip": "1",
+  "sentence": "value",
+  "chipLabels": [
+    "对照我的笔记",
+    "查证域外资料",
+    "通俗解释"
+  ],
+  "state": "done",
+  "ms": 39791,
+  "firstProgressMs": 243,
+  "firstAnswerMs": 39791,
+  "foot": "Claude Code（本地 Agent）",
+  "progress": [
+    "正在准备上下文…… 0s",
+    "正在准备上下文…… 1s",
+    "正在准备上下文…… 2s",
+    "正在准备上下文…… 3s",
+    "正在准备上下文…… 4s",
+    "正在查询资料（WebSearch）…… 4s",
+    "正在查询资料（Grep）…… 4s",
+    "正在查询资料（Grep）…… 5s",
+    "正在查询资料（Grep）…… 6s",
+    "正在查询资料（Grep）…… 7s",
+    "正在查询资料（WebSearch）…… 7s",
+    "正在查询资料（WebSearch）…… 8s"
+  ],
+  "answer": "这段话可放在**先验知识（prior knowledge）与知识整合（knowledge integration）**的学习科学框架下理解，但原文没有引注，无法确认作者具体依据了哪一种理论。\n\n背景与依据：美国国家科学院《人如何学习Ⅱ》（How People Learn II, 2018）指出，理解不是简单接收信息，而是利用已有知识解释、组织新材料，并把它纳入可供推理和迁移的知识结构。出处\n经典证据：Recht 与 Leslie（1988）让64名中学生阅读棒球文章；棒球知识丰富但一般阅读能力较弱者，在多项理解和回忆任务上胜过阅读能力强但缺乏棒球知识者，说明相关旧知识能显著帮助理解。不过，该实验没有直接证明“主动建立笔记链接”有效。论文 DOI\n常见反例一——旧知识错误：Kendeou 与 van den Broek（2005）发现，读者原有的科学误解会左右对新文本的解释和记忆；此时联系越紧，反而可能把错误理解固化。论文 DOI\n常见反例二——旧经验不适用：熟悉的解释框架可能造成负迁移（negative transfer），使读者忽略新情境的重要差异；因而联系旧知识之后仍需检查适用条件。\n表述限度：“更在于”属于价值判断，不是上述研究已经证明的普遍排序。对初次接触某领域的人、查找事实或娱乐性阅读而言，先获得新信息本身可能就是主要价值。\n\n你的《卡片盒笔记法：永久笔记》也明确写到“新信息只有接入旧知识”才有价值，见 方法论/卡片盒笔记法-永久笔记.md。",
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

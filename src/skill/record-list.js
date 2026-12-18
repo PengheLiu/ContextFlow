@@ -1,11 +1,12 @@
 import { groupRecords, matchesRecord, RECORD_FILTERS, recordKind } from '../core/reading-records.js';
+import { displayQuestion } from '../core/markdown.js';
 import { COLORS, DARK_COLORS } from '../core/highlight.js';
 import { tetherColorFor } from './tether.js';
 import { icon } from './icons.js';
 import { RichComposer } from './rich-composer.js';
 import { renderMarkdownInto } from './markdown-view.js';
 import { T } from './theme.js';
-import { t } from '../core/i18n.js';
+import { t, tp } from '../core/i18n.js';
 
 export const RECORD_CSS = `
   [hidden]{display:none!important}
@@ -64,7 +65,8 @@ export const RECORD_CSS = `
   }
 
   /* 区域 A：顶部右缘时间与悬停浮现的「原文 ↗」+ 同色细标尺引文 */
-  .source-head{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:4px;min-height:18px}
+  .source-head{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:4px;min-height:20px}
+  .source-group.compact-first .source-head{padding-right:28px}
   .source-time{font:500 11px/1.2 ${T.sans};color:${T.placeholder};font-variant-numeric:tabular-nums;margin-right:auto}
   .source-head button{
     font:500 11px/1.2 ${T.sans};color:${T.quote};padding:2px 6px;margin:-2px -6px -2px 0;border-radius:5px;
@@ -89,10 +91,16 @@ export const RECORD_CSS = `
   .quote-toggle{font-size:11px;font-weight:540;color:${T.accent};padding:3px 0 0;margin:0}
 
   /* 区域 B：条目内容区 */
-  .group-items{margin-top:8px}
+  .group-items{margin-top:6px}
   .source-group .item{
     position:relative;padding:0;border:0;background:transparent;
   }
+  /* P2-3：首条批注卡的 ⋯ 绝对定位到卡片右上与时间同行，消除引文与想法之间多余空行 */
+  .source-group .item.head-more{position:static}
+  .source-group .item.head-more > .item-bar{
+    position:absolute;top:9px;right:10px;min-height:0;gap:4px;
+  }
+  .source-group .item.head-more > .item-bar .item-head:empty{display:none}
   .source-group .item + .item{
     margin-top:10px;padding-top:10px;border-top:1px solid ${T.lineSoft};
   }
@@ -261,7 +269,7 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
 `;
 
 const labels = () => ({
-  comments: t('record_filter_comments', '批注'),
+  comments: t('record_filter_comments', '有想法'),
   explain: t('record_filter_explain', '解释'),
   translate: t('record_filter_translate', '翻译'),
 });
@@ -281,11 +289,11 @@ export function formatRelativeTime(timestamp, now = Date.now()) {
   const diffSec = Math.max(0, Math.floor((now - timestamp) / 1000));
   if (diffSec < 60) return t('cf_time_just_now', '刚刚');
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return t('cf_time_minutes_ago', '$1 分钟前', diffMin);
+  if (diffMin < 60) return tp('cf_time_minutes_ago_one', 'cf_time_minutes_ago', '$1 分钟前', diffMin);
   const diffHour = Math.floor(diffMin / 60);
-  if (diffHour < 24) return t('cf_time_hours_ago', '$1 小时前', diffHour);
+  if (diffHour < 24) return tp('cf_time_hours_ago_one', 'cf_time_hours_ago', '$1 小时前', diffHour);
   const diffDay = Math.floor(diffHour / 24);
-  if (diffDay < 30) return t('cf_time_days_ago', '$1 天前', diffDay);
+  if (diffDay < 30) return tp('cf_time_days_ago_one', 'cf_time_days_ago', '$1 天前', diffDay);
   try { return new Date(timestamp).toLocaleDateString(userLocale()); }
   catch { return new Date(timestamp).toISOString().slice(0, 10); }
 }
@@ -497,15 +505,26 @@ export class RecordList {
       quote.setAttribute('aria-disabled', String(!located));
       quote.onkeydown = e => { if (['Enter', ' '].includes(e.key)) { e.preventDefault(); locate(); } };
       shell.querySelector('.quote-toggle').hidden = group.text.length < 120;
-      let groupVisible = false, child = shell.querySelector('.group-items').firstElementChild;
+      let groupVisible = false, firstVisibleView = null, child = shell.querySelector('.group-items').firstElementChild;
       for (const item of group.items) {
         let view = this.views.get(item.id);
         if (!view) { view = this.create(item); this.views.set(item.id, view); }
         if (child !== view.el) shell.querySelector('.group-items').insertBefore(view.el, child); else child = child.nextElementSibling;
         this.update(view, item);
         const match = matchesRecord(item, this.filter, this.query, this.h.commentOf?.(item.id));
-        view.el.hidden = !match; if (match) { visible++; groupVisible = true; }
+        view.el.hidden = !match;
+        view.el.classList.remove('head-more');
+        if (match) {
+          visible++; groupVisible = true;
+          if (!firstVisibleView) firstVisibleView = view;
+        }
       }
+      const compactFirst = !!firstVisibleView
+        && firstVisibleView.kind === 'comments'
+        && !firstVisibleView.el.classList.contains('editing')
+        && firstVisibleView.el.dataset.orphan !== 'true';
+      shell.classList.toggle('compact-first', compactFirst);
+      if (compactFirst) firstVisibleView.el.classList.add('head-more');
       const primary = group.items[0];
       const primaryKind = primary ? recordKind(primary) : 'explain';
       const groupAccent = primaryKind === 'translate'
@@ -524,8 +543,8 @@ export class RecordList {
       button.querySelector('span').textContent = items.filter(it => matchesRecord(it, button.dataset.filter, this.query, this.h.commentOf?.(it.id))).length;
     }
     const count = this.query || this.filter !== 'all'
-      ? t('cf_record_count_filtered', '$1 条记录 / 共 $2 条', visible, items.length)
-      : t('cf_record_count', '$1 条记录 · 按原文顺序', visible);
+      ? tp('cf_record_count_filtered_one', 'cf_record_count_filtered', '$1 条记录 / 共 $2 条', visible, items.length)
+      : tp('cf_record_count_one', 'cf_record_count', '$1 条记录 · 按原文顺序', visible);
     const counter = this.mount.querySelector('.record-count'); if (counter.textContent !== count) counter.textContent = count;
     if (this.stepper) this.stepper.hidden = locatedTotal < 2 || !this.h.onStepRecord;
     this.empty.hidden = visible > 0;
@@ -667,7 +686,8 @@ export class RecordList {
     const cardBtn = el.querySelector('[data-act=card]');
     if (cardBtn) cardBtn.hidden = !this.h.onShareCard;
     const state = el.querySelector('.seq'); state.textContent = editing ? t('cf_editing_state', '编辑中') : orphan ? t('record_unlocated', '未定位') : '';
-    const question = el.querySelector('.q2'); question.hidden = !item.extra?.question; question.textContent = item.extra?.question || '';
+    const qText = displayQuestion(item.extra);
+    const question = el.querySelector('.q2'); question.hidden = !qText; question.textContent = qText;
     const running = item.extra?.status === 'running';
     const error = ['error', 'deferred'].includes(item.extra?.status);
     const canceled = item.extra?.status === 'canceled';

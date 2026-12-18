@@ -7,7 +7,13 @@ import { promisify } from 'node:util';
 import { tmpdir, homedir } from 'node:os';
 import { accessSync, constants, realpathSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { runCodex, getCodexSession, closeCodexServers, resolveCodexExecutable, codexConfigurationIdentity } from './codex-app-server.mjs';
+import {
+  runCodex, getCodexSession, closeCodexServers, invalidateCodexNotesSessions,
+  resolveCodexExecutable, codexConfigurationIdentity,
+} from './codex-app-server.mjs';
+import {
+  createSafeEmptyCwd, prepareSafeCodexHome, SAFE_EXEC_NON_SHELL_DISABLED_FEATURES,
+} from './codex-safe-home.mjs';
 import { runDsh, getDshSession, closeDshServers } from './dsh-runtime.mjs';
 import { resolveDshInstallation } from './dsh-installation.mjs';
 import { canTestDshConnection, DSH_LEGACY_WEB_VERSION } from './dsh-compatibility.mjs';
@@ -226,10 +232,14 @@ function childEnv(extra = {}, proxyUrl = '') {
   return agentEnvironment(process.env, { ...extra, ...(proxyUrl ? { proxyUrl } : {}) });
 }
 
-export function session({ agent = 'codex', contextKey, env = {}, proxyUrl = '', profile = 'safe', notesDir = '', bin }) {
+export function session({ agent = 'codex', contextKey, env = {}, proxyUrl = '', profile = 'safe', notesDir = '', excludeDirs = [], bin }) {
   if (agent !== 'codex' && agent !== 'dsh') return null;
   const getSession = agent === 'dsh' ? getDshSession : getCodexSession;
-  return getSession({ contextKey, env: childEnv(env, proxyUrl), profile, notesDir, bin });
+  return getSession({ contextKey, env: childEnv(env, proxyUrl), profile, notesDir, excludeDirs, bin });
+}
+
+export function invalidateNotesSessions() {
+  invalidateCodexNotesSessions();
 }
 
 export function close() { return Promise.all([closeCodexServers(), closeDshServers()]); }
@@ -238,12 +248,18 @@ const ARGV_MAX = 120000;
 
 function argvFor(id, { prompt, sessionId, resume, notesDir, maxTurns = 12, profile = 'safe', connectionTest = false }) {
   const scopedNotes = notesDir && !connectionTest ? notesDir : '';
+  const safe = profile === 'safe' || connectionTest;
   switch (id) {
     case 'claude': {
-      if (profile === 'safe') {
-        const allow = ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch'];
-        const deny = ['Bash', 'Edit', 'Write', 'NotebookEdit', 'Monitor', 'Workflow',
-          'Agent', 'Task', 'Skill', 'CronCreate', 'ScheduleWakeup', 'PushNotification'];
+      if (safe) {
+        const allow = scopedNotes
+          ? ['Read', 'Grep', 'Glob', 'WebFetch', 'WebSearch']
+          : ['WebFetch', 'WebSearch'];
+        const deny = [
+          ...(scopedNotes ? [] : ['Read', 'Grep', 'Glob']),
+          'Bash', 'Edit', 'Write', 'NotebookEdit', 'Monitor', 'Workflow',
+          'Agent', 'Task', 'Skill', 'CronCreate', 'ScheduleWakeup', 'PushNotification',
+        ];
         const argv = ['-p', '--verbose', '--output-format', 'stream-json',
           '--permission-mode', 'dontAsk',
           ...(connectionTest ? ['--tools', ''] : ['--tools', ...allow, '--allowedTools', ...allow]),
@@ -252,7 +268,7 @@ function argvFor(id, { prompt, sessionId, resume, notesDir, maxTurns = 12, profi
           '--disable-slash-commands', '--no-chrome', '--no-session-persistence',
           '--max-turns', String(maxTurns)];
         if (scopedNotes) argv.push('--add-dir', scopedNotes);
-        return { argv, stdin: true };
+        return { argv, stdin: true, emptyCwd: true };
       }
       const argv = ['-p', '--verbose', '--output-format', 'stream-json',
         '--permission-mode', 'bypassPermissions', '--max-turns', String(maxTurns)];
@@ -262,20 +278,36 @@ function argvFor(id, { prompt, sessionId, resume, notesDir, maxTurns = 12, profi
       return { argv, stdin: true };
     }
     case 'codex': {
-      const safe = profile === 'safe';
       const base = ['--json', '--skip-git-repo-check'];
-      if (safe) base.push('--sandbox', 'read-only', '--ephemeral', '--ignore-rules');
+      if (safe) {
+        base.push('--sandbox', 'read-only', '--ephemeral', '--ignore-rules');
+        base.push(
+          '-c', 'project_doc_max_bytes=0',
+          '-c', 'project_doc_fallback_filenames=[]',
+          '-c', 'allow_login_shell=false',
+          '-c', 'history.persistence="none"',
+        );
+        for (const feature of SAFE_EXEC_NON_SHELL_DISABLED_FEATURES) {
+          base.push('-c', `features.${feature}=false`);
+        }
+        base.push('-c', 'features.skip_host_skill_discovery=true');
+        if (!scopedNotes) {
+          for (const feature of ['shell_tool', 'unified_exec', 'unified_exec_tty']) {
+            base.push('-c', `features.${feature}=false`);
+          }
+        }
+      }
       const argv = ['exec'];
       if (scopedNotes) argv.push('--cd', scopedNotes);
       if (!safe && resume && sessionId) argv.push('resume', sessionId);
       argv.push(...base, '-');
-      return { argv, stdin: true };
+      return { argv, stdin: true, emptyCwd: safe && !scopedNotes, isolateCodexHome: safe };
     }
     case 'antigravity': {
       const flags = ['--output-format', connectionTest ? 'json' : 'stream-json'];
-      if (profile === 'safe' || connectionTest) flags.push('--sandbox');
+      if (safe) flags.push('--sandbox');
       else flags.push('--dangerously-skip-permissions');
-      return { argv: [...flags, '-p', prompt], stdin: false, cwd: scopedNotes || tmpdir() };
+      return { argv: [...flags, '-p', prompt], stdin: false, cwd: scopedNotes || tmpdir(), emptyCwd: safe && !scopedNotes };
     }
     case 'dsh': {
       if (profile === 'safe') throw err('DeepSeek Harness 的安全权限边界未验证，仅可在高级完整权限中使用', 'AGENT_SAFE_UNSUPPORTED');
@@ -283,35 +315,41 @@ function argvFor(id, { prompt, sessionId, resume, notesDir, maxTurns = 12, profi
     }
     case 'opencode': {
       const argv = ['run', '--format', 'json'];
-      if (profile === 'safe' || connectionTest) argv.push('--agent', 'plan');
+      if (safe) argv.push('--agent', 'plan');
       else if (resume && sessionId) argv.push('--session', sessionId);
       argv.push(prompt);
-      return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+      return { argv, stdin: false, cwd: scopedNotes || tmpdir(), emptyCwd: safe && !scopedNotes };
     }
     case 'kimicode': {
       const argv = ['--output-format', 'stream-json'];
-      if (profile === 'full' && !connectionTest) argv.push('--yolo');
+      if (!safe) argv.push('--yolo');
       if (scopedNotes) argv.push('--add-dir', scopedNotes);
-      if (profile === 'full' && resume && sessionId && !connectionTest) argv.push('--session', sessionId);
+      if (!safe && resume && sessionId) argv.push('--session', sessionId);
       argv.push('-p', prompt);
-      return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+      return { argv, stdin: false, cwd: scopedNotes || tmpdir(), emptyCwd: safe && !scopedNotes };
     }
     case 'zcode': {
-      const full = profile === 'full' && !connectionTest;
+      const full = !safe;
       const argv = ['--output-format', 'stream-json', '--mode', full ? 'yolo' : 'guarded'];
-      if (!full) argv.push('--disallowed-tools', 'Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit');
+      if (!full) {
+        argv.push(
+          '--disallowed-tools',
+          ...(scopedNotes ? [] : ['Read', 'Grep', 'Glob', 'LS']),
+          'Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Agent', 'Task', 'Skill',
+        );
+      }
       if (scopedNotes) argv.push('--cwd', scopedNotes);
       if (full && resume && sessionId) argv.push('--resume', sessionId);
       argv.push('-p', prompt);
-      return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+      return { argv, stdin: false, cwd: scopedNotes || tmpdir(), emptyCwd: !full && !scopedNotes };
     }
     case 'pi': {
-      if (profile === 'safe' || connectionTest) {
+      if (safe) {
         const argv = ['--mode', 'json', '--no-session',
-          ...(connectionTest ? ['--no-tools'] : ['--tools', 'read,grep,find,ls', '--exclude-tools', 'write,edit,bash,mcp__*']),
-          '--no-mcp', '--no-extensions', '--no-skills', '--no-context-files', '--no-approve',
+          ...(connectionTest || !scopedNotes ? ['--no-tools'] : ['--tools', 'read,grep,find,ls', '--exclude-tools', 'write,edit,bash,mcp__*']),
+          '--no-mcp', '--no-extensions', '--no-skills', '--no-prompt-templates', '--no-context-files', '--no-approve',
           '-p', '--', prompt];
-        return { argv, stdin: false, cwd: scopedNotes || tmpdir() };
+        return { argv, stdin: false, cwd: scopedNotes || tmpdir(), emptyCwd: !scopedNotes };
       }
       const argv = ['--mode', 'json',
         ...(sessionId ? ['--session-id', sessionId] : ['--no-session']),
@@ -672,9 +710,9 @@ function parseOut(id, stdout) {
 }
 
 export async function run({
-  agent, prompt, sessionId, resume = false, notesDir = '', profile = 'safe',
-  maxTurns = 12, timeoutMs = 240000, env = {}, proxyUrl = '', onProgress, onEvent, signal, connectionTest = false,
-  contextKey, continuationPrompt, expectedSessionId, contextState, bin,
+  agent, prompt, sessionId, resume = false, notesDir = '', excludeDirs = [], excludePaths = [], excludeUrlKey = '',
+  profile = 'safe', maxTurns = 12, timeoutMs = 240000, env = {}, proxyUrl = '', onProgress, onEvent, signal,
+  connectionTest = false, contextKey, continuationPrompt, expectedSessionId, contextState, bin,
 }) {
   if (signal?.aborted) throw err('已取消', 'ABORTED');
   const a = AGENTS[agent];
@@ -689,6 +727,7 @@ export async function run({
     try {
       const result = await runCodex({ prompt, continuationPrompt, expectedSessionId,
         contextKey, contextState, bin: executable, env: runtimeEnv, profile, notesDir,
+        excludeDirs, excludePaths, excludeUrlKey,
         timeoutMs, signal, onEvent, connectionTest });
       return { ...result, agent };
     } catch (error) {
@@ -715,7 +754,7 @@ export async function run({
   const spec = argvFor(agent, {
     prompt, sessionId: sid, resume: profile === 'full' && resume, notesDir, maxTurns, profile, connectionTest,
   });
-  const { argv, stdin, cwd = tmpdir() } = spec;
+  const { argv, stdin, emptyCwd = false, isolateCodexHome = false } = spec;
   if (!stdin && prompt.length > ARGV_MAX) {
     throw err(
       `${a.label} 当前命令行参数超过 ${ARGV_MAX} 字符上限（本次 ${prompt.length} 字符）。`
@@ -723,17 +762,27 @@ export async function run({
       'AGENT_PROMPT_TOO_LONG');
   }
 
+  const tempCwd = emptyCwd ? createSafeEmptyCwd(`contextflow-agent-cwd-${agent}-`) : null;
+  const safeCodexHome = isolateCodexHome ? prepareSafeCodexHome(runtimeEnv) : null;
+  const effectiveCwd = tempCwd ? tempCwd.path : (spec.cwd || tmpdir());
+  const effectiveEnv = safeCodexHome ? safeCodexHome.env : runtimeEnv;
+  const cleanupIsolation = () => {
+    tempCwd?.cleanup();
+    safeCodexHome?.cleanup();
+  };
+
   const startedAt = Date.now();
   const streamObserver = createStreamObserver(agent, onEvent);
   return new Promise((resolve, reject) => {
     let child;
     try {
       child = spawnAgent(executable, argv, {
-        env: runtimeEnv,
-        cwd,
+        env: effectiveEnv,
+        cwd: effectiveCwd,
         stdio: ['pipe', 'pipe', 'pipe'],
       });
     } catch (e) {
+      cleanupIsolation();
       return reject(err(`启动 ${a.bin} 失败：${e.message}`, 'AGENT_SPAWN'));
     }
 
@@ -747,7 +796,11 @@ export async function run({
     };
     const onAbort = () => { if (!done) { aborted = true; terminate(); } };
     signal?.addEventListener('abort', onAbort, { once: true });
-    const cleanup = () => { clearTimeout(timer); clearTimeout(killTimer); signal?.removeEventListener('abort', onAbort); };
+    const cleanup = (releaseFiles = false) => {
+      clearTimeout(timer); clearTimeout(killTimer); signal?.removeEventListener('abort', onAbort);
+      if (releaseFiles) cleanupIsolation();
+    };
+    child.once('close', () => cleanupIsolation());
     const timer = setTimeout(() => {
       if (done) return;
       done = true;
@@ -773,11 +826,11 @@ export async function run({
     });
     child.on('error', (e) => {
       if (done) return;
-      done = true; cleanup();
+      done = true; cleanup(true);
       reject(err(`${a.bin} 执行失败：${e.message}`, 'AGENT_SPAWN'));
     });
     child.on('close', (code) => {
-      cleanup();
+      cleanup(true);
       if (done) return;
       done = true; clearTimeout(timer);
       if (aborted) return reject(err('已取消', 'ABORTED'));

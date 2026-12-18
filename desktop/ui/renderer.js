@@ -99,11 +99,14 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   serviceAPI.setTransport?.((path, init) => desktop.request(path, { method: init?.method, body: init?.body }));
   let current, cfg, settings, loadingSettings, refreshing, refreshAgain = false, activePage = 'home', initialized = false, disposed = false;
   let activeSettingsTab = 'general';
-  let pairingSignature = '', recoverySignature = '', discoverySignature = '', explicitPageRequested = false, liveUpdates;
+  let pairingSignature = '', recoverySignature = '', discoverySignature = '', readGrantSignature = '', explicitPageRequested = false, liveUpdates;
   const busyButtons = new Set();
   const verifyingCandidates = new Set();
   const localModelErrors = new Map();
   let suppressSaveNotice = false;
+  let readGrantDeferred = false;
+  let readGrantPrompted = false;
+  let lastShownPairingWarning = '';
   let refreshQueued = false;
   function requestRefresh() {
     if (disposed || refreshQueued) return;
@@ -173,11 +176,11 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
           }
           if (!suppressSaveNotice) notice('更改已保存，浏览器扩展与桌面端即时同步。');
           showDraft();
-          if (current) renderDiscovery();
+          if (current) { renderDiscovery(); renderReadGrant(); }
         },
         onStateChange: () => {
           showDraft();
-          if (current) renderDiscovery();
+          if (current) { renderDiscovery(); renderReadGrant(); }
           if (settings && !settings.dirty && !settings.saving && !settings.modelWorking && !settings.agentWorking) requestRefresh();
         },
       });
@@ -189,8 +192,26 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     }
     settings.setPresentation(mode()); showDraft();
   }
-  function parkWorkspace() { if ($('settings-workspace').parentElement !== $('workspace-parking')) $('workspace-parking').append($('settings-workspace')); }
+  function parkWorkspace() {
+    if ($('agent-read-grant') && $('agent-read-grant').parentElement !== $('settings-workspace')) {
+      $('agent-discovery').insertAdjacentElement('afterend', $('agent-read-grant'));
+    }
+    if ($('settings-workspace').parentElement !== $('workspace-parking')) $('workspace-parking').append($('settings-workspace'));
+  }
   async function placeWorkspace({ force = false } = {}) {
+    const onSetupRead = activePage === 'setup' && current?.journey?.step === 'read';
+    if (onSetupRead) {
+      parkWorkspace();
+      if ($('agent-read-grant') && $('setup-read-slot') && $('agent-read-grant').parentElement !== $('setup-read-slot')) {
+        $('setup-read-slot').append($('agent-read-grant'));
+      }
+      await configuration({ force });
+      renderReadGrant();
+      return;
+    }
+    if ($('agent-read-grant') && $('agent-read-grant').parentElement !== $('settings-workspace')) {
+      $('agent-discovery').insertAdjacentElement('afterend', $('agent-read-grant'));
+    }
     let target;
     if (activePage === 'ai') target = 'ai-slot';
     if (activePage === 'notes') target = 'notes-slot';
@@ -200,6 +221,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     const notes = mode() === 'notes'; $('agent-discovery').hidden = notes; $('note-discovery').hidden = !notes; $('note-confirmation').hidden = !notes;
     if (notes && $('settings-workspace').firstElementChild !== $('note-confirmation')) $('settings-workspace').prepend($('note-confirmation'));
     await configuration({ force });
+    renderReadGrant();
   }
   const SETTINGS_PAGES = new Set(['ai', 'notes', 'support']);
   const SETTINGS_TABS = {
@@ -256,19 +278,36 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     const state = productState(current, cfg);
     if (!state.browser.ok) return 'connect';
     if (!state.ai.ok) return 'tools';
+    if (cfg?.explain?.backend === 'agent' && !state.notesRead.granted) return 'read';
     if (!state.notes.confirmed) return 'notes';
     return currentStep();
+  }
+  async function openReadGrantFlow() {
+    readGrantDeferred = false;
+    readGrantPrompted = true;
+    await page('ai', { force: true, focus: false });
+    renderReadGrant();
+    $('agent-read-grant')?.scrollIntoView?.({ block: 'center', behavior: 'auto' });
+    $('agent-read-grant')?.focus?.({ preventScroll: true });
   }
   for (const button of root.querySelectorAll('[data-step]')) button.onclick = () => perform(button, () => goStep(button.dataset.step));
   $('resume-setup').onclick = () => perform($('resume-setup'), () => goStep(currentStep()));
   if ($('home-resume-setup')) $('home-resume-setup').onclick = () => perform($('home-resume-setup'), () => goStep(nextIncompleteStep()));
+  if ($('notes-read-action')) $('notes-read-action').onclick = () => perform($('notes-read-action'), openReadGrantFlow);
+  if ($('go-read-grant')) $('go-read-grant').onclick = () => perform($('go-read-grant'), openReadGrantFlow);
   if ($('reopen-setup')) $('reopen-setup').onclick = () => perform($('reopen-setup'), () => goStep('connect'));
   $('defer-setup').onclick = () => perform($('defer-setup'), async () => { await journey({ dismissed: true }); await page('home'); notice('准备进度已保留，随时可从「继续首次准备」接着设置。'); });
   $('setup-back').onclick = () => perform($('setup-back'), () => goStep(STEPS[Math.max(0, STEPS.indexOf(currentStep()) - 1)]));
-  $('setup-skip').onclick = () => perform($('setup-skip'), () => goStep(STEPS[Math.min(3, STEPS.indexOf(currentStep()) + 1)]));
+  $('setup-skip').onclick = () => perform($('setup-skip'), () => goStep(STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(currentStep()) + 1)]));
   $('setup-next').onclick = () => perform($('setup-next'), async () => {
     const state = productState(current, cfg), step = currentStep();
-    if (step === 'connect' && !state.browser.ok || step === 'tools' && (!state.ai.ok || settings?.dirty || settings?.saving || settings?.agentWorking || settings?.modelWorking) || step === 'notes' && (!state.notes.confirmed || settings?.dirty || settings?.saving)) throw new Error('请先完成当前步骤，或点击「暂时跳过」稍后再配置。');
+    const readNeedsChoice = step === 'read' && cfg?.explain?.backend === 'agent' && !!cfg?.agent?.id && !state.notesRead.granted && !readGrantDeferred;
+    if (step === 'connect' && !state.browser.ok
+      || step === 'tools' && (!state.ai.ok || settings?.dirty || settings?.saving || settings?.agentWorking || settings?.modelWorking)
+      || readNeedsChoice || (step === 'read' && (settings?.dirty || settings?.saving))
+      || step === 'notes' && (!state.notes.confirmed || settings?.dirty || settings?.saving)) {
+      throw new Error('请先完成当前步骤，或点击「暂时跳过」稍后再配置。');
+    }
     if (currentStep() === 'finish') { await journey({ dismissed: true }); await page('home'); await desktop.action('practice'); }
     else await goStep(STEPS[STEPS.indexOf(currentStep()) + 1]);
   });
@@ -276,7 +315,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     if (name === 'browser' && current?.pairingError) throw new Error('浏览器授权记录需要处理，请在「设置 → 浏览器授权」查看处理指引。原文件未修改。');
     const result = await desktop.action(name);
     if (name === 'diagnostics' && result) notice('脱敏诊断已导出；未包含文章、网址、密钥或原始日志。');
-    if (name === 'browser') notice('已打开连接指引。请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。');
+    if (name === 'browser') notice('已打开连接指引。请在你平时阅读的 Chrome 窗口里点「连接桌面端」（侧栏底部状态栏橙色按钮或扩展设置页），再回到本窗口点「允许连接」。');
     return result;
   }
   for (const button of root.querySelectorAll('[data-action]')) button.onclick = () => perform(button, () => action(button.dataset.action));
@@ -329,36 +368,50 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
 
   function renderConfirmation() {
     if (!current) return;
-    const notes = productState(current, cfg).notes, dirty = !!settings?.dirty;
+    const state = productState(current, cfg), notes = state.notes, dirty = !!settings?.dirty;
     $('note-confirmation').dataset.state = !dirty && notes.verified ? 'verified' : !dirty && notes.confirmed ? 'confirmed' : 'pending';
-    $('note-confirm-title').textContent = notes.verified ? '当前位置已验证写入' : notes.confirmed ? '位置已确认，下一步在网页同步' : '确认保存位置';
-    $('note-confirm-detail').textContent = dirty ? '有尚未保存的改动。请先保存，再确认最终位置。' : notes.detail;
-    $('note-confirm-path').textContent = notes.destination ? `${notes.destination.name} · ${notes.destination.path}${notes.destination.folder ? ` · ${notes.destination.folder}` : ''}` : '尚未保存有效的笔记目的地。';
+    $('note-confirm-title').textContent = notes.verified ? '当前写入目标已验证写入' : notes.confirmed ? '写入目标已确认，下一步在网页同步' : '确认批注写入目标';
+    $('note-confirm-detail').textContent = dirty ? '有尚未保存的改动。请先保存，再确认最终写入目标。' : notes.detail;
+    $('note-confirm-path').textContent = notes.destination ? `${notes.destination.name} · ${notes.destination.path}${notes.destination.folder ? ` · ${notes.destination.folder}` : ''}` : '尚未保存有效的批注写入目标。';
     $('confirm-notes').hidden = notes.confirmed && !dirty;
-    $('confirm-notes').disabled = !productState(current, cfg).running || dirty || !!settings?.saving || !notes.destination;
+    $('confirm-notes').disabled = !state.running || dirty || !!settings?.saving || !notes.destination;
     $('verify-sync').hidden = !notes.confirmed || dirty;
     $('verify-sync').textContent = notes.verified ? '回到阅读页面' : '去网页验证同步';
+    const showReadLink = state.running && !state.notesRead.granted;
+    if ($('note-read-separation-hint')) $('note-read-separation-hint').hidden = !showReadLink;
+    if ($('go-read-grant')) $('go-read-grant').hidden = !showReadLink;
   }
   function renderJourney() {
     if (!current) return;
     const step = currentStep(), index = STEPS.indexOf(step), state = productState(current, cfg);
     for (const button of root.querySelectorAll('[data-step]')) {
       if (button.dataset.step === step) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
-      button.dataset.complete = String(button.dataset.step === 'connect' ? state.browser.ok : button.dataset.step === 'tools' ? state.ai.ok : button.dataset.step === 'notes' ? state.notes.confirmed : false);
+      button.dataset.complete = String(button.dataset.step === 'connect' ? state.browser.ok
+        : button.dataset.step === 'tools' ? state.ai.ok
+        : button.dataset.step === 'read' ? state.notesRead.granted
+        : button.dataset.step === 'notes' ? state.notes.confirmed : false);
     }
     for (const name of STEPS) $(`setup-${name}`).hidden = name !== step;
     $('setup-back').disabled = index === 0;
     $('setup-skip').hidden = step === 'finish';
-    $('setup-skip').textContent = step === 'connect' ? '暂不连接' : step === 'tools' ? '稍后配置 AI' : '稍后选择位置';
+    $('setup-skip').textContent = step === 'connect' ? '暂不连接'
+      : step === 'tools' ? '稍后配置 AI'
+      : step === 'read' ? '暂不授权读取'
+      : '稍后选择写入目标';
     $('setup-next').textContent = step === 'finish' ? '完成，去练习阅读' : '继续';
     const formBusy = !!(settings?.saving || settings?.agentWorking || settings?.modelWorking);
-    const blocked = step === 'connect' ? !state.browser.ok : step === 'tools' ? !state.ai.ok || !!settings?.dirty || formBusy : step === 'notes' ? !state.notes.confirmed || !!settings?.dirty || formBusy : false;
+    const readNeedsChoice = cfg?.explain?.backend === 'agent' && !!cfg?.agent?.id && !state.notesRead.granted && !readGrantDeferred;
+    const blocked = step === 'connect' ? !state.browser.ok
+      : step === 'tools' ? !state.ai.ok || !!settings?.dirty || formBusy
+      : step === 'read' ? readNeedsChoice || !!settings?.dirty || formBusy
+      : step === 'notes' ? !state.notes.confirmed || !!settings?.dirty || formBusy : false;
     $('setup-next').disabled = blocked || busyButtons.has($('setup-next'));
     const hint = $('setup-next-hint');
     if (hint) {
       hint.hidden = !blocked;
       hint.textContent = formBusy ? '正在完成测试或保存，请稍候…' : step === 'tools' ? settings?.dirty ? '测试当前选择并保存更改后，即可继续。' : '请先测试所选回答方式；也可以选择「稍后配置 AI」。'
-        : step === 'notes' ? settings?.dirty ? '先保存当前笔记位置，再确认使用。' : '请确认保存位置；确认不会自动写入笔记。'
+        : step === 'read' ? settings?.dirty ? '请先保存未提交的更改，再继续。' : '请选择要授权读取的笔记库，或点击「暂不授权读取」稍后再配置。'
+        : step === 'notes' ? settings?.dirty ? '先保存当前笔记位置，再确认使用。' : '请确认批注写入目标；确认不会自动写入笔记。'
           : state.browser.error ? '浏览器授权记录需要处理。请查看处理指引；基础批注与导出仍可用。' : '请先在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。';
     }
     const browserStatus = $('setup-browser-status');
@@ -382,24 +435,30 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       browserStatus.dataset.error = 'false';
       browserStatus.dataset.state = 'waiting';
     } else {
-      browserStatus.textContent = '浏览器桥接尚未就绪，请重新打开应用或在「设置 → 浏览器授权」检查。';
+      browserStatus.textContent = '本地浏览器连接尚未就绪，请重新打开应用或在「设置 → 浏览器授权」检查。';
       browserStatus.dataset.error = 'true';
       browserStatus.dataset.state = '';
     }
     $('setup-pairing-help').hidden = !state.browser.error;
     const summary = $('finish-summary'); summary.replaceChildren();
-    for (const [label, value, ok] of [['浏览器', state.browser.label, state.browser.ok], ['AI 回答（可选）', state.ai.label, state.ai.ok], ['笔记保存（可选）', state.notes.label, state.notes.verified]]) {
+    for (const [label, value, ok] of [
+      ['浏览器', state.browser.label, state.browser.ok],
+      ['AI 回答（可选）', state.ai.label, state.ai.ok],
+      ['笔记库读取授权（可选）', state.notesRead.label, state.notesRead.ok],
+      ['笔记写入目标（可选）', state.notes.label, state.notes.verified],
+    ]) {
       const row = make('div', 'finish-row'); row.append(make('span', '', label)); const status = make('span', 'badge', value); status.dataset.state = ok ? 'ok' : label === '浏览器' && state.browser.error ? 'bad' : ''; row.append(status); summary.append(row);
     }
     const setupComplete = (current.journey?.step === 'finish' && current.journey?.dismissed)
       || (state.browser.ok && (state.ai.ok || state.notes.confirmed));
     $('resume-setup').hidden = setupComplete;
     $('resume-setup').textContent = current.journey?.dismissed ? '继续首次准备' : '返回首次准备';
-    const coreReady = state.browser.ok && state.ai.ok && state.notes.confirmed;
+    const readRequired = cfg?.explain?.backend === 'agent';
+    const coreReady = state.browser.ok && state.ai.ok && state.notes.confirmed && (!readRequired || state.notesRead.granted);
     if ($('home-resume-setup')) {
       const showHomeResume = state.running && !state.browser.error && !coreReady && state.action.kind !== 'setup';
       $('home-resume-setup').hidden = !showHomeResume;
-      const remaining = [!state.browser.ok, !state.ai.ok, !state.notes.confirmed].filter(Boolean).length;
+      const remaining = [!state.browser.ok, !state.ai.ok, ...(readRequired ? [!state.notesRead.granted] : []), !state.notes.confirmed].filter(Boolean).length;
       $('home-resume-setup').textContent = `继续首次准备（剩余 ${remaining} 项）→`;
     }
   }
@@ -507,19 +566,34 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
             void settings.testAgent().then(() => {
               if (disposed) return;
               const result = settings.agentTests?.get(row.id);
-              if (result?.ok) notice(`已启用 ${row.label}，网页里的「解释」将使用它。`, false, { durationMs: 4200 });
-              else if (result?.canceled) notice(`已取消 ${row.label} 的连接验证，可随时点击「验证」。`, false, { durationMs: 3600 });
+              if (result?.ok) {
+                const needsReadGrant = !String(cfg?.agent?.notesDir || '').trim();
+                if (needsReadGrant) { readGrantDeferred = false; readGrantPrompted = true; }
+                notice(needsReadGrant
+                  ? `已启用 ${row.label}，网页里的「解释」将使用它。接下来请在下方选择要授权读取的笔记库。`
+                  : `已启用 ${row.label}，网页里的「解释」将使用它。`, false, { durationMs: 4500 });
+              } else if (result?.canceled) notice(`已取消 ${row.label} 的连接验证，可随时点击「验证」。`, false, { durationMs: 3600 });
               else if (result) notice(result.message || `${row.label} 验证未通过，请查看原因后重试。`, true);
             }).finally(() => {
               verifyingCandidates.delete(key);
               if (!disposed) {
-                if (current) renderDiscovery();
+                if (current) {
+                  renderDiscovery();
+                  renderReadGrant();
+                  if (readGrantPrompted && (activePage === 'ai' || activePage === 'setup' && currentStep() === 'tools')) {
+                    $('agent-read-grant')?.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
+                  }
+                }
                 requestRefresh();
               }
             });
           } else {
-            notice(`已启用 ${row.label}，网页里的「解释」将使用它。`, false, { durationMs: 4200 });
-            if (current) renderDiscovery();
+            const needsReadGrant = !String(cfg?.agent?.notesDir || '').trim();
+            if (needsReadGrant) { readGrantDeferred = false; readGrantPrompted = true; }
+            notice(needsReadGrant
+              ? `已启用 ${row.label}，网页里的「解释」将使用它。接下来请在下方选择要授权读取的笔记库。`
+              : `已启用 ${row.label}，网页里的「解释」将使用它。`, false, { durationMs: 4500 });
+            if (current) { renderDiscovery(); renderReadGrant(); }
           }
         } else {
           field('s-exBackend', 'agent', 'change'); field('s-agent', row.id, 'change');
@@ -541,8 +615,8 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
         try { cfg = await settings.persist({ silent: true }); }
         finally { suppressSaveNotice = false; }
         await journey({ notesConfirmed: true, expectedDestination: destinationIdentity(cfg) });
-        notice(`已选定笔记库「${row.name}」，新批注将持续写回同一份文件（读写权限分开确认）。`, false, { durationMs: 4200 });
-        if (current) renderDiscovery();
+        notice(`已将「${row.name}」设为批注写入目标。如需让 Agent 读取历史笔记，请再单独授权读取。`, false, { durationMs: 4500 });
+        if (current) { renderDiscovery(); renderReadGrant(); }
       }
       showDraft();
     } catch (error) {
@@ -554,6 +628,164 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   const cleanVersion = version => (version && version !== '(取版本失败)' && !/^\(.+\)$/.test(version)) ? version : '';
   const normalizeUrl = value => String(value || '').trim().replace(/\/+$/, '');
   const normalizePath = value => String(value || '').trim().replace(/[\\/]+$/, '');
+  const shortBuildId = () => (typeof current?.buildId === 'string' && /^[0-9a-f]{7,16}$/i.test(current.buildId.trim())) ? current.buildId.trim().toLowerCase() : '';
+  function activeAgentLabel() {
+    const id = cfg?.agent?.id || '';
+    const match = current?.discovery?.agents?.items?.find(item => item.id === id);
+    return match?.label || id || '本地 Agent';
+  }
+  function recommendedReadDirs() {
+    const out = [], seen = new Set();
+    const push = (name, path, reason) => {
+      const clean = normalizePath(path);
+      if (!clean || seen.has(clean)) return;
+      seen.add(clean);
+      out.push({ name: name || clean.split(/[\\/]/).pop() || clean, path: String(path).trim(), reason });
+    };
+    const obsPath = cfg?.obsidian?.vaultPath;
+    if (obsPath) {
+      const match = (current?.discovery?.notes?.items || []).find(item => normalizePath(item.path) === normalizePath(obsPath));
+      push(match?.name || obsPath.split(/[\\/]/).pop() || 'Obsidian 库', obsPath, '已启用的 Obsidian 库');
+    }
+    const discovered = [...(current?.discovery?.notes?.items || [])].filter(row => row.path)
+      .sort((a, b) => Number(!!b.open) - Number(!!a.open));
+    for (const row of discovered) {
+      push(row.name, row.path, row.open ? '当前打开的 Obsidian 库' : '已发现的 Obsidian 库');
+    }
+    if (cfg?.markdown?.dir) {
+      push(cfg.markdown.dir.split(/[\\/]/).pop() || 'Markdown 文件夹', cfg.markdown.dir, '当前批注写入目录');
+    }
+    return out;
+  }
+  async function applyAgentNotesDir(dir, displayName = '') {
+    await configuration();
+    if (!settings?.cfg) throw new Error('请等待本地连接就绪，再设置只读笔记库。');
+    if (settings.saving || settings.modelWorking || settings.agentWorking) throw new Error('请先完成当前保存或测试，再修改读取授权。');
+    const nextPath = String(dir || '').trim();
+    const field = settings.$('s-notesDir');
+    field.value = nextPath;
+    field.dispatchEvent(new win.Event('input', { bubbles: true }));
+    suppressSaveNotice = true;
+    try { cfg = await settings.persist({ silent: true }); }
+    finally { suppressSaveNotice = false; }
+    readGrantDeferred = false;
+    readGrantPrompted = false;
+    const label = activeAgentLabel();
+    if (nextPath) notice(`已授权 ${label} 只读检索「${displayName || nextPath}」（与批注写入目标分开确认）。`, false, { durationMs: 4200 });
+    else notice('已撤销笔记库读取授权，本地 Agent 将不再检索你的本地笔记。', false, { durationMs: 4200 });
+    showDraft();
+    if (current) { renderReadGrant(); renderConfirmation(); renderJourney(); }
+  }
+  function renderReadGrant() {
+    const panel = $('agent-read-grant');
+    if (!panel || !current) return;
+    const onSetupRead = activePage === 'setup' && currentStep() === 'read';
+    const onAiView = activePage === 'ai' || activePage === 'setup' && currentStep() === 'tools';
+    const state = productState(current, cfg);
+    const hasActiveAgent = cfg?.explain?.backend === 'agent' && !!cfg?.agent?.id;
+    const visible = onSetupRead || (onAiView && (hasActiveAgent || readGrantPrompted || state.notesRead.granted));
+    panel.hidden = !visible;
+    if (!visible) return;
+    const recs = recommendedReadDirs();
+    const sig = JSON.stringify([visible, onSetupRead, state.running, hasActiveAgent, activeAgentLabel(), state.notesRead.path, readGrantDeferred, readGrantPrompted, recs]);
+    if (sig === readGrantSignature) return;
+    readGrantSignature = sig;
+    const label = hasActiveAgent ? activeAgentLabel() : '本地 Agent';
+    const granted = state.notesRead.granted;
+    const modeState = granted ? 'granted' : readGrantDeferred && !onSetupRead ? 'deferred' : 'prompt';
+    panel.dataset.state = modeState;
+    const badgeEl = $('read-grant-badge');
+    badgeEl.className = granted ? 'badge badge-check' : 'badge';
+    badgeEl.dataset.state = granted ? 'ok' : 'neutral';
+    badgeEl.textContent = granted ? '✓ 已授权只读目录' : readGrantDeferred ? '暂不授权' : '尚未授权读取';
+    $('read-grant-eyebrow').textContent = granted ? '只读权限已确认（与写入目标分开）' : '下一步 · 只读权限（与写入目标分开）';
+    const pathEl = $('read-grant-path');
+    pathEl.hidden = !granted;
+    pathEl.textContent = granted ? state.notesRead.path : '';
+    const list = $('read-grant-candidates');
+    list.replaceChildren();
+    const recBtn = $('read-grant-recommended');
+    const pickBtn = $('read-grant-pick');
+    const deferBtn = $('read-grant-defer');
+    const revokeBtn = $('read-grant-revoke');
+    if (granted) {
+      $('read-grant-title').textContent = `${label} 已获准读取以下笔记库`;
+      $('read-grant-detail').textContent = '仅授予只读检索权限，供网页里的「对照我的笔记」使用；批注写入目标在「笔记同步」中单独管理。';
+      recBtn.hidden = true;
+      pickBtn.hidden = false;
+      pickBtn.className = '';
+      pickBtn.textContent = '更换只读目录…';
+      pickBtn.disabled = !state.running;
+      deferBtn.hidden = true;
+      revokeBtn.hidden = false;
+      revokeBtn.disabled = !state.running;
+    } else if (modeState === 'deferred') {
+      $('read-grant-title').textContent = '暂未授权笔记库读取';
+      $('read-grant-detail').textContent = '普通「解释」可直接使用；随时可授权只读目录，让本地 Agent 在阅读旁「对照我的笔记」。';
+      recBtn.hidden = !recs.length;
+      if (recs.length) {
+        recBtn.className = '';
+        recBtn.textContent = `授权读取「${recs[0].name}」`;
+        recBtn.disabled = !state.running;
+      }
+      pickBtn.hidden = false;
+      pickBtn.className = '';
+      pickBtn.textContent = '选择其他目录…';
+      pickBtn.disabled = !state.running;
+      deferBtn.hidden = true;
+      revokeBtn.hidden = true;
+    } else {
+      $('read-grant-title').textContent = `要让 ${label} 读哪个笔记库？`;
+      $('read-grant-detail').textContent = hasActiveAgent
+        ? '授权只读目录后，网页里点「对照我的笔记」即可检索你的历史笔记；此处只授予读取权限，不会更改你的批注写入目标。'
+        : '当前尚未启用本地 Agent；你仍可提前选定只读笔记库，待启用本地 Agent 后即可在网页旁「对照我的笔记」。';
+      for (const [idx, item] of recs.entries()) {
+        const row = make('article', 'candidate-row'), copy = make('div', 'candidate-copy'), head = make('div', 'candidate-head');
+        const rowActions = make('div', 'candidate-actions');
+        if (idx === 0) row.dataset.active = 'true';
+        head.append(make('strong', '', item.name));
+        if (idx === 0) {
+          const pill = make('span', 'badge', '推荐');
+          pill.dataset.state = 'neutral';
+          head.append(pill);
+        }
+        copy.append(head, make('small', '', `${item.path} · ${item.reason}`));
+        const btn = make('button', idx === 0 ? 'primary' : '', '授权读取');
+        btn.type = 'button'; btn.disabled = !state.running;
+        btn.setAttribute('aria-label', `授权只读笔记库 ${item.name}`);
+        btn.onclick = () => perform(btn, () => applyAgentNotesDir(item.path, item.name));
+        rowActions.append(btn);
+        row.append(copy, rowActions);
+        list.append(row);
+      }
+      recBtn.hidden = true;
+      pickBtn.hidden = false;
+      pickBtn.className = recs.length ? '' : 'primary';
+      pickBtn.textContent = recs.length ? '选择其他目录…' : '选择只读笔记目录…';
+      pickBtn.disabled = !state.running;
+      deferBtn.hidden = false;
+      deferBtn.disabled = !state.running;
+      revokeBtn.hidden = true;
+    }
+  }
+  if ($('read-grant-recommended')) $('read-grant-recommended').onclick = () => perform($('read-grant-recommended'), async () => {
+    const rec = recommendedReadDirs()[0];
+    if (!rec) throw new Error('暂未发现推荐目录，请点击「选择其他目录…」。');
+    await applyAgentNotesDir(rec.path, rec.name);
+  });
+  if ($('read-grant-pick')) $('read-grant-pick').onclick = () => perform($('read-grant-pick'), async () => {
+    const chosen = await desktop.chooseFolder('agent');
+    if (!chosen) return;
+    await applyAgentNotesDir(chosen);
+  });
+  if ($('read-grant-defer')) $('read-grant-defer').onclick = () => perform($('read-grant-defer'), async () => {
+    readGrantDeferred = true;
+    readGrantPrompted = false;
+    notice('已暂不授权读取笔记库。随时可在首页「笔记库读取授权」或「AI 与翻译」重新授权。', false, { durationMs: 4200 });
+    renderReadGrant();
+    renderJourney();
+  });
+  if ($('read-grant-revoke')) $('read-grant-revoke').onclick = () => perform($('read-grant-revoke'), () => applyAgentNotesDir(''));
   function agentCandidateState(row) {
     const key = `agents:${row.id}`;
     const verifying = verifyingCandidates.has(key) || (cfg?.explain?.backend === 'agent' && cfg?.agent?.id === row.id && !!settings?.agentWorking);
@@ -649,7 +881,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
               : status.verified === 'bad' ? `已启用${ver ? ` · ${ver}` : ''} · 需修复连接后才能在网页解释中使用`
               : `已启用${ver ? ` · ${ver}` : ''} · 尚未验证连接`
             : `已安装${ver ? ` · ${ver}` : ''} · ${canTestAgent(row) ? (oneClick ? '点击即保存并验证连接' : '需确认运行权限') : '暂不支持连接测试'}`
-          : `${row.path}${row.open ? ' · 当前打开' : ''}${status.active ? ' · 批注将持续写回同一份文件' : ''}`;
+          : `${row.path}${row.open ? ' · 当前打开' : ''}${status.active ? ' · 批注写入目标（如需让 Agent 读取，请再单独授权读取）' : ' · 仅设置批注写入目标'}`;
         copy.append(make('small', '', detailText));
         if (kind === 'agents' && status.active && !status.verifying && status.verified === 'bad') {
           const reason = make('p', 'candidate-reason', status.errorMessage || '连接验证未通过，请确认程序已安装并完成登录后重试。');
@@ -699,13 +931,13 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
             }
           }
         } else if (!status.active) {
-          const button = make('button', 'primary', '使用此笔记库');
+          const button = make('button', 'primary', '设为写入目标');
           button.type = 'button'; button.disabled = !running;
-          button.setAttribute('aria-label', `使用笔记库 ${row.name}`);
+          button.setAttribute('aria-label', `将笔记库 ${row.name} 设为批注写入目标`);
           button.onclick = () => perform(button, () => chooseCandidate(kind, row));
           actions.append(button);
         } else {
-          const noteBadge = make('span', status.verified === 'ok' ? 'badge badge-check' : 'badge', status.verified === 'ok' ? '✓ 已验证写入' : '当前使用');
+          const noteBadge = make('span', status.verified === 'ok' ? 'badge badge-check' : 'badge', status.verified === 'ok' ? '✓ 已验证写入' : '当前写入目标');
           noteBadge.dataset.state = status.verified === 'ok' ? 'ok' : 'neutral';
           actions.append(noteBadge);
         }
@@ -789,7 +1021,8 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     const label = available ? `发现 ContextFlow 新版本 ${updates.latestVersion}，点击更新` : '发现新版本，点击更新';
     prompt.setAttribute('aria-label', label);
     prompt.title = label;
-    $('update-versions').textContent = `当前 v${version}${updates.latestVersion ? ` · 已发布 v${updates.latestVersion}` : ''}`;
+    const build = shortBuildId();
+    $('update-versions').textContent = `当前 v${version}${build ? `（构建 ${build}）` : ''}${updates.latestVersion ? ` · 已发布 v${updates.latestVersion}` : ''}`;
     badge('update-badge', downloaded ? '已校验就绪' : downloading ? '下载中' : available ? '有新版本' : checking ? '正在检查' : failed ? '检查未完成' : updates.state === 'current' ? '已是最新' : updates.state === 'unsupported' ? '暂无匹配版本' : '尚未检查', available || downloaded ? 'ok' : failed ? 'bad' : '');
     $('update-status').textContent = checking && !available ? '正在检查已发布版本…' : updates.stale && !available ? '暂时无法确认最新版本，请稍后重新检查。' : updates.message || '定期检查公开发布的新版本，也可随时手动检查。';
     const highlightsEl = $('update-highlights');
@@ -839,8 +1072,9 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
         if (liveUpdates) current.updates = liveUpdates;
         if (current.service?.state === 'running') cfg = current.configuration || await serviceAPI.getConfig();
         const state = productState(current, cfg);
-        $('version').textContent = `v${current.version}`;
-        if ($('settings-version')) $('settings-version').textContent = `ContextFlow 笺流 v${current.version} · ${current.platform === 'win32' ? 'Windows' : 'macOS'} ${current.architecture}`;
+        const build = shortBuildId();
+        $('version').textContent = build ? `v${current.version} · ${build}` : `v${current.version}`;
+        if ($('settings-version')) $('settings-version').textContent = `ContextFlow 笺流 v${current.version}${build ? ` (${build})` : ''} · ${current.platform === 'win32' ? 'Windows' : 'macOS'} ${current.architecture}`;
         $('sidebar-status').textContent = state.running ? '本地连接正常' : state.preparing ? '正在准备本地连接' : '本地连接需要处理'; $('sidebar-dot').classList.toggle('ready', state.running);
         badge('service-badge', state.running ? '运行中' : state.preparing ? '准备中' : current.service?.state === 'external' ? '检测到旧服务' : '需要处理', state.running ? 'ok' : state.preparing ? '' : 'bad');
         $('service-message').textContent = current.service?.message || '正在准备本地连接…';
@@ -852,7 +1086,19 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
           ? ['obscured', 'offscreen'].includes(menuPlacement) ? '菜单栏图标可能被刘海或屏幕边界遮挡。可从 Dock 打开；若使用菜单栏管理工具，请将 ContextFlow 设为始终显示。'
             : '点击右上角的 ContextFlow 图标可查看服务与任务状态，或重新打开窗口。若菜单栏空间不足，可从 Dock 打开。'
           : '可从系统托盘查看状态或重新打开窗口。Windows 可能将图标放入任务栏的隐藏图标区域。';
-        $('bridge-status').textContent = current.pairingError ? '浏览器授权记录需要处理，连接与撤销已暂停。原文件未修改；桥接注册状态不代表授权记录可用。' : current.bridgeReady ? '支持 Chrome / Edge / Arc / Brave / Tabbit 等。请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。' : '浏览器桥接注册未成功，请重新打开应用或导出诊断。';
+        $('bridge-status').textContent = current.pairingError ? '浏览器授权记录需要处理，连接与撤销已暂停。原文件未修改；本地连接通道状态不代表授权记录可用。' : current.bridgeReady ? '支持 Chrome / Edge / Arc / Brave / Tabbit 等。在平时阅读的 Chrome 窗口里，点侧栏底部状态栏的橙色「连接桌面端」（或扩展设置页里的「连接桌面端」按钮），再回到本窗口点「允许连接」。' : '本地浏览器连接尚未就绪，请重新打开应用或导出诊断。';
+        const pairingWarning = String(current.pairingWarning || '').trim();
+        for (const id of ['home-pairing-warning', 'setup-pairing-warning', 'browser-pairing-warning']) {
+          const el = $(id);
+          if (!el) continue;
+          el.hidden = !pairingWarning;
+          el.textContent = pairingWarning;
+          el.dataset.warning = String(!!pairingWarning);
+        }
+        if (pairingWarning && pairingWarning !== lastShownPairingWarning) {
+          lastShownPairingWarning = pairingWarning;
+          notice(pairingWarning, true);
+        } else if (!pairingWarning) lastShownPairingWarning = '';
         for (const button of root.querySelectorAll('[data-action=browser]')) { button.disabled = !!current.pairingError; button.title = current.pairingError ? '请先查看授权记录处理指引' : ''; }
         const waitingBrowser = state.action.kind === 'browser';
         if ($('home-hero')) $('home-hero').dataset.mode = waitingBrowser ? 'waiting' : 'action';
@@ -861,7 +1107,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
         if ($('home-waiting-guide')) $('home-waiting-guide').hidden = !waitingBrowser;
         if ($('home-waiting-status')) {
           const statusText = $('home-waiting-status').querySelector('span:last-child');
-          if (statusText) statusText.textContent = current.bridgeReady === false ? '浏览器桥接尚未就绪，请重新打开应用或查看连接指引' : '等待浏览器连接…';
+          if (statusText) statusText.textContent = current.bridgeReady === false ? '本地浏览器连接尚未就绪，请重新打开应用或查看连接指引' : '等待浏览器连接…';
         }
         if ($('home-actions')) $('home-actions').hidden = waitingBrowser;
         $('home-primary').hidden = waitingBrowser;
@@ -870,9 +1116,14 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
         if ($('browser-tile-action')) $('browser-tile-action').textContent = state.browser.error ? '查看处理指引' : state.browser.ok ? '管理已授权浏览器' : '查看连接与授权';
         badge('browser-badge', state.browser.label, state.browser.ok ? 'ok' : state.browser.error ? 'bad' : ''); $('browser-summary').textContent = state.browser.detail;
         badge('model-badge', state.ai.label, state.ai.ok ? 'ok' : state.ai.checked && state.running ? 'bad' : ''); $('model-summary').textContent = state.ai.detail;
+        if ($('notes-read-badge')) {
+          badge('notes-read-badge', state.notesRead.label, state.notesRead.ok ? 'ok' : '');
+          $('notes-read-summary').textContent = state.notesRead.detail;
+          if ($('notes-read-action')) $('notes-read-action').textContent = state.notesRead.granted ? '管理读取授权' : '授权读取笔记库';
+        }
         badge('notes-badge', state.notes.label, state.notes.verified ? 'ok' : ''); $('notes-summary').textContent = state.notes.detail;
         renderUpdates();
-        renderPairings(current.pairings || [], current.pairingError); renderRecovery(current.recoveryPoints || []); renderDiscovery(); renderJourney(); renderConfirmation();
+        renderPairings(current.pairings || [], current.pairingError); renderRecovery(current.recoveryPoints || []); renderDiscovery(); renderReadGrant(); renderJourney(); renderConfirmation();
         if (!initialized) { initialized = true; if (current.startupWarning) notice(current.startupWarning, true); if (!explicitPageRequested) await page(current.journey?.dismissed ? 'home' : 'setup', { focus: false }); }
         else if (['ai', 'notes', 'setup'].includes(activePage)) await placeWorkspace();
       } catch (error) { notice(error.message || '无法读取本地状态，请稍后重试。', true); }

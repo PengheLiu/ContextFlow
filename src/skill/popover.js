@@ -12,7 +12,7 @@ import { EventScope } from './event-scope.js';
 import { brandMark, icon } from './icons.js';
 import { MARKDOWN_CSS, renderMarkdownInto } from './markdown-view.js';
 import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
-import { t } from '../core/i18n.js';
+import { t, quoteWrap } from '../core/i18n.js';
 
 import { browserStorage } from '../core/browser-storage.js';
 
@@ -79,6 +79,9 @@ const CSS = `${FLOAT}
   .qchip:hover:not(:disabled){border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
   .qchip.featured{border-color:${T.accentSoft};background:${T.accentWash};color:${T.accent};font-weight:600}
   .qchip.featured:hover:not(:disabled){border-color:${T.accent};background:${T.accentSoft};color:${T.accent}}
+  .qchip.needs-auth{border-style:dashed;border-color:${T.accent};background:${T.accentWash};color:${T.accent};font-weight:600}
+  .qchip.needs-auth:hover:not(:disabled){border-style:solid;background:${T.accentSoft}}
+  .qchip:disabled{opacity:.55;cursor:not-allowed}
 
   .ask{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:end;flex:0 0 auto;padding:12px 17px 0}
   .ask-field{min-width:0}
@@ -105,16 +108,26 @@ const CSS = `${FLOAT}
   #b:empty::before{content:attr(data-empty);color:${T.placeholder};font:italic 13px/1.7 ${T.serif}}
   #b.prog{color:${T.quote};font-variant-numeric:tabular-nums}
   #b .prog-time{display:inline-block;min-width:4ch;white-space:nowrap}
+  .card.unpaired{min-height:0!important;height:auto!important}
   .card.unpaired .ask,.card.unpaired .quick-chips,.card.unpaired #again,.card.unpaired .response .eyebrow{display:none!important}
-  .card.unpaired .response{margin-top:12px;padding-top:0;border-top:none}
+  .card.unpaired .response{margin-top:12px;padding-top:0;border-top:none;flex:0 0 auto}
+  .card.unpaired #b{flex:0 0 auto;padding:4px 0 2px}
   .unpaired-hint{white-space:normal;padding:13px 14px;border:1px solid ${T.line};border-radius:10px;background:${T.paperRaised};color:${T.inkSoft};font-size:12.5px;line-height:1.62}
   .unpaired-hint strong{display:block;color:${T.ink};font-size:13.5px;font-weight:640;margin-bottom:5px}
   .unpaired-hint p{margin:0;color:${T.quote}}
-  .unpaired-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
-  .unpaired-hint button.primary{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;min-height:32px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};font-size:12.5px;font-weight:600}
-  .unpaired-hint button.primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
+  .unpaired-hint p.unpaired-value{color:${T.inkSoft};margin-bottom:6px}
+  .unpaired-preview-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .unpaired-preview-chips .qchip{min-height:25px;padding:3px 9px;font-size:11.5px;opacity:.62;pointer-events:none}
+  .unpaired-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .unpaired-hint button.primary,.unpaired-hint a.primary{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;min-height:32px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer}
+  .unpaired-hint button.primary:hover,.unpaired-hint a.primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
   .unpaired-hint button.secondary{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;min-height:32px;border:1px solid ${T.line};border-radius:8px;background:${T.paper};color:${T.inkSoft};font-size:12.5px;font-weight:560}
   .unpaired-hint button.secondary:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
+  .unpaired-hint button.tertiary{padding:4px 6px;font-size:12px;font-weight:560;color:${T.accent};background:transparent;border:0}
+  .unpaired-hint button.tertiary:hover{text-decoration:underline}
+  .answer-cta{margin-top:10px;padding:10px 12px;border:1px solid ${T.line};border-radius:9px;background:${T.paperRaised};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:${T.inkSoft}}
+  .answer-cta button{padding:5px 10px;min-height:28px;border:1px solid ${T.accent};border-radius:7px;background:${T.accent};color:${T.onAccent};font-size:12px;font-weight:600;white-space:nowrap}
+  .answer-cta button:hover{background:${T.accentHover};border-color:${T.accentHover}}
   #again{flex:0 0 auto;padding:5px 0 0}
   #again button{display:inline-flex;align-items:center;gap:5px;border:1px solid ${T.line};
       background:transparent;padding:4px 8px;font-size:12px}
@@ -195,11 +208,12 @@ export class Popover {
       if(e.key!=='Escape' || e.defaultPrevented)return;
       e.preventDefault();e.stopPropagation();this.close();
     });
-    const submit = (refresh = false) => {
+    const submit = (refresh = false, meta = null) => {
       if (this.$('go')?.disabled) return;
       // 顶部提交、Enter 和底部重试共用错误处理与防重复提交状态。
       try {
-        const r = (refresh ? this.o.onRefresh : this.o.onSubmit)?.(this.question());
+        const promptText = meta?.prompt ?? this.question();
+        const r = (refresh ? this.o.onRefresh : this.o.onSubmit)?.(promptText, meta || undefined);
         r?.catch?.((e) => this.body(`出错了：${e?.message || e}`, 'bad'));
       } catch (e) { this.body(`出错了：${e?.message || e}`, 'bad'); }
     };
@@ -217,6 +231,7 @@ export class Popover {
       });
     }
 
+    this.chipOverrides = new Map();
     if (o.input) {
       const q = this.$('q');
       this.$('go').onclick = () => submit();
@@ -232,13 +247,21 @@ export class Popover {
       if (chipsWrap) {
         chipsWrap.addEventListener('click', (e) => {
           const btn = e.target.closest?.('[data-qchip]');
-          if (!btn || this.$('go')?.disabled) return;
-          const chip = this.o.quickPrompts?.[Number(btn.dataset.qchip)];
+          if (!btn || btn.disabled) return;
+          const idx = Number(btn.dataset.qchip);
+          const override = this.chipOverrides.get(idx);
+          if (override?.onAction) {
+            override.onAction();
+            return;
+          }
+          if (this.$('go')?.disabled) return;
+          const chip = this.o.quickPrompts?.[idx];
           if (!chip?.prompt) return;
-          q.value = chip.prompt;
+          // 输入框保留简洁短名（不外露长提示词），完整指令随 meta 传给提交回调
+          q.value = chip.label;
           this.growInput();
-          this.o.onQuestionChange?.(this.question());
-          submit(false);
+          this.o.onQuestionChange?.(chip.prompt);
+          submit(false, { prompt: chip.prompt, label: chip.label, chipId: chip.id || '' });
         });
       }
     }
@@ -261,7 +284,7 @@ export class Popover {
     this.anchorRect = rect;
     const src = this.$('src');
     if (src) {
-      src.textContent = source ? `「${source}」` : '';
+      src.textContent = source ? quoteWrap(source) : '';
       // 每次打开都先收起：上一次展开过的状态带到新选区上会很怪
       src.className = source ? 'src clip' : 'src';
       this.setExpandState(false, !!source);
@@ -405,9 +428,11 @@ export class Popover {
     this.progressNodes = null;
     return this.reposition();
   }
-  /** 切换未连接态：隐藏追问输入区与快捷芯片，防止出现可输入却必然失败的死路。 */
+  /** 切换未连接态：隐藏追问输入区与快捷芯片，防止出现可输入却必然失败的死路；高度跟随内容。 */
   setUnpairedMode(on) {
     this.el?.classList.toggle('unpaired', !!on);
+    if (on) this.el.style.height = '';
+    else if (this.ui?.h) this.el.style.height = `${this.ui.h}px`;
     const q = this.$('q');
     if (q) q.disabled = !!on;
     const go = this.$('go');
@@ -421,8 +446,52 @@ export class Popover {
     if (wrap) wrap.hidden = !on || !this.o.quickPrompts?.length || this.el?.classList.contains('unpaired');
     return this;
   }
-  /** 温和的非错误引导提示（例如尚未连接本地 AI 桌面端），可选附带主/次动作按钮。 */
-  notice(message, { title = '', ctaLabel = '', onCta = null, secondaryLabel = '', onSecondary = null, hideInput = false } = {}) {
+  /** 动态覆盖某枚快捷芯片的文案与点击行为（例如 D3 未授权笔记库时切换为「先授权笔记库」）。 */
+  setQuickPromptState(index, state = null) {
+    const btn = this.sh.querySelector(`[data-qchip="${index}"]`);
+    const base = this.o.quickPrompts?.[index];
+    if (!btn || !base) return this;
+    if (!state) {
+      this.chipOverrides.delete(index);
+      btn.textContent = base.label;
+      btn.title = '';
+      btn.classList.toggle('featured', !!base.featured);
+      btn.classList.remove('needs-auth');
+      return this;
+    }
+    this.chipOverrides.set(index, state);
+    btn.textContent = state.label || base.label;
+    btn.title = state.title || '';
+    btn.classList.toggle('featured', state.featured ?? false);
+    btn.classList.toggle('needs-auth', !!state.needsAuth);
+    return this;
+  }
+  /** 在回答下方附加操作引导卡（例如 Agent 提示未授权笔记库时给出直达设置按钮）。 */
+  appendAnswerAction({ text = '', buttonLabel = '', onClick = null } = {}) {
+    const b = this.$('b');
+    if (!b || !buttonLabel || typeof onClick !== 'function') return this;
+    b.querySelector('.answer-cta')?.remove();
+    const bar = document.createElement('div');
+    bar.className = 'answer-cta';
+    bar.setAttribute('role', 'status');
+    const copy = document.createElement('span');
+    copy.textContent = text;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = buttonLabel;
+    btn.onclick = () => onClick();
+    bar.append(copy, btn);
+    b.append(bar);
+    return this.reposition();
+  }
+  /** 温和的非错误引导提示（例如尚未连接本地 AI 桌面端），支持价值说明、禁用态芯片预览与主/次/三动作。 */
+  notice(message, {
+    title = '', valuePitch = '', previewChips = null,
+    ctaLabel = '', ctaHref = '', onCta = null,
+    secondaryLabel = '', onSecondary = null,
+    tertiaryLabel = '', onTertiary = null,
+    hideInput = false,
+  } = {}) {
     releaseTicker(this);
     if (hideInput) this.setUnpairedMode(true);
     const b = this.$('b');
@@ -435,13 +504,47 @@ export class Popover {
       strong.textContent = title;
       box.append(strong);
     }
-    const p = document.createElement('p');
-    p.textContent = message || '';
-    box.append(p);
-    if ((ctaLabel && typeof onCta === 'function') || (secondaryLabel && typeof onSecondary === 'function')) {
+    if (valuePitch) {
+      const vp = document.createElement('p');
+      vp.className = 'unpaired-value';
+      vp.textContent = valuePitch;
+      box.append(vp);
+    }
+    if (message) {
+      const p = document.createElement('p');
+      p.textContent = message;
+      box.append(p);
+    }
+    if (Array.isArray(previewChips) && previewChips.length) {
+      const chips = document.createElement('div');
+      chips.className = 'unpaired-preview-chips';
+      chips.setAttribute('aria-label', t('cf_quick_prompts_preview_aria', '连接桌面端后可用的快捷操作'));
+      for (const chip of previewChips) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = true;
+        btn.className = `qchip${chip.featured ? ' featured' : ''}`;
+        btn.textContent = chip.label;
+        chips.append(btn);
+      }
+      box.append(chips);
+    }
+    if ((ctaLabel && (ctaHref || typeof onCta === 'function'))
+      || (secondaryLabel && typeof onSecondary === 'function')
+      || (tertiaryLabel && typeof onTertiary === 'function')) {
       const actions = document.createElement('div');
       actions.className = 'unpaired-actions';
-      if (ctaLabel && typeof onCta === 'function') {
+      if (ctaLabel && ctaHref) {
+        const link = document.createElement('a');
+        link.className = 'primary';
+        link.dataset.act = 'download-desktop';
+        link.href = ctaHref;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = ctaLabel;
+        if (typeof onCta === 'function') link.onclick = () => onCta();
+        actions.append(link);
+      } else if (ctaLabel && typeof onCta === 'function') {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'primary';
@@ -458,6 +561,15 @@ export class Popover {
         sec.textContent = secondaryLabel;
         sec.onclick = () => onSecondary();
         actions.append(sec);
+      }
+      if (tertiaryLabel && typeof onTertiary === 'function') {
+        const tert = document.createElement('button');
+        tert.type = 'button';
+        tert.className = 'tertiary';
+        tert.dataset.act = 'connect-installed';
+        tert.textContent = tertiaryLabel;
+        tert.onclick = () => onTertiary();
+        actions.append(tert);
       }
       box.append(actions);
     }

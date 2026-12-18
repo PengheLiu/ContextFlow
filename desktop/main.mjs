@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 import { desktopPaths, nativeManifest, chromeHostFile, browserHostTargets, atomicJSON, readJSON, HOST_NAME, EXTENSIONS, STORE_URL, WEBSITE } from './platform.mjs';
 import { ServiceManager } from './service.mjs';
 import { runNativeHost } from './native-host.mjs';
-import { diagnosticReport } from './diagnostics.mjs';
+import { diagnosticReport, resolveBuildId } from './diagnostics.mjs';
 import { createRecoveryPoint, listRecoveryPoints, validateRecoveryPoint, loadProtectedSecret, restoreStoppedDesktop } from './recovery.mjs';
 import { LocalDiscovery } from './discovery.mjs';
 import { journeyView, updateJourney } from './journey.mjs';
@@ -19,7 +19,7 @@ import { launchIdentity, needsInstanceNotice } from './instance.mjs';
 import { loadTrayIcon } from './tray-icon.mjs';
 import { createMenuBar, readMenuBarGeometry } from './menu-bar.mjs';
 import { trayMenuTemplate } from './tray-menu.mjs';
-import { approveBrowserPairing } from './pairing-approval.mjs';
+import { approveBrowserPairing, pairingApprovalPrompt } from './pairing-approval.mjs';
 import { browserPairingState, requireBrowserPairings } from './pairing-state.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -34,9 +34,11 @@ if (smoke) {
     preferences: join(override, 'desktop.json'), logs: join(override, 'logs') });
 }
 app.setPath('userData', paths.state);
+const buildMeta = app.isPackaged ? readJSON(join(process.resourcesPath, 'desktop-build.json')) : readJSON(join(ROOT, 'build', 'target.json'));
 const identity = launchIdentity({ executable: app.getPath('exe'), version: app.getVersion(),
   build: createHash('sha256').update(readFileSync(fileURLToPath(import.meta.url)))
     .update(JSON.stringify(readJSON(join(process.resourcesPath, 'desktop-build.json')))).digest('hex') });
+const buildId = resolveBuildId({ gitDir: app.isPackaged ? '' : join(ROOT, '..', '.git'), buildMeta, fallbackHash: identity.build });
 const isHost = process.argv.some(value => /^chrome-extension:\/\/[a-p]{32}\/?$/.test(value));
 if (isHost) {
   await runNativeHost({ app, paths, development: preview });
@@ -56,7 +58,7 @@ if (isHost) {
   app.exit(42);
 } else {
   let window, tray, menuBar, statusTimer, service, bridge, discovery, lastConfig = {}, quitting = false, pairing = false, bridgeReady = false, recovering = false, exitPending = false;
-  let pendingShow = false, secondInstanceEvents = 0;
+  let pendingShow = false, secondInstanceEvents = 0, lastPairingWarning = '';
   let healthResponding = true, healthRefresh, nativeMenu, updateChecker, updateTimer;
   let downloadedUpdate = null, downloadState = null, downloadingArtifact = false;
   function currentUpdates(base = updateChecker?.snapshot() || initialUpdateState) {
@@ -95,7 +97,7 @@ if (isHost) {
     if (quitting) return;
     if (!window || window.isDestroyed()) {
       window = new BrowserWindow({ width: 1080, height: 780, minWidth: 820, minHeight: 620, show: false,
-        title: 'ContextFlow', backgroundColor: '#f7f7f5', autoHideMenuBar: true,
+        title: 'ContextFlow 笺流', backgroundColor: '#f7f7f5', autoHideMenuBar: true,
         webPreferences: { preload: join(ROOT, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
       });
       if (nativeTheme?.shouldUseDarkColors) window.setBackgroundColor('#302c27');
@@ -133,12 +135,13 @@ if (isHost) {
         snapshot = { ...snapshot, state: 'unavailable', message: '本地连接正在更新，请稍候…' };
       }
     }
-    return { version: app.getVersion(), platform: process.platform, architecture: process.arch, service: snapshot,
+    return { version: app.getVersion(), buildId: typeof buildId === 'string' ? buildId : '', platform: process.platform, architecture: process.arch, service: snapshot,
       ...browserPairingState(() => listPairings(paths.data)), bridgeReady, preferences, updates: typeof currentUpdates === 'function' ? currentUpdates() : (updateChecker?.snapshot() || initialUpdateState), dataDir: paths.data,
       discovery: discovery.snapshot(), journey: journeyView(preferences, destinationKey(lastConfig), service.lastHealth?.syncStatus, destinationIdentity(lastConfig)),
       recoveryPoints: await listRecoveryPoints(paths), packaged: app.isPackaged,
       systemIntegration: systemIntegration(), configuration: snapshot.state === 'running' ? lastConfig : null,
-      readingStatus: service.lastHealth?.readingStatus || null, startupWarning: preferencesWarning };
+      readingStatus: service.lastHealth?.readingStatus || null, startupWarning: preferencesWarning,
+      pairingWarning: typeof lastPairingWarning === 'string' ? lastPairingWarning : '' };
   }
   function systemIntegration() {
     return { ...(menuBar?.snapshot() || { trayAvailable: false, trayPlacement: 'unavailable' }),
@@ -249,6 +252,7 @@ if (isHost) {
       // Local authenticated diagnostics only. No configuration, secrets, file
       // paths, note content, or ability to stop/relaunch a process is exposed.
       if (req.url === '/status') return reply(200, { ok: true, version: app.getVersion(), build: identity.build,
+        buildId: typeof buildId === 'string' ? buildId : '',
         pid: process.pid, corePid: service.child?.pid || null, service: service.state, ...systemIntegration() });
       try { requireBrowserPairings(() => listPairings(paths.data)); }
       catch (error) { return reply(409, { ok: false, code: error.code, error: error.message }); }
@@ -263,13 +267,19 @@ if (isHost) {
         if (pairing) return reply(409, { ok: false, error: '已有连接申请，请先在桌面端处理。' });
         pairing = true; ownsPairing = true; show();
         const label = String(request.label || 'Chrome').replace(/[\r\n]/g, ' ').slice(0, 80);
-        const approval = await approveBrowserPairing({ request: req, response: res,
-          ask: signal => dialog.showMessageBox(window, { type: 'question', buttons: ['取消', '允许连接'], defaultId: 0, cancelId: 0, signal,
-            message: '允许这个浏览器连接 ContextFlow？', detail: `${label}\n安装编号：${request.instanceId.slice(0, 8)}\n\n连接后，选中的文章内容会在使用 AI 时发送至你配置的模型或 Agent，笔记会保存到你选择的位置。\n\n请在 65 秒内确认；超时后请回到扩展重新连接。` }),
+        const prompt = typeof pairingApprovalPrompt === 'function'
+          ? pairingApprovalPrompt({ label, instanceId: request.instanceId, extensionVersion: request.extensionVersion || request.version })
+          : { outdated: false, warning: '', buttons: ['取消', '允许连接'], message: '允许这个浏览器连接 ContextFlow 笺流？',
+            detail: `${label}\n安装编号：${request.instanceId.slice(0, 8)}\n\n请在 65 秒内确认；超时后请回到扩展重新连接。` };
+        if (prompt.outdated && typeof lastPairingWarning === 'string') { lastPairingWarning = prompt.warning; service.emit?.('changed'); }
+        const approval = await approveBrowserPairing({ request: req, response: res, outdated: prompt.outdated,
+          ask: signal => dialog.showMessageBox(window, { type: prompt.outdated ? 'warning' : 'question', buttons: prompt.buttons, defaultId: 0, cancelId: 0, signal,
+            message: prompt.message, detail: prompt.detail }),
           grant: () => {
             if (quitting || service.state !== 'running') throw new Error('桌面服务已停止，未授予浏览器权限。请重新打开桌面端后再连接。');
             return pairExtension(request.id, { instanceId: request.instanceId, label, directory: paths.data });
           } });
+        if (approval.ok && !prompt.outdated && typeof lastPairingWarning === 'string' && lastPairingWarning) { lastPairingWarning = ''; service.emit?.('changed'); }
         reply(200, approval.ok ? { ...approval, protocolVersion: 1, baseUrl: `http://127.0.0.1:${service.port}` } : approval);
       } catch (error) { reply(400, { ok: false, error: error.message }); }
       finally { if (ownsPairing) pairing = false; }
@@ -421,7 +431,7 @@ if (isHost) {
       // Do not guess a Chrome profile or enumerate browsing data. Pairing must
       // originate in the extension instance the user actually wants to grant.
       const choice = await dialog.showMessageBox(window, { type: 'info', buttons: ['知道了', '打开安装与连接指南'], defaultId: 0,
-        message: '回到 Chrome，继续连接', detail: '在已安装的 ContextFlow 扩展中打开「连接与设置」，点击「连接桌面端」，再在这里确认授权。如果你有多个 Chrome 用户配置，请选择用于阅读的那个。' });
+        message: '回到 Chrome，继续连接', detail: '请在你平时阅读的 Chrome 窗口里，点侧栏底部状态栏的橙色「连接桌面端」，或打开扩展设置页点击「连接桌面端」按钮，再回到本窗口点「允许连接」。若按钮名称不一致，请先在 Chrome 中将 ContextFlow 扩展更新到 1.2.0 或更高版本。' });
       if (choice.response === 1) return shell.openExternal(`${WEBSITE}download.html#connect`);
       return true;
     }

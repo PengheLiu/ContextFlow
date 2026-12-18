@@ -1216,7 +1216,7 @@ export class Settings {
           : job.progress ? `${job.progress}${job.progress.includes('实际回答') ? '最多 45 秒，可随时取消。' : '可随时取消。'}` : '正在准备连接测试，可随时取消。',null);
       }});
       if(controller.signal.aborted) return;
-      if(result?.ok!==true || result.agent!==id || result.scope!=='connection-only') throw new Error('测试结果无效，请更新并重启本地服务');
+      if(result?.ok!==true || result.agent!==id || result.scope!=='connection-only') throw new Error('测试结果无效，请更新并重启 ContextFlow 桌面端');
       if(result.configuredProfile && result.configuredProfile!==draft.profile) throw new Error('Agent 测试结果与所选权限档不一致，请重新测试');
       const changed=choice!==JSON.stringify([this.$('s-agent').value,this.agentDraft()]);
       const path=result.path ?? selected?.path ?? '',version=result.version ?? selected?.version ?? '',identity=result.identity ?? selected?.identity ?? '';
@@ -1422,10 +1422,24 @@ export class Settings {
       el.textContent = '本地服务暂不可达，请检查连接。当前填写内容保留，不会自动保存。';
     }
   }
+
+  /** 展开指定配置章节并定位聚焦目标输入框（用于 D3 从「对照我的笔记」直达笔记库授权）。 */
+  focusSection(chapter, fieldId) {
+    const det = this.$(`s-chapter-${chapter}`);
+    if (det) {
+      det.open = true;
+      det.disclosure?.sync?.();
+    }
+    const target = (fieldId && this.$(fieldId)) || det;
+    if (target) {
+      target.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      if (typeof target.focus === 'function') setTimeout(() => target.focus({ preventScroll: true }), 40);
+    }
+  }
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const checkTime = time => new Date(time).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+const checkTime = time => new Date(time).toLocaleString(globalThis.navigator?.language || undefined,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const normPath = (p) => {
   let s = String(p || '').trim().replace(/\\/g, '/');
   if (!s.startsWith('/')) s = '/' + s;

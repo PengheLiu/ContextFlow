@@ -20,7 +20,9 @@ import { brandMark, icon } from './icons.js';
 import { MARKDOWN_CSS, renderMarkdownInto } from './markdown-view.js';
 import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
 import { RecordList, RECORD_CSS } from './record-list.js';
-import { t } from '../core/i18n.js';
+import { summarizeArticleCounts, formatArticleCounts } from '../core/reading-records.js';
+import { desktopDownloadUrl } from '../core/companion-info.js';
+import { isEnglishLocale, t, tp } from '../core/i18n.js';
 
 // tab 的顺序、内部键、显示名集中在这里 —— 此前散落在 HTML、select()、
 // toggleSettings() 和四个 onclick 里，改一次顺序要同步改四处。
@@ -36,21 +38,51 @@ const TAB_KEYS = TABS.map((t) => t.key);
 import { browserStorage } from '../core/browser-storage.js';
 
 const UI_KEY = 'contextflow:ui';
+const GLOBAL_UI_KEY = 'contextflow:ui-global';
 const MIN_W = 260;
 const MAX_FRAC = 0.6;          // 最宽不超过视口 60%
 
 const loadUI = () => {
+  let local = {};
+  let global = null;
+  try { local = JSON.parse(browserStorage().getItem(UI_KEY) || '{}') || {}; } catch { local = {}; }
   try {
-    return {
-      width: 360, mode: 'push', open: false,
-      openCount: 0, connHintDismissed: false, wasPaired: false,
-      ...JSON.parse(browserStorage().getItem(UI_KEY) || '{}'),
-    };
-  } catch {
-    return { width: 360, mode: 'push', open: false, openCount: 0, connHintDismissed: false, wasPaired: false };
-  }
+    const rawGlobal = browserStorage().getItem(GLOBAL_UI_KEY);
+    if (rawGlobal != null) global = JSON.parse(rawGlobal) || {};
+  } catch { global = null; }
+  // 兼容旧数据：全局键尚未初始化时回退读取站点键中的历史计数/关闭态
+  const g = global || {};
+  const openCount = Number(global ? g.openCount : local.openCount) || 0;
+  const connHintDismissed = !!(global ? g.connHintDismissed : local.connHintDismissed);
+  const connHintDismissedIssue = String((global ? g.connHintDismissedIssue : local.connHintDismissedIssue) || '');
+  const wasPaired = !!(global ? g.wasPaired : local.wasPaired);
+  return {
+    width: Number(local.width) || 360,
+    mode: local.mode === 'float' ? 'float' : 'push',
+    open: !!local.open,
+    openCount,
+    connHintDismissed,
+    connHintDismissedIssue,
+    wasPaired,
+  };
 };
-const saveUI = (ui) => { try { browserStorage().setItem(UI_KEY, JSON.stringify(ui)); } catch { /* 配额 */ } };
+const saveUI = (ui) => {
+  try {
+    browserStorage().setItem(UI_KEY, JSON.stringify({
+      width: ui.width,
+      mode: ui.mode,
+      open: !!ui.open,
+    }));
+  } catch { /* 配额 */ }
+  try {
+    browserStorage().setItem(GLOBAL_UI_KEY, JSON.stringify({
+      openCount: Number(ui.openCount) || 0,
+      connHintDismissed: !!ui.connHintDismissed,
+      connHintDismissedIssue: String(ui.connHintDismissedIssue || ''),
+      wasPaired: !!ui.wasPaired,
+    }));
+  } catch { /* 配额 */ }
+};
 const appendTransition = (current, extra) => [
   ...String(current || '').split(',').map((x) => x.trim()).filter((x) => x && !x.startsWith('margin-right')),
   extra,
@@ -206,6 +238,11 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   footer{position:relative;flex:0 0 auto;padding:10px 16px 11px;border-top:1px solid ${T.line};background:${T.paper};font-variant-numeric:tabular-nums}
   .item-head.loc:focus-visible,.src[role=button]:focus-visible{outline:2px solid ${T.focusLine};outline-offset:3px;border-radius:3px}
   .wrap.settings-mode > footer{display:none}
+  .wrap.settings-mode .connection-note{display:none!important}
+  .wrap.overlay-open .has-tip .tip,.wrap.overlay-open .stat-tip,
+  .wrap:has(.sync-popover:not([hidden])) .has-tip .tip,.wrap:has(.sync-popover:not([hidden])) .stat-tip{
+    opacity:0!important;visibility:hidden!important;pointer-events:none!important
+  }
   footer .r{justify-content:space-between;gap:6px;flex-wrap:wrap;row-gap:4px}
   .foot-status{display:inline-flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
   .foot-connect{padding:2px 4px;font-size:12px;font-weight:600;color:${T.accent};white-space:nowrap;border-radius:5px}
@@ -242,7 +279,7 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   .sync-popover .secondary{padding:5px 9px;min-height:30px;border:1px solid ${T.line};border-radius:8px;background:${T.paper};color:${T.inkSoft};font-size:12px;font-weight:540}
   .sync-popover .secondary:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
   .cf-toast{
-    position:fixed;z-index:25;right:16px;bottom:56px;
+    position:fixed;z-index:25;right:16px;bottom:64px;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     max-width:min(328px,calc(100vw - 32px));padding:9px 12px;
     border:1px solid ${T.line};border-radius:var(--cf-radius-control);
@@ -250,6 +287,21 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
     font:12.5px/1.48 ${T.sans};pointer-events:auto;
     animation:cf-toast-in .2s ${T.easeOut};
   }
+  .revisit-banner{
+    position:fixed;z-index:24;top:73px;right:40px;
+    display:inline-flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 56px));
+    padding:7px 10px 7px 12px;border:1px solid ${T.line};border-radius:999px;
+    background:${T.glassRaised};backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+    color:${T.inkSoft};box-shadow:${T.shadowControl};
+    font:12px/1.35 ${T.sans};pointer-events:auto;
+    animation:cf-toast-in .22s ${T.easeOut};
+  }
+  .revisit-banner[hidden]{display:none}
+  .revisit-copy{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .revisit-go{padding:3px 9px;border-radius:999px;border:1px solid ${T.accentSoft};background:${T.accentWash};color:${T.accent};font-size:11.5px;font-weight:620;white-space:nowrap}
+  .revisit-go:hover{background:${T.accentSoft}}
+  .revisit-close{width:20px;height:20px;padding:0;display:grid;place-items:center;border-radius:50%;color:${T.quote};font-size:13px;line-height:1}
+  .revisit-close:hover{background:${T.hover};color:${T.ink}}
   .cf-toast[hidden]{display:none}
   .cf-toast.bad{border-color:${T.bad};background:${T.badSoft};color:${T.bad}}
   .cf-toast-text{min-width:0;overflow-wrap:anywhere}
@@ -371,6 +423,11 @@ export class Panel {
         <span class="toggle-open" aria-hidden="true">${icon('chevron-left')}</span>
         <span class="toggle-close" aria-hidden="true">${icon('chevron-right')}</span><span id="gn"></span>
       </button>
+      <div class="revisit-banner" id="revisitBanner" role="status" aria-live="polite" hidden>
+        <span class="revisit-copy" id="revisitCopy"></span>
+        <button type="button" class="revisit-go" id="revisitGo">${t('cf_revisit_jump', '回到上次位置')}</button>
+        <button type="button" class="revisit-close" id="revisitClose" aria-label="${t('cf_dismiss_hint', '关闭提示')}" title="${t('cf_dismiss_hint', '关闭提示')}">×</button>
+      </div>
       <div class="cf-toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
       <div class="wrap" id="wrap">
         <div class="grab" id="grab" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${t('cf_grab_aria', '调整侧栏宽度')}" title="${t('cf_grab_title', '拖动或按左右方向键调整宽度；Home 最窄，End 最宽，Enter 复位')}"></div>
@@ -470,7 +527,14 @@ export class Panel {
     });
     // 齿轮永远在侧栏内打开设置，不跳新标签页。
     this.$('cfg').onclick = this.guard(() => this.toggleSettings());
-    this.$('connectService').onclick = this.guard(() => this.connectFromSidebar());
+    this.$('connectService').onclick = this.guard(() => {
+      if (this.h.getConnectionIssue?.() === 'UPDATE_REQUIRED') {
+        const url = desktopDownloadUrl({ english: isEnglishLocale() });
+        window.open?.(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      return this.connectFromSidebar();
+    });
     this.$('footConnect').onclick = this.guard(() => this.connectFromSidebar());
     this.$('openConnectHelp').onclick = this.guard(() => this.h.onOpenConnection?.());
     this.$('dismissConnectionNote').onclick = () => this.dismissConnectionNote();
@@ -569,7 +633,17 @@ export class Panel {
         });
       this.settings.load();
     }
+    this.renderStatus();
     this.h.onPanelScroll?.();
+  }
+
+  /** 打开侧栏内设置并展开/聚焦指定章节字段（用于 D3 授权笔记库直达入口）。 */
+  async openSettingsSection(chapter, fieldId) {
+    if (this.disposed) return;
+    if (!this.settingsOpen) this.toggleSettings();
+    else this.toggle(true);
+    try { await this.settings?.load?.(); } catch { /* ignore */ }
+    this.settings?.focusSection?.(chapter, fieldId);
   }
 
   dismissConnectionNote() {
@@ -588,15 +662,22 @@ export class Panel {
     this.renderStatus();
   }
 
+  syncOverlayState() {
+    const active = !this.$('toast')?.hidden || !this.$('syncPopover')?.hidden;
+    this.$('wrap')?.classList.toggle('overlay-open', active);
+  }
+
   closeSyncPopover() {
     const pop = this.$('syncPopover');
     if (pop) pop.hidden = true;
+    this.syncOverlayState();
   }
 
   toggleSyncPopover() {
     const pop = this.$('syncPopover');
     if (!pop) return;
     pop.hidden = !pop.hidden;
+    this.syncOverlayState();
     if (!pop.hidden) this.$('syncPopConnect')?.focus({ preventScroll: true });
   }
 
@@ -608,15 +689,22 @@ export class Panel {
     }
   }
 
+  toastBottomPx() {
+    if (!this.open) return '20px';
+    const foot = this.sh?.querySelector?.('footer');
+    const h = foot?.offsetHeight || 54;
+    return `${h + 12}px`;
+  }
+
   showToast(text, { kind = 'ok', actionLabel = '', onAction = null, duration = 2400 } = {}) {
     if (this.disposed) return;
     const el = this.$('toast');
     if (!el) return;
     clearTimeout(this._toastTimer);
-    if (!text) { el.hidden = true; el.replaceChildren(); return; }
+    if (!text) { el.hidden = true; el.replaceChildren(); this.syncOverlayState(); return; }
     el.className = `cf-toast${kind === 'bad' ? ' bad' : ''}`;
     el.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
-    el.style.bottom = this.open ? '56px' : '20px';
+    el.style.bottom = this.toastBottomPx();
     const copy = document.createElement('span');
     copy.className = 'cf-toast-text';
     copy.textContent = text;
@@ -641,6 +729,7 @@ export class Panel {
     }
     el.replaceChildren(copy, ...(actions.childNodes.length ? [actions] : []));
     el.hidden = false;
+    this.syncOverlayState();
     if (kind !== 'bad' && duration > 0) {
       this._toastTimer = setTimeout(() => this.hideToast(), duration);
     }
@@ -650,6 +739,45 @@ export class Panel {
     clearTimeout(this._toastTimer);
     const el = this.$('toast');
     if (el) { el.hidden = true; el.replaceChildren(); }
+    this.syncOverlayState();
+  }
+
+  /** P1-2：文章回访 1 行轻提示（位于把手旁，6 秒自动收起，悬停/聚焦暂停倒计时）。 */
+  showRevisitBanner({ countLabel = '', onReturn = null, onDismiss = null, duration = 6000 } = {}) {
+    if (this.disposed) return;
+    const el = this.$('revisitBanner');
+    if (!el) return;
+    clearTimeout(this._revisitTimer);
+    this.$('revisitCopy').textContent = countLabel
+      ? t('cf_revisit_with_count', '上次读到这里 · $1', countLabel)
+      : t('cf_revisit_plain', '上次读到这里');
+    const go = this.$('revisitGo');
+    const close = this.$('revisitClose');
+    go.onclick = this.guard(() => {
+      this.hideRevisitBanner();
+      return onReturn?.();
+    });
+    close.onclick = () => {
+      this.hideRevisitBanner();
+      onDismiss?.();
+    };
+    const arm = () => {
+      clearTimeout(this._revisitTimer);
+      if (duration > 0) this._revisitTimer = setTimeout(() => this.hideRevisitBanner(), duration);
+    };
+    el.onmouseenter = () => clearTimeout(this._revisitTimer);
+    el.onmouseleave = () => { if (!el.hidden) arm(); };
+    el.onfocusin = () => clearTimeout(this._revisitTimer);
+    el.onfocusout = () => { if (!el.hidden) arm(); };
+    el.style.right = `${(this.open ? this.clampWidth(this.ui.width) : 0) + 40}px`;
+    el.hidden = false;
+    arm();
+  }
+
+  hideRevisitBanner() {
+    clearTimeout(this._revisitTimer);
+    const el = this.$('revisitBanner');
+    if (el) el.hidden = true;
   }
 
   pulseBadge() {
@@ -908,7 +1036,9 @@ export class Panel {
     this.$('panelToggle').style.right = this.open ? `${w}px` : '0px';
     this.$('panelToggle').style.left = `${Math.max(0, viewport - (this.open ? w : 0) - 31)}px`;
     const toast = this.$('toast');
-    if (toast && !toast.hidden) toast.style.bottom = this.open ? '56px' : '20px';
+    if (toast && !toast.hidden) toast.style.bottom = this.toastBottomPx();
+    const revisit = this.$('revisitBanner');
+    if (revisit) revisit.style.right = `${(this.open ? w : 0) + 40}px`;
 
     const root = document.documentElement;
     if (this.open && !float) {
@@ -1232,6 +1362,8 @@ export class Panel {
   }
 
   shouldShowConnectionNote({ canConnect, online, issue }) {
+    if (this.settingsOpen) return false;
+    if (issue === 'UPDATE_REQUIRED') return this.ui.connHintDismissedIssue !== 'UPDATE_REQUIRED';
     if (!canConnect || online) return false;
     if (this.aiNudgeActive) return true;
     if (!issue) return false;
@@ -1246,12 +1378,25 @@ export class Panel {
   renderStatus() {
     this.renderUpdates();
     this.$('library').hidden=!this.h.canOpenLibrary?.();
-    const s = this.h.getStats(), n = this.h.getItems().length;
+    const s = this.h.getStats();
+    const highlights = this.h.getItems() || [];
+    const n = highlights.length;
+    const ex = this.h.getLookups?.('explain') || [];
+    const tr = this.h.getLookups?.('translate') || [];
+    const noteText = String(this.h.getNote?.() || '').trim();
+    const combinedEvents = [
+      ...highlights.map((it) => ({ ...it, action: it.action || 'highlight' })),
+      ...ex,
+      ...tr,
+      ...(noteText ? [{ action: 'note', value: noteText }] : []),
+    ];
+    const counts = summarizeArticleCounts(combinedEvents, (id) => this.h.commentOf?.(id) || '');
     const online = this.h.isOnline();
     const box = this.h.outbox();
     const canConnect = this.h.canConnectService?.();
     const canNative = this.h.canConnectNative?.();
     const issue = this.h.getConnectionIssue?.();
+    const compat = this.h.getServiceCompatibility?.();
     if (online) {
       this.nativeConnectError = '';
       this.aiNudgeActive = false;
@@ -1263,22 +1408,32 @@ export class Panel {
       }
     }
     const showNote = this.shouldShowConnectionNote({ canConnect, online, issue });
-    this.$('connectionNote').hidden = !showNote;
-    this.$('openConnectHelp').hidden = !canNative;
+    const noteBox = this.$('connectionNote');
+    noteBox.hidden = !showNote;
+    const updateReq = issue === 'UPDATE_REQUIRED';
+    this.$('openConnectHelp').hidden = updateReq || !canNative;
     const footConnect = this.$('footConnect');
     if (footConnect) footConnect.hidden = !(canConnect && !online && !!issue && !showNote);
     const unpaired = issue === 'PAIRING_REQUIRED';
     if (!this.connectingNative) {
-      this.$('connectionHint').textContent = this.nativeConnectError
-        || (unpaired
-          ? t('cf_conn_hint_unpaired', '连接本地 ContextFlow 桌面端即可开启 AI 与笔记同步，不影响本地批注。')
-          : t('cf_conn_hint_disconnected', '桌面端暂未连接。记录仍保存在本机，可复制或下载。'));
-      this.$('connectService').textContent = t('cf_connect_desktop', '连接桌面端');
+      const titleEl = noteBox.querySelector('strong');
+      if (titleEl) {
+        titleEl.textContent = updateReq
+          ? t('cf_conn_update_title', '请更新 ContextFlow 桌面端')
+          : t('panel_conn_ready', '批注与导出可直接使用');
+      }
+      this.$('connectionHint').textContent = updateReq
+        ? t('cf_conn_update_body', '当前桌面端版本（v$1）低于扩展要求（v$2+），请先更新桌面端以保持界面和能力一致（配置与笔记保留）。', compat?.serviceVersion || '?', compat?.requiredServiceVersion || '')
+        : this.nativeConnectError
+          || (unpaired
+            ? t('cf_conn_hint_unpaired', '连接本地 ContextFlow 桌面端即可开启 AI 与笔记同步，不影响本地批注。')
+            : t('cf_conn_hint_disconnected', '桌面端暂未连接。记录仍保存在本机，可复制或下载。'));
+      this.$('connectService').textContent = updateReq
+        ? t('cf_download_update_btn', '下载最新桌面端 ↗')
+        : t('cf_connect_desktop', '连接桌面端');
     }
     const localOnly = canConnect && !online;
-    const main = n
-      ? (localOnly ? t('cf_stat_local_count', '$1 条想法 · 仅保存在本机', n) : t('cf_stat_count', '$1 条想法', n))
-      : (localOnly ? t('cf_stat_local_only', '仅本地') : t('cf_stat_empty', '暂无想法'));
+    const main = formatArticleCounts(counts, { localOnly });
     const details = n
       ? t('cf_stat_tiers', '精确 $1 · 文本匹配 $2 · 模糊恢复 $3', s.position, s.quote, s.fuzzy)
         + (s.orphan ? ` · ${t('cf_stat_unlocated', '未定位 $1', s.orphan)}` : '')
@@ -1295,18 +1450,16 @@ export class Panel {
       + `${connTip} · ${t('cf_stat_reanchor_action', '点击重新定位')}</span>`;
     this.$('gn').textContent = n ? String(n) : '';
     // 总结没有"条数"，用一个克制的琥珀点表示已有内容，不再混用字符"·"。
-    const hasBrief = this.h.getLookups('summary').some((e) => e.value);
-    const hasNote = !!((this.h.getNote() || '').trim());
+    const hasBrief = (this.h.getLookups?.('summary') || []).some((e) => e.value);
+    const hasNote = !!noteText;
     this.$('b-brief').classList.toggle('has-content', hasBrief);
     this.$('b-note').textContent = '';
     this.$('b-note').classList.toggle('has-content', hasNote);
-    const ex = this.h.getLookups('explain');
     const running = ex.filter((e) => e.extra?.status === 'running').length;
     // 浮层关掉后，角标仍要诚实地告诉用户有任务在跑；用脉动点而不是“⋯”字符。
-    const tr = this.h.getLookups('translate').length;
-    this.$('b-records').textContent = n + ex.length + tr || '';
+    this.$('b-records').textContent = n + ex.length + tr.length || '';
     this.$('b-records').classList.toggle('busy', running > 0);
-    this.$('b-records').title = running ? t('cf_running_count', '$1 条正在生成', running) : '';
+    this.$('b-records').title = running ? tp('cf_running_count_one', 'cf_running_count', '$1 条正在生成', running) : '';
   }
 
   showUndo(label = t('panel_undo_deleted', '记录已删除')) {
@@ -1344,7 +1497,7 @@ export class Panel {
     if (this.disposed) return;
     this.disposed = true; this.events.dispose(); this.cancelResize?.();
     clearTimeout(this._hitTimer); clearTimeout(this.syncLabelTimer); clearTimeout(this._marginTimer);
-    clearTimeout(this._toastTimer); clearTimeout(this._bumpTimer);
+    clearTimeout(this._toastTimer); clearTimeout(this._bumpTimer); clearTimeout(this._revisitTimer);
     this.restorePageAdjustments();
     if (this.rootMarginBefore !== null) {
       this.layoutRoot.style.marginRight = this.rootMarginBefore;

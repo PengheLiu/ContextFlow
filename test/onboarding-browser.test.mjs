@@ -576,7 +576,7 @@ try {
     };
   });
   await options.locator('#check-connection').click();
-  await options.locator('#connection-state').filter({ hasText: '版本能力不足' }).waitFor();
+  await options.locator('#connection-state').filter({ hasText: /低于当前扩展要求.*请更新桌面端/ }).waitFor();
   assert.equal(await options.locator('#update-help').isVisible(), true);
   assert.equal(await options.locator('#pair-section').isVisible(), false);
   assert.equal(await options.locator('#service-version').textContent(), '0.3.1');

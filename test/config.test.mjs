@@ -1,6 +1,10 @@
 // Agent profile 配置迁移与完整权限确认。
 import assert from 'node:assert/strict';
-import { migrate, fullAckValid, publicView, AGENT_PROFILE_VERSION, FULL_WARNING } from '../server/config.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { migrate, migrateLegacyDir, fullAckValid, publicView, AGENT_PROFILE_VERSION, FULL_WARNING } from '../server/config.mjs';
 import { createHash } from 'node:crypto';
 
 let pass=0;const t=(n,f)=>{try{f();console.log(`  ok   ${n}`);pass++}catch(e){console.log(`  FAIL ${n}\n       ${e.message}`);process.exitCode=1}};
@@ -39,5 +43,38 @@ t('legacy full 对外显示未主动确认，并给 UI 生成确认所需元数�
  };
  const v=publicView(cfg);assert.equal(v.agent.profileSource,'legacy-migrated');assert.equal(v.agent.fullAccessAcknowledged,false);
  assert.equal(v.agent.fullWarningVersion,AGENT_PROFILE_VERSION);assert.equal(v.agent.fullWarningHash,wh());
+});
+t('D15: 显式指定 CONTEXTFLOW_DIR 时 migrateLegacyDir 严禁迁移 ~/.context_it',()=>{
+ const root=mkdtempSync(join(tmpdir(),'cf-d15-'));
+ try{
+  const fakeHome=join(root,'home'), legacy=join(fakeHome,'.context_it'), isolated=join(root,'isolated-cfg');
+  mkdirSync(legacy,{recursive:true});
+  writeFileSync(join(legacy,'context.db'),'LEGACY_DECOY_DB');
+  writeFileSync(join(legacy,'config.json'),JSON.stringify({token:'LEGACY_TOKEN'}));
+  // Direct call with explicit CONTEXTFLOW_DIR in env must refuse migration.
+  assert.equal(migrateLegacyDir(isolated,legacy,{env:{CONTEXTFLOW_DIR:isolated}}),false);
+  assert.equal(existsSync(join(isolated,'context.db')),false);
+  assert.equal(readFileSync(join(legacy,'context.db'),'utf8'),'LEGACY_DECOY_DB');
+  // Subprocess with isolated fake HOME + explicit CONTEXTFLOW_DIR calling loadConfig()
+  // must create a fresh isolated directory and leave <fakeHome>/.context_it untouched.
+  const child=spawnSync(process.execPath,['--input-type=module','-e',`
+    import { loadConfig, migrateLegacyDir, DIR } from ${JSON.stringify(new URL('../server/config.mjs', import.meta.url).href)};
+    const migrated = migrateLegacyDir();
+    const cfg = loadConfig();
+    console.log(JSON.stringify({ migrated, dir: DIR, hasToken: Boolean(cfg.token) }));
+  `],{
+    encoding:'utf8',
+    env:{...process.env,HOME:fakeHome,USERPROFILE:fakeHome,CONTEXTFLOW_DIR:isolated},
+  });
+  assert.ifError(child.error);
+  assert.equal(child.status,0,child.stderr);
+  const out=JSON.parse(child.stdout.trim());
+  assert.equal(out.migrated,false);
+  assert.equal(out.dir,isolated);
+  assert.equal(out.hasToken,true);
+  assert.equal(existsSync(join(isolated,'context.db')),false);
+  assert.equal(existsSync(join(legacy,'context.db')),true);
+  assert.equal(readFileSync(join(legacy,'context.db'),'utf8'),'LEGACY_DECOY_DB');
+ }finally{rmSync(root,{recursive:true,force:true});}
 });
 console.log(`\n${pass} 项通过`);

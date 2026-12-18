@@ -308,6 +308,70 @@ test('Agent activation success toast auto-dismisses instead of lingering permane
   } finally { f.close(); }
 });
 
+test('enabling an Agent immediately prompts to authorize a read-only notes directory and onboarding includes the read step', async () => {
+  const f = await fixture();
+  try {
+    f.state.discovery.notes.items = [{ backend: 'obsidian', name: '我的知识库', path: '/isolated/obsidian-vault', open: true }];
+    f.desktop.chooseFolder = async target => (target === 'agent' ? '/isolated/other-notes' : null);
+    await f.ui.refresh();
+
+    // Activate Agent -> read-grant prompt immediately appears recommending the discovered Obsidian vault.
+    f.$('agent-candidates').querySelector('button.primary').click();
+    await tick();
+    assert.equal(f.$('agent-read-grant').hidden, false);
+    assert.equal(f.$('agent-read-grant').dataset.state, 'prompt');
+    assert.match(f.$('read-grant-title').textContent, /要让 Codex CLI 读哪个笔记库/);
+    const recBtn = f.$('read-grant-candidates').querySelector('button.primary');
+    assert.equal(recBtn.textContent, '授权读取');
+    assert.match(f.$('read-grant-candidates').textContent, /我的知识库/);
+    assert.equal(f.config.agent.notesDir, '');
+
+    // Authorizing the recommended vault writes agent.notesDir without altering sync/obsidian write target.
+    const obsidianBefore = f.config.obsidian.vaultPath;
+    const syncBackendBefore = f.config.sync.backend;
+    recBtn.click();
+    await tick();
+    assert.equal(f.config.agent.notesDir, '/isolated/obsidian-vault');
+    assert.equal(f.config.obsidian.vaultPath, obsidianBefore, 'read authorization must not overwrite write destination');
+    assert.equal(f.config.sync.backend, syncBackendBefore);
+    assert.equal(f.$('agent-read-grant').dataset.state, 'granted');
+    assert.equal(f.$('read-grant-badge').textContent, '✓ 已授权只读目录');
+    assert.equal(f.$('notes-read-badge').textContent, '已授权只读目录');
+    assert.equal(f.$('notes-read-badge').dataset.state, 'ok');
+    assert.equal(f.$('notes-read-action').textContent, '管理读取授权');
+
+    // Onboarding '继续' from tools advances to dedicated 'read' step, which mounts #agent-read-grant.
+    f.$('setup-next').click();
+    await tick();
+    assert.equal(f.state.journey.step, 'read');
+    assert.equal(f.$('setup-read').hidden, false);
+    assert.equal(f.$('agent-read-grant').parentElement, f.$('setup-read-slot'));
+    assert.equal(f.$('setup-next').disabled, false, 'granted notesDir unlocks continuing to write destination');
+
+    // Revoking clears agent.notesDir immediately and blocks continuing until re-authorized or deferred.
+    f.$('read-grant-revoke').click();
+    await tick();
+    assert.equal(f.config.agent.notesDir, '');
+    assert.equal(f.$('notes-read-badge').textContent, '尚未授权读取');
+    assert.equal(f.$('notes-read-badge').dataset.state, '');
+    assert.equal(f.$('setup-next').disabled, true);
+
+    // Choosing another folder writes that folder; deferring unlocks without granting.
+    f.$('read-grant-pick').click();
+    await tick();
+    assert.equal(f.config.agent.notesDir, '/isolated/other-notes');
+    f.$('read-grant-revoke').click();
+    await tick();
+    f.$('read-grant-defer').click();
+    await tick();
+    assert.equal(f.config.agent.notesDir, '');
+    assert.equal(f.$('setup-next').disabled, false, 'explicitly deferring read authorization allows continuing');
+    f.$('setup-next').click();
+    await tick();
+    assert.equal(f.state.journey.step, 'notes');
+  } finally { f.close(); }
+});
+
 test('an explicit Agent test settling unlocks continue immediately without a native status push', async () => {
   const config = configFixture(); config.explain.backend = 'agent'; config.agent.id = 'codex';
   const f = await fixture({ config });

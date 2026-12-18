@@ -56,6 +56,11 @@ setStreamTransport((id, onJob, signal) => new Promise((resolve, reject) => {
   } catch (error) { finish(runtimeFailure(error)); }
 }));
 
+// P2-6：仅在官网域名路径下为 <html> 标记已安装属性（不读取任何页面内容），供试玩页隐藏重复沙盒侧栏。
+if (location.hostname === 'pengheliu.github.io' && /^\/ContextFlow(\/|$)/.test(location.pathname)) {
+  document.documentElement?.setAttribute('data-contextflow-installed', '1');
+}
+
 let app, updates;
 const notice=startupFailureNotice({retry:()=>startup.retry(),help:()=>request({type:'cf-open-settings',view:'support'})});
 const startup=createContentStartup({
@@ -65,11 +70,16 @@ const startup=createContentStartup({
   start:()=>{
   app = boot();
   if (app) {
+    app.extensionVersion = typeof chrome.runtime?.getManifest === 'function' ? (chrome.runtime.getManifest()?.version || '') : '';
+    app.probeDesktopNative = (force = false) => request({ type: 'cf-probe-native', force });
     app.connectDesktopNative = () => request({ type: 'cf-connect-native', consent: true });
     app.openConnectionSettings = () => request({ type: 'cf-open-settings' });
     app.openReadingLibrary = () => request({type:'cf-open-library'});
     app.openUpdateSettings = () => request({ type: 'cf-open-update' });
     app.recordExportMilestone = () => request({ type: 'cf-review-action', action: 'export' }).catch(() => {});
+    app.consumePendingJump = (key) => request({ type: 'cf-consume-pending-jump', urlKey: key });
+    app.getReadingProgress = (key) => request({ type: 'cf-reading-progress-get', urlKey: key });
+    app.saveReadingProgress = (key, entry) => request({ type: 'cf-reading-progress-save', urlKey: key, entry });
     app.getExtensionUpdates = () => updates;
     request({ type: 'cf-update-status' }).then(value => {
       updates = value; app?.panel?.renderUpdates?.();

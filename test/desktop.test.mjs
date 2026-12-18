@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { JSDOM } from 'jsdom';
 import { desktopPaths, nativeManifest, chromeHostFile, browserHostTargets } from '../desktop/platform.mjs';
 import { validateRequest, encodeNative, decodeNative } from '../desktop/protocol.mjs';
-import { diagnosticReport } from '../desktop/diagnostics.mjs';
+import { diagnosticReport, resolveBuildId } from '../desktop/diagnostics.mjs';
 
 test('macOS and Windows own independent platform locations but retain existing data', () => {
   const mac = desktopPaths({ platform: 'darwin', home: '/Users/test', env: {} });
@@ -45,9 +47,20 @@ test('Native protocol handles fragmented UTF-8 messages and bounds memory', () =
 });
 test('Diagnostic export allowlists data rather than deleting a few known secrets', () => {
   const secret = 'PRIVATE_URL_PATH_API_KEY';
-  const report = diagnosticReport({ version: '1.0.0', dataDir: secret, pairings: [{ label: secret, token: secret }],
+  const report = diagnosticReport({ version: '1.0.0', buildId: secret, dataDir: secret, pairings: [{ label: secret, token: secret }],
     service: { state: secret, message: secret, health: { serviceVersion: secret, stats: { total: 3, url: secret }, jobs: { running: 1, label: secret } } } });
   assert.ok(!JSON.stringify(report).includes(secret)); assert.equal(report.records.total, 3); assert.equal(report.tasks.running, 1);
+  assert.equal(report.buildId, 'unknown');
+  assert.equal(diagnosticReport({ version: '1.2.0', buildId: 'ABE150D' }).buildId, 'abe150d');
+  const gitRoot = mkdtempSync(join(tmpdir(), 'cf-build-id-'));
+  try {
+    mkdirSync(join(gitRoot, 'refs/heads'), { recursive: true });
+    writeFileSync(join(gitRoot, 'HEAD'), 'ref: refs/heads/main\n');
+    writeFileSync(join(gitRoot, 'refs/heads/main'), 'abe150d1234567890abcdef1234567890abcdef1\n');
+    assert.equal(resolveBuildId({ gitDir: gitRoot, fallbackHash: 'ffffffffffffffff' }), 'abe150d');
+    assert.equal(resolveBuildId({ buildMeta: { gitCommit: '1234567890abcdef' }, gitDir: gitRoot }), '1234567');
+    assert.equal(resolveBuildId({ fallbackHash: 'deadbeef001122334455' }), 'deadbeef');
+  } finally { rmSync(gitRoot, { recursive: true, force: true }); }
 });
 test('Desktop ships a sandboxed local UI with narrow preload and accessible states', () => {
   const html = readFileSync(new URL('../desktop/ui/index.html', import.meta.url), 'utf8');

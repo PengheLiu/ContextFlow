@@ -216,18 +216,23 @@ try {
     assert.match(textOf(sent), /<article part=/);
   });
 
-  await test('DSH_HOME 或笔记目录改变不能续接之前的进程会话', async () => {
+  await test('DSH_HOME 或笔记目录改变不能续接之前的进程会话，且换目录后不回放旧目录历史（D4）', async () => {
     const otherNotes = join(directory, 'other-notes'); mkdirSync(otherNotes);
-    for (const configuration of [
-      { ...cfg.agent, env: { ...cfg.agent.env, DSH_HOME: join(directory, 'other-harness') } },
-      { ...cfg.agent, notesDir: otherNotes },
-    ]) {
-      const priorPid = prompts().at(-1).pid;
-      const result = await ask('配置变化', { cfg: { ...cfg, agent: configuration } });
-      assert.equal(result.agentMeta.resumed, false);
-      assert.notEqual(prompts().at(-1).pid, priorPid);
-      assert.match(textOf(prompts().at(-1)), /第一问/);
-    }
+    const priorPid = prompts().at(-1).pid;
+    const homeChanged = await ask('配置变化', {
+      cfg: { ...cfg, agent: { ...cfg.agent, env: { ...cfg.agent.env, DSH_HOME: join(directory, 'other-harness') } } },
+    });
+    assert.equal(homeChanged.agentMeta.resumed, false);
+    assert.notEqual(prompts().at(-1).pid, priorPid);
+    assert.match(textOf(prompts().at(-1)), /第一问/);
+
+    const pidBeforeSwitch = prompts().at(-1).pid;
+    const dirChanged = await ask('换目录问题', {
+      cfg: { ...cfg, agent: { ...cfg.agent, notesDir: otherNotes } },
+    });
+    assert.equal(dirChanged.agentMeta.resumed, false);
+    assert.notEqual(prompts().at(-1).pid, pidBeforeSwitch);
+    assert.doesNotMatch(textOf(prompts().at(-1)), /第一问|第二问/);
   });
 
   await test('速览和解释共享文章会话，且第二轮携带自己的回答要求', async () => {

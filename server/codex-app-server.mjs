@@ -7,6 +7,10 @@ import { accessSync, constants, statSync, realpathSync } from 'node:fs';
 import { delimiter, join, resolve } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
 import { createCodexNoteTools } from './codex-note-tools.mjs';
+import {
+  createSafeEmptyCwd, prepareSafeCodexHome, resolveSourceCodexHome,
+  SAFE_CLI_DISABLED_FEATURES, SAFE_CONFIG_DISABLED_FEATURES,
+} from './codex-safe-home.mjs';
 import { findExecutable, spawnAgent, terminateTree } from './platform.mjs';
 
 const fail = (message, code = 'AGENT_ERROR', extra = {}) => Object.assign(new Error(message), { code, ...extra });
@@ -14,13 +18,16 @@ const MAX_LINE = 32 * 1024 * 1024;
 const MAX_ANSWER = 1024 * 1024;
 // app-server has no equivalent of exec --ignore-rules. Explicit execpolicy allow
 // rules can bypass a shell sandbox, so Safe replaces executable tools with the
-// application's bounded note-reading tools instead of trusting read-only alone.
-const SAFE_DISABLED_FEATURES = ['shell_tool', 'unified_exec', 'js_repl', 'code_mode',
-  'code_mode_only', 'js_repl_tools_only', 'multi_agent', 'multi_agent_v2', 'computer_use'];
+// application's bounded note-reading tools and isolates CODEX_HOME + cwd.
+const SAFE_DISABLED_FEATURES = SAFE_CLI_DISABLED_FEATURES;
 const toolStatuses = {
-  commandExecution: '正在读取或检索资料…', webSearch: '正在搜索相关资料…',
-  mcpToolCall: '正在查询已连接的工具…', dynamicToolCall: '正在查询阅读资料…',
-  fileChange: '正在处理文件…', reasoning: '正在分析…',
+  commandExecution: '正在读取或检索资料…', webSearch: '正在搜索域外参考资料…',
+  mcpToolCall: '正在查询已连接的工具…', dynamicToolCall: '正在检索授权笔记库…',
+  fileChange: '正在处理文件…', reasoning: '正在思考分析…',
+};
+const noteToolStatuses = {
+  contextflow_search_notes: '正在检索授权笔记库…',
+  contextflow_read_note: '正在阅读相关笔记…',
 };
 
 export function resolveCodexExecutable(env = process.env, requested) {
@@ -47,26 +54,34 @@ function fileStamp(path) {
 // Shared with discovery/readiness. This opaque identity reads metadata only;
 // configuration, credentials, directory names and timestamps never leave it.
 export function codexConfigurationIdentity(env = process.env) {
-  const userHome = resolve(tmpdir(), env.HOME || env.USERPROFILE || homedir());
-  const home = resolve(tmpdir(), env.CODEX_HOME || join(userHome, '.codex'));
-  return createHash('sha256').update(JSON.stringify({ home, userHome,
-    config: fileStamp(join(home, 'config.toml')), auth: fileStamp(join(home, 'auth.json')),
+  const rawHome = (typeof env?.HOME === 'string' && env.HOME.trim())
+    || (typeof env?.USERPROFILE === 'string' && env.USERPROFILE.trim())
+    || '';
+  const userHome = rawHome ? resolve(tmpdir(), rawHome) : null;
+  const home = resolveSourceCodexHome(env);
+  return createHash('sha256').update(JSON.stringify({
+    home, userHome,
+    config: home ? fileStamp(join(home, 'config.toml')) : ['unavailable', 'NO_HOME'],
+    auth: home ? fileStamp(join(home, 'auth.json')) : ['unavailable', 'NO_HOME'],
   })).digest('hex');
 }
 
 function identity(options) {
   const env = options.env || {};
   const bin = resolveCodexExecutable(env, options.bin);
-  const cwd = resolve(options.notesDir || tmpdir());
-  const notesRoot = options.notesDir ? resolve(options.notesDir) : null;
   const profile = options.connectionTest ? 'safe' : options.profile || 'safe';
+  const notesRoot = options.notesDir ? resolve(options.notesDir) : null;
+  const excludeDirs = Array.isArray(options.excludeDirs)
+    ? [...new Set(options.excludeDirs.filter(d => typeof d === 'string' && d.trim()).map(d => resolve(d.trim())))].sort()
+    : [];
+  const cwd = profile === 'safe' ? null : resolve(options.notesDir || tmpdir());
   // Hash the environment rather than retaining credentials in diagnostic keys.
   // Only metadata is read: never inspect the contents of auth.json/config.toml.
   const key = createHash('sha256').update(JSON.stringify({
-    bin, cwd, notesRoot, profile, env: Object.entries(env).sort(([a], [b]) => a.localeCompare(b)),
+    bin, cwd, notesRoot, excludeDirs, profile, env: Object.entries(env).sort(([a], [b]) => a.localeCompare(b)),
     configuration: codexConfigurationIdentity(env),
   })).digest('hex');
-  return { key, bin, cwd, profile, env };
+  return { key, bin, cwd, notesRoot, excludeDirs, profile, env };
 }
 
 function usageOf(value) {
@@ -142,14 +157,25 @@ class Server {
     this.stderr = '';
     this.active = null;
     this.createdThreads = 0;
+    this.threadCwds = new Set();
     const argv = ['app-server', '--listen', 'stdio://'];
     if (this.profile === 'safe') for (const feature of SAFE_DISABLED_FEATURES) argv.push('--disable', feature);
-    this.child = runtime.spawnProcess(this.bin, argv, {
-      env: this.env, cwd: tmpdir(), stdio: ['pipe', 'pipe', 'pipe'],
-    });
+    this.safeHome = this.profile === 'safe' ? prepareSafeCodexHome(this.env) : null;
+    this.safeCwd = this.profile === 'safe' ? createSafeEmptyCwd('contextflow-codex-cwd-') : null;
+    const spawnEnv = this.safeHome ? this.safeHome.env : this.env;
+    const spawnCwd = this.safeCwd ? this.safeCwd.path : tmpdir();
+    try {
+      this.child = runtime.spawnProcess(this.bin, argv, {
+        env: spawnEnv, cwd: spawnCwd, stdio: ['pipe', 'pipe', 'pipe'],
+      });
+    } catch (error) {
+      this.cleanupIsolation();
+      throw error;
+    }
     runtime.children.add(this);
     this.closedPromise = new Promise(resolveClosed => this.child.once('close', () => {
       runtime.children.delete(this);
+      this.cleanupIsolation();
       resolveClosed();
     }));
     this.child.stdout.setEncoding?.('utf8');
@@ -226,8 +252,11 @@ class Server {
             if (!active?.noteTools || p.threadId !== active.threadId || !active.turnId || p.turnId !== active.turnId) {
               throw Error('不允许调用此工具或该请求所属的任务已结束');
             }
+            active.markUsedNotes?.();
+            if (noteToolStatuses[p.tool]) active.emit({ type: 'status', text: noteToolStatuses[p.tool] });
             const args = typeof p.arguments === 'string' ? JSON.parse(p.arguments) : p.arguments;
-            const value = await active.noteTools.call(p.tool, args);
+            const value = await active.noteTools.call(p.tool, args, active.noteCallOptions);
+            if (!this.dead && this.active === active) active.emit({ type: 'status', text: '已读取笔记，正在整理回答…' });
             return { success: true, contentItems: [{ type: 'inputText', text: typeof value === 'string' ? value : JSON.stringify(value) }] };
           } catch (error) {
             return { success: false, contentItems: [{ type: 'inputText', text: String(error.message || '笔记读取失败').slice(0, 500) }] };
@@ -271,6 +300,32 @@ class Server {
     }
   }
 
+  cleanupIsolation() {
+    this.safeHome?.cleanup();
+    this.safeHome = null;
+    this.safeCwd?.cleanup();
+    this.safeCwd = null;
+    for (const dir of this.threadCwds) dir.cleanup();
+    this.threadCwds.clear();
+  }
+
+  allocateThreadCwd() {
+    if (this.profile !== 'safe') return null;
+    const dir = createSafeEmptyCwd('contextflow-codex-thread-');
+    this.threadCwds.add(dir);
+    return dir;
+  }
+
+  releaseSession(contextKey) {
+    const previous = this.sessions.get(contextKey);
+    if (!previous) return;
+    this.sessions.delete(contextKey);
+    if (previous.threadCwd) {
+      this.threadCwds.delete(previous.threadCwd);
+      previous.threadCwd.cleanup();
+    }
+  }
+
   destroy(error = fail('Codex 会话已释放', 'CODEX_DISCONNECTED')) {
     if (this.dead) return this.closedPromise;
     this.dead = true;
@@ -288,6 +343,8 @@ class Server {
       }, this.runtime.interruptMs);
       timer.unref?.();
       this.child.once('close', () => clearTimeout(timer));
+    } else {
+      this.cleanupIsolation();
     }
     return this.closedPromise;
   }
@@ -296,11 +353,19 @@ class Server {
 /** Exported factory keeps protocol tests independent of the user's Codex login. */
 export function createCodexRuntime({
   spawnProcess = spawnAgent, idleMs = 5 * 60 * 1000, rpcTimeoutMs = 30000,
-  interruptMs = 2000, maxServers = 3, maxThreads = 32,
+  interruptMs = 2000, maxServers = 3, maxThreads = 32, progressHeartbeatMs = 8000,
 } = {}) {
-  const runtime = { spawnProcess, idleMs, rpcTimeoutMs, interruptMs,
+  const runtime = { spawnProcess, idleMs, rpcTimeoutMs, interruptMs, progressHeartbeatMs,
     servers: new Map(), children: new Set(), closed: false };
   const locks = new Map();
+
+  function invalidateNotesSessions() {
+    for (const server of [...runtime.servers.values()]) {
+      if (!server.notesRoot) continue;
+      for (const key of [...server.sessions.keys()]) server.releaseSession(key);
+      if (!server.active) server.destroy(fail('授权笔记目录已变更，会话已重置', 'CODEX_DISCONNECTED'));
+    }
+  }
 
   function getSession(options) {
     if (!options.contextKey || options.connectionTest) return null;
@@ -328,9 +393,13 @@ export function createCodexRuntime({
 
   async function execute(id, options) {
     const startedAt = Date.now();
-    let firstOutputMs = null, startupMs = 0;
+    let firstOutputMs = null, startupMs = 0, lastActivityAt = startedAt, hasAnswer = false, usedNotes = false, heartbeatStep = 0;
     const emit = event => {
-      if (event.type === 'answer' && event.text && firstOutputMs === null) firstOutputMs = Date.now() - startedAt;
+      lastActivityAt = Date.now();
+      if (event.type === 'answer' && event.text) {
+        hasAnswer = true;
+        if (firstOutputMs === null) firstOutputMs = lastActivityAt - startedAt;
+      }
       try { options.onEvent?.(event); } catch { /* observers cannot break protocol */ }
     };
     let server = runtime.servers.get(id.key);
@@ -348,14 +417,14 @@ export function createCodexRuntime({
     }
     clearTimeout(server.idleTimer);
 
-    let timer, interruptTimer, abortError, submitted = false, turnId;
+    let timer, interruptTimer, progressTimer, abortError, submitted = false, turnId, freshThreadCwd = null;
     let rejectTurn;
     const interrupted = new Promise((_, reject) => { rejectTurn = reject; });
     interrupted.catch(() => {});
     const stop = error => {
       if (abortError) return;
       abortError = error;
-      if (options.contextKey && !options.connectionTest) server.sessions.delete(options.contextKey);
+      if (options.contextKey && !options.connectionTest) server.releaseSession(options.contextKey);
       if (submitted && turnId && !server.dead) {
         // Ask for a polite interrupt, then invalidate the process in the error
         // path so no canceled turn can leak into the next queued task.
@@ -389,7 +458,9 @@ export function createCodexRuntime({
       threadId: null, emit,
       get turnId() { return turnId; },
       acceptTurn(id) { turnId = id; },
+      markUsedNotes() { usedNotes = true; },
       noteTools: null,
+      noteCallOptions: null,
       reject: error => { rejectTurn(error); failTurn(error); },
       receive(message) {
         const p = message.params || {};
@@ -403,9 +474,17 @@ export function createCodexRuntime({
           items.set(item.id, { ...items.get(item.id), ...item });
           if (item.type === 'agentMessage') {
             if (item.phase === 'commentary') emit({ type: 'status', text: String(item.text || '正在分析…').slice(0, 300) });
-            else updateAnswer();
+            else {
+              if (message.method === 'item/started' && item.phase === 'final_answer' && !hasAnswer) {
+                emit({ type: 'status', text: '正在生成回答…' });
+              }
+              updateAnswer();
+            }
           } else if (message.method === 'item/started' && toolStatuses[item.type]) {
+            if (item.type === 'dynamicToolCall') usedNotes = true;
             emit({ type: 'status', text: toolStatuses[item.type] });
+          } else if (message.method === 'item/completed' && !hasAnswer && toolStatuses[item.type]) {
+            emit({ type: 'status', text: '正在整理回答…' });
           }
         } else if (message.method === 'item/agentMessage/delta') {
           const item = items.get(p.itemId) || { id: p.itemId, type: 'agentMessage', text: '' };
@@ -437,27 +516,56 @@ export function createCodexRuntime({
       await Promise.race([server.ready, interrupted]);
       startupMs = Date.now() - startedAt;
       if (id.profile === 'safe' && !options.connectionTest) {
-        server.noteTools ||= createCodexNoteTools(options.notesDir || '');
+        server.noteTools ||= createCodexNoteTools(options.notesDir || '', { excludeDirs: id.excludeDirs });
         active.noteTools = server.noteTools;
+        active.noteCallOptions = {
+          excludePaths: Array.isArray(options.excludePaths) ? options.excludePaths : [],
+          excludeUrlKey: typeof options.excludeUrlKey === 'string' ? options.excludeUrlKey : '',
+        };
       }
       let cached = options.contextKey && !options.connectionTest ? server.sessions.get(options.contextKey) : null;
       const resumed = !!(cached && options.expectedSessionId === cached.threadId && typeof options.continuationPrompt === 'string');
       if (!resumed) {
-        if (options.contextKey && !options.connectionTest) server.sessions.delete(options.contextKey);
+        if (options.contextKey && !options.connectionTest) server.releaseSession(options.contextKey);
+        freshThreadCwd = server.allocateThreadCwd();
+        const threadCwd = freshThreadCwd ? freshThreadCwd.path : id.cwd;
+        const safeConfig = id.profile === 'safe' ? {
+          ...Object.fromEntries(SAFE_CONFIG_DISABLED_FEATURES.map(feature => [`features.${feature}`, false])),
+          'features.skip_host_skill_discovery': true,
+          project_doc_max_bytes: 0,
+          project_doc_fallback_filenames: [],
+          allow_login_shell: false,
+          'history.persistence': 'none',
+          mcp_servers: {},
+        } : undefined;
         const result = await Promise.race([server.rpc('thread/start', {
-          cwd: id.cwd, ephemeral: true, approvalPolicy: 'never',
+          cwd: threadCwd, ephemeral: true, approvalPolicy: 'never',
           ...(id.profile === 'safe' || options.connectionTest ? { sandbox: 'read-only' } : {}),
           ...(id.profile === 'safe' ? {
-            config: Object.fromEntries(SAFE_DISABLED_FEATURES.map(feature => [`features.${feature}`, false])),
+            config: safeConfig,
             ...(active.noteTools?.tools?.length ? { dynamicTools: active.noteTools.tools } : {}),
           } : {}),
         }), interrupted]);
         if (!result?.thread?.id) throw fail('Codex 未返回会话 ID', 'CODEX_PROTOCOL');
         server.createdThreads++;
-        cached = { threadId: result.thread.id };
+        cached = { threadId: result.thread.id, threadCwd: freshThreadCwd };
       }
       active.threadId = cached.threadId;
       emit({ type: 'status', text: resumed ? '继续当前文章的阅读会话…' : '正在准备阅读上下文…' });
+      if (runtime.progressHeartbeatMs > 0 && !options.connectionTest) {
+        progressTimer = setInterval(() => {
+          if (hasAnswer || abortError || server.dead) return;
+          if (Date.now() - lastActivityAt < runtime.progressHeartbeatMs) return;
+          heartbeatStep++;
+          emit({
+            type: 'status',
+            text: heartbeatStep === 1
+              ? (usedNotes ? '正在对照笔记并整理回答…' : '正在分析上下文并思考…')
+              : '仍在整理回答，请稍候…',
+          });
+        }, Math.max(20, Math.min(runtime.progressHeartbeatMs, 2000)));
+        progressTimer.unref?.();
+      }
       submitted = true;
       const result = await Promise.race([server.rpc('turn/start', {
         threadId: cached.threadId,
@@ -465,10 +573,18 @@ export function createCodexRuntime({
       }), interrupted]);
       turnId = result?.turn?.id || turnId;
       const answer = await Promise.race([completion, interrupted]);
-      if (options.contextKey && !options.connectionTest) server.sessions.set(options.contextKey, {
-        threadId: cached.threadId,
-        state: { ...(resumed ? options.contextState?.resumed : options.contextState?.fresh) },
-      });
+      if (options.contextKey && !options.connectionTest) {
+        server.sessions.set(options.contextKey, {
+          threadId: cached.threadId,
+          threadCwd: cached.threadCwd || null,
+          state: { ...(resumed ? options.contextState?.resumed : options.contextState?.fresh) },
+        });
+        freshThreadCwd = null;
+      } else if (freshThreadCwd) {
+        server.threadCwds.delete(freshThreadCwd);
+        freshThreadCwd.cleanup();
+        freshThreadCwd = null;
+      }
       const totalMs = Date.now() - startedAt;
       return {
         answer, sessionId: cached.threadId, resumed, ms: totalMs,
@@ -477,13 +593,18 @@ export function createCodexRuntime({
         ...(usage ? { usage } : {}), transport: 'app-server', persistent: false,
       };
     } catch (error) {
-      if (options.contextKey && !options.connectionTest) server.sessions.delete(options.contextKey);
+      if (freshThreadCwd) {
+        server.threadCwds.delete(freshThreadCwd);
+        freshThreadCwd.cleanup();
+        freshThreadCwd = null;
+      }
+      if (options.contextKey && !options.connectionTest) server.releaseSession(options.contextKey);
       // Once a turn is submitted its status may be uncertain. Do not retry it or
       // retain the process/thread for the next job after a protocol failure.
       if (submitted || !server.initialized) server.destroy(error);
       throw Object.assign(error, { submitted });
     } finally {
-      clearTimeout(timer); clearTimeout(interruptTimer);
+      clearTimeout(timer); clearTimeout(interruptTimer); clearInterval(progressTimer);
       options.signal?.removeEventListener('abort', onAbort);
       if (server.active === active) server.active = null;
       server.idle();
@@ -502,10 +623,11 @@ export function createCodexRuntime({
       server.closedPromise.then(() => { clearTimeout(deadline); resolveClosed(); });
     })));
   }
-  return { run, getSession, close, servers: runtime.servers };
+  return { run, getSession, close, invalidateNotesSessions, servers: runtime.servers };
 }
 
 const sharedRuntime = createCodexRuntime();
 export const runCodex = options => sharedRuntime.run(options);
 export const getCodexSession = options => sharedRuntime.getSession(options);
 export const closeCodexServers = () => sharedRuntime.close();
+export const invalidateCodexNotesSessions = () => sharedRuntime.invalidateNotesSessions();

@@ -1,12 +1,14 @@
 // 克制、合规的 Chrome 商店评价邀请状态机（纯本地存储，零遥测、零外发）。
 //
-// 仅在用户获得真实阅读价值后（至少批注过 3 篇文章且导出过 1 次，或累计导出 3 次以上），
+// 仅在用户安装满 7 天且获得真实阅读价值后（至少批注过 3 篇文章且导出过 1 次，或累计导出 3 次以上），
 // 且既未完成/关闭、也未处于 14 天延后窗口时，才在「我的阅读库」呈现单行温和邀请。
 
 export const REVIEW_URL = 'https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm/reviews';
 export const REVIEW_STORAGE_KEY = 'reviewPrompt';
+export const MIN_INSTALL_AGE_DAYS = 7;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+export const MIN_INSTALL_AGE_MS = MIN_INSTALL_AGE_DAYS * DAY_MS;
 
 const nonNegInt = (value) => (Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
 
@@ -24,6 +26,9 @@ export function normalizeReviewState(raw) {
     snoozedUntil: Number.isFinite(src.snoozedUntil) && src.snoozedUntil > 0 ? src.snoozedUntil : 0,
     updatedAt: Number.isFinite(src.updatedAt) && src.updatedAt > 0 ? src.updatedAt : 0,
   };
+  if (Number.isFinite(src.installedAt) && src.installedAt > 0) {
+    state.installedAt = Math.floor(src.installedAt);
+  }
   if (typeof src.annotatedArticles === 'number') {
     state.annotatedArticles = nonNegInt(src.annotatedArticles);
   }
@@ -34,13 +39,16 @@ export function normalizeReviewState(raw) {
  * 判断当前是否应展示 Chrome 商店评价邀请。
  * 规则：
  * 1. status !== 'done'
- * 2. now >= (snoozedUntil || 0)
- * 3. (annotatedArticles >= 3 && exportsCount >= 1) || exportsCount >= 3
+ * 2. 安装满 7 天：installedAt > 0 && (now - installedAt) >= 7 天
+ * 3. now >= (snoozedUntil || 0)
+ * 4. (annotatedArticles >= 3 && exportsCount >= 1) || exportsCount >= 3
  */
 export function shouldShowReviewPrompt(state, now = Date.now()) {
   if (!state || typeof state !== 'object') return false;
   if (state.status === 'done') return false;
   const current = Number.isFinite(now) ? now : Date.now();
+  const installedAt = Number.isFinite(state.installedAt) && state.installedAt > 0 ? state.installedAt : 0;
+  if (!installedAt || (current - installedAt) < MIN_INSTALL_AGE_MS) return false;
   const snoozedUntil = Number.isFinite(state.snoozedUntil) ? state.snoozedUntil : 0;
   if (current < snoozedUntil) return false;
   const exportsCount = nonNegInt(state.exportsCount);

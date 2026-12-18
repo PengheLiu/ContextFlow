@@ -43,16 +43,20 @@ export async function runNativeHost({ app, paths, development = false, input = p
             if (response.ok) status = await response.json();
           } catch { /* stale bridge record, wake the desktop app once */ }
           if (status?.ok && status.service === 'running') {
+            const rawVersion = typeof request.extensionVersion === 'string' ? request.extensionVersion
+              : typeof request.version === 'string' ? request.version : '';
+            const extensionVersion = /^\d+\.\d+\.\d+(?:[-+][\w.-]{1,32})?$/.test(rawVersion.trim()) ? rawVersion.trim() : '';
             const response = await fetch(`http://127.0.0.1:${state.port}/pair`, { method: 'POST', redirect: 'error',
               headers: { Authorization: `Bearer ${state.secret}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id, instanceId: request.instanceId, label: String(request.label || 'Chrome').slice(0, 80) }),
+              body: JSON.stringify({ id, instanceId: request.instanceId, label: String(request.label || 'Chrome').slice(0, 80),
+                ...(extensionVersion ? { extensionVersion } : {}) }),
               signal: AbortSignal.any([controller.signal, AbortSignal.timeout(75000)]),
             });
             const result = await response.json(); clearTimeout(timer); finish(result); return;
           }
           if (status?.ok && ['external', 'error', 'stopped', 'stopping'].includes(status.service)) {
             throw new Error(status.service === 'external' ? '本地连接被旧服务或其他程序占用，请先在桌面端处理后重试。'
-              : '本地服务尚未就绪，请在 ContextFlow「设置与帮助」恢复连接后重试。');
+              : '本地服务尚未就绪，请在 ContextFlow 笺流「设置 → 通用与后台」恢复连接后重试。');
           }
         }
         if (!status?.ok && !started) {

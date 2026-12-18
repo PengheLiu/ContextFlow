@@ -118,6 +118,40 @@ try {
     await unlink(link); await symlink(dir, link);
     await assert.rejects(linked.call('contextflow_read_note', { path: 'outside.md' }), error => error.code === 'NOTE_ROOT_CHANGED');
   });
+
+  await test('D5: 排除同步写入子目录及当前文章自身阅读记录，避免自我引用', async () => {
+    const vault = join(dir, 'vault-d5');
+    const syncSub = join(vault, '阅读记录');
+    await mkdir(syncSub, { recursive: true });
+    await writeFile(join(vault, '历史笔记.md'), '这是历史笔记中的 UNIQUE_TOPIC_D5 论述');
+    await writeFile(join(syncSub, '本文阅读记录.md'), '# 本文\n<!-- cf:art article:self -->\n同步写入的 UNIQUE_TOPIC_D5 自我引用');
+    await writeFile(join(vault, '根目录本文.md'), '# 根目录本文\n<!-- cf:art article:root-self -->\n根目录同步的 UNIQUE_TOPIC_D5 内容');
+
+    const scoped = createCodexNoteTools(vault, { excludeDirs: [syncSub] });
+    const searchRes = await scoped.call('contextflow_search_notes', { query: 'UNIQUE_TOPIC_D5' }, { excludeUrlKey: 'article:root-self' });
+    assert.deepEqual(searchRes.matches.map(item => item.path), ['历史笔记.md']);
+    await assert.rejects(
+      scoped.call('contextflow_read_note', { path: '阅读记录/本文阅读记录.md' }),
+      error => error.code === 'NOTE_EXCLUDED',
+    );
+    await assert.rejects(
+      scoped.call('contextflow_read_note', { path: '根目录本文.md' }, { excludeUrlKey: 'article:root-self' }),
+      error => error.code === 'NOTE_EXCLUDED',
+    );
+    // When syncDir equals notesDir itself (folder="/"), never exclude the entire vault;
+    // still exclude the current article's explicit path and <!-- cf:art urlKey --> file.
+    const sameRoot = createCodexNoteTools(vault, { excludeDirs: [vault] });
+    const sameRootSearch = await sameRoot.call(
+      'contextflow_search_notes',
+      { query: 'UNIQUE_TOPIC_D5' },
+      { excludePaths: [join(vault, '根目录本文.md')], excludeUrlKey: 'article:self' },
+    );
+    assert.deepEqual(sameRootSearch.matches.map(item => item.path), ['历史笔记.md']);
+    await assert.rejects(
+      sameRoot.call('contextflow_read_note', { path: '根目录本文.md' }, { excludePaths: [join(vault, '根目录本文.md')] }),
+      error => error.code === 'NOTE_EXCLUDED',
+    );
+  });
 } finally { await rm(dir, { recursive: true, force: true }); }
 
 console.log(`\n${pass} 项通过`);

@@ -42,6 +42,35 @@ export function t(key, fallbackZh, ...subs) {
   return substitute(fallbackZh, subs);
 }
 
+const enPluralRules = typeof Intl !== 'undefined' && typeof Intl.PluralRules === 'function'
+  ? new Intl.PluralRules('en')
+  : null;
+
+/** 英文单复数判定（使用 Intl.PluralRules）。 */
+export function pluralEn(count, one, other) {
+  const n = Number(count);
+  const category = enPluralRules ? enPluralRules.select(Number.isFinite(n) ? n : 0) : (n === 1 ? 'one' : 'other');
+  return category === 'one' ? one : other;
+}
+
+/**
+ * 带单复数的本地化字符串：英文环境按 Intl.PluralRules 在 oneKey / otherKey 间切换，
+ * 中文及测试环境直接返回 fallbackZh（$1 自动填入 count）。
+ */
+export function tp(oneKey, otherKey, fallbackZh, count, ...extraSubs) {
+  const n = Number(count);
+  const safeCount = Number.isFinite(n) ? n : 0;
+  const key = pluralEn(safeCount, oneKey, otherKey);
+  return t(key, fallbackZh, safeCount, ...extraSubs);
+}
+
+/** 按当前界面语言包裹引文引号：英文用 “...”，中文用 「...」。 */
+export function quoteWrap(text) {
+  const raw = String(text ?? '');
+  if (!raw) return '';
+  return isEnglishLocale() ? `“${raw}”` : `「${raw}」`;
+}
+
 /**
  * 为声明了 data-i18n* 属性的静态扩展页面注入英文文案；
  * 中文环境或测试环境直接跳过，保留原始中文 DOM 内容。

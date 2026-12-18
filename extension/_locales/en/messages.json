@@ -75,7 +75,7 @@
     "message": "Highlight"
   },
   "btn_disable_site": {
-    "message": "Disable ContextFlow on this page or site"
+    "message": "Disable on this page or site"
   },
   "btn_copy_md": {
     "message": "Copy"
@@ -147,7 +147,7 @@
     "message": "All"
   },
   "record_filter_comments": {
-    "message": "Notes"
+    "message": "With thoughts"
   },
   "record_filter_explain": {
     "message": "Explain"
@@ -354,7 +354,7 @@
     "message": "Annotate inline & stay anchored"
   },
   "opt_step2_body": {
-    "message": "Write thoughts or paste screenshots right beside the text; hover to recolor and open the sidebar for the 1px tether."
+    "message": "Write notes or paste screenshots right beside the text; hover highlights to peek or recolor, and open the sidebar to follow every note back to its passage."
   },
   "opt_step3_title": {
     "message": "Take your notes anywhere"
@@ -747,10 +747,10 @@
     "message": "Send anyway"
   },
   "cf_obsidian_sent": {
-    "message": "Sent to Obsidian. Didn't open? Make sure Obsidian is installed."
+    "message": "Tried to open Obsidian. Nothing happened?"
   },
   "cf_obsidian_sent_clipboard": {
-    "message": "Copied note and sent to Obsidian. Didn't open? Make sure Obsidian is installed."
+    "message": "Copied note and tried to open Obsidian. Nothing happened?"
   },
   "cf_peek_aria": {
     "message": "Annotation preview"
@@ -1209,7 +1209,7 @@
     "message": "All types"
   },
   "lib_kind_comments": {
-    "message": "Highlights & Notes"
+    "message": "Highlights & thoughts"
   },
   "lib_kind_label": {
     "message": "Type"
@@ -1236,10 +1236,10 @@
     "message": "Next"
   },
   "lib_obsidian_clipboard_sent": {
-    "message": "Copied long note to clipboard and opened Obsidian$1"
+    "message": "Long note copied; tried to open Obsidian. Nothing happened? $1"
   },
   "lib_obsidian_direct_sent": {
-    "message": "Sent to Obsidian to create a new note$1"
+    "message": "Tried to open Obsidian. Nothing happened? $1"
   },
   "lib_obsidian_img_hint": {
     "message": " ($1 image(s) kept in Reading Library—use Download Markdown or Desktop Sync to export images)."
@@ -1515,7 +1515,7 @@
     "message": "Download & open Desktop"
   },
   "opt_desk_s2_body": {
-    "message": "Click below and approve the connection prompt in ContextFlow Desktop."
+    "message": "Click the accent \"Connect Desktop\" button below (also available at the top or footer of the reading sidebar), then click \"Allow connection\" in the desktop window."
   },
   "opt_desk_s2_hint": {
     "message": "Passages and context are only sent when you actively invoke AI."
@@ -1617,10 +1617,10 @@
     "message": "Local highlighting still works. Retry later or open Help & Feedback."
   },
   "opt_next_unpaired": {
-    "message": "Download and open ContextFlow Desktop first, then connect here. Highlights and Markdown export already work."
+    "message": "Download and open ContextFlow Desktop first, then click the accent \"Connect Desktop\" button below (or in the sidebar top/footer). Highlighting and export work right away."
   },
   "opt_next_update_req": {
-    "message": "Your pairing and data are kept. Update the desktop app before testing models or saving settings."
+    "message": "Pairing and data are preserved. Download the latest Desktop installer from the website, restart it, and continue."
   },
   "opt_pair_connecting": {
     "message": "Connecting to local service…"
@@ -1659,7 +1659,7 @@
     "message": "forming your own understanding."
   },
   "opt_preview_caption": {
-    "message": "Hover highlights to preview; open the sidebar to stay anchored."
+    "message": "Hover a highlight to peek and recolor; open the sidebar to connect notes with a clean line."
   },
   "opt_preview_note_a": {
     "message": "This connects directly to what I’m researching."
@@ -1686,7 +1686,7 @@
     "message": "Model saved (not tested yet)"
   },
   "opt_prog_no_model": {
-    "message": "Connected. No model configured yet—skip AI and set up Vault Sync if you only want note sync."
+    "message": "Desktop connected; model or Agent not configured yet. To sync notes only, configure \"Note Sync\" directly."
   },
   "opt_prog_ready": {
     "message": "$1; check Vault Sync for your note destination."
@@ -1752,7 +1752,7 @@
     "message": "Not connected · Highlights, notes, and exports already work."
   },
   "opt_state_update_req": {
-    "message": "Connected, but your local service needs an update. Update and restart—your pairing and notes stay intact."
+    "message": "Desktop connected, but an update is required: please update and restart ContextFlow Desktop. Existing pairing, notes, and settings are kept."
   },
   "opt_support_copy_btn": {
     "message": "Copy Sanitized Report"
@@ -1854,22 +1854,22 @@
     "message": "Can't connect? Check these first"
   },
   "opt_uhelp_after": {
-    "message": ", update Desktop, reopen it, and recheck the connection while keeping your data."
+    "message": ", install over the existing app and restart, then click \"Check connection\". Your settings and notes stay intact."
   },
   "opt_uhelp_legacy": {
     "message": "Using the legacy CLI service? Expand Advanced & Legacy CLI below for upgrade instructions."
   },
   "opt_uhelp_link": {
-    "message": "Open Download Page ↗"
+    "message": "Download the latest Desktop app ↗"
   },
   "opt_uhelp_note": {
-    "message": ". Extension updates do not automatically update the local desktop app."
+    "message": ". Update ContextFlow Desktop when versions do not match so buttons and features stay aligned."
   },
   "opt_uhelp_running": {
-    "message": "Currently running: "
+    "message": "Current desktop version: "
   },
   "opt_uhelp_title": {
-    "message": "Update your local app without re-pairing"
+    "message": "Please update ContextFlow Desktop (no re-pairing needed)"
   },
   "opt_update_apply_btn": {
     "message": "Save Drafts & Update Now"
@@ -2026,5 +2026,149 @@
   },
   "upd_short_error": {
     "message": "Check failed"
+  },
+  "cf_stat_local_suffix": {
+    "message": "$1 · Saved locally"
+  },
+  "cf_count_thought_one": {
+    "message": "$1 thought"
+  },
+  "cf_count_thought_other": {
+    "message": "$1 thoughts"
+  },
+  "cf_count_highlight_one": {
+    "message": "$1 highlight"
+  },
+  "cf_count_highlight_other": {
+    "message": "$1 highlights"
+  },
+  "cf_count_item_one": {
+    "message": "$1 item"
+  },
+  "cf_count_item_other": {
+    "message": "$1 items"
+  },
+  "lib_view_in_source": {
+    "message": "View in source ↗"
+  },
+  "lib_status_deferred": {
+    "message": "Pending offline"
+  },
+  "lib_status_incomplete": {
+    "message": "Incomplete"
+  },
+  "lib_article_count_one": {
+    "message": "$1 article"
+  },
+  "lib_article_count_other": {
+    "message": "$1 articles"
+  },
+  "lib_results_count_one": {
+    "message": "Showing $1 of $2 article"
+  },
+  "lib_results_count_other": {
+    "message": "Showing $1 of $2 articles"
+  },
+  "opt_prog_agent_ok": {
+    "message": "Local Agent configured (connection test passed)"
+  },
+  "opt_prog_agent_saved": {
+    "message": "Local Agent configured"
+  },
+  "opt_prog_agent_with_notes": {
+    "message": "$1, notes library authorized; see \"Note Sync\" for destination."
+  },
+  "opt_prog_agent_need_notes": {
+    "message": "$1; to use \"Compare with my notes\", authorize a read-only notes folder under \"Explain & Agent\" below."
+  },
+  "opt_state_version_mismatch": {
+    "message": "Desktop version (v$1) is older than this extension requires (v$2+). Please update ContextFlow Desktop and restart; pairing and notes are preserved."
+  },
+  "opt_prepair_version_mismatch": {
+    "message": "Detected Desktop v$1, which is older than this extension requires (v$2+). Please download the latest Desktop app before connecting."
+  },
+  "cf_chip_authorize_notes": {
+    "message": "Authorize notes folder first"
+  },
+  "cf_chip_auth_tip_llm": {
+    "message": "Current backend is Model API. Switch to a local Agent and authorize your notes folder to compare with past notes."
+  },
+  "cf_chip_auth_tip_nodir": {
+    "message": "No read-only notes folder authorized yet. Click to open settings."
+  },
+  "cf_notes_auth_llm_title": {
+    "message": "\"Compare with my notes\" requires a local Agent & notes folder"
+  },
+  "cf_notes_auth_nodir_title": {
+    "message": "Authorize a local notes folder first"
+  },
+  "cf_notes_auth_llm_body": {
+    "message": "Explain is currently using a Model API, which cannot read local files. Switch to a local Agent in \"Explain & Agent\" and pick a read-only Obsidian or Markdown folder (or authorize it in ContextFlow Desktop)."
+  },
+  "cf_notes_auth_nodir_body": {
+    "message": "Desktop is connected, but no read-only notes folder is selected yet. Pick your Obsidian or Markdown folder under \"Explain & Agent\" in settings, or authorize it directly in ContextFlow Desktop."
+  },
+  "cf_open_notes_auth_setting": {
+    "message": "Authorize notes folder"
+  },
+  "cf_open_desktop_settings": {
+    "message": "Open connection settings"
+  },
+  "cf_answer_auth_prompt": {
+    "message": "Want AI to search your local Obsidian/Markdown vault?"
+  },
+  "cf_unpaired_explain_value": {
+    "message": "Once connected, click \"Compare with my notes\" to find echoes, additions, or conflicts across your authorized Obsidian vault—with source note titles cited."
+  },
+  "cf_unpaired_translate_value": {
+    "message": "Connect Desktop to translate selections inline with your own model and save them alongside your reading notes."
+  },
+  "cf_unpaired_outdated_body": {
+    "message": "Detected ContextFlow Desktop v$1, which is older than this extension requires (v$2+). Please download and install the latest Desktop release first (settings and notes are kept)."
+  },
+  "cf_conn_update_title": {
+    "message": "Please update ContextFlow Desktop"
+  },
+  "cf_download_update_btn": {
+    "message": "Download latest Desktop ↗"
+  },
+  "cf_download_desktop_cta": {
+    "message": "Download Desktop (~150 MB · unsigned, manual open)"
+  },
+  "cf_already_installed_connect": {
+    "message": "Already installed? Connect"
+  },
+  "cf_revisit_jump": {
+    "message": "Back to where you left off"
+  },
+  "cf_revisit_with_count": {
+    "message": "Last read here · $1"
+  },
+  "cf_revisit_plain": {
+    "message": "Last read here"
+  },
+  "cf_conn_update_body": {
+    "message": "Current Desktop version (v$1) is older than this extension requires (v$2+). Please update Desktop so features and controls stay in sync (settings and notes are kept)."
+  },
+  "cf_running_count_one": {
+    "message": "$1 generating"
+  },
+  "cf_quick_prompts_preview_aria": {
+    "message": "Quick actions unlocked after connecting Desktop"
+  },
+  "cf_time_minutes_ago_one": {
+    "message": "$1 min ago"
+  },
+  "cf_time_hours_ago_one": {
+    "message": "$1 hr ago"
+  },
+  "cf_time_days_ago_one": {
+    "message": "$1 day ago"
+  },
+  "cf_record_count_filtered_one": {
+    "message": "$1 item / $2 total"
+  },
+  "cf_record_count_one": {
+    "message": "$1 item · in reading order"
   }
 }

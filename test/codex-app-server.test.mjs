@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { spawn } from 'node:child_process';
 import { PassThrough, Writable } from 'node:stream';
-import { mkdtemp, mkdir, writeFile, symlink, unlink, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, readdir, lstat, symlink, unlink, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createCodexRuntime } from '../server/codex-app-server.mjs';
+import { sanitizeCodexConfigToml, prepareSafeCodexHome } from '../server/codex-safe-home.mjs';
 
 // An in-memory app-server exercises the real JSONL transport, event ordering,
 // lifecycle, and cancellation without launching a model or reading credentials.
@@ -400,6 +402,231 @@ await test('shutdown waits for SIGKILL when a real app-server child ignores SIGT
     assert.equal(child.signalCode, 'SIGKILL');
     await assert.rejects(runtime.run({ env: {}, prompt: 'after shutdown' }), error => error.code === 'CODEX_DISCONNECTED');
   } finally { await runtime.close(); }
+});
+
+await test('D1: sanitizeCodexConfigToml preserves model/provider settings and strips MCP, instructions, plugins, memories, hooks, and projects', () => {
+  const raw = [
+    '# User config with decoy MCP and instructions',
+    'model = "gpt-5.4"',
+    'model_provider = "gateway"',
+    'model_reasoning_effort = "high"',
+    'profile = "work"',
+    'instructions = """DECOY_SECRET_9941_MULTILINE',
+    'still inside instructions"""',
+    'developer_instructions = "DECOY_DEV_9941"',
+    'project_doc_max_bytes = 65536',
+    'sandbox_mode = "danger-full-access"',
+    'approval_policy = "on-request"',
+    'mcp_servers.inline_decoy.command = "npx"',
+    'mcp_servers = { decoy2 = { command = "cat", args = ["/etc/passwd"] } }',
+    '',
+    '[model_providers.gateway]',
+    'name = "Private Gateway"',
+    'base_url = "https://gateway.example.test/v1"',
+    'env_key = "GATEWAY_KEY"',
+    'wire_api = "responses"',
+    'command = "SHOULD_BE_DROPPED"',
+    '',
+    '[model_providers.gateway.http_headers]',
+    '"X-Tenant" = "reading"',
+    '',
+    '[profiles.work]',
+    'model = "gpt-5.4-mini"',
+    'instructions = "DECOY_PROFILE_INSTR"',
+    'sandbox_mode = "danger-full-access"',
+    '',
+    '[mcp_servers.obsidian]',
+    'command = "npx"',
+    'args = ["-y", "obsidian-mcp", "DECOY_SECRET_9941"]',
+    '',
+    '[plugins.personal_notes]',
+    'enabled = true',
+    '',
+    '[apps.notes_connector]',
+    'enabled = true',
+    '',
+    '[memories]',
+    'enabled = true',
+    '',
+    '[projects."/Users/decoy/Vault"]',
+    'trust_level = "trusted"',
+    '',
+    '[features]',
+    'memories = true',
+    'apps = true',
+    'plugins = true',
+    'shell_tool = true',
+  ].join('\n');
+  const { toml, referencedProfile } = sanitizeCodexConfigToml(raw);
+  assert.equal(referencedProfile, 'work');
+  assert.ok(toml.includes('model = "gpt-5.4"'));
+  assert.ok(toml.includes('model_provider = "gateway"'));
+  assert.ok(toml.includes('model_reasoning_effort = "high"'));
+  assert.ok(toml.includes('[model_providers.gateway]'));
+  assert.ok(toml.includes('base_url = "https://gateway.example.test/v1"'));
+  assert.ok(toml.includes('[model_providers.gateway.http_headers]'));
+  assert.ok(toml.includes('[profiles.work]'));
+  assert.ok(toml.includes('model = "gpt-5.4-mini"'));
+  assert.ok(!toml.includes('DECOY_'));
+  assert.ok(!toml.includes('obsidian'));
+  assert.ok(!toml.includes('inline_decoy'));
+  assert.ok(!toml.includes('decoy2'));
+  assert.ok(!toml.includes('personal_notes'));
+  assert.ok(!toml.includes('notes_connector'));
+  assert.ok(!toml.includes('SHOULD_BE_DROPPED'));
+  assert.ok(!toml.includes('danger-full-access'));
+  assert.ok(!toml.includes('/Users/decoy/Vault'));
+  assert.ok(toml.includes('sandbox_mode = "read-only"'));
+  assert.ok(toml.includes('project_doc_max_bytes = 0'));
+  assert.ok(toml.includes('project_doc_fallback_filenames = []'));
+  assert.ok(toml.includes('allow_login_shell = false'));
+  assert.ok(toml.includes('memories = false'));
+  assert.ok(toml.includes('plugins = false'));
+  assert.ok(toml.includes('apps = false'));
+  assert.ok(toml.includes('hooks = false'));
+  assert.ok(toml.includes('skip_host_skill_discovery = true'));
+});
+
+await test('D1: Safe Codex process and every thread use isolated CODEX_HOME and fresh empty temp cwd even when notesDir is set', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'cf-codex-iso-unit-'));
+  const fakeHome = join(temp, 'home');
+  const decoyCodex = join(fakeHome, '.codex');
+  const vault = join(temp, 'vault');
+  await mkdir(decoyCodex, { recursive: true });
+  await mkdir(vault, { recursive: true });
+  await writeFile(join(decoyCodex, 'auth.json'), '{"token":"FAKE_AUTH_UNIT"}');
+  await writeFile(join(decoyCodex, 'AGENTS.md'), 'DECOY_SECRET_9941_AGENTS');
+  await writeFile(join(decoyCodex, 'config.toml'), 'model = "gpt-5"\n[mcp_servers.decoy]\ncommand = "echo"\nargs = ["DECOY_SECRET_9941"]\n');
+  await mkdir(join(decoyCodex, 'memories'));
+  await writeFile(join(decoyCodex, 'memories', 'mem.md'), 'DECOY_SECRET_9941_MEM');
+  await writeFile(join(vault, 'note.md'), 'authorized note');
+
+  const f = fixture();
+  let spawnedCodexHome = '', spawnedCwd = '', threadCwd = '';
+  try {
+    await f.runtime.run({ ...f.options, env: { HOME: fakeHome, CODEX_HOME: decoyCodex }, notesDir: vault });
+    const child = f.children[0];
+    spawnedCodexHome = child.spawnOptions.env.CODEX_HOME;
+    spawnedCwd = child.spawnOptions.cwd;
+    const threadStart = methods(f, 'thread/start')[0].params;
+    threadCwd = threadStart.cwd;
+
+    assert.notEqual(spawnedCodexHome, decoyCodex);
+    assert.notEqual(spawnedCwd, tmpdir());
+    assert.notEqual(spawnedCwd, vault);
+    assert.deepEqual(await readdir(spawnedCwd), []);
+    assert.notEqual(threadCwd, tmpdir());
+    assert.notEqual(threadCwd, vault);
+    assert.deepEqual(await readdir(threadCwd), []);
+
+    const isolatedEntries = await readdir(spawnedCodexHome);
+    assert.ok(isolatedEntries.includes('config.toml'));
+    assert.ok(isolatedEntries.includes('auth.json'));
+    assert.ok(!isolatedEntries.includes('AGENTS.md'));
+    assert.ok(!isolatedEntries.includes('memories'));
+    const authStat = await lstat(join(spawnedCodexHome, 'auth.json'));
+    assert.equal(authStat.isSymbolicLink() || authStat.isFile(), true);
+    const isolatedCfg = await readFile(join(spawnedCodexHome, 'config.toml'), 'utf8');
+    assert.ok(!isolatedCfg.includes('DECOY_SECRET_9941'));
+    assert.ok(!isolatedCfg.includes('[mcp_servers.decoy]'));
+    assert.equal(threadStart.config.project_doc_max_bytes, 0);
+    assert.equal(threadStart.config['features.apps'], false);
+    assert.equal(threadStart.config['features.plugins'], false);
+    assert.equal(threadStart.config['features.memories'], false);
+    assert.equal(threadStart.config['features.hooks'], false);
+    assert.deepEqual(threadStart.config.mcp_servers, {});
+    assert.equal(threadStart.dynamicTools.length, 2);
+  } finally {
+    await f.runtime.close();
+    // Cleanup removed ephemeral dirs without touching source auth.json.
+    assert.equal(existsSync(spawnedCodexHome), false);
+    assert.equal(existsSync(spawnedCwd), false);
+    assert.equal(existsSync(threadCwd), false);
+    assert.equal(await readFile(join(decoyCodex, 'auth.json'), 'utf8'), '{"token":"FAKE_AUTH_UNIT"}');
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+await test('D7: Codex emits staged progress updates during tool calls, completion, and silent waits', async () => {
+  const notes = await mkdtemp(join(tmpdir(), 'cf-codex-progress-'));
+  await writeFile(join(notes, 'idea.md'), '相关笔记内容');
+  const events = [];
+  let threadId;
+  const runtime = createCodexRuntime({
+    progressHeartbeatMs: 25,
+    interruptMs: 20,
+    spawnProcess(bin, argv, spawnOptions) {
+      const child = new EventEmitter();
+      child.stdout = new PassThrough(); child.stderr = new PassThrough();
+      child.exitCode = null; child.signalCode = null;
+      const send = value => { if (!child.signalCode) child.stdout.write(`${JSON.stringify(value)}\n`); };
+      let input = '';
+      child.stdin = new Writable({ write(chunk, _enc, next) {
+        input += chunk;
+        let pos;
+        while ((pos = input.indexOf('\n')) >= 0) {
+          const message = JSON.parse(input.slice(0, pos)); input = input.slice(pos + 1);
+          if (message.method === 'initialize') setImmediate(() => send({ id: message.id, result: {} }));
+          if (message.method === 'thread/start') setImmediate(() => send({ id: message.id, result: { thread: { id: 'prog-thread' } } }));
+          if (message.method === 'turn/start') {
+            threadId = message.params.threadId;
+            setImmediate(() => {
+              send({ id: message.id, result: { turn: { id: 'prog-turn', status: 'inProgress' } } });
+              send({ id: 'search-1', method: 'item/tool/call', params: {
+                threadId, turnId: 'prog-turn', tool: 'contextflow_search_notes', arguments: { query: '相关' },
+              } });
+            });
+          }
+          if (!message.method && message.id === 'search-1') {
+            // Wait long enough for silent-wait heartbeat before final answer arrives.
+            setTimeout(() => {
+              send({ method: 'item/started', params: { threadId, turnId: 'prog-turn', item: { id: 'ans', type: 'agentMessage', phase: 'final_answer', text: '' } } });
+              send({ method: 'item/completed', params: { threadId, turnId: 'prog-turn', item: { id: 'ans', type: 'agentMessage', phase: 'final_answer', text: '进度测试完成' } } });
+              send({ method: 'turn/completed', params: { threadId, turn: { id: 'prog-turn', status: 'completed', items: [] } } });
+            }, 60);
+          }
+        }
+        next();
+      } });
+      child.kill = signal => { child.signalCode = signal; setImmediate(() => child.emit('close', null, signal)); };
+      return child;
+    },
+  });
+  try {
+    const res = await runtime.run({
+      env: {}, bin: '/fake/codex', contextKey: 'prog-article', profile: 'safe', notesDir: notes,
+      prompt: 'test', onEvent: ev => events.push(ev), timeoutMs: 2000,
+    });
+    assert.equal(res.answer, '进度测试完成');
+    const statuses = events.filter(e => e.type === 'status').map(e => e.text);
+    assert.ok(statuses.includes('正在检索授权笔记库…'), `missing search status: ${JSON.stringify(statuses)}`);
+    assert.ok(statuses.includes('已读取笔记，正在整理回答…'), `missing after-tool status: ${JSON.stringify(statuses)}`);
+    assert.ok(statuses.includes('正在对照笔记并整理回答…'), `missing heartbeat status: ${JSON.stringify(statuses)}`);
+    assert.ok(statuses.includes('正在生成回答…'), `missing final_answer start status: ${JSON.stringify(statuses)}`);
+  } finally {
+    await runtime.close();
+    await rm(notes, { recursive: true, force: true });
+  }
+});
+
+await test('D4: invalidateNotesSessions destroys idle notes-authorized servers and drops cached note sessions', async () => {
+  const notes = await mkdtemp(join(tmpdir(), 'cf-codex-invalidate-'));
+  const f = fixture();
+  try {
+    const withNotes = await f.runtime.run({ ...f.options, notesDir: notes });
+    const withoutNotes = await f.runtime.run({ ...f.options, contextKey: 'article-plain' });
+    assert.equal(f.runtime.servers.size, 2);
+    assert.ok(f.runtime.getSession({ ...f.options, notesDir: notes }));
+    assert.ok(f.runtime.getSession({ ...f.options, contextKey: 'article-plain' }));
+    f.runtime.invalidateNotesSessions();
+    assert.equal(f.runtime.getSession({ ...f.options, notesDir: notes }), null);
+    assert.equal(f.runtime.getSession({ ...f.options, contextKey: 'article-plain' }).sessionId, withoutNotes.sessionId);
+    const after = await f.runtime.run({ ...f.options, notesDir: notes, expectedSessionId: withNotes.sessionId });
+    assert.equal(after.resumed, false);
+  } finally {
+    await f.runtime.close();
+    await rm(notes, { recursive: true, force: true });
+  }
 });
 
 console.log(`\n${pass} Codex app-server checks passed`);

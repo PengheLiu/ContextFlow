@@ -171,6 +171,7 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
       assert.notDeepEqual(themes[0].shellTokens,themes[1].shellTokens,'Light and dark appearances use their respective token sets');
       nativeTheme.themeSource='light';await frames();
       // Verify focus visually, not just the presence of :focus-visible source.
+      win.focus();win.webContents.focus();await frames();
       win.webContents.sendInputEvent({type:'keyDown',keyCode:'Tab'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'Tab'});await frames();
       await evaluate('document.querySelector("nav [data-page=ai]").focus()');await frames();
       let focus=await themeProbe();assert.notEqual(focus.navigation.outlineStyle,'none');assert.ok(parseFloat(focus.navigation.outlineWidth)>=2);assert.equal(focus.navigation.outline,focus.colors['focus-line']);

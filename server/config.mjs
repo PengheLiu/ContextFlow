@@ -5,14 +5,15 @@
 // 回传的明文等于交给页面 JS。
 import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { randomBytes, createHash } from 'node:crypto';
 import { normalizeRoot } from './paths.mjs';
 import { transformSecrets } from './secrets.mjs';
 
 // CONTEXTFLOW_DIR 供测试指向临时目录 —— 同步层的测试要真实读写库和文件，
 // 绝不能碰用户 ~/.contextflow 里的阅读记录和密钥。生产环境不设这个变量。
-export const DIR = process.env.CONTEXTFLOW_DIR || join(homedir(), '.contextflow');
+const EXPLICIT_DIR = String(process.env.CONTEXTFLOW_DIR || '').trim();
+export const DIR = EXPLICIT_DIR || join(homedir(), '.contextflow');
 const LEGACY_DIR = join(homedir(), '.context_it');   // 改名前的目录
 const FILE = join(DIR, 'config.json');
 
@@ -24,9 +25,19 @@ const warningHash = () => createHash('sha256').update(FULL_WARNING).digest('hex'
  * 一次性迁移：把改名前的 ~/.context_it 整体搬到 ~/.contextflow。
  * 里面有 config.json（含密钥）和 context.db（阅读记录），不能丢。
  * 只在新目录尚不存在时执行，避免覆盖已有数据。
+ * 当环境变量 CONTEXTFLOW_DIR 被显式指定时（隔离测试或自定义数据目录），
+ * 严禁把 ~/.context_it 迁移进目标目录（D15）。
  */
-export function migrateLegacyDir(directory = DIR, legacyDirectory = LEGACY_DIR) {
-  if (existsSync(directory) || !existsSync(legacyDirectory)) return;
+export function migrateLegacyDir(directory = DIR, legacyDirectory = LEGACY_DIR, { env = process.env } = {}) {
+  const configuredDir = String(env?.CONTEXTFLOW_DIR || '').trim() || EXPLICIT_DIR;
+  if (configuredDir && (
+    legacyDirectory === LEGACY_DIR
+    || directory === DIR
+    || resolve(directory) === resolve(configuredDir)
+  )) {
+    return false;
+  }
+  if (existsSync(directory) || !existsSync(legacyDirectory)) return false;
   try {
     renameSync(legacyDirectory, directory);
     console.log(`[config] 已迁移 ${legacyDirectory} → ${directory}`);
@@ -38,6 +49,7 @@ export function migrateLegacyDir(directory = DIR, legacyDirectory = LEGACY_DIR) 
     }
     console.log(`[config] 已拷贝 ${legacyDirectory} → ${directory}（旧目录保留，确认无误后可自行删除）`);
   }
+  return true;
 }
 
 const DEFAULTS = {

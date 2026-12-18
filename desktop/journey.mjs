@@ -1,4 +1,4 @@
-export const STEPS = ['connect', 'tools', 'notes', 'finish'];
+export const STEPS = ['connect', 'tools', 'read', 'notes', 'finish'];
 export function journeyView(preferences = {}, destination = '', syncStatus = {}, binding = '') {
   const value = preferences.onboarding || {};
   return {

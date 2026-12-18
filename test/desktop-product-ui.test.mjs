@@ -374,3 +374,46 @@ test('first-run setup entry lives first in General settings, home resume chip au
     assert.equal(f.$('home-resume-setup').hidden, true, 'completed prerequisites collapse home resume entry');
   } finally { f.close(); }
 });
+
+test('home shows independent notes-read status tile, write target copy stays distinct, waiting guide gives button location, and buildId renders', async () => {
+  const state = initialStatus(), config = initialConfig();
+  state.journey.dismissed = true;
+  state.buildId = 'abe150d';
+  state.pairingWarning = '检测到旧版 Chrome 扩展（v1.1.7）：请在 Chrome 中更新 ContextFlow 扩展到 1.2.0 或更高版本。';
+  state.discovery.notes.items = [{ backend: 'obsidian', name: '主力知识库', path: '/isolated/main-vault' }];
+  const f = await fixture({ state, config });
+  try {
+    const doc = f.dom.window.document;
+    // P0-2: Waiting card names button position cues and shows outdated-extension warning without '桥接' jargon.
+    assert.match(f.$('home-waiting-guide').textContent, /侧栏底部状态栏的橙色「连接桌面端」/);
+    assert.match(f.$('home-waiting-guide').textContent, /扩展设置页里的「连接桌面端」按钮/);
+    assert.equal(f.$('home-pairing-warning').hidden, false);
+    assert.match(f.$('home-pairing-warning').textContent, /更新 ContextFlow 扩展到 1\.2\.0 或更高版本/);
+    for (const file of ['index.html', 'product-state.js', 'renderer.js']) {
+      assert.doesNotMatch(readFileSync(new URL(`../desktop/ui/${file}`, import.meta.url), 'utf8'), /桥接/, file);
+    }
+
+    // Build ID rendered in sidebar and settings update card.
+    assert.match(f.$('version').textContent, /v1\.0\.0.*abe150d/);
+    assert.match(f.$('settings-version').textContent, /abe150d/);
+    assert.match(f.$('update-versions').textContent, /构建 abe150d/);
+
+    // Independent '笔记库读取授权' tile on Home with actionable entry when unauthorized.
+    assert.ok(f.$('notes-read-tile'));
+    assert.equal(f.$('notes-read-badge').textContent, '尚未授权读取');
+    assert.equal(f.$('notes-read-action').textContent, '授权读取笔记库');
+    f.$('notes-read-action').click(); await tick();
+    assert.equal(doc.querySelector('[data-view=ai]').hidden, false);
+    assert.equal(f.$('agent-read-grant').hidden, false);
+
+    // Note library one-click action clearly states it sets the write target and never silently grants read access.
+    await f.ui.page('notes');
+    const writeBtn = f.$('note-candidates').querySelector('button.primary');
+    assert.equal(writeBtn.textContent, '设为写入目标');
+    writeBtn.click(); await tick();
+    assert.equal(f.config.obsidian.vaultPath, '/isolated/main-vault');
+    assert.equal(f.config.agent.notesDir, '', 'setting write target must never silently write agent.notesDir');
+    assert.match(f.$('toast-message').textContent, /写入目标.*授权读取/);
+    assert.equal(f.$('go-read-grant').hidden, false);
+  } finally { f.close(); }
+});

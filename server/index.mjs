@@ -17,7 +17,7 @@ import { SyncStatus } from './sync-status.mjs';
 import { ReadingStatus } from './reading-status.mjs';
 import * as jobs from './jobs.mjs';
 import { originAllowed, EXT_ORIGIN_RE } from './origin.mjs';
-import { detect as detectAgents, AGENTS, close as closeAgents } from './agent.mjs';
+import { detect as detectAgents, AGENTS, close as closeAgents, invalidateNotesSessions } from './agent.mjs';
 import { agentTestConfig, prepareAgentTest, testAgentConnection } from './agent-test.mjs';
 import { ConnectionChecks } from './connection-checks.mjs';
 import { detectVaults, listFolders } from './obsidian.mjs';
@@ -330,7 +330,13 @@ const server = createServer(async (req, res) => {
     }
     if (path === '/config' && req.method === 'POST') {
       const patch = await readBody(req);
+      const previousNotesScope = lookup.notesScopeOf(cfg.agent?.notesDir || '');
       cfg = saveConfig(patch);            // 落盘并热替换内存态
+      const nextNotesScope = lookup.notesScopeOf(cfg.agent?.notesDir || '');
+      if (nextNotesScope !== previousNotesScope) {
+        db.recordNotesScopeChange(nextNotesScope);
+        invalidateNotesSessions();
+      }
       stateChanged();
       console.log('[config] 已更新：' + Object.keys(patch).join(', '));
       return json(res, 200, await settingsView());

@@ -362,15 +362,17 @@ test('3. [UX #3 & Item 10] 未连接速览隐藏失败按钮并显示「连接�
   app.deactivate();
 });
 
-test('4. [UX #4] 侧栏连接提示条可点 × 关闭并持久化、超过 3 次展开自动收起、状态文案无算法术语且提供底栏文字入口', () => {
+test('4. [UX #4 & P2-8] 侧栏连接提示条可点 × 关闭并全局持久化、超过 3 次展开自动收起、状态文案统一「想法/高亮」口径且提供底栏文字入口', () => {
   localStorage.clear();
+  const comments = { a1: '一条真实想法', a2: '' };
   const p = new Panel(baseHandlers({
     getItems: () => [{ id: 'a1', text: '段落一' }, { id: 'a2', text: '段落二' }],
     getStats: () => ({ position: 2, quote: 0, fuzzy: 0, orphan: 0 }),
+    commentOf: (id) => comments[id] || '',
   }));
   p.renderStatus();
-  // 状态文案改成人话「2 条想法 · 仅保存在本机」
-  assert.match(p.$('stat').querySelector('.stat-main').textContent, /2 条想法 · 仅保存在本机/);
+  // 状态文案改成人话「1 条想法 · 1 条高亮 · 仅保存在本机」
+  assert.match(p.$('stat').querySelector('.stat-main').textContent, /1 条想法 · 1 条高亮 · 仅保存在本机/);
   assert.doesNotMatch(p.$('stat').querySelector('.stat-main').textContent, /已定位/);
   assert.equal(p.$('connectionNote').hidden, false);
   assert.equal(p.$('footConnect').hidden, true);
@@ -432,7 +434,7 @@ test('5. [UX #5] 统一 Toast 反馈、原位批注完成提示与把手弹跳�
 
   // 2) Obsidian 诚实文案 + 「改为下载」+ 10 分钟内重复发送二次确认
   const firstObs = await app.sendToObsidian();
-  assert.match(firstObs.text, /已发送到 Obsidian。没有打开？请确认已安装 Obsidian/);
+  assert.match(firstObs.text, /已尝试打开 Obsidian。没有反应？/);
   assert.equal(firstObs.actionLabel, '改为下载');
 
   const secondObs = await app.sendToObsidian();

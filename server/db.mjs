@@ -1,6 +1,7 @@
 // SQLite 是 context 事件流的唯一事实源（DESIGN.md §1 规则 2）。
 // 用 Node 24 内置 node:sqlite，零外部依赖、无需原生编译。
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { DIR } from './config.mjs';
 import { lookupKey } from '../src/core/lookupkey.js';
@@ -146,8 +147,27 @@ export function open() {
       turns     INTEGER NOT NULL DEFAULT 0,
       -- 该会话已收到过正文的前几段。分段供给时只补差量，靠它记住进度。
       loadedChunks INTEGER NOT NULL DEFAULT 0,
+      -- 该会话绑定的授权笔记目录范围哈希；notesDir 变化或撤销后绝不续接。
+      notesScope TEXT NOT NULL DEFAULT '',
       at        INTEGER NOT NULL,
       PRIMARY KEY (urlKey, agent)
+    );
+
+    -- 记录每次 Agent/LLM 解释答案生成时的 notesDir 授权范围，防止撤销或更换笔记库后
+    -- 对话历史重建或本地缓存继续回放旧笔记库里的内容（D4）。
+    CREATE TABLE IF NOT EXISTS explain_scope (
+      urlKey     TEXT NOT NULL,
+      lookupKey  TEXT NOT NULL,
+      answerHash TEXT NOT NULL,
+      notesScope TEXT NOT NULL DEFAULT '',
+      at         INTEGER NOT NULL,
+      PRIMARY KEY (urlKey, lookupKey, answerHash)
+    );
+    CREATE INDEX IF NOT EXISTS idx_explain_scope_urlkey ON explain_scope(urlKey, lookupKey);
+
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key   TEXT PRIMARY KEY,
+      value TEXT NOT NULL
     );
 
     -- (urlKey, backend, category) → 四个分类标题块。
@@ -184,6 +204,9 @@ export function open() {
   // 建表与迁移必须成对更新（这里漏过一次，报 "no such column: loadedChunks"）。
   try {
     db.exec('ALTER TABLE agent_session ADD COLUMN loadedChunks INTEGER NOT NULL DEFAULT 0');
+  } catch { /* 已存在 */ }
+  try {
+    db.exec("ALTER TABLE agent_session ADD COLUMN notesScope TEXT NOT NULL DEFAULT ''");
   } catch { /* 已存在 */ }
   // 一次性回填：已有的 syncedAt 全部来自思源
   const n = db.prepare('SELECT COUNT(*) c FROM synced').get().c;
@@ -523,16 +546,80 @@ export function putArticleText(urlKey, { hash, title, url, text }) {
 
 export function getAgentSession(urlKey, agent) {
   return open().prepare(
-    'SELECT sessionId, turns, loadedChunks FROM agent_session WHERE urlKey = ? AND agent = ?')
+    'SELECT sessionId, turns, loadedChunks, notesScope FROM agent_session WHERE urlKey = ? AND agent = ?')
     .get(urlKey, agent) ?? null;
 }
-export function putAgentSession(urlKey, agent, sessionId, turns, loadedChunks = 0) {
+export function putAgentSession(urlKey, agent, sessionId, turns, loadedChunks = 0, notesScope = '') {
   open().prepare(`INSERT OR REPLACE INTO agent_session
-    (urlKey,agent,sessionId,turns,loadedChunks,at) VALUES (?,?,?,?,?,?)`)
-    .run(urlKey, agent, sessionId, turns, loadedChunks, Date.now());
+    (urlKey,agent,sessionId,turns,loadedChunks,notesScope,at) VALUES (?,?,?,?,?,?,?)`)
+    .run(urlKey, agent, sessionId, turns, loadedChunks, String(notesScope || ''), Date.now());
 }
 export function dropAgentSession(urlKey, agent) {
   open().prepare('DELETE FROM agent_session WHERE urlKey = ? AND agent = ?').run(urlKey, agent);
+}
+export function dropAllAgentSessions() {
+  open().prepare('DELETE FROM agent_session').run();
+}
+
+const hashAnswer = (value) => createHash('sha256').update(String(value ?? '')).digest('hex');
+
+export function recordExplainScope(urlKey, draft, answer, notesScope = '') {
+  if (!urlKey || !draft || answer == null) return;
+  const key = lookupKey(draft);
+  open().prepare(`INSERT OR REPLACE INTO explain_scope
+    (urlKey,lookupKey,answerHash,notesScope,at) VALUES (?,?,?,?,?)`)
+    .run(urlKey, key, hashAnswer(answer), String(notesScope || ''), Date.now());
+}
+
+export function getExplainScope(urlKey, ev) {
+  if (!urlKey || !ev) return null;
+  const d = open();
+  const key = lookupKey(ev);
+  if (ev.value != null) {
+    const exact = d.prepare(
+      'SELECT notesScope, at FROM explain_scope WHERE urlKey = ? AND lookupKey = ? AND answerHash = ?')
+      .get(urlKey, key, hashAnswer(ev.value));
+    if (exact) return exact;
+  }
+  return d.prepare(
+    'SELECT notesScope, at FROM explain_scope WHERE urlKey = ? AND lookupKey = ? ORDER BY at DESC LIMIT 1')
+    .get(urlKey, key) ?? null;
+}
+
+function getMeta(key) {
+  return open().prepare('SELECT value FROM app_meta WHERE key = ?').get(key)?.value ?? null;
+}
+function setMeta(key, value) {
+  open().prepare('INSERT OR REPLACE INTO app_meta (key,value) VALUES (?,?)').run(key, String(value));
+}
+
+export function recordNotesScopeChange(notesScope = '', at = Date.now()) {
+  const scope = String(notesScope || '');
+  setMeta('lastNotesScope', scope);
+  setMeta('notesScopeChangedAt', String(at));
+  dropAllAgentSessions();
+  return { lastNotesScope: scope, notesScopeChangedAt: at };
+}
+
+export function observeNotesScope(notesScope = '', at = Date.now()) {
+  const scope = String(notesScope || '');
+  const prev = getMeta('lastNotesScope');
+  if (prev === null) {
+    setMeta('lastNotesScope', scope);
+    return { changed: false, lastNotesScope: scope, notesScopeChangedAt: Number(getMeta('notesScopeChangedAt') || 0) };
+  }
+  if (prev !== scope) {
+    recordNotesScopeChange(scope, at);
+    return { changed: true, lastNotesScope: scope, notesScopeChangedAt: at };
+  }
+  return { changed: false, lastNotesScope: scope, notesScopeChangedAt: Number(getMeta('notesScopeChangedAt') || 0) };
+}
+
+export function getNotesScopeState() {
+  return {
+    lastNotesScope: getMeta('lastNotesScope'),
+    notesScopeChangedAt: Number(getMeta('notesScopeChangedAt') || 0),
+  };
 }
 
 /**

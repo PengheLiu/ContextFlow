@@ -24,55 +24,40 @@ export const DARK_COLORS = {
 // 查询标记：解释 / 翻译在原文留下的痕迹，点它可跳到右侧对应条目。
 // 刻意不并进 COLORS —— 工具条的色板按钮是 Object.keys(COLORS) 生成的，
 // 混进去会凭空多出两个可选"颜色"。
-//
-// 用下划线而不是背景填充：高亮已经占了"背景色"这个视觉语汇，查询标记叠在
-// 同一段文字上时才不会糊成一团；实线/虚线的区别也比两种相近底色更好认。
-// tint 刻意做到**自身可见**：我没能查实 Chromium 的 ::highlight() 是否接受
-// text-decoration（查文档时一直被限流）。若不接受，只靠下划线就等于没有标记，
-// 用户根本不知道那里可点。所以底色单独也能看出来，同时仍明显弱于高亮的
-// .30~.45，叠在一起时不会喧宾夺主。
+// 1px 细线 + .28em 偏移，减少对正文基线的干扰。
 export const MARKS = {
   explain: {
-    line: 'dotted', color: 'rgba(180, 83, 9, .95)', tint: 'rgba(180, 83, 9, .14)',
-    darkColor: 'rgba(226, 160, 93, .96)', darkTint: 'rgba(226, 160, 93, .13)',
+    line: 'dotted', color: 'rgba(180, 83, 9, .92)', tint: 'rgba(180, 83, 9, .10)',
+    darkColor: 'rgba(226, 160, 93, .92)', darkTint: 'rgba(226, 160, 93, .10)',
   },
   translate: {
-    line: 'dashed', color: 'rgba(37, 99, 235, .9)', tint: 'rgba(37, 99, 235, .12)',
-    darkColor: 'rgba(126, 173, 239, .96)', darkTint: 'rgba(126, 173, 239, .13)',
+    line: 'dashed', color: 'rgba(37, 99, 235, .86)', tint: 'rgba(37, 99, 235, .09)',
+    darkColor: 'rgba(126, 173, 239, .92)', darkTint: 'rgba(126, 173, 239, .10)',
   },
 };
 
-/**
- * 「进行中」标记：提交解释的那一刻就画在原文上。
- *
- * 这样用户不必守在浮层前等 —— 本地 agent 一次几十秒，原地等是最糟的交互。
- * 关掉浮层去继续读，回头点这个标记就能看到进度或结果。
- * 样式刻意与 explain 同色系但更浅、线更细，一眼能分出"还没回来"。
- */
+/** 「进行中」标记：提交解释的那一刻就画在原文上。 */
 export const PENDING_MARK = {
-  line: 'dotted', color: 'rgba(180, 83, 9, .5)', tint: 'rgba(180, 83, 9, .07)',
-  darkColor: 'rgba(226, 160, 93, .62)', darkTint: 'rgba(226, 160, 93, .075)',
+  line: 'dotted', color: 'rgba(180, 83, 9, .48)', tint: 'rgba(180, 83, 9, .06)',
+  darkColor: 'rgba(226, 160, 93, .58)', darkTint: 'rgba(226, 160, 93, .065)',
 };
 
-// 定位闪烁与悬停联动用的临时色，不出现在调色板里
+// 定位闪烁、有批注细下划线与悬停联动：
+// - noted 通道只加 1px 细下划线，不改高亮背景色相，一眼区分“写过想法”和“纯高亮”
+// - hover 通道不覆盖 background，保留原高亮色相（黄/绿/蓝/粉），仅以清晰下划线提示命中
 const FLASH = 'rgba(190, 60, 12, .38)';
 const DARK_FLASH = 'rgba(255, 114, 56, .34)';
-const HOVER_BG = 'rgba(190, 60, 12, .20)';
-const DARK_HOVER_BG = 'rgba(255, 114, 56, .22)';
-const HOVER_LINE = 'rgba(190, 60, 12, .72)';
-const DARK_HOVER_LINE = 'rgba(255, 114, 56, .82)';
+const NOTED_LINE = 'rgba(120, 90, 42, .62)';
+const DARK_NOTED_LINE = 'rgba(232, 206, 168, .58)';
+const HOVER_LINE = 'rgba(20, 20, 19, .62)';
+const DARK_HOVER_LINE = 'rgba(247, 247, 245, .72)';
 
-// 所有标记样式（含 pending）。MARKS 只放"由 action 派生"的那些，
-// 因为 main.js 要用 Object.keys(MARKS) 判断哪些 action 需要画标记。
 const ALL_MARKS = { ...MARKS, pending: PENDING_MARK };
 
 /** 样式名 → CSS highlight 通道名。标记加 mark- 前缀，避免与颜色重名。 */
 const chan = (style) => (ALL_MARKS[style] ? `mark-${style}` : (COLORS[style] ? style : 'yellow'));
 
-// 所有通道名，render/clear 按这个全集增删。
-// 顺序有讲究：CSS.highlights 里后注册的优先级更高，背景会盖在先注册的之上。
-// 标记放前面，高亮的背景色才压得住标记那层极淡的 tint；而高亮不设
-// text-decoration，标记的下划线仍然照画 —— 两者叠在同一段文字上都看得见。
+// 所有基础通道名（不含叠加通道 noted / hover / flash）。
 const CHANNELS = [...Object.keys(ALL_MARKS).map((m) => `mark-${m}`), ...Object.keys(COLORS)];
 
 export function supported() {
@@ -81,7 +66,7 @@ export function supported() {
 
 export class Highlighter {
   constructor() {
-    this.items = new Map(); // id -> {range, color}
+    this.items = new Map(); // id -> { range, channel, noted }
     this._styled = false;
     this._dark = null;      // 三态：null = 页面明暗未知，退回系统偏好
     this._styleEl = null;
@@ -89,9 +74,7 @@ export class Highlighter {
 
   /**
    * 标记色板跟谁走：面板 UI 按页面实测背景判定明暗（theme.js 的 pageTheme），
-   * 系统 prefers-color-scheme 只是页面无法判定时的兜底。标记画在页面正文里，
-   * 必须与 UI 用同一判定源 —— 否则「OS 浅色 + 网页深色」时 UI 是夜间纸、
-   * 标记却还是日间色板。skill 载体启动后会订阅页面明暗并调用这里。
+   * 系统 prefers-color-scheme 只是页面无法判定时的兜底。
    * @param {boolean|null} dark 页面实测明暗；null = 未知
    */
   setDark(dark) {
@@ -104,16 +87,14 @@ export class Highlighter {
     const rules = (colors, dark = false) => [
       ...Object.entries(colors).map(([name, bg]) =>
         `::highlight(contextflow-${name}){background:${bg};color:inherit;}`),
-      // tint 是给不认 text-decoration 的实现留的兜底：即使下划线没画出来，
-      // 也还看得出这段被查过，不至于完全无标记。
       ...Object.entries(ALL_MARKS).map(([name, m]) =>
         `::highlight(contextflow-mark-${name}){color:inherit;background:${dark ? m.darkTint : m.tint};`
         + `text-decoration:underline ${m.line};text-decoration-color:${dark ? m.darkColor : m.color};`
-        + `text-decoration-thickness:2px;text-underline-offset:2px;}`),
-      `::highlight(contextflow-hover){background:${dark ? DARK_HOVER_BG : HOVER_BG};color:inherit;text-decoration:underline solid ${dark ? DARK_HOVER_LINE : HOVER_LINE};text-decoration-thickness:2px;text-underline-offset:3px;}`,
+        + `text-decoration-thickness:1px;text-underline-offset:.28em;}`),
+      `::highlight(contextflow-noted){color:inherit;text-decoration:underline solid ${dark ? DARK_NOTED_LINE : NOTED_LINE};text-decoration-thickness:1px;text-underline-offset:.28em;}`,
+      `::highlight(contextflow-hover){color:inherit;text-decoration:underline solid ${dark ? DARK_HOVER_LINE : HOVER_LINE};text-decoration-thickness:1.5px;text-underline-offset:.28em;}`,
       `::highlight(contextflow-flash){background:${dark ? DARK_FLASH : FLASH};color:inherit;}`,
     ].join('\n');
-    // 页面明暗已知时直接用对应色板；未知（扩展载体 / 无 watcher 的环境）退回媒体查询。
     if (this._dark === true) return rules(DARK_COLORS, true);
     if (this._dark === false) return rules(COLORS);
     return `${rules(COLORS)}\n@media (prefers-color-scheme:dark){\n${rules(DARK_COLORS, true)}\n}`;
@@ -130,18 +111,25 @@ export class Highlighter {
   }
 
   /** @param {string} style 颜色名（yellow…）或标记名（explain / translate） */
-  set(id, range, style = 'yellow') {
-    this.items.set(id, { range, channel: chan(style) });
+  set(id, range, style = 'yellow', { noted = false } = {}) {
+    this.items.set(id, { range, channel: chan(style), noted: !!noted });
+  }
+
+  /** 更新已有高亮是否附带文字批注，触发叠加下划线重绘。 */
+  setNoted(id, noted) {
+    const it = this.items.get(id);
+    if (!it || it.noted === !!noted) return;
+    it.noted = !!noted;
+    this.render();
   }
 
   delete(id) { this.items.delete(id); }
 
   clear() {
     this.items.clear();
-    // 与 supported() 同一套判定：不支持 CSS Custom Highlight 的环境本来就没画过，
-    // 停用时的"清场"（main.js stop()）在这里不该因此炸掉
     if (typeof CSS === 'undefined' || !CSS.highlights) return;
     for (const name of CHANNELS) CSS.highlights.delete(`contextflow-${name}`);
+    CSS.highlights.delete('contextflow-noted');
     CSS.highlights.delete('contextflow-hover');
     CSS.highlights.delete('contextflow-flash');
     this._hoverId = null;
@@ -151,10 +139,12 @@ export class Highlighter {
   render() {
     this._ensureStyles();
     const byChannel = new Map();
-    for (const { range, channel } of this.items.values()) {
+    const notedRanges = [];
+    for (const { range, channel, noted } of this.items.values()) {
       let arr = byChannel.get(channel);
       if (!arr) byChannel.set(channel, arr = []);
       arr.push(range);
+      if (noted && COLORS[channel]) notedRanges.push(range);
     }
     for (const name of CHANNELS) {
       const ranges = byChannel.get(name);
@@ -163,6 +153,11 @@ export class Highlighter {
       } else {
         CSS.highlights.delete(`contextflow-${name}`);
       }
+    }
+    if (notedRanges.length) {
+      CSS.highlights.set('contextflow-noted', new Highlight(...notedRanges));
+    } else {
+      CSS.highlights.delete('contextflow-noted');
     }
   }
 
@@ -189,7 +184,7 @@ export class Highlighter {
     return hitId;
   }
 
-  /** 侧栏悬停或连线预览时柔和点亮原文，避免生硬闪烁 */
+  /** 侧栏悬停或连线预览时柔和点亮原文，保留原色相不改色 */
   setHover(id) {
     if (this._hoverId === id) return;
     this._hoverId = id || null;
@@ -278,7 +273,7 @@ export class Highlighter {
     return out;
   }
 
-  /** 从面板跳转过来时短暂加深，帮眼睛找到位置 */
+  /** 从面板或阅读库跳转过来时短暂加深，帮眼睛找到位置 */
   flash(id, ms = 1100) {
     const it = this.items.get(id);
     if (!it) return;
@@ -286,6 +281,16 @@ export class Highlighter {
     CSS.highlights.set('contextflow-flash', new Highlight(it.range));
     clearTimeout(this._flashTimer);
     this._flashTimer = setTimeout(() => CSS.highlights.delete('contextflow-flash'), ms);
+  }
+
+  /** 把对应高亮滚进视口中央并闪一下 */
+  jump(id) {
+    const ok = this.scrollIntoView(id);
+    if (this.items.has(id)) {
+      this.flash(id);
+      return true;
+    }
+    return ok;
   }
 
   /** 已解析出 Range 的 id 集合 —— 未出现的即为失锚 */
@@ -301,12 +306,7 @@ export class Highlighter {
     } catch { return null; }
   }
 
-  /**
-   * 让浏览器滚动 Range 所在的真实容器。
-   *
-   * 不能只用 window.scrollTo：不少文章站把正文放在 overflow:auto 的内部容器中，
-   * 此时 Range 坐标有效、状态也会显示“已定位”，但滚动 window 完全不会移动正文。
-   */
+  /** 让浏览器滚动 Range 所在的真实容器。 */
   scrollIntoView(id) {
     const it = this.items.get(id);
     if (!it) return false;
@@ -319,19 +319,11 @@ export class Highlighter {
     } catch { return false; }
   }
 
-  /**
-   * 用于原文上的删除按钮：返回选区**最后一个视觉片段**。
-   *
-   * 多行 Range 的 getBoundingClientRect() 是所有行的 union，right/top 并不代表
-   * 选区结尾；按钮会飘到第一行以外很远。getClientRects() 按绘制顺序给出各碎片，
-   * 最后一个非空 rect 才是「区域结尾的右上角」。
-   */
+  /** 用于原文上的删除按钮：返回选区最后一个视觉片段。 */
   endRectOf(id) {
     const it = this.items.get(id);
     if (!it) return null;
     try {
-      // Array.from 而不是展开语法：旧一些的 Chromium 里 DOMRectList 有 length/item
-      // 但不一定声明 Symbol.iterator；扩展 minimum_chrome_version=111 要兼容这种形状。
       const rects = Array.from(it.range.getClientRects()).filter((r) => r.width || r.height);
       return rects.at(-1) ?? this.rectOf(id);
     } catch { return null; }

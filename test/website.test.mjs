@@ -200,6 +200,22 @@ try {
       assert.match(document.querySelector('.download-breadcrumb li').textContent, /安装 Chrome 扩展/);
       const platforms = [...document.querySelectorAll('[data-platform]')];
       assert.deepEqual(platforms.map(el => el.dataset.platform), ['darwin-arm64', 'darwin-x64', 'win32-x64', 'win32-arm64']);
+      assert.deepEqual(platforms.map(el => el.id), ['mac-arm64', 'mac-x64', 'win-x64', 'win-arm64'], '下载页平台卡片应有稳定锚点 ID');
+      const trustCard = document.querySelector('#trust-card');
+      assert.ok(trustCard, '下载页首屏下载按钮正上方应有 3 行信任卡');
+      assert.equal(trustCard.querySelectorAll('li').length, 3);
+      assert.match(trustCard.textContent, /MIT/);
+      assert.match(trustCard.textContent, /shasum -a 256/);
+      assert.match(trustCard.textContent, /Get-FileHash.*-Algorithm SHA256/);
+      assert.match(trustCard.textContent, /尚未购买/);
+      assert.match(trustCard.textContent, /明确授权/);
+      const platformAction = document.querySelector('.download-hero .actions a[href="#platforms"]');
+      assert.ok(trustCard.compareDocumentPosition(platformAction) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING, '信任卡必须位于下载按钮正上方');
+      assert.equal(document.querySelector('#mac-open-guide')?.hasAttribute('open'), true, 'macOS 放行步骤应默认展开');
+      assert.equal(document.querySelector('#win-open-guide')?.hasAttribute('open'), true, 'Windows 放行步骤应默认展开');
+      assert.ok(document.querySelector('#mac-open-guide a[href*="support.apple.com"]'), 'macOS 放行步骤应链接 Apple 官方指引');
+      assert.match(document.querySelector('#mac-open-guide').textContent, /切勿关闭系统保护/);
+      assert.match(document.querySelector('#win-open-guide').textContent, /切勿关闭系统保护/);
       let expectedReleaseLinks = 0;
       for (const platform of platforms) {
         const key = platform.dataset.platform;
@@ -240,6 +256,9 @@ try {
       assert.match(document.querySelector('#connect').textContent, /连接桌面端/);
       assert.match(document.querySelector('#connect').textContent, /允许连接/);
       assert.match(document.querySelector('#connect').textContent, /不需要复制配对码/);
+      assert.match(document.querySelector('#connect').textContent, /分别启用 Agent 与授权只读笔记库/);
+      assert.match(document.querySelector('#connect').textContent, /允许读取的笔记库/);
+      assert.match(document.querySelector('#connect').textContent, /写入目标与读取授权分开确认/);
       assert.doesNotMatch(document.querySelector('#connect').textContent, /生成并复制|重置并复制|连接商店/);
       assert.ok(document.querySelector('a[href="demo.html"]'));
       assert.ok(document.querySelector('a[href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md"]'));
@@ -356,11 +375,24 @@ try {
       assert.match(requirement.textContent, /do not uninstall the extension/);
       const platformAction = document.querySelector('.download-hero .actions a[href="#platforms"]');
       assert.ok(requirement.compareDocumentPosition(platformAction) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+      const trustCard = document.querySelector('#trust-card');
+      assert.ok(trustCard, '英文下载页应包含 3 行信任卡');
+      assert.equal(trustCard.querySelectorAll('li').length, 3);
+      assert.match(trustCard.textContent, /MIT/);
+      assert.match(trustCard.textContent, /shasum -a 256/);
+      assert.match(trustCard.textContent, /Get-FileHash.*-Algorithm SHA256/);
+      assert.ok(trustCard.compareDocumentPosition(platformAction) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+      assert.equal(document.querySelector('#mac-open-guide')?.hasAttribute('open'), true, '英文 macOS 放行步骤应默认展开');
+      assert.equal(document.querySelector('#win-open-guide')?.hasAttribute('open'), true, '英文 Windows 放行步骤应默认展开');
+      assert.ok(document.querySelector('#mac-open-guide a[href*="support.apple.com"]'));
+      assert.match(document.querySelector('#connect').textContent, /Enable an agent & authorize a read-only vault/);
+      assert.match(document.querySelector('#connect').textContent, /separately/i);
       assert.match(document.querySelector('.release-status').textContent, /never disable Gatekeeper/i);
       assert.equal(document.querySelector('.release-status').dataset.desktopVersion, desktopRelease.version);
       assert.equal(document.querySelector('.release-status').dataset.publishedVersion, release.publishedExtension.version);
       const platforms = [...document.querySelectorAll('[data-platform]')];
       assert.deepEqual(platforms.map(el => el.dataset.platform), ['darwin-arm64', 'darwin-x64', 'win32-x64', 'win32-arm64']);
+      assert.deepEqual(platforms.map(el => el.id), ['mac-arm64', 'mac-x64', 'win-x64', 'win-arm64'], '英文下载页平台卡片应有稳定锚点 ID');
       let expectedReleaseLinks = 0;
       for (const platform of platforms) {
         const key = platform.dataset.platform;
@@ -407,9 +439,11 @@ try {
     assert.equal(document.querySelector('meta[name="theme-color"]')?.content, LIGHT.paper);
     verifyLinksAndMeta(document, directory, pageSeoMap[file].canonical, pageSeoMap[file].alternates, file, { allowInlineSandboxScript: true });
     assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), expectedSwitch);
-    for (const id of ['sandbox-stage', 'tether-layer', 'article-body', 'sample-target', 'card-list', 'minimap-dots', 'btn-sample-annotate', 'btn-reset', 'btn-copy-md', 'btn-download-md', 'btn-obsidian', 'cf-float-bar', 'conversion-banner']) {
+    for (const id of ['installed-notice', 'sandbox-stage', 'tether-layer', 'article-body', 'sample-target', 'card-list', 'minimap-dots', 'btn-sample-annotate', 'btn-reset', 'btn-copy-md', 'btn-download-md', 'btn-obsidian', 'cf-float-bar', 'conversion-banner']) {
       assert.ok(document.getElementById(id), `${file}: 缺少沙盒核心元素 #${id}`);
     }
+    assert.match(html, /html\[data-contextflow-installed\]\s+\.installed-notice/, `${file}: 应纯 CSS 响应 data-contextflow-installed 显示已安装提示`);
+    assert.match(html, /html\[data-contextflow-installed\]\s+\.sandbox-sidebar/, `${file}: 应纯 CSS 响应 data-contextflow-installed 隐藏沙盒侧栏`);
     assert.match(html, /obsidian:\/\/new\?/, `${file}: 沙盒应支持 obsidian://new 导出`);
     assert.ok(document.querySelector(`a[href="${store}"]`), `${file}: 沙盒应包含 Chrome 商店安装转化入口`);
     dom.window.close();
@@ -483,6 +517,11 @@ try {
   const gettingStarted = readFileSync('docs/GETTING_STARTED.md', 'utf8');
   assert.doesNotMatch(gettingStarted, /prerelease|v0\.3\.|商店公开记录为扩展 1\.0|等待 1\.1 审核/,
     '用户入门指南说明当前连接要求，不承载历史迁移或审核等待叙事');
+  const desktopDoc = readFileSync('docs/DESKTOP.md', 'utf8');
+  for (const row of Object.values(release.desktop.platforms)) {
+    assert.ok(desktopDoc.includes(row.artifact), `docs/DESKTOP.md 应同步当前四平台产物：${row.artifact}`);
+  }
+  assert.doesNotMatch(desktopDoc, /未开放安装包/, 'docs/DESKTOP.md 不应保留过时的“未开放安装包”描述');
   const englishReadme = readFileSync('README.en.md', 'utf8');
   assert.match(englishReadme, /https:\/\/pengheliu\.github\.io\/ContextFlow\/en\//, 'README.en.md 官网入口应指向英文版 /en/');
   assert.match(englishReadme, /https:\/\/pengheliu\.github\.io\/ContextFlow\/en\/download\.html/, 'README.en.md 桌面入口应指向英文版 /en/download.html');

@@ -60,7 +60,8 @@ for (const [id, command] of Object.entries({
   'restart-command': commands.restart, 'service-command': commands.service,
 })) $(id).textContent = command;
 const version = chrome.runtime.getManifest().version;
-setupSupport({request,version});
+const buildId = typeof __CONTEXTFLOW_BUILD__ === 'string' ? __CONTEXTFLOW_BUILD__ : '';
+setupSupport({ request, version, build: buildId });
 setupUpdatePage({ request, version });
 // 「✓ 扩展已安装」只在安装当天（24h 内）显示，之后换成低调的版本号小字
 const badge = $('installed-badge');
@@ -113,6 +114,7 @@ function libraryView() {
       flush:()=>request({type:'cf-flush-reading'}),
       getReviewState:()=>request({type:'cf-review-state'}),
       onReviewAction:action=>request({type:'cf-review-action',action}),
+      onJumpToSource:payload=>request({type:'cf-set-pending-jump',...payload}).catch(()=>{}),
     });
     library.action(()=>library.refresh());
   } else if(selected && !library.busy) library.action(()=>library.refresh());
@@ -169,15 +171,27 @@ function show(message, error = false) {
 function progress(cfg) {
   const tr = cfg.translate;
   const model = tr.apiKeySet && tr.model && (tr.provider === 'anthropic' || tr.baseUrl);
-  const checked=cfg.connectionChecks?.model;
-  const modelStatus=checked
+  const agentReady = cfg.explain?.backend === 'agent' && !!cfg.agent?.id;
+  const notesAuthorized = !!String(cfg.agent?.notesDir || '').trim();
+  const checked = cfg.connectionChecks?.model;
+  const agentChecked = agentReady ? cfg.connectionChecks?.agents?.[cfg.agent.id] : null;
+  const modelStatus = checked
     ? checked.ok
       ? t('opt_prog_model_ok', '模型配置已保存，连接测试已通过')
       : t('opt_prog_model_fail', '模型配置已保存，上次连接测试未通过')
     : t('opt_prog_model_untested', '模型配置已保存（尚未测试当前连接）');
-  $('setup-progress').textContent = model
-    ? t('opt_prog_ready', '$1；笔记目的地见「笔记同步」。', modelStatus)
-    : t('opt_prog_no_model', '本地服务已连接；模型尚未配齐。只同步笔记可跳过 AI，直接设置「笔记同步」。');
+  if (agentReady && !model) {
+    const agentStatus = agentChecked?.ok
+      ? t('opt_prog_agent_ok', '本地 Agent 已配置（连接测试已通过）')
+      : t('opt_prog_agent_saved', '本地 Agent 已配置');
+    $('setup-progress').textContent = notesAuthorized
+      ? t('opt_prog_agent_with_notes', '$1，已授权笔记库；笔记目的地见「笔记同步」。', agentStatus)
+      : t('opt_prog_agent_need_notes', '$1；如需「对照我的笔记」，请在下方「解释与 Agent」授权只读笔记库。', agentStatus);
+  } else if (model) {
+    $('setup-progress').textContent = t('opt_prog_ready', '$1；笔记目的地见「笔记同步」。', modelStatus);
+  } else {
+    $('setup-progress').textContent = t('opt_prog_no_model', '本地服务已连接；模型或 Agent 尚未配齐。只同步笔记可跳过 AI，直接设置「笔记同步」。');
+  }
   request({ type: 'cf-configuration-changed' }).catch(() => {});
 }
 async function configuration({ refresh = false } = {}) {
@@ -221,11 +235,13 @@ async function connectionView(state, service) {
       : t('opt_state_unauth_desktop', '浏览器授权已失效或被撤销。请重新连接，并在桌面端批准本次申请。'),
     unpaired: t('opt_state_unpaired', '尚未连接 · 高亮、批注和导出已经可以使用。'),
     incompatible: t('opt_state_incompatible', '本地连接响应不兼容。请核对桌面端与扩展版本后重试。'),
-    'update-required': t('opt_state_update_req', '服务已连接，但版本能力不足：请更新并重启本地服务。现有配对、批注和笔记保留。'),
+    'update-required': service?.serviceTooOld && service?.requiredServiceVersion
+      ? t('opt_state_version_mismatch', '桌面端版本（v$1）低于当前扩展要求（v$2+），请更新桌面端后重启。现有配对、批注和笔记保留。', service.serviceVersion || '?', service.requiredServiceVersion)
+      : t('opt_state_update_req', '服务已连接，但版本能力不足：请更新桌面端并重启。现有配对、批注和笔记保留。'),
   };
   $('connection-state').textContent = messages[state] || t('opt_state_unknown', '暂时无法确认连接。请检查本地应用状态后重试。');
   const next = {
-    unpaired: t('opt_next_unpaired', '先从官网下载并打开桌面端，再回来连接。基础批注和导出现在就能用。'),
+    unpaired: t('opt_next_unpaired', '先从官网下载并打开桌面端，再点下方蓝色/橙色「连接桌面端」按钮（网页侧栏顶部或页脚状态行旁也可发起）。基础批注和导出现在就能用。'),
     connected: t('opt_next_connected', '模型、Agent 与笔记各自确认和测试；之后回到文章继续阅读。'),
     unavailable: legacy
       ? t('opt_next_unavail_legacy', '打开原来的命令行服务；下方已展开恢复步骤。也可以安装桌面端并按提示迁移。')
@@ -233,8 +249,8 @@ async function connectionView(state, service) {
     unauthorized: legacy
       ? t('opt_next_unauth_legacy', '已有配对码不能继续使用。旧服务步骤已展开；桌面端用户也可以在上方重新连接。')
       : t('opt_next_unauth_desktop', '原有批注和笔记保留。重新授权不会自动调用模型或读取笔记。'),
-    incompatible: t('opt_next_incompatible', '更新桌面端后检查连接。使用旧命令行服务的用户请查看下方兼容方式。'),
-    'update-required': t('opt_next_update_req', '连接和数据保留。先更新本地端，再测试模型或修改配置。'),
+    incompatible: t('opt_next_incompatible', '请更新桌面端后重新检查连接。使用旧命令行服务的用户请查看下方兼容方式。'),
+    'update-required': t('opt_next_update_req', '连接和数据保留。请先从官网下载最新桌面端覆盖安装并重启，再测试模型或修改配置。'),
   };
   $('connection-next').textContent = next[state] || t('opt_next_unknown', '基础阅读仍可用。可以稍后重试，或前往帮助与反馈。');
   $('connection-label').textContent = connected
@@ -339,5 +355,20 @@ $('disconnect').addEventListener('click', async () => {
 request({ type: 'cf-status' }).then(async ({ paired: stored, source }) => {
   savedPairing(stored, source);
   if (stored) { await checkConnection(); }
-  else await connectionView('unpaired');
+  else {
+    await connectionView('unpaired');
+    // 配对前静默探测已安装桌面端版本，若版本过旧提前展示更新提示（不触发桌面端弹窗）
+    request({ type: 'cf-probe-native' }).then((probe) => {
+      if (paired || !probe?.updateRequired) return;
+      $('update-help').hidden = false;
+      $('service-version').textContent = probe.serviceVersion || t('opt_version_unknown', '版本未知');
+      $('desktop-status').dataset.error = 'true';
+      $('desktop-status').textContent = t(
+        'opt_prepair_version_mismatch',
+        '检测到本机桌面端版本（v$1）低于当前扩展要求（v$2+），请先从官网下载更新桌面端再连接。',
+        probe.serviceVersion || '?',
+        probe.requiredServiceVersion || '',
+      );
+    }).catch(() => {});
+  }
 }).catch((error) => { connection.open = true; show(error.message, true); });

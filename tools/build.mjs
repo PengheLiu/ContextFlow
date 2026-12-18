@@ -26,6 +26,10 @@ const STORE = EXT && process.argv.includes('--store');
 // CONTEXTFLOW_DIR 与 server/config.mjs 保持同一套覆盖 —— 否则测试指了临时目录，
 // 构建却还在读真实配置，"token 有没有编译进去"这类断言会变成假阴性（踩过）。
 const CF_DIR = process.env.CONTEXTFLOW_DIR || join(homedir(), '.contextflow');
+let buildId = '';
+try {
+  buildId = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+} catch { /* 非 git 工作区或 git 不可用时省略构建标识 */ }
 let token = '';
 try {
   if (!STORE && !PUBLIC_SKILL) {
@@ -71,7 +75,7 @@ async function buildExtension() {
     entryPoints: ['src/ext/app.js'],
     outfile: join(EXT_DIR, 'app.js'),
     format: 'iife',
-    define: { __CONTEXTFLOW_TOKEN__: '""' },
+    define: { __CONTEXTFLOW_TOKEN__: '""', __CONTEXTFLOW_BUILD__: JSON.stringify(buildId) },
     metafile: true,
     banner: { js: markdownLicenseComment() },
   });
@@ -82,7 +86,7 @@ async function buildExtension() {
     entryPoints: ['extension/sw.js'],
     outfile: join(EXT_DIR, 'sw.js'),
     format: 'esm',
-    define: { __CONTEXTFLOW_TOKEN__: JSON.stringify(token) },
+    define: { __CONTEXTFLOW_TOKEN__: JSON.stringify(token), __CONTEXTFLOW_BUILD__: JSON.stringify(buildId) },
     metafile: true,
   });
 
@@ -91,7 +95,7 @@ async function buildExtension() {
     entryPoints: ['src/ext/options.js'],
     outfile: join(EXT_DIR, 'options.js'),
     format: 'iife',
-    define: { __CONTEXTFLOW_TOKEN__: '""' },
+    define: { __CONTEXTFLOW_TOKEN__: '""', __CONTEXTFLOW_BUILD__: JSON.stringify(buildId) },
     banner: { js: markdownLicenseComment() },
   });
 
@@ -187,7 +191,7 @@ const config = {
   charset: 'utf8',
   legalComments: 'none',
   // 公开userscript绝不带发布者本机 token。它可以离线标注/导出；连接本地服务需后续配对。
-  define: { __CONTEXTFLOW_TOKEN__: JSON.stringify(PUBLIC_SKILL ? '' : token) },
+  define: { __CONTEXTFLOW_TOKEN__: JSON.stringify(PUBLIC_SKILL ? '' : token), __CONTEXTFLOW_BUILD__: JSON.stringify(buildId) },
   banner: {
     js: (PUBLIC_SKILL
       ? `// ContextFlow 浏览器 Skill v${version} — LLMBridge AI + 本地批注 + Obsidian/Markdown 同步。`
