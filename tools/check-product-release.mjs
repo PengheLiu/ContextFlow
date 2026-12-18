@@ -21,7 +21,8 @@ export const UNSIGNED_MAC_RELEASES = Object.freeze([UNSIGNED_MAC_RELEASE,
   Object.freeze({ target: 'darwin-arm64', version: '1.1.4', releaseTag: 'v1.1.4', artifact: 'ContextFlow-1.1.4-mac-arm64.dmg' }),
   Object.freeze({ target: 'darwin-arm64', version: '1.1.5', releaseTag: 'v1.1.5', artifact: 'ContextFlow-1.1.5-mac-arm64.dmg' }),
   Object.freeze({ target: 'darwin-arm64', version: '1.1.6', releaseTag: 'v1.1.6', artifact: 'ContextFlow-1.1.6-mac-arm64.dmg' }),
-  Object.freeze({ target: 'darwin-arm64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-mac-arm64.dmg' })]);
+  Object.freeze({ target: 'darwin-arm64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-mac-arm64.dmg' }),
+  Object.freeze({ target: 'darwin-arm64', version: '1.2.0', releaseTag: 'v1.2.0', artifact: 'ContextFlow-1.2.0-mac-arm64.dmg' })]);
 export const UNSIGNED_DESKTOP_RELEASES = Object.freeze([
   ...UNSIGNED_MAC_RELEASES,
   Object.freeze({ target: 'darwin-x64', version: '1.1.6', releaseTag: 'v1.1.6', artifact: 'ContextFlow-1.1.6-mac-x64.dmg' }),
@@ -30,6 +31,9 @@ export const UNSIGNED_DESKTOP_RELEASES = Object.freeze([
   Object.freeze({ target: 'darwin-x64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-mac-x64.dmg' }),
   Object.freeze({ target: 'win32-x64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-win-x64.exe' }),
   Object.freeze({ target: 'win32-arm64', version: '1.1.7', releaseTag: 'v1.1.7', artifact: 'ContextFlow-1.1.7-win-arm64.exe' }),
+  Object.freeze({ target: 'darwin-x64', version: '1.2.0', releaseTag: 'v1.2.0', artifact: 'ContextFlow-1.2.0-mac-x64.dmg' }),
+  Object.freeze({ target: 'win32-x64', version: '1.2.0', releaseTag: 'v1.2.0', artifact: 'ContextFlow-1.2.0-win-x64.exe' }),
+  Object.freeze({ target: 'win32-arm64', version: '1.2.0', releaseTag: 'v1.2.0', artifact: 'ContextFlow-1.2.0-win-arm64.exe' }),
 ]);
 export const EVIDENCE_BOUNDARY = '本检查只核验文件、引用和验收证据的一致性；不亲自执行签名、公证、安装、升级或商店审核，不证明报告不可伪造，也不授权发布。';
 const fail = message => { throw new Error(message); };

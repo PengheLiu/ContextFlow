@@ -8,16 +8,16 @@
 
 ## 当前发布状态
 
-**桌面端 1.1.7 已在官网开放 macOS（Apple Silicon / Intel）与 Windows（x64 / ARM64）四端独立安装包，均附带 SHA-256 校验文件。** 当前四端安装包均为独立未签名分发：macOS 包未使用 Apple Developer ID 签名、未通过 Apple 公证；Windows 包未购买商业代码签名证书。SHA-256 仅校验文件字节完整性，不替代系统安全验证。遇到系统拦截请核对 SHA-256 并使用官方放行步骤（macOS 见 [Apple 安全说明](https://support.apple.com/zh-cn/102445)「仍要打开」，Windows SmartScreen 点击「更多信息 → 仍要运行」），切勿关闭 Gatekeeper、Windows Defender 或批量移除隔离标记；遇到损坏或恶意软件提示应停止并反馈。
+**桌面端 1.2.0 已在官网开放 macOS（Apple Silicon / Intel）与 Windows（x64 / ARM64）四端独立安装包，均附带 SHA-256 校验文件。** 当前四端安装包均为独立未签名分发：macOS 包未使用 Apple Developer ID 签名、未通过 Apple 公证；Windows 包未购买商业代码签名证书。SHA-256 仅校验文件字节完整性，不替代系统安全验证。遇到系统拦截请核对 SHA-256 并使用官方放行步骤（macOS 见 [Apple 安全说明](https://support.apple.com/zh-cn/102445)「仍要打开」，Windows SmartScreen 点击「更多信息 → 仍要运行」），切勿关闭 Gatekeeper、Windows Defender 或批量移除隔离标记；遇到损坏或恶意软件提示应停止并反馈。
 
-| 目标 | 当前发布边界（v1.1.7） |
+| 目标 | 当前发布边界（v1.2.0） |
 | --- | --- |
-| macOS Apple Silicon (ARM64) | 官网提供 `ContextFlow-1.1.7-mac-arm64.dmg` + `.sha256`（macOS 13.5+）；已完成本机与隔离包验证，未签名、未公证 |
-| macOS Intel (x64) | 官网提供 `ContextFlow-1.1.7-mac-x64.dmg` + `.sha256`（macOS 13.5+）；独立未签名构建，不以 Apple Silicon 结果替代目标机全面验收 |
-| Windows x64 | 官网提供 `ContextFlow-1.1.7-win-x64.exe` + `.sha256`（Windows 10 / 11）；独立未签名构建，首次运行可能触发 SmartScreen |
-| Windows ARM64 | 官网提供 `ContextFlow-1.1.7-win-arm64.exe` + `.sha256`（Windows 11 ARM）；独立未签名构建，首次运行可能触发 SmartScreen |
+| macOS Apple Silicon (ARM64) | 官网提供 `ContextFlow-1.2.0-mac-arm64.dmg` + `.sha256`（SHA-256：`aca39c7012baa8827d2d8d2d873455a19c3133f5f21edfa00cb58b5ae37d62b0`，macOS 13.5+）；已完成本机与隔离包验证，未签名、未公证 |
+| macOS Intel (x64) | 官网提供 `ContextFlow-1.2.0-mac-x64.dmg` + `.sha256`（SHA-256：`501bea8836a3aa137562ee5c92e5bca82df4a173f68eb39216d078cd615e691d`，macOS 13.5+）；独立未签名构建，不以 Apple Silicon 结果替代目标机全面验收 |
+| Windows x64 | 官网提供 `ContextFlow-1.2.0-win-x64.exe` + `.sha256`（SHA-256：`918a636c7cff1e4adb3e6ff297462bbbe9876e3e75483cf85e5d5471d5324177`，Windows 10 / 11）；独立未签名构建，首次运行可能触发 SmartScreen |
+| Windows ARM64 | 官网提供 `ContextFlow-1.2.0-win-arm64.exe` + `.sha256`（SHA-256：`4136ea1e60586a142789cef4ec70e621c25d77ff90fb6832dd3fe496bc733aa4`，Windows 11 ARM）；独立未签名构建，首次运行可能触发 SmartScreen |
 
-发行记录：桌面四端安装包与同版本配套包统一发布在 [GitHub v1.1.7](https://github.com/PengheLiu/ContextFlow/releases/tag/v1.1.7)，版本与校验和登记于 `product/release.json` 及官网 `updates.json`；后续正式签名发行将使用新版本号。截至 2026-12-18，Chrome 商店公开扩展版本为 1.1.7（商店可安装版本以实际页面为准）；Native Messaging 一键连接需匹配扩展版本（1.1.0 或更高），保留原扩展和数据，不通过卸载更新。
+发行记录：桌面四端安装包与同版本配套包统一发布在 [GitHub v1.2.0](https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0)，版本与校验和登记于 `product/release.json` 及官网 `updates.json`；后续正式签名发行将使用新版本号。截至 2026-12-18，Chrome 商店公开扩展版本为 1.1.7（1.2.0 即将提交审核，商店可安装版本以实际页面为准）；Native Messaging 一键连接需匹配扩展版本（1.1.0 或更高），保留原扩展和数据，不通过卸载更新。
 
 当前内置 Node 24 的官方 macOS 二进制要求系统 **13.5 或更高**，见 [Node 24.22.1 平台要求](https://github.com/nodejs/node/blob/v24.22.1/BUILDING.md#platform-list)。这是桌面运行时前提，不是所有这些系统均已完成产品验收的声明，也不是基础扩展的系统下限。安装包最低系统声明、官网下载页与实际目标机验收必须一致；不能只依据 Electron 或几何助手可运行就宣布整包兼容。
 

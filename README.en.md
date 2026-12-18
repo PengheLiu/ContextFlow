@@ -73,7 +73,7 @@
 
 ### Add AI & note sync (Optional desktop app)
 
-1. Download **Desktop v1.1.7** (**macOS Apple Silicon / Intel** and **Windows x64 / ARM64**) from the [desktop download page](https://pengheliu.github.io/ContextFlow/en/download.html) (bundled runtime—no Node.js, Git, or terminal needed).
+1. Download **Desktop v1.2.0** (**macOS Apple Silicon / Intel** and **Windows x64 / ARM64**) from the [desktop download page](https://pengheliu.github.io/ContextFlow/en/download.html) (bundled runtime—no Node.js, Git, or terminal needed).
 2. Open the desktop app, click **连接桌面端** in the extension's **连接与设置**, and confirm **允许连接** in the desktop prompt.
 3. Enable a discovered local agent, model, or Obsidian vault in one click and return to reading.
 
@@ -91,7 +91,7 @@
 - **Extension requirement**: Desktop one-click connection requires **ContextFlow Chrome extension 1.1.0 or later**. Before downloading, open the extension's **连接与设置** and confirm **连接桌面端** is available; if absent, continue highlighting, annotating, and exporting Markdown and do not uninstall the extension.
 - **Independent installer note**: Current macOS (ARM64 / Intel, macOS 13.5+) and Windows (x64 / ARM64, Windows 10/11) installers are unsigned and unnotarized; SHA-256 verifies integrity only. On macOS, follow [Apple's official Open Anyway guide](https://support.apple.com/en-us/102445) without disabling Gatekeeper; on Windows SmartScreen, choose **More info → Run anyway**.
 - **Backups & boundaries**: The extension reading library supports unencrypted JSON backups up to **32 MB** per file (excluding keys, settings, and external notes). Uninstalling the extension clears browser-stored records—export or back up regularly. See [Capabilities & limits (Chinese)](./docs/CAPABILITIES.md) and [Desktop validation scope](./docs/DESKTOP.md).
-- **Advanced CLI path**: Node.js 22.13+ is required only for the standalone CLI companion—see [Getting started (Chinese)](./docs/GETTING_STARTED.md#高级兼容路径命令行服务). Interface copy is primarily in Chinese.
+- **Advanced CLI path**: Node.js 22.13+ is required only for the standalone CLI companion—see [Getting started (Chinese)](./docs/GETTING_STARTED.md#高级兼容路径命令行服务). Bilingual English & Chinese UI ships in extension 1.2.0 (pending Chrome Web Store review).
 
 </details>
 
@@ -104,4 +104,4 @@
 
 [Privacy policy](https://pengheliu.github.io/ContextFlow/privacy.html) · [Feedback &amp; troubleshooting](https://pengheliu.github.io/ContextFlow/feedback.html#in-english) · [Compare vs Obsidian Web Clipper &amp; Readwise](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture &amp; security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
 
-<sub>Current source and desktop download: v1.1.7. Check the Chrome Web Store listing for the published extension version.</sub>
+<sub>Current source and desktop download: v1.2.0. Check the Chrome Web Store listing for the published extension version (extension 1.2.0 pending store review).</sub>

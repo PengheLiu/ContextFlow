@@ -43,12 +43,12 @@ ContextFlow 笺流（英文：ContextFlow）是面向本地知识库与本地 Ag
 
 ### 1. 从官网选择对应平台安装包
 
-打开 [ContextFlow 桌面端下载页](https://pengheliu.github.io/ContextFlow/download.html)。当前开放 **`v1.1.7` 四平台独立未签名安装包**及对应 SHA-256 校验文件（最新开放状态以官网下载页为准）：
+打开 [ContextFlow 桌面端下载页](https://pengheliu.github.io/ContextFlow/download.html)。当前开放 **`v1.2.0` 四平台独立未签名安装包**及对应 SHA-256 校验文件（最新开放状态以官网下载页为准）：
 
-- **macOS Apple Silicon（ARM64，M 系列芯片）**：`ContextFlow-1.1.7-mac-arm64.dmg`（要求 macOS 13.5+）
-- **macOS Intel（x64）**：`ContextFlow-1.1.7-mac-x64.dmg`（要求 macOS 13.5+）
-- **Windows x64（Intel / AMD）**：`ContextFlow-1.1.7-win-x64.exe`（Windows 10 / 11）
-- **Windows ARM64**：`ContextFlow-1.1.7-win-arm64.exe`（Windows 11 ARM）
+- **macOS Apple Silicon（ARM64，M 系列芯片）**：`ContextFlow-1.2.0-mac-arm64.dmg`（要求 macOS 13.5+，SHA-256：`aca39c7012baa8827d2d8d2d873455a19c3133f5f21edfa00cb58b5ae37d62b0`）
+- **macOS Intel（x64）**：`ContextFlow-1.2.0-mac-x64.dmg`（要求 macOS 13.5+，SHA-256：`501bea8836a3aa137562ee5c92e5bca82df4a173f68eb39216d078cd615e691d`）
+- **Windows x64（Intel / AMD）**：`ContextFlow-1.2.0-win-x64.exe`（Windows 10 / 11，SHA-256：`918a636c7cff1e4adb3e6ff297462bbbe9876e3e75483cf85e5d5471d5324177`）
+- **Windows ARM64**：`ContextFlow-1.2.0-win-arm64.exe`（Windows 11 ARM，SHA-256：`4136ea1e60586a142789cef4ec70e621c25d77ff90fb6832dd3fe496bc733aa4`）
 
 请先核对本机系统与芯片架构，不凭浏览器名称猜测，也不使用其他架构代替：Mac 在左上角 Apple 菜单 →「关于本机」查看芯片；Windows 在「设置 → 系统 → 系统信息」查看系统类型。Linux 暂未开放桌面安装包。
 
@@ -197,7 +197,7 @@ node -e "const[v,m]=process.versions.node.split('.').map(Number);if(v<22||(v===2
 
 再次打开应保留配对，不需重装。登录启动由你主动开启；它不等于扩展已经连接或模型已验证。不要同时恢复旧 CLI 自启。
 
-扩展和桌面端分别更新（详见[版本更新](./UPDATES.md)）。从 1.1.3 起，客户端左下角「应用更新」与菜单栏「检查更新」会检查官方公开版本清单并提示可用新版；**桌面端采用手动覆盖安装，不在后台自动下载、覆盖应用或重启服务**（并非“一键全自动升级”）：先保存未保存内容并完成或取消运行中的任务，从应用菜单正常退出旧版，再前往官网下载与本机系统 / 架构匹配的安装包（当前 `v1.1.7` 公开的 macOS ARM64 / Intel 与 Windows x64 / ARM64 均为独立未签名分发包，核对其签名说明与 SHA-256 校验文件），覆盖安装而不卸载或删除数据。配置、阅读数据和浏览器授权保留；重新打开后核对版本、连接和笔记目的地，已保存的桌面连接无需日常重配。
+扩展和桌面端分别更新（详见[版本更新](./UPDATES.md)）。从 1.1.3 起，客户端左下角「应用更新」与菜单栏「检查更新」会检查官方公开版本清单并提示可用新版；**桌面端采用手动覆盖安装，不在后台自动下载、覆盖应用或重启服务**（并非“一键全自动升级”）：先保存未保存内容并完成或取消运行中的任务，从应用菜单正常退出旧版，再前往官网下载与本机系统 / 架构匹配的安装包（当前 `v1.2.0` 公开的 macOS ARM64 / Intel 与 Windows x64 / ARM64 均为独立未签名分发包，核对其签名说明与 SHA-256 校验文件），覆盖安装而不卸载或删除数据。配置、阅读数据和浏览器授权保留；重新打开后核对版本、连接和笔记目的地，已保存的桌面连接无需日常重配。
 
 本机恢复点只保护当前电脑原账号的服务数据库及必要日志、附件、配置与密钥；不包含浏览器尚未同步记录、外部笔记文件或浏览器授权。手动创建需要本地服务健康且任务空闲；服务因配置或密钥异常无法启动时，不清空原文件，可在「设置与帮助」选择已有有效恢复点。恢复前会校验并保留单独的故障保护副本，失败时回滚原状；副本不自动导入，可能含原始配置或敏感信息，不要公开分享。使用阅读库的完整备份保护浏览器记录；[恢复范围与本机验证](./DESKTOP_LOCAL_VALIDATION.md#9-可选深入验收)另有说明。回退旧 CLI 需要测试前备份，不能直接重启旧 LaunchAgent。
 

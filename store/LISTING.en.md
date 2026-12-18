@@ -1,6 +1,6 @@
 # ContextFlow Chrome Web Store Listing (English)
 
-Source draft for the 1.1 line (current source version **1.1.7**). The optional desktop companion is distributed separately from the website; the Chrome extension is reviewed and delivered through the Chrome Web Store.
+Source draft for the 1.2 line (current source version **1.2.0**; desktop companion **v1.2.0**). As of 2026-12-18, the published Chrome Web Store version is verified as **1.1.7** and extension **1.2.0** is ready for store review submission. The optional desktop companion is distributed separately from the website; the Chrome extension is reviewed and delivered through the Chrome Web Store.
 
 ## Name
 

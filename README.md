@@ -73,7 +73,7 @@
 
 ### 开启 AI 与笔记同步（可选桌面端）
 
-1. 前往[官网下载页](https://pengheliu.github.io/ContextFlow/download.html)下载对应系统的 **桌面端 v1.1.7**（支持 **macOS Apple Silicon / Intel** 与 **Windows x64 / ARM64**，内置运行环境，无需 Node.js、Git 或终端）。
+1. 前往[官网下载页](https://pengheliu.github.io/ContextFlow/download.html)下载对应系统的 **桌面端 v1.2.0**（支持 **macOS Apple Silicon / Intel** 与 **Windows x64 / ARM64**，内置运行环境，无需 Node.js、Git 或终端）。
 2. 打开桌面端后，在扩展「连接与设置」点击「连接桌面端」，于桌面弹窗点击「允许连接」。
 3. 一键启用本机发现的 Agent / 模型或 Obsidian 笔记库，回到网页即可流式追问与同步笔记。
 
@@ -104,4 +104,4 @@
 
 [隐私政策](https://pengheliu.github.io/ContextFlow/privacy.html) · [反馈与排障](https://pengheliu.github.io/ContextFlow/feedback.html) · [对比指南：与 Obsidian Web Clipper / Readwise 对比](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html) · [完整使用指南](./docs/GETTING_STARTED.md) · [版本更新说明](./docs/UPDATES.md) · [架构与安全设计](./DESIGN.md) · [开发指南](./docs/DEVELOPMENT.md) · [发行记录](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
 
-<sub>当前源码与官网桌面客户端版本为 v1.1.7；Chrome 扩展由商店独立分发，可安装版本以商店页面为准。</sub>
+<sub>当前源码与官网桌面客户端版本为 v1.2.0；Chrome 扩展由商店独立分发，可安装版本以商店页面为准（1.2.0 即将提交审核）。</sub>

@@ -59,6 +59,12 @@ const offlineMethods = new Set([
   'migrateArticleIdentity',
 ]);
 const storageReady = chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+const UNINSTALL_FEEDBACK_URL = 'https://pengheliu.github.io/ContextFlow/feedback.html';
+try {
+  if (typeof chrome.runtime?.setUninstallURL === 'function') {
+    Promise.resolve(chrome.runtime.setUninstallURL(UNINSTALL_FEEDBACK_URL)).catch(() => {});
+  }
+} catch {}
 const updates = typeof chrome.runtime.getManifest === 'function'
   ? createExtensionUpdates({ chrome, storageReady }) : null;
 if (updates) void updates.check();

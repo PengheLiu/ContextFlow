@@ -48,7 +48,7 @@ try {
     for (const link of document.querySelectorAll('a[href]')) {
       const href = link.getAttribute('href');
       if (href.startsWith('#')) assert.ok(document.getElementById(href.slice(1)), `锚点不可用：${href}`);
-      else if (!href.startsWith('https://')) {
+      else if (!href.startsWith('https://') && !href.startsWith('mailto:')) {
         const target = new URL(href, `https://contextflow.invalid/${filename}`);
         const path = join(site, target.pathname === '/' ? 'index.html' : decodeURIComponent(target.pathname.slice(1)));
         assert.ok(existsSync(path), `站内链接不可用：${href}`);

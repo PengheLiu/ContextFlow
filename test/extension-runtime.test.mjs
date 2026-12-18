@@ -12,6 +12,7 @@ const listeners = {};
 let accessLevel;
 let lastFetch;
 let optionsOpened = 0;
+let uninstallUrl = '';
 let toggledTab;
 let settingsTab;
 globalThis.chrome = {
@@ -19,6 +20,7 @@ globalThis.chrome = {
     onMessage: { addListener: (listener) => { listeners.message = listener; } },
     onInstalled: { addListener: (listener) => { listeners.installed = listener; } },
     openOptionsPage: async () => { optionsOpened++; },
+    setUninstallURL: async (url) => { uninstallUrl = url; },
   },
   action: { onClicked: { addListener: (listener) => { listeners.action = listener; } } },
   tabs: { sendMessage: async (tab) => { toggledTab = tab; }, create: async (options) => { settingsTab = options; } },
@@ -40,6 +42,7 @@ const send = async (message, sender = pageSender) => {
   return new Promise((resolve) => listeners.message(encoded, sender, resolve));
 };
 assert.equal(accessLevel, 'TRUSTED_CONTEXTS');
+assert.equal(uninstallUrl, 'https://pengheliu.github.io/ContextFlow/feedback.html', '卸载反馈页必须为固定无参数静态地址');
 assert.equal((await send({type:'cf-offline',method:'offlineStorageStats',args:[]})).ok,false,'网页不能读取全库诊断计数');
 assert.equal((await send({ type: 'cf-fetch', path: '/health' })).status, 428);
 assert.equal(lastFetch, undefined);

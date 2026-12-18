@@ -35,14 +35,14 @@ function sourceFixture(version = '1.1.0') {
 }
 function bundleFixture({ mode = 'manual', targets = ['darwin-arm64'] } = {}) {
   const sample = sourceFixture(), directory = join(sample.root, 'artifacts'); mkdirSync(directory);
-  const state = publicState(); state.candidateVersion = '1.2.0'; state.channel = 'release'; state.desktop.updateMode = mode;
-  const manifest = { schemaVersion: 1, version: '1.2.0', channel: 'release', updateMode: mode, sourceCommit, tag: 'v1.2.0', targets: [], artifacts: [] };
+  const state = publicState(); state.candidateVersion = '1.3.0'; state.channel = 'release'; state.desktop.updateMode = mode;
+  const manifest = { schemaVersion: 1, version: '1.3.0', channel: 'release', updateMode: mode, sourceCommit, tag: 'v1.3.0', targets: [], artifacts: [] };
   function add(name, value, target) {
     const bytes = Buffer.from(value); writeFileSync(join(directory, name), bytes);
     const row = { name, size: bytes.length, sha256: digest(bytes), ...(target ? { target } : {}) };
     manifest.artifacts.push(row); return row;
   }
-  const name = (target, ext) => `ContextFlow-1.2.0-${target.replace('darwin', 'mac').replace('win32', 'win')}.${ext}`;
+  const name = (target, ext) => `ContextFlow-1.3.0-${target.replace('darwin', 'mac').replace('win32', 'win')}.${ext}`;
   for (const target of targets) {
     for (const ext of target.startsWith('darwin') ? mode === 'auto' ? ['dmg', 'zip'] : ['dmg'] : ['exe']) {
       const row = add(name(target, ext), `isolated ${target} ${ext} artifact bytes`, target);
@@ -53,7 +53,7 @@ function bundleFixture({ mode = 'manual', targets = ['darwin-arm64'] } = {}) {
   if (mode === 'auto') for (const [prefix, filename] of [['darwin', 'latest-mac.yml'], ['win32', 'latest.yml']]) {
     const installers = manifest.artifacts.filter(row => row.target?.startsWith(prefix) && /\.(?:dmg|zip|exe)$/.test(row.name));
     if (!installers.length) continue;
-    add(filename, JSON.stringify({ version: '1.2.0', files: installers.map(row => ({ url: row.name, size: row.size,
+    add(filename, JSON.stringify({ version: '1.3.0', files: installers.map(row => ({ url: row.name, size: row.size,
       sha512: createHash('sha512').update(readFileSync(join(directory, row.name))).digest('base64') })) }));
   }
   function evidence(target) {
@@ -61,7 +61,7 @@ function bundleFixture({ mode = 'manual', targets = ['darwin-arm64'] } = {}) {
     const command = (id, name, args, result) => ({ id, method: 'command', command: name, args, exitCode: 0,
       output: 'isolated command evidence, not a real signature', outputSha256: digest('isolated command evidence, not a real signature'),
       observation: 'Only a test fixture; never promote this to platform validation.', ...(result ? { result } : {}) });
-    return { format: 'ContextFlowDesktopReleaseEvidence', schemaVersion: 1, target, version: '1.2.0', sourceCommit, updateMode: mode,
+    return { format: 'ContextFlowDesktopReleaseEvidence', schemaVersion: 1, target, version: '1.3.0', sourceCommit, updateMode: mode,
       observedAt: '2026-10-23T12:00:00Z', environment: { platform, arch: target.split('-')[1], osVersion: 'fixture-OS' },
       artifacts: Object.fromEntries(own.map(row => [row.name, row.sha256])),
       updatePublisherNames: platform === 'win32' ? ['CN=Fixture publisher, O=Fixture only'] : undefined,
@@ -128,7 +128,7 @@ test('unsigned Mac ARM availability is explicit and never promotes the published
     const bundle = bundleFixture();
     try {
       bundle.options.sourceState = state; assert.throws(bundle.validate, /preview/);
-      bundle.options.sourceState.channel = 'release'; bundle.options.sourceState.candidateVersion = '1.2.0';
+      bundle.options.sourceState.channel = 'release'; bundle.options.sourceState.candidateVersion = '1.3.0';
       bundle.editEvidence('darwin-arm64', report => report.checks = report.checks.filter(check => check.id !== 'mac-notarization'));
       assert.throws(bundle.validate, /mac-notarization/, '可下载的未签名包不得绕过正式公证要求');
       bundle.manifest.tag = row.releaseTag; assert.throws(bundle.validate, /tag/);
@@ -151,7 +151,7 @@ test('unsigned download binding rejects other architectures, altered URLs/tags, 
 });
 
 test('reviewed unsigned desktop fixes bind exact files without approving future versions or a later signing overwrite', () => {
-  for (const version of ['1.1.1', '1.1.2', '1.1.3', '1.1.4', '1.1.5', '1.1.6', '1.1.7']) {
+  for (const version of ['1.1.1', '1.1.2', '1.1.3', '1.1.4', '1.1.5', '1.1.6', '1.1.7', '1.2.0']) {
   const f = sourceFixture(version), state = unsignedState(version), directory = join(f.root, 'unsigned'); mkdirSync(directory);
   const row = state.desktop.platforms['darwin-arm64'];
   try {
@@ -217,8 +217,8 @@ test('manual installers may cover both Windows architectures without claiming an
 
 test('a new formal version, release channel, clean source and exact HEAD/tag binding are mandatory', () => {
   for (const change of [f => f.options.sourceState.channel = 'preview', f => f.manifest.channel = 'preview',
-    f => f.manifest.version = '1.0.0', f => f.options.sourceState.publishedGithub.version = '1.2.0',
-    f => f.options.sourceState.publishedExtension.version = '1.3.0', f => f.options.gitClean = false,
+    f => f.manifest.version = '1.0.0', f => f.options.sourceState.publishedGithub.version = '1.3.0',
+    f => f.options.sourceState.publishedExtension.version = '1.4.0', f => f.options.gitClean = false,
     f => f.options.tagCommit = oldCommit, f => f.manifest.sourceCommit = oldCommit, f => f.manifest.tag = 'v1.0.0',
     f => f.manifest.updateMode = 'auto']) {
     const f = bundleFixture(); try { change(f); assert.throws(f.validate); } finally { f.close(); }

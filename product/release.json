@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateVersion": "1.1.7",
+  "candidateVersion": "1.2.0",
   "channel": "preview",
   "publishedExtension": {
     "version": "1.1.7",
@@ -20,73 +20,73 @@
       "darwin-arm64": {
         "status": "available-unsigned",
         "validation": "local-package-verified",
-        "version": "1.1.7",
-        "releaseTag": "v1.1.7",
-        "artifact": "ContextFlow-1.1.7-mac-arm64.dmg",
-        "sha256": "c9c62873b994f0321f02e177e00a0f0a62ce07383c90214838055b50a72b64da",
-        "checkedAt": "2026-12-12",
+        "version": "1.2.0",
+        "releaseTag": "v1.2.0",
+        "artifact": "ContextFlow-1.2.0-mac-arm64.dmg",
+        "sha256": "aca39c7012baa8827d2d8d2d873455a19c3133f5f21edfa00cb58b5ae37d62b0",
+        "checkedAt": "2026-12-18",
         "signing": "unsigned-unnotarized",
-        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-mac-arm64.dmg",
-        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-mac-arm64.dmg.sha256",
+        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-mac-arm64.dmg",
+        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-mac-arm64.dmg.sha256",
         "highlights": [
-          "从 Chat2HTML 升级为 Chat2Agent：8 款本地 Agent（Codex、Claude Code、Antigravity、DeepSeek Harness 0.3、OpenCode、Kimi Code 2.10、ZCode 0.18、Pi）全量实测适配",
-          "空间化阅读体验精修：1px 避让字形极细虚线、两段式精简记录卡片、悬停换色微卡与边缘热力标尺",
-          "同步开放 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验",
-          "支持一键无缝同步 Obsidian / Markdown / 思源笔记库，零手工复制搬运"
+          "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
+          "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+          "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
+          "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
         ]
       },
       "darwin-x64": {
         "status": "available-unsigned",
         "validation": "local-package-verified",
-        "version": "1.1.7",
-        "releaseTag": "v1.1.7",
-        "artifact": "ContextFlow-1.1.7-mac-x64.dmg",
-        "sha256": "55adaf38ca30546583bb53e9315383be725c1b775a3f9fae8ddb5e817b6cb05e",
-        "checkedAt": "2026-12-12",
+        "version": "1.2.0",
+        "releaseTag": "v1.2.0",
+        "artifact": "ContextFlow-1.2.0-mac-x64.dmg",
+        "sha256": "501bea8836a3aa137562ee5c92e5bca82df4a173f68eb39216d078cd615e691d",
+        "checkedAt": "2026-12-18",
         "signing": "unsigned-unnotarized",
-        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-mac-x64.dmg",
-        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-mac-x64.dmg.sha256",
+        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-mac-x64.dmg",
+        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-mac-x64.dmg.sha256",
         "highlights": [
-          "从 Chat2HTML 升级为 Chat2Agent：8 款本地 Agent（Codex、Claude Code、Antigravity、DeepSeek Harness 0.3、OpenCode、Kimi Code 2.10、ZCode 0.18、Pi）全量实测适配",
-          "空间化阅读体验精修：1px 避让字形极细虚线、两段式精简记录卡片、悬停换色微卡与边缘热力标尺",
-          "同步开放 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验",
-          "支持一键无缝同步 Obsidian / Markdown / 思源笔记库，零手工复制搬运"
+          "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
+          "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+          "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
+          "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
         ]
       },
       "win32-x64": {
         "status": "available-unsigned",
         "validation": "local-package-verified",
-        "version": "1.1.7",
-        "releaseTag": "v1.1.7",
-        "artifact": "ContextFlow-1.1.7-win-x64.exe",
-        "sha256": "bd307d167d55543538afc6f4e688c15bc3499e3cd5a148db722bc3bc7f9437d9",
-        "checkedAt": "2026-12-12",
+        "version": "1.2.0",
+        "releaseTag": "v1.2.0",
+        "artifact": "ContextFlow-1.2.0-win-x64.exe",
+        "sha256": "918a636c7cff1e4adb3e6ff297462bbbe9876e3e75483cf85e5d5471d5324177",
+        "checkedAt": "2026-12-18",
         "signing": "unsigned",
-        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-win-x64.exe",
-        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-win-x64.exe.sha256",
+        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-win-x64.exe",
+        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-win-x64.exe.sha256",
         "highlights": [
-          "从 Chat2HTML 升级为 Chat2Agent：8 款本地 Agent（Codex、Claude Code、Antigravity、DeepSeek Harness 0.3、OpenCode、Kimi Code 2.10、ZCode 0.18、Pi）全量实测适配",
-          "空间化阅读体验精修：1px 避让字形极细虚线、两段式精简记录卡片、悬停换色微卡与边缘热力标尺",
-          "同步开放 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验",
-          "支持一键无缝同步 Obsidian / Markdown / 思源笔记库，零手工复制搬运"
+          "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
+          "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+          "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
+          "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
         ]
       },
       "win32-arm64": {
         "status": "available-unsigned",
         "validation": "local-package-verified",
-        "version": "1.1.7",
-        "releaseTag": "v1.1.7",
-        "artifact": "ContextFlow-1.1.7-win-arm64.exe",
-        "sha256": "06918c5df42ded9eae7999bf35eebcc0e7bc1b6b686507c1371da6117a0a3b5b",
-        "checkedAt": "2026-12-12",
+        "version": "1.2.0",
+        "releaseTag": "v1.2.0",
+        "artifact": "ContextFlow-1.2.0-win-arm64.exe",
+        "sha256": "4136ea1e60586a142789cef4ec70e621c25d77ff90fb6832dd3fe496bc733aa4",
+        "checkedAt": "2026-12-18",
         "signing": "unsigned",
-        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-win-arm64.exe",
-        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.1.7/ContextFlow-1.1.7-win-arm64.exe.sha256",
+        "downloadUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-win-arm64.exe",
+        "checksumUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-win-arm64.exe.sha256",
         "highlights": [
-          "从 Chat2HTML 升级为 Chat2Agent：8 款本地 Agent（Codex、Claude Code、Antigravity、DeepSeek Harness 0.3、OpenCode、Kimi Code 2.10、ZCode 0.18、Pi）全量实测适配",
-          "空间化阅读体验精修：1px 避让字形极细虚线、两段式精简记录卡片、悬停换色微卡与边缘热力标尺",
-          "同步开放 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验",
-          "支持一键无缝同步 Obsidian / Markdown / 思源笔记库，零手工复制搬运"
+          "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
+          "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+          "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
+          "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
         ]
       }
     }

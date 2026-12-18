@@ -61,6 +61,7 @@ const verifyLinksAndMeta = (document, directory, expectedCanonical, expectedAlte
     const attr = element.hasAttribute('href') ? 'href' : element.hasAttribute('src') ? 'src' : 'poster';
     const href = element.getAttribute(attr);
     const url = new URL(href, document.URL);
+    if (attr === 'href' && url.protocol === 'mailto:') continue;
     assert.equal(url.protocol, 'https:', `${label}: 链接必须安全：${href}`);
     if (url.origin !== new URL(base).origin) continue;
     assert.ok(url.pathname.startsWith('/ContextFlow/'), `${label}: 站内资源越界：${href}`);
@@ -137,7 +138,8 @@ try {
     assert.doesNotMatch(document.body.textContent, /预览|候选/, '官网使用客户端独立分发说明，不保留版本标签或相关旧文案');
     assert.doesNotMatch(document.body.textContent, /(?<![\d.])1\.0(?:\.0)?(?![\d.])|CLI|命令行服务|等待升级|等待商店|旧版|历史兼容/, '官网面向完整新产品，不显示历史迁移或等待升级叙事');
     assert.equal(document.querySelectorAll('a[href*="/blob/v1.0.0/"]').length, 0, '官网不提供历史版本文档CTA');
-    assert.doesNotMatch(document.body.textContent, /(?:扩展|Chrome)[^。]*1\.1[^。]*(?:已上线|已通过审核)/, '不凭桌面分发宣称Chrome更新已上线');
+    assert.doesNotMatch(document.body.textContent, /(?:扩展|Chrome)[^。]*1\.[12][^。]*(?:已上线|已通过审核)/, '不凭桌面分发宣称Chrome更新已上线');
+    assert.doesNotMatch(document.body.textContent, /1\.2 起提供/, '1.2.0 同步后不应残留旧版过渡提示');
     const jsonLd = verifyLinksAndMeta(document, directory, pageSeoMap[file].canonical, pageSeoMap[file].alternates, file);
     if (file === 'index.html' || file === 'download.html') {
       const requirement = document.querySelector('#desktop-extension-requirement');
@@ -227,6 +229,7 @@ try {
           assert.equal(platform.querySelectorAll('a').length, 2);
           expectedReleaseLinks += 2;
           assert.match(row.sha256, /^[a-f0-9]{64}$/);
+          assert.ok(platform.textContent.includes(row.sha256), `download.html 缺少 ${key} 的 SHA-256 摘要`);
           if (key.startsWith('darwin-')) {
             assert.match(platform.textContent, /未使用 Developer ID 签名、未通过 Apple 公证/);
           } else {
@@ -306,6 +309,7 @@ try {
       const attr = element.hasAttribute('href') ? 'href' : 'src';
       const href = element.getAttribute(attr);
       const url = new URL(href, document.URL);
+      if (attr === 'href' && url.protocol === 'mailto:') continue;
       assert.equal(url.protocol, 'https:', `feedback.html 链接必须安全：${href}`);
       if (url.origin !== new URL(base).origin) continue;
       assert.ok(url.pathname.startsWith('/ContextFlow/'), `feedback.html 站内资源越界：${href}`);
@@ -327,6 +331,7 @@ try {
     assert.equal(document.documentElement.lang, 'en', `${file}: lang 必须为 en`);
     assert.ok(document.title, `${file}: 缺少 title`);
     assert.equal(document.querySelector('meta[name="theme-color"]')?.content, LIGHT.paper, `${file}: theme-color 须与共享纸色一致`);
+    assert.doesNotMatch(document.body.textContent, /arrive in 1\.2|available from 1\.2/i, `${file}: 1.2.0 同步后不应残留旧版过渡提示`);
     const jsonLd = verifyLinksAndMeta(document, directory, pageSeoMap[file].canonical, pageSeoMap[file].alternates, file);
     if (file === 'en/index.html') {
       assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage') && jsonLd.types.has('VideoObject'), '英文首页 JSON-LD 须含 SoftwareApplication、FAQPage 与 VideoObject');
