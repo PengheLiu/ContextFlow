@@ -11,7 +11,7 @@
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Add to Chrome · Free</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/try.html"><strong>Try Interactive Sandbox</strong></a>
-  · <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>Watch Demo (1:29)</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>Watch Demo (1:38)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/">Website</a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/download.html">Desktop app</a>
   · <a href="./README.md">中文（笺流）</a>
@@ -26,15 +26,15 @@
 ## Product Demo
 
 <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video">
-  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 1:29 Product Demo: inline annotations beside the text, 1px hairline tether, 8 local agents grounded in your vault, and continuous Obsidian sync" width="100%">
+  <img src="./assets/promo/readme-video-cover-en.jpg" alt="ContextFlow v1.2 Product Film (1:38): complementing Obsidian Web Clipper with inline margin notes, one-click Compare with my notes, 8 local agents in read-only Safe Mode, and single-file Obsidian sync" width="100%">
 </a>
 
 <p align="center">
-  <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>▶ Watch the full walkthrough on the website (1:29 · Voiceover + Subtitles)</strong></a>
-  · <a href="https://pengheliu.github.io/ContextFlow/assets/promo.mp4">Open direct MP4</a>
+  <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>▶ Watch the full walkthrough on the website (1:38 · English Voiceover + Subtitles)</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/assets/promo-en.mp4">Open direct MP4</a>
 </p>
 
-<p align="center"><sub>Walks through inline web annotation, connecting 8 local coding agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi) with your vault and web search, and continuous Obsidian sync.</sub></p>
+<p align="center"><sub>Walks through ContextFlow v1.2: how it complements Obsidian Web Clipper, zero-account inline highlights &amp; Obsidian handoff, one-click Compare with my notes, 8 local coding agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi) in Safe Mode, single-file incremental Obsidian sync, and offline Reading Library jump-back.</sub></p>
 
 ---
 

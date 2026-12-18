@@ -335,7 +335,7 @@ try {
     const jsonLd = verifyLinksAndMeta(document, directory, pageSeoMap[file].canonical, pageSeoMap[file].alternates, file);
     if (file === 'en/index.html') {
       assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage') && jsonLd.types.has('VideoObject'), '英文首页 JSON-LD 须含 SoftwareApplication、FAQPage 与 VideoObject');
-      const posterPreload = document.querySelector('link[rel="preload"][as="image"][href="../assets/promo-poster.jpg"]');
+      const posterPreload = document.querySelector('link[rel="preload"][as="image"][href="../assets/promo-poster-en.jpg"]');
       assert.equal(posterPreload?.getAttribute('fetchpriority'), 'high', '英文首页应预加载首屏宣传海报');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), '../');
       assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/, '英文首页不应保留自造黑话');
@@ -358,8 +358,8 @@ try {
       assert.match(tiers.textContent, /Claude Code.*Codex.*Antigravity.*DeepSeek Harness.*OpenCode.*Kimi Code.*ZCode.*Pi/);
       const promoVideo = document.querySelector('.product-figure video.product-video');
       assert.ok(promoVideo);
-      assert.equal(promoVideo.getAttribute('poster'), '../assets/promo-poster.jpg');
-      assert.equal(promoVideo.querySelector('source[type="video/mp4"]')?.getAttribute('src'), '../assets/promo.mp4');
+      assert.equal(promoVideo.getAttribute('poster'), '../assets/promo-poster-en.jpg');
+      assert.equal(promoVideo.querySelector('source[type="video/mp4"]')?.getAttribute('src'), '../assets/promo-en.mp4');
       const requirement = document.querySelector('#desktop-extension-requirement');
       assert.ok(requirement);
       assert.match(requirement.textContent, /ContextFlow Chrome extension 1\.1\.0 or later/);

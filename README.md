@@ -11,7 +11,7 @@
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>从 Chrome 商店安装 · 免费</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/try.html"><strong>免安装在线试玩</strong></a>
-  · <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>观看演示 (1:29)</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>观看演示 (1:41)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/">产品官网</a>
   · <a href="https://pengheliu.github.io/ContextFlow/download.html">桌面端下载</a>
   · <a href="./README.en.md">English</a>
@@ -26,15 +26,15 @@
 ## 产品演示
 
 <a href="https://pengheliu.github.io/ContextFlow/#promo-video">
-  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 笺流 1:29 产品演示：在网页原文旁原位批注、调用本机 Claude Code、Codex 等 8 款本地 Agent 对照历史笔记与域外资料，并持续增量写回 Obsidian" width="100%">
+  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 笺流 v1.2 产品宣传片（1:41）：与 Web Clipper 共存互补，在网页原文旁原位批注、一键「对照我的笔记」、8 款本地 Agent Safe 档只读隔离，以及单文件增量写回 Obsidian" width="100%">
 </a>
 
 <p align="center">
-  <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>▶ 前往官网观看完整演示（1:29 · 真人语音讲解 + 字幕）</strong></a>
+  <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>▶ 前往官网观看完整演示（1:41 · 真人语音讲解 + 字幕）</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/assets/promo.mp4">直接播放 MP4 原片</a>
 </p>
 
-<p align="center"><sub>完整演示网页原位批注、与本地知识库互补的工作流、Claude Code / Codex / Antigravity / DeepSeek Harness / OpenCode / Kimi Code / ZCode / Pi 八款本地 Agent 接入，以及持续增量写回 Obsidian。</sub></p>
+<p align="center"><sub>完整演示 ContextFlow 笺流 v1.2：与网页剪藏共存互补定位、免账号原位批注与直发 Obsidian、一键「对照我的笔记」、Claude Code / Codex / Antigravity / DeepSeek Harness / OpenCode / Kimi Code / ZCode / Pi 八款本地 Agent Safe 档只读隔离，以及同一文章持续增量写回 Obsidian 与离线阅读库回跳。</sub></p>
 
 ---
 
