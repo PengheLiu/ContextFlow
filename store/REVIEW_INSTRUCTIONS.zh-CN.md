@@ -1,8 +1,8 @@
-# 1.2.0 审核指引
+# 1.2.0 审核指引与提交回执
 
-本次准备向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.0** 扩展更新。截至 2026-12-18，Chrome 商店公开页面核实版本仍为 **1.1.7**（2026-12-14 通过审核并公开发布），`product/release.json` 与 `store/updates.json` 的扩展公开版本保持 **1.1.7**，待 1.2.0 审核通过并在公开页面核实后再同步更新。
+本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.0** 扩展更新：**2026-12-19 00:02（北京时间 / `2026-12-18T16:02Z`）** 获得开发者后台确认回执，状态显示「**待审核**」（`该草稿尚待审核。`，勾选审核通过后自动发布，Google Analytics 4 已处于开启状态）。截至 2026-12-19 00:02，Chrome 商店公开页面核实版本仍为 **1.1.7**（2026-12-14 通过审核并公开发布），`product/release.json` 与 `store/updates.json` 的扩展公开版本保持 **1.1.7**，待 1.2.0 审核通过并在公开页面核实后再同步更新。
 
-待上传文件为 `contextflow-chrome-1.2.0.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `6d9c10a0bd4433e81b273156cc3e1f4681e96fe1cf68fab1536420cbb3c1ddf2`。本版在保持 manifest 权限集合与 1.1.7 完全一致的前提下，新增中英双语本地化（`default_locale: "en"`）、精简侧栏卡片、免桌面端 `obsidian://new` 发送、2× 阅读金句分享卡片、阅读库定位与续读回跳，以及纯静态无参数卸载/反馈页 `https://pengheliu.github.io/ContextFlow/feedback.html`。商品详情中英文源稿见 [LISTING.zh-CN.md](./LISTING.zh-CN.md) 与 [LISTING.en.md](./LISTING.en.md)（已严格遵守零第三方品牌关键字枚举规范）。本版完整改动与产物校验见[1.2.0 更新说明](../docs/RELEASE_1_2_0.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
+实际上传文件为 `contextflow-chrome-1.2.0.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `6d9c10a0bd4433e81b273156cc3e1f4681e96fe1cf68fab1536420cbb3c1ddf2`。本版在保持 manifest 权限集合与 1.1.7 完全一致的前提下，新增中英双语本地化（`default_locale: "en"`）、精简侧栏卡片、免桌面端 `obsidian://new` 发送、2× 阅读金句分享卡片、阅读库定位与续读回跳，以及纯静态无参数卸载/反馈页 `https://pengheliu.github.io/ContextFlow/feedback.html`。中英文商品详情（`en` 默认 + `zh-CN` 本地化）均已同步源稿 [LISTING.zh-CN.md](./LISTING.zh-CN.md) 与 [LISTING.en.md](./LISTING.en.md) 并上传全部 12 张实机截图与宣传图（已严格遵守零第三方品牌关键字枚举规范）。本版完整改动与产物校验见[1.2.0 更新说明](../docs/RELEASE_1_2_0.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
 
 历史回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
 

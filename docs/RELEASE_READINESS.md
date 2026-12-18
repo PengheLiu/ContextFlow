@@ -10,7 +10,8 @@
   - `ContextFlow-1.2.0-win-arm64.exe`：`4136ea1e60586a142789cef4ec70e621c25d77ff90fb6832dd3fe496bc733aa4`
   - `contextflow-chrome-1.2.0.zip`（13 个文件，含 `_locales/en` 与 `_locales/zh_CN`）：`6d9c10a0bd4433e81b273156cc3e1f4681e96fe1cf68fab1536420cbb3c1ddf2`
   - `contextflow-companion-1.2.0.zip`：`76317620e354af9bee220c7b941d4975172bb6d81814be6b295c487c4a39a83f`
-- `product/release.json` 四端桌面记录、官网中英文页面与 `store/updates.json` 桌面通道已同步至 **1.2.0**；Chrome 商店公开版本于 2026-12-18 核实为 **1.1.7**，`contextflow-chrome-1.2.0.zip` 待提交商店审核，公开扩展版本记录（`publishedExtension.version`）保持 **1.1.7**，待审核通过并在公开商店页面核实后再同步更新。见[1.2.0 审核指引](../store/REVIEW_INSTRUCTIONS.zh-CN.md)。
+- GitHub 版本标签 `v1.2.0` 对应冻结提交 `63518adcf40d229c32cc8ec1cbc9523ba2fb5d1f`，[GitHub Release v1.2.0](https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0) 已公开发布全部 12 个附件（上述 6 个正式产物及 6 个 `.sha256` 校验文件），`product/release.json` 的 `publishedGithub`、四端桌面记录、官网中英文页面（`gh-pages` `74dd5dacf`，Pages Run `50332876755` 成功）与 `store/updates.json` 桌面通道均已同步至 **1.2.0** 并通过 `npm run check:public-surface` 与全站 12 个页面 HTTP 200 验收。
+- Chrome 商店公开版本于 2026-12-18 核实为 **1.1.7**；`contextflow-chrome-1.2.0.zip`（含中英双语商品详情、12 张新实机截图与宣传图、432 字测试说明与隐私核对）已于 **2026-12-19 00:02（北京时间 / `2026-12-18T16:02Z`）** 在原商店条目（`aemncphfnlpbhlddifhohpgegejjejfm`）提交审核，后台状态显示「**待审核**」（保留通过后自动发布）。已确认送审不代表审核通过或公开发布；`publishedExtension.version` 保持 **1.1.7**，待审核通过并在公开商店页面核实后再同步更新。见[1.2.0 审核指引与回执](../store/REVIEW_INSTRUCTIONS.zh-CN.md)。
 
 ## 1.1.7 发布核对（2026-12-12）
 
