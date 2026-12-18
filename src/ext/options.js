@@ -7,6 +7,20 @@ import { wireDisclosure } from '../core/disclosure.js';
 import { ReadingLibrary } from './library.js';
 import { setupSupport } from './support.js';
 import { setupUpdatePage } from './updates.js';
+import { applyI18n, isEnglishLocale, t } from '../core/i18n.js';
+
+applyI18n(document);
+if (isEnglishLocale()) {
+  const enLinks = {
+    'https://pengheliu.github.io/ContextFlow/': 'https://pengheliu.github.io/ContextFlow/en/',
+    'https://pengheliu.github.io/ContextFlow/demo.html': 'https://pengheliu.github.io/ContextFlow/en/demo.html',
+    'https://pengheliu.github.io/ContextFlow/download.html': 'https://pengheliu.github.io/ContextFlow/en/download.html',
+  };
+  for (const link of document.querySelectorAll('a[href]')) {
+    const localized = enLinks[link.getAttribute('href')];
+    if (localized) link.setAttribute('href', localized);
+  }
+}
 
 const $ = (id) => document.getElementById(id);
 const input = $('pair-token');
@@ -48,7 +62,12 @@ function libraryView() {
     else link.removeAttribute('aria-current');
   }
   if(selected && !library) {
-    library=new ReadingLibrary($('reading-library'),{version,flush:()=>request({type:'cf-flush-reading'})});
+    library=new ReadingLibrary($('reading-library'),{
+      version,
+      flush:()=>request({type:'cf-flush-reading'}),
+      getReviewState:()=>request({type:'cf-review-state'}),
+      onReviewAction:action=>request({type:'cf-review-action',action}),
+    });
     library.action(()=>library.refresh());
   } else if(selected && !library.busy) library.action(()=>library.refresh());
 }
@@ -162,8 +181,8 @@ async function connectionView(state, service) {
     'update-required': '连接和数据保留。先更新本地端，再测试模型或修改配置。',
   };
   $('connection-next').textContent = next[state] || '基础阅读仍可用。可以稍后重试，或前往帮助与诊断。';
-  $('connection-label').textContent=connected ? '本地服务已连接' : state==='unpaired' ? '按需开启' : '连接需要处理';
-  $('connection-summary').textContent=connected ? '模型、Agent 与笔记分开配置；展开查看各自状态' : '基础批注无需配置，AI 与笔记同步按需连接';
+  $('connection-label').textContent=connected ? '本地服务已连接' : state==='unpaired' ? t('opt_conn_optional','按需开启') : '连接需要处理';
+  $('connection-summary').textContent=connected ? '模型、Agent 与笔记分开配置；展开查看各自状态' : t('opt_conn_summary','基础批注无需配置，AI 与笔记同步按需连接');
   connection.dataset.connectionState=state;
   if (legacy && ['unauthorized', 'unavailable', 'incompatible'].includes(state)) advanced.open = true;
   if (legacy && state === 'unauthorized') $('repair-pairing').open = true;

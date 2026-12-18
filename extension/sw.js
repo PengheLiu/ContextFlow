@@ -4,6 +4,10 @@ import { companionInfo } from '../src/core/companion-info.js';
 import { readJobStream } from '../src/core/job-stream.js';
 import { randomUUID } from '../src/core/uuid.js';
 import { createExtensionUpdates } from '../src/ext/updates.js';
+import {
+  REVIEW_STORAGE_KEY, normalizeReviewState, recordExportMilestone,
+  snoozeReviewPrompt, dismissReviewPrompt,
+} from '../src/core/review-prompt.js';
 
 const BASE = 'http://127.0.0.1:7317';
 const TOKEN = typeof __CONTEXTFLOW_TOKEN__ === 'string' ? __CONTEXTFLOW_TOKEN__ : '';
@@ -245,7 +249,28 @@ async function handleMessage(message, sender, kind) {
     if (kind !== 'settings' && kind !== 'page') throw new Error('不可信的桌面连接来源');
     return connectNativeDesktop({ consent: message.consent });
   }
+  if (message.type === 'cf-review-action') {
+    if (message.action === 'export') {
+      if (kind !== 'page' && kind !== 'settings') throw new Error('不可信的来源');
+      const stored = await chrome.storage.local.get(REVIEW_STORAGE_KEY);
+      const next = recordExportMilestone(stored[REVIEW_STORAGE_KEY]);
+      await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next });
+      return next;
+    }
+    if (kind !== 'settings') throw new Error('仅阅读库页面可更新评价提醒状态');
+    if (!['snooze', 'dismiss', 'rate'].includes(message.action)) throw new Error('无效的评价提醒操作');
+    const stored = await chrome.storage.local.get(REVIEW_STORAGE_KEY);
+    const next = message.action === 'snooze'
+      ? snoozeReviewPrompt(stored[REVIEW_STORAGE_KEY])
+      : dismissReviewPrompt(stored[REVIEW_STORAGE_KEY]);
+    await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next });
+    return next;
+  }
   if (kind !== 'settings') throw new Error('只能在扩展自己的设置页进行配对');
+  if (message.type === 'cf-review-state') {
+    const stored = await chrome.storage.local.get(REVIEW_STORAGE_KEY);
+    return normalizeReviewState(stored[REVIEW_STORAGE_KEY]);
+  }
   if (message.type === 'cf-flush-reading') return flushReadingTabs();
   if (message.type === 'cf-configuration-changed') { await notifyConnectionChanged(); return true; }
   if (message.type === 'cf-status') {

@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Local-first Chrome web highlighter &amp; Chat2Agent workbench: annotate beside any page, tap 8 local AI agents (Claude Code, Codex, Pi), and sync to Obsidian.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/">
+  <link rel="preload" as="image" href="../assets/promo-poster.jpg" fetchpriority="high">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="ContextFlow — Local-First Chrome Web Highlighter, Local AI Agents &amp; Obsidian Sync">
+  <meta property="og:description" content="From Chat2HTML to Chat2Agent: annotate beside the text, invoke 8 local AI agents with web search and personal vault context, and sync seamlessly back to Obsidian &amp; Markdown. Free, open source, local-first.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg">
+  <meta property="og:image:alt" content="ContextFlow reading workspace: inline web annotations, 1px hairline spatial tether, and right-hand margin workbench">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ContextFlow — Local-First Chrome Web Highlighter, Local AI Agents &amp; Obsidian Sync">
+  <meta name="twitter:description" content="From Chat2HTML to Chat2Agent: zero-DOM web highlights, 8 local AI agents, and seamless Obsidian / Markdown sync.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg">
+  <meta name="twitter:image:alt" content="ContextFlow reading workspace: inline web annotations, 1px hairline spatial tether, and right-hand margin workbench">
+  <title>ContextFlow — Local-First Chrome Web Highlighter, Local AI Agents &amp; Obsidian Sync</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ContextFlow",
+        "alternateName": "ContextFlow Local-First Web Highlighter & Chat2Agent Workbench",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "ProductivityApplication",
+        "operatingSystem": "Chrome, Chromium, Edge, Arc, Brave, macOS 13.5+, Windows 10, Windows 11",
+        "softwareVersion": "1.1.7",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/",
+        "downloadUrl": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
+        "installUrl": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg",
+        "screenshot": [
+          "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+          "https://pengheliu.github.io/ContextFlow/assets/reading-library.png"
+        ],
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "featureList": [
+          "Zero-DOM web highlights powered by the CSS Custom Highlight API",
+          "1px glyph-avoiding spatial hairline tether, hover peek recolor card, and edge annotation minimap",
+          "Chat2Agent integration with 8 local AI agents (Codex, Claude Code, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi)",
+          "One-click seamless sync to Obsidian, local Markdown folders, and SiYuan",
+          "Offline cross-article reading library with 32 MB full JSON backup"
+        ],
+        "description": "ContextFlow upgrades web reading from Chat2HTML to Chat2Agent: highlight and annotate beside the text, connect 8 local AI agents with web search and local vault retrieval, and sync seamlessly to Obsidian & Markdown."
+      },
+      {
+        "@type": "VideoObject",
+        "name": "ContextFlow Product Film: From Chat2HTML to Chat2Agent",
+        "description": "1:29 walkthrough of the live reading workspace: zero-DOM inline annotations, 1px hairline spatial tethers, 8 local AI agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and seamless Obsidian sync.",
+        "thumbnailUrl": "https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg",
+        "contentUrl": "https://pengheliu.github.io/ContextFlow/assets/promo.mp4",
+        "embedUrl": "https://pengheliu.github.io/ContextFlow/en/#promo-video",
+        "uploadDate": "2026-12-12T00:00:00Z",
+        "duration": "PT1M29S",
+        "inLanguage": "zh-CN"
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is ContextFlow free? Do I need an account or AI API key to start?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ContextFlow is free and open source under the MIT License, with no sign-up required. Highlighting, inline annotations, pasted screenshots, and Markdown export work out of the box without Node.js, an API key, or a local service. Optional AI features run through your own model or local agent, so model billing and data handling follow your chosen provider."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if the selection toolbar does not appear after installing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click the ContextFlow icon in the browser toolbar or refresh tabs that were open before installation, then confirm ContextFlow is enabled for the current site and drag-select a sentence. You can try your first annotation on the practice article once the extension is installed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which pages are supported? What about PDFs and mobile browsers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ContextFlow supports standard HTTP and HTTPS web pages in desktop Chrome and Chromium 111+ browsers (Chrome, Edge, Arc, Brave, Tabbit). Internal Chrome pages, the Chrome Web Store, Chrome's built-in PDF viewer, and local file:// pages are not currently supported; for papers, prefer HTML versions. Mobile browsers can read this site and docs but are not a supported extension environment."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "If I install the Chrome extension, why is there also a desktop app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Chrome extension handles reading, highlighting, local storage, and Markdown export. The optional desktop companion connects your own LLM endpoints, runs installed local AI agents, and writes synced notes into authorized folders such as an Obsidian vault. It bundles its own local runtime so you never have to install Node.js. Both AI and vault sync are optional."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are notes saved automatically? What happens if I uninstall the extension?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In-browser highlights and notes save automatically to extension-private storage, while writing into Obsidian or a Markdown folder happens when you click Sync. Uninstalling the extension clears extension-stored records without touching exported Markdown files or synced vault notes. Page layout changes can affect highlight anchoring, though saved text remains exportable—back up or sync regularly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I connect and update the desktop companion?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Install and launch the desktop app, click Connect Desktop in the extension settings, and confirm Allow Connection in the desktop prompt—no pairing code to copy. Desktop updates are manual: back up your data, download the matching installer from the official download page, quit the running app once tasks are idle, and overwrite-install while preserving settings and data. Chrome extension updates are managed through the Chrome Web Store."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="#experience">Features</a><a href="try.html">Sandbox</a><a href="#start">Quick Start</a><a href="download.html">Desktop</a><a href="#faq">FAQ</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文版">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Install <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-masthead">
+        <p class="eyebrow hero-pill"><span class="live-dot" aria-hidden="true"></span>From Chat2HTML to Chat2Agent · Free &amp; Open Source · Local-First</p>
+        <h1 id="hero-title">Highlight the web.<br><span class="ink">Think with local AI. Sync to Obsidian.</span></h1>
+        <div class="hero-copy">
+          <p class="lead">Zero-DOM highlights and 1px spatial margin notes on any page. Query 8 local coding agents with your own vault context, then sync clean Markdown back to Obsidian — free, open-source, local-first.</p>
+          <div class="actions">
+            <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+            <a class="button button-secondary" href="try.html">Try Interactive Sandbox <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="download.html">Download Desktop App <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="micro release-notice" data-desktop-version="1.1.7" data-published-version="1.1.7">No account required · Zero-config highlights &amp; Markdown export · Desktop v1.1.7 connects 8 local agents and Obsidian sync.<a href="download.html">Download →</a></p>
+        </div>
+      </div>
+
+      <figure class="product-figure cinema-stage" id="promo-video">
+        <div class="cinema-bezel">
+          <div class="cinema-frame">
+            <div class="video-shell">
+              <video class="product-video" autoplay muted loop playsinline controls preload="metadata" poster="../assets/promo-poster.jpg" width="1920" height="1080" aria-label="ContextFlow product film: from Chat2HTML to Chat2Agent, showing zero-DOM inline annotations, 1px hairline tether, 8 local agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and seamless Obsidian sync">
+                <source src="../assets/promo.mp4" type="video/mp4">
+                <img class="product-shot" src="../assets/inline-annotation.png" alt="Live reading workspace: select web text to annotate inline beside the passage with synchronized margin records" width="1440" height="920">
+              </video>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <span><span class="status-dot" aria-hidden="true"></span>Live Reading Workspace · 1:29 Narrated Product Film (Chinese Voiceover + Subtitles · 8 Local Agents)</span>
+          <span>Muted autoplay · Unmute in player controls · <a href="../assets/promo.mp4">Open MP4 ↗</a></span>
+        </figcaption>
+      </figure>
+
+      <div class="destinations">
+        <p>Built for your local agents &amp; Markdown ecosystem</p>
+        <div><span>Codex</span><span>Claude Code</span><span>Antigravity</span><span>DeepSeek Harness</span><span>OpenCode</span><span>Kimi Code</span><span>ZCode</span><span>Pi</span><span>Obsidian</span><span>Markdown</span></div>
+      </div>
+    </section>
+
+    <section class="experience container section-space" id="experience" aria-labelledby="experience-title">
+      <div class="section-heading">
+        <p class="eyebrow">CORE WORKBENCH</p>
+        <h2 id="experience-title">Keep the passage—and what<br>it meant to you.</h2>
+        <p class="section-intro">From a sentence that makes you pause to a durable note you can build on.<br>Four cohesive steps that keep thinking right beside the text.</p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Tile 1: Spatial Hairline Tether & Inline Marginalia -->
+        <article class="bento-card bento-wide bento-spatial">
+          <div class="bento-head">
+            <span class="feature-index">01 / CAPTURE</span>
+            <h3>Write the note where the thought sparks.</h3>
+            <p>Select any passage to highlight, annotate, or paste a screenshot without mutating host-page DOM. When the margin panel is open, a 1px hairline dashed tether routes through line-gap whitespace to connect quote and card without obscuring a single glyph.</p>
+          </div>
+          <div class="annotation-example" aria-label="Static illustration of a 1px hairline spatial tether and inline margin note">
+            <div class="example-top">
+              <span class="example-label">SPACE TETHER · 1PX HAIRLINE</span>
+              <span class="swatch-strip" aria-hidden="true"><i class="sw-y on"></i><i class="sw-g"></i><i class="sw-b"></i><i class="sw-p"></i></span>
+            </div>
+            <div class="spatial-stage">
+              <blockquote><mark>What matters isn't just saving the quote—it's keeping the judgment it sparked.</mark></blockquote>
+              <svg class="tether-demo" viewBox="0 0 140 36" fill="none" aria-hidden="true">
+                <path class="tether-line" d="M 8 6 L 54 6 C 84 6, 94 30, 132 30"/>
+                <circle class="tether-dot" cx="8" cy="6" r="2.6"/>
+                <circle class="tether-dot" cx="132" cy="30" r="2.6"/>
+              </svg>
+              <div class="margin-note">
+                <div class="note-heading">
+                  <span class="note-num">#01 <span class="live-inline">· Active</span></span>
+                  <span class="note-jump" aria-hidden="true">Passage ↗</span>
+                </div>
+                <p>Which question does this resolve? Where does it challenge my prior notes, and what still needs verification?</p>
+                <span class="note-foot">Direct margin ink · Actions reveal on hover</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tile 2: Hover Peek & Annotation Minimap -->
+        <article class="bento-card bento-narrow bento-flow">
+          <div class="bento-head">
+            <span class="feature-index">02 / FLOW</span>
+            <h3>Peek and recolor with the sidebar tucked away.</h3>
+            <p>Hover any highlight to summon a frosted peek card and switch across four colors in one click. A slender right-edge minimap plots every mark across the article so you can step cleanly from keyboard.</p>
+          </div>
+          <div class="flow-exhibit" aria-label="Illustration of hover peek card and right-edge minimap rail">
+            <div class="peek-mock">
+              <div class="peek-mock-top">
+                <span class="peek-mock-kind"><i aria-hidden="true"></i>NOTE</span>
+                <span class="swatch-strip compact" aria-hidden="true"><i class="sw-y"></i><i class="sw-g on"></i><i class="sw-b"></i><i class="sw-p"></i></span>
+              </div>
+              <p>Design principle: controls appear on demand and step aside the moment you return to the prose.</p>
+              <div class="peek-mock-bar" aria-hidden="true"><span class="accent">Edit</span><span>Ask AI</span><span>Locate</span></div>
+            </div>
+            <div class="minimap-mock" aria-hidden="true">
+              <span class="mm-dot mm-g" style="top:18%"></span>
+              <span class="mm-dot mm-a" style="top:46%"></span>
+              <span class="mm-dot mm-b" style="top:76%"></span>
+            </div>
+          </div>
+          <div class="kbd-strip" aria-label="Keyboard stepping shortcuts">
+            <span><kbd>Alt</kbd> + <kbd>[</kbd> Previous</span>
+            <span><kbd>Alt</kbd> + <kbd>]</kbd> Next</span>
+          </div>
+        </article>
+
+        <!-- Tile 3: Obsidian Dark AI Context & Chat2Agent -->
+        <article class="bento-card bento-narrow bento-obsidian">
+          <div class="bento-head">
+            <span class="feature-index">03 / CHAT2AGENT <span class="optional dark">Optional</span></span>
+            <h3>Move past Chat2HTML silos into Chat2Agent.</h3>
+            <p>Stop trapping AI inside a single page's HTML. Invoke your installed local agent right beside the text to search external sources and cross-reference your authorized local vault.</p>
+          </div>
+          <div class="context-panel" aria-label="Illustration of Chat2Agent combining current article, external web search, and authorized notes">
+            <p class="question-example">“How does this claim compare with recent papers and my own notes from last quarter?”</p>
+            <div class="context-sources"><span>Current Page</span><span aria-hidden="true">+</span><span>Web Search</span><span aria-hidden="true">+</span><span>Authorized Vault</span></div>
+            <div class="context-bottom"><span>8 Local Agents / BYOK Models</span><a class="context-link" href="download.html">Connect Desktop ↗</a></div>
+          </div>
+        </article>
+
+        <!-- Tile 4: Portable Markdown & Seamless Obsidian Sync -->
+        <article class="bento-card bento-wide bento-keep">
+          <div class="bento-head">
+            <span class="feature-index">04 / SEAMLESS SYNC</span>
+            <h3>Skip copy-paste. Sync straight to your vault.</h3>
+            <p>Copy or download clean, source-linked Markdown anytime. Connect the desktop app to sync directly into Obsidian, a local Markdown directory, or SiYuan—updating one living file per article as your understanding grows.</p>
+          </div>
+          <div class="markdown-example">
+            <div class="file-label"><span aria-hidden="true">▤</span> reading-notes-context.md <span>Markdown</span></div>
+            <pre aria-label="Sample exported Markdown document"><code><span class="md-heading"># Thoughts from a Reading Session</span>
+<span class="md-muted">Source: https://example.com/article</span>
+
+<span class="md-heading">## Brief</span>
+- Key takeaways (generated only on request)
+
+<span class="md-heading">## Annotations</span>
+- &gt; What matters isn't just saving the quote...
+- 💬 Which prior assumption did this change?
+
+<span class="md-heading">## Explanations</span>
+- Questions, agent answers, and your follow-up notes.
+
+<span class="md-heading">## Translations</span>
+- Source passages paired with translations.
+
+<span class="md-heading">## Summary</span>
+- A clean entry point for your next revisit.</code></pre>
+          </div>
+        </article>
+      </div>
+
+      <div class="proof-gallery" aria-label="Live interface screenshots">
+        <figure class="proof-card">
+          <img src="../assets/inline-annotation.png" alt="ContextFlow live reading workspace: left-side page highlights connected by a 1px dashed tether to margin cards" width="1440" height="920" loading="lazy">
+          <figcaption><span>Reading Workbench</span><span>Inline annotations, 1px hairline tether &amp; structured margin cards</span></figcaption>
+        </figure>
+        <figure class="proof-card">
+          <img src="../assets/reading-library.png" alt="ContextFlow cross-article reading library with full-text search and local JSON backup" width="1440" height="900" loading="lazy">
+          <figcaption><span>Reading Library</span><span>Cross-article search, 32 MB local JSON backup &amp; additive restore</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="start-section" id="start" aria-labelledby="start-title">
+      <div class="container">
+        <div class="start-heading">
+          <div><p class="eyebrow">START WITH ONE HIGHLIGHT</p><h2 id="start-title">Start reading now.<br>Configure the rest later.</h2></div>
+          <p>Highlights, inline annotations, pasted images, and Markdown export<br>require only the Chrome extension—no account, Node.js, or API key.<br>Add local agents and vault sync whenever you're ready.</p>
+        </div>
+        <ol class="start-steps">
+          <li><span class="step-number">01</span><h3>Install from Chrome Web Store</h3><p>Click “Add to Chrome” and pin ContextFlow to your toolbar (works on Chrome, Edge, Arc, Brave, and Tabbit).</p></li>
+          <li><span class="step-number">02</span><h3>Select &amp; annotate inline</h3><p>Click the toolbar icon on any already-open tab to activate immediately; drag-select text to highlight, write a note, or paste an image.</p></li>
+          <li><span class="step-number">03</span><h3>Take your notes with you</h3><p>Open the right-hand margin panel and click Download for source-linked Markdown—or one-click sync straight to Obsidian.</p></li>
+        </ol>
+        <div class="start-bottom">
+          <div class="actions">
+            <a class="button button-light" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="demo.html">Already installed? Try the practice article <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="micro">Desktop Chrome / Chromium 111+ · Extension UI is currently primarily in Chinese</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="setup-section container section-space" aria-labelledby="setup-title">
+      <div class="setup-intro">
+        <p class="eyebrow">WHEN YOU WANT MORE</p>
+        <h2 id="setup-title">The browser handles reading.<br>Desktop connects your tools.</h2>
+        <p>Start annotating and exporting right after installing the extension. When you want local AI agents or automatic vault sync, add the desktop companion—zero terminal setup.</p>
+        <div class="setup-note-box">
+          <p id="desktop-extension-requirement"><strong>Connection requirement:</strong> One-click desktop pairing requires ContextFlow Chrome extension 1.1.0 or later. Before downloading, open the extension's settings (连接与设置) and confirm the Connect Desktop (连接桌面端) entry is visible; check the live Chrome Web Store page for the currently available version. If absent, keep highlighting, annotating, and exporting Markdown—do not uninstall the extension.</p>
+          <p class="micro">Independent installers are available for macOS (ARM64 / Intel) and Windows (x64 / ARM64) — unsigned, optional download.</p>
+        </div>
+        <a class="text-link" href="download.html">Go to Desktop Downloads <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="capabilities" role="list" aria-label="Capabilities and requirements">
+        <div class="capability" role="listitem"><span class="capability-dot" aria-hidden="true">✓</span><div><h3>Highlights, annotations &amp; Markdown export</h3><p>Ready out of the box with the extension—no desktop app or AI setup required.</p></div><span class="capability-tag">Core</span></div>
+        <div class="capability" role="listitem"><span class="capability-dot" aria-hidden="true">✓</span><div><h3>Reading library, backup &amp; diagnostics</h3><p>Cross-article search with 32 MB full JSON backup and non-destructive additive restore.</p></div><span class="capability-tag">Core</span></div>
+        <div class="capability" role="listitem"><span class="capability-dot" aria-hidden="true">↗</span><div><h3>Sync directly to your notes</h3><p>Pair with Desktop and choose your Obsidian vault, Markdown folder, or SiYuan—no AI needed for sync.</p></div><span class="capability-tag">Optional</span></div>
+        <div class="capability" role="listitem"><span class="capability-dot" aria-hidden="true">↗</span><div><h3>AI explanations, translations &amp; briefs</h3><p>Connect your own LLM or local agent; translation requires an LLM, and model usage is billed by your provider.</p></div><span class="capability-tag">Optional</span></div>
+        <div class="setup-footnote">The desktop companion bundles its own local runtime—end users never need to install Node.js, Git, or run terminal commands.</div>
+      </div>
+    </section>
+
+    <section class="desktop-journey container" aria-labelledby="desktop-journey-title">
+      <div class="journey-heading">
+        <p class="eyebrow">CONNECT ONCE, STAY IN FLOW</p>
+        <h2 id="desktop-journey-title">Setup shouldn't become a project of its own.</h2>
+        <p>Install the extension first, then attach your local agents and vault on demand.</p>
+      </div>
+      <ol class="journey-steps">
+        <li><span>01</span><h3>Start reading</h3><p>Core highlights and Markdown export work with zero configuration right after install.</p></li>
+        <li><span>02</span><h3>One-click pairing</h3><p>Click Connect Desktop (连接桌面端) in the extension and approve in the desktop window.</p></li>
+        <li><span>03</span><h3>Enable local tools</h3><p>Turn on auto-discovered local agents or registered Obsidian vaults with a single toggle.</p></li>
+        <li><span>04</span><h3>Compound your notes</h3><p>Ask grounded questions beside the prose and sync source-linked Markdown back home.</p></li>
+      </ol>
+    </section>
+
+    <section class="ownership-section container" aria-labelledby="ownership-title">
+      <div class="ownership-mark" aria-hidden="true">↗</div>
+      <div><p class="eyebrow">YOUR DATA, YOUR BOUNDARY</p><h2 id="ownership-title">Portable notes.<br>Boundaries you decide.</h2></div>
+      <div class="ownership-copy">
+        <p>Reading records stay in extension-private local storage with no cloud reading account. Synced notes write straight into your own folder—never locked behind a proprietary bookmark silo.</p>
+        <p>Passages and authorized notes leave your machine only when you explicitly invoke an AI model or agent you configured. Export or sync regularly to keep backups.</p>
+        <a class="text-link" href="../privacy.html">Read Privacy Policy (中文) <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="eyebrow">BEFORE YOU INSTALL</p>
+        <h2 id="faq-title">Practical questions.</h2>
+        <p class="faq-help">Something else on your mind?<br><a class="text-link" href="https://github.com/PengheLiu/ContextFlow/issues">Ask on GitHub <span aria-hidden="true">↗</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Is ContextFlow free? Do I need an account or AI API key to start?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>ContextFlow is free and open source under the MIT License, with no sign-up required. Highlighting, inline annotations, pasted screenshots, and Markdown export work without Node.js, an API key, or a local service. Optional AI features run through your own model or local agent—model costs and data policies follow the service you choose, and ContextFlow does not bundle built-in credits.</p></div></details>
+        <details><summary>What if the selection toolbar does not appear after installing?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Click the ContextFlow toolbar icon or refresh articles that were already open before installation, make sure ContextFlow is allowed on the current site, and drag-select a sentence. You can walk through your first annotation on the <a href="demo.html">practice article</a> (the extension must be installed first—it is not a no-install sandbox).</p></div></details>
+        <details><summary>Which pages are supported? What about PDFs and mobile browsers?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>ContextFlow supports standard HTTP/HTTPS web pages in desktop Chrome and Chromium 111+ browsers. Internal Chrome pages, the Chrome Web Store, Chrome's built-in PDF viewer, and local <code>file://</code> pages are not currently supported; for research papers, prefer HTML versions (such as ar5iv or publisher HTML). Mobile browsers can read this website but are not a supported extension runtime.</p></div></details>
+        <details><summary>If I install the Chrome extension, why is there also a desktop app?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>The Chrome extension handles reading, highlighting, local storage, and Markdown export. The desktop companion connects your LLM endpoints, executes installed local AI agents, and writes synced notes into authorized folders. It ships with a bundled runtime—no Node.js needed. AI and sync are completely optional.</p><p>Desktop packages are distributed independently. Platform coverage, unsigned installer guidance, and connection steps live on the <a href="download.html">desktop download page</a>.</p></div></details>
+        <details><summary>Are notes saved automatically? What happens if I uninstall the extension?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>In-browser highlights and notes save automatically, while writing to Obsidian or a local folder happens when you trigger Sync. Uninstalling the extension clears browser-stored records without deleting exported Markdown or synced vault files. Upstream page edits may shift highlight anchors, but saved notes stay exportable. Back up or sync regularly.</p></div></details>
+        <details><summary>How do I connect and update the desktop companion?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Install and launch the desktop app, click Connect Desktop (连接桌面端) inside the extension's settings, and click Allow Connection (允许连接) in the desktop confirmation dialog—no pairing code to copy.</p><p>Desktop updates are manual: back up your data, download the matching installer from this site, quit the running app when tasks are idle, and overwrite-install to keep settings and records intact. Chrome extension updates are handled by the Chrome Web Store. <a href="download.html">Desktop downloads &amp; steps →</a></p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">DON'T START FROM ZERO NEXT TIME</p>
+        <h2 id="closing-title">Begin with the next sentence that makes you pause.</h2>
+        <div class="actions">
+          <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Get ContextFlow for Chrome <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="demo.html">Open Practice Article <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Highlight the web. Think with local AI. Sync to Obsidian.</p>
+      <nav aria-label="Footer navigation"><a href="try.html">Sandbox</a><a href="download.html">Desktop</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="../" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md">Docs</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow/issues">Issues</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Built for thoughtful reading.</span></div>
+  </footer>
+</body>
+</html>

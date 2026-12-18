@@ -69,6 +69,7 @@ const startup=createContentStartup({
     app.openConnectionSettings = () => request({ type: 'cf-open-settings' });
     app.openReadingLibrary = () => request({type:'cf-open-library'});
     app.openUpdateSettings = () => request({ type: 'cf-open-update' });
+    app.recordExportMilestone = () => request({ type: 'cf-review-action', action: 'export' }).catch(() => {});
     app.getExtensionUpdates = () => updates;
     request({ type: 'cf-update-status' }).then(value => {
       updates = value; app?.panel?.renderUpdates?.();

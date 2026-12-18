@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Zero-install interactive sandbox for ContextFlow: drag-select text for 4-color highlights, live 1px spatial hairline tethers, Chat2Agent vault citations, and 1-click Markdown / Obsidian export.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/try.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/try.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/try.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/try.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="Try ContextFlow Live — Zero-Install Web Highlighter &amp; Obsidian Sync Sandbox">
+  <meta property="og:description" content="Experience 4-color inline highlights, 1px hairline spatial tethers, Chat2Agent vault cards, and instant Markdown / Obsidian export right in your browser—no install needed.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/try.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Try ContextFlow Live — Zero-Install Interactive Sandbox">
+  <meta name="twitter:description" content="Drag-select any sentence to test 1px spatial tethers, 4-color recoloring, Chat2Agent notes, and 1-click Obsidian export.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>Try ContextFlow Live — Zero-Install Web Highlighter &amp; Obsidian Sandbox</title>
+  <style>
+body.try-page{background:var(--paper);color:var(--ink)}
+.try-ribbon{
+  border-bottom:1px solid var(--cf-line-soft);
+  background:radial-gradient(var(--cf-grid-line) 1px,transparent 1px),var(--card);
+  background-size:16px 16px,auto;
+}
+.try-ribbon-inner{
+  padding:13px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.try-ribbon-copy{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--cf-ink-soft);line-height:1.5}
+.try-pill{
+  font:600 10px/1.2 var(--cf-font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent);background:var(--cf-accent-wash);border:1px solid var(--cf-accent-soft);
+  padding:4px 9px;border-radius:999px;white-space:nowrap;
+}
+.try-ribbon-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.try-btn{
+  appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font:580 12px/1.2 var(--sans);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 1px 2px rgba(20,20,19,.05);
+  transition:border-color .16s var(--cf-motion-ease-out),color .16s var(--cf-motion-ease-out),background .16s var(--cf-motion-ease-out),transform .22s var(--cf-motion-spring);
+}
+.try-btn:hover{border-color:var(--cf-line-strong);color:var(--accent);transform:translateY(-1px)}
+.try-btn:active{transform:scale(.97)}
+.try-btn-primary{
+  background:var(--accent);border-color:var(--accent);color:var(--cf-on-accent);
+  box-shadow:0 1px 2px rgba(20,20,19,.14),0 6px 16px -8px rgba(190,60,12,.45);
+}
+.try-btn-primary:hover{background:var(--cf-accent-hover);border-color:var(--cf-accent-hover);color:var(--cf-on-accent)}
+
+.sandbox-wrap{padding-top:28px;padding-bottom:64px}
+.sandbox-stage{
+  position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.88fr);
+  gap:44px;align-items:start;
+}
+.tether-layer{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible;
+}
+.tether-path{
+  fill:none;stroke-width:1.25;stroke-linecap:round;stroke-dasharray:4 3.5;
+  animation:cf-try-dash 1.3s linear infinite;
+}
+@keyframes cf-try-dash{from{stroke-dashoffset:15}to{stroke-dashoffset:0}}
+
+.sandbox-article{
+  position:relative;z-index:2;padding:34px 38px 42px;
+  border:1px solid var(--cf-line-soft);border-radius:18px;background:var(--card);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 14px 38px -26px rgba(20,20,19,.14);
+}
+.article-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;
+  font:600 10.5px/1.2 var(--cf-font-mono);color:var(--accent);letter-spacing:.12em;text-transform:uppercase;
+}
+.article-meta span:last-child{color:var(--muted);letter-spacing:.04em;text-transform:none}
+.sandbox-article h1{
+  font:500 clamp(28px,3.2vw,38px)/1.24 var(--serif);letter-spacing:-.034em;margin:0 0 16px;color:var(--ink);
+}
+.article-rule{width:42px;height:2px;border-radius:2px;background:var(--accent);opacity:.85;margin-bottom:24px}
+.sandbox-article-body{font:16.5px/1.88 var(--sans);color:var(--cf-ink-soft)}
+.sandbox-article-body p{margin:0 0 18px}
+.sandbox-article-body p:last-child{margin-bottom:0}
+.sandbox-article-body h2{
+  font:550 21px/1.38 var(--serif);letter-spacing:-.02em;margin:28px 0 12px;color:var(--ink);
+}
+.cf-hl{
+  color:inherit;padding:1.5px 3px;border-radius:4px;cursor:pointer;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  transition:background .16s var(--cf-motion-ease-out),box-shadow .16s var(--cf-motion-ease-out);
+}
+.cf-hl[data-color="yellow"]{background:rgba(255,214,10,.36)}
+.cf-hl[data-color="green"]{background:rgba(52,199,89,.24)}
+.cf-hl[data-color="blue"]{background:rgba(47,101,168,.18)}
+.cf-hl[data-color="pink"]{background:rgba(225,29,72,.17)}
+.cf-hl.is-active[data-color="yellow"]{background:rgba(255,214,10,.56);box-shadow:0 0 0 1px rgba(202,138,4,.35)}
+.cf-hl.is-active[data-color="green"]{background:rgba(52,199,89,.38);box-shadow:0 0 0 1px rgba(22,163,74,.35)}
+.cf-hl.is-active[data-color="blue"]{background:rgba(47,101,168,.28);box-shadow:0 0 0 1px rgba(37,99,235,.35)}
+.cf-hl.is-active[data-color="pink"]{background:rgba(225,29,72,.28);box-shadow:0 0 0 1px rgba(225,29,72,.35)}
+
+.sandbox-sidebar{
+  position:sticky;top:92px;z-index:4;
+  border:1px solid var(--line);border-radius:18px;background:var(--card);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 18px 42px -24px rgba(20,20,19,.18);
+  display:flex;flex-direction:column;max-height:calc(100vh - 116px);overflow:hidden;
+}
+.sidebar-head{
+  padding:14px 16px;border-bottom:1px solid var(--cf-line-soft);background:var(--paper);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.sidebar-title{display:inline-flex;align-items:center;gap:8px;font:620 13px/1.2 var(--sans);color:var(--ink)}
+.sidebar-count{
+  font:600 10.5px/1 var(--cf-font-mono);color:var(--accent);
+  padding:3px 7px;border-radius:999px;background:var(--cf-accent-wash);border:1px solid var(--cf-accent-soft);
+}
+.tether-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font:550 10.5px/1 var(--cf-font-mono);color:var(--muted);
+}
+.tether-badge i{width:6px;height:6px;border-radius:50%;background:var(--cf-ok);box-shadow:0 0 0 3px var(--cf-ok-soft);display:block}
+.minimap-row{
+  display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--cf-line-soft);
+  background:var(--card);font:500 10.5px/1 var(--cf-font-mono);color:var(--muted);
+}
+.minimap-dots{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.mm-pip{
+  width:14px;height:6px;border:0;border-radius:999px;cursor:pointer;padding:0;
+  transition:transform .2s var(--cf-motion-spring),opacity .16s;opacity:.75;
+}
+.mm-pip:hover,.mm-pip.is-active{transform:scaleX(1.25);opacity:1}
+.mm-pip[data-color="yellow"]{background:#ca8a04}
+.mm-pip[data-color="green"]{background:#16a34a}
+.mm-pip[data-color="blue"]{background:#2563eb}
+.mm-pip[data-color="pink"]{background:#e11d48}
+
+.card-list{
+  padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex:1;
+}
+.margin-card{
+  padding:13px 14px 12px;border:1px solid var(--cf-line-soft);border-left:3px solid #ca8a04;
+  border-radius:12px;background:var(--paper);
+  transition:border-color .16s var(--cf-motion-ease-out),background .16s var(--cf-motion-ease-out),box-shadow .2s var(--cf-motion-ease-out);
+}
+.margin-card[data-color="yellow"]{border-left-color:#ca8a04}
+.margin-card[data-color="green"]{border-left-color:#16a34a}
+.margin-card[data-color="blue"]{border-left-color:#2563eb}
+.margin-card[data-color="pink"]{border-left-color:#e11d48}
+.margin-card.is-active{
+  background:var(--card);border-color:var(--line);
+  box-shadow:0 8px 22px -14px rgba(20,20,19,.2);
+}
+.margin-card[data-color="yellow"].is-active{border-left-color:#ca8a04}
+.margin-card[data-color="green"].is-active{border-left-color:#16a34a}
+.margin-card[data-color="blue"].is-active{border-left-color:#2563eb}
+.margin-card[data-color="pink"].is-active{border-left-color:#e11d48}
+
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.card-kind{
+  display:inline-flex;align-items:center;gap:6px;
+  font:600 10.5px/1.2 var(--cf-font-mono);color:var(--muted);letter-spacing:.04em;
+}
+.card-kind.agent{color:var(--cf-blue)}
+.swatch-picker{display:inline-flex;align-items:center;gap:5px}
+.swatch-btn{
+  width:13px;height:13px;border-radius:50%;border:1px solid rgba(20,20,19,.18);padding:0;cursor:pointer;
+  transition:transform .2s var(--cf-motion-spring);
+}
+.swatch-btn:hover{transform:scale(1.18)}
+.swatch-btn[data-color="yellow"]{background:rgba(255,214,10,.88)}
+.swatch-btn[data-color="green"]{background:rgba(52,199,89,.76)}
+.swatch-btn[data-color="blue"]{background:rgba(37,99,235,.72)}
+.swatch-btn[data-color="pink"]{background:rgba(225,29,72,.72)}
+.swatch-btn.on{box-shadow:0 0 0 1.5px var(--card),0 0 0 2.7px var(--ink)}
+
+.card-quote{
+  font:12px/1.55 var(--serif);color:var(--muted);
+  padding:4px 0 6px 9px;border-left:2px solid var(--cf-line);margin-bottom:7px;
+}
+.card-question{font:600 12.5px/1.55 var(--sans);color:var(--ink);margin-bottom:6px}
+.card-body{font:13px/1.66 var(--sans);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.wikilink{
+  display:inline-block;padding:0 5px;border-radius:5px;
+  background:var(--cf-blue-soft);color:var(--cf-blue);
+  font:550 11.5px/1.55 var(--cf-font-mono);
+}
+.card-editor{
+  width:100%;min-height:66px;padding:8px 10px;border:1px solid var(--cf-focus-line);border-radius:8px;
+  background:var(--card);color:var(--ink);font:13px/1.6 var(--sans);resize:vertical;
+}
+.card-editor:focus{outline:none;box-shadow:0 0 0 3px var(--cf-focus-ring)}
+.card-actions{
+  display:flex;align-items:center;gap:10px;margin-top:9px;padding-top:8px;
+  border-top:1px solid var(--cf-line-soft);font:550 11px/1 var(--sans);color:var(--muted);
+}
+.card-act{
+  appearance:none;border:0;background:none;padding:2px 0;cursor:pointer;
+  font:inherit;color:var(--muted);transition:color .14s;
+}
+.card-act:hover{color:var(--accent)}
+.card-act.primary{color:var(--accent);font-weight:620}
+.card-act.right{margin-left:auto}
+
+.sidebar-foot{
+  padding:12px 14px;border-top:1px solid var(--cf-line-soft);background:var(--paper);
+}
+.export-bar{display:flex;flex-wrap:wrap;gap:8px}
+.export-btn{
+  flex:1 1 auto;justify-content:center;appearance:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:580 11.5px/1.2 var(--sans);white-space:nowrap;
+  transition:border-color .16s,color .16s,background .16s;
+}
+.export-btn:hover{border-color:var(--cf-line-strong);color:var(--accent)}
+.export-btn.obsidian{border-color:var(--cf-accent-soft);background:var(--cf-accent-wash);color:var(--accent)}
+.export-btn.obsidian:hover{background:var(--accent);border-color:var(--accent);color:var(--cf-on-accent)}
+.export-status{
+  margin-top:8px;min-height:16px;font:500 11px/1.4 var(--cf-font-mono);color:var(--cf-ok);
+}
+
+.float-bar{
+  position:fixed;z-index:40;display:none;align-items:center;gap:8px;
+  padding:6px 10px;border-radius:11px;border:1px solid var(--line);
+  background:var(--cf-glass-raised);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:var(--cf-shadow-float);
+}
+.float-bar.is-open{display:inline-flex}
+.float-sep{width:1px;height:16px;background:var(--cf-line)}
+.float-note-btn{
+  appearance:none;cursor:pointer;border:0;border-radius:7px;padding:5px 10px;
+  background:var(--accent);color:var(--cf-on-accent);font:600 11.5px/1.2 var(--sans);
+}
+.float-note-btn:hover{background:var(--cf-accent-hover)}
+
+.conversion-banner{
+  margin-top:34px;padding:24px 28px;border:1px solid var(--line);border-radius:18px;
+  background:
+    radial-gradient(ellipse 65% 80% at 100% 0%,rgba(190,60,12,.08),transparent 65%),
+    var(--card);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 12px 32px -22px rgba(20,20,19,.14);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  transition:border-color .25s,box-shadow .25s;
+}
+.conversion-banner.is-engaged{
+  border-color:var(--accent);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 18px 42px -20px rgba(190,60,12,.26);
+}
+.conversion-copy strong{display:block;font:600 17px/1.4 var(--serif);color:var(--ink);margin-bottom:4px}
+.conversion-copy p{font-size:13px;color:var(--muted);margin:0}
+
+@media(max-width:960px){
+  .sandbox-stage{grid-template-columns:1fr;gap:22px}
+  .tether-layer{display:none}
+  .sandbox-sidebar{position:static;max-height:none}
+  .sandbox-article{padding:24px 20px 28px}
+}
+@media(max-width:760px){
+  .sandbox-wrap{padding-top:18px;padding-bottom:44px}
+  .conversion-banner{padding:20px 18px}
+}
+  </style>
+</head>
+<body class="try-page">
+  <a class="skip-link" href="#main">Skip to sandbox article</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="./">Home</a><a href="try.html" aria-current="page">Sandbox</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="download.html">Desktop</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../try.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文版交互沙盒">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <section class="try-ribbon" aria-label="Sandbox instructions">
+    <div class="container try-ribbon-inner">
+      <div class="try-ribbon-copy">
+        <span class="try-pill">ZERO-INSTALL SANDBOX</span>
+        <span>Runs 100% locally in your browser: drag-select any text below to highlight &amp; annotate, hover for live 1px spatial tethers, and export Markdown or open in Obsidian.</span>
+      </div>
+      <div class="try-ribbon-actions">
+        <button type="button" class="try-btn try-btn-primary" id="btn-sample-annotate">Try 1-Click Sample Highlight</button>
+        <button type="button" class="try-btn" id="btn-reset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container sandbox-wrap">
+    <div class="sandbox-stage" id="sandbox-stage">
+      <svg class="tether-layer" id="tether-layer" aria-hidden="true"></svg>
+
+      <article class="sandbox-article" aria-labelledby="sandbox-title">
+        <div class="article-meta">
+          <span>INTERACTIVE READING WORKBENCH</span>
+          <span>100% Local · Zero Network Requests</span>
+        </div>
+        <h1 id="sandbox-title">Why Most Web Reading Vanishes After Forty-Eight Hours</h1>
+        <div class="article-rule" aria-hidden="true"></div>
+        <div class="sandbox-article-body" id="article-body">
+          <p>Every week we skim dozens of essays, RFCs, and papers in browser tabs, yet two weeks later we can barely recall a single argument that shifted our judgment. <mark class="cf-hl is-active" data-hl-id="seed-1" data-color="yellow">What makes an idea stick is rarely saving it to a read-later inbox—it is writing one sentence of your own judgment at the exact moment you pause.</mark> Without an anchor beside the prose, passive scrolling leaves memory nothing to hold onto.</p>
+
+          <h2>From Chat2HTML Silos to a Chat2Agent Thinking Loop</h2>
+          <p>Most browser AI sidebars turn reading into “Chat2HTML”: stuff the current page's DOM into a disposable cloud prompt, skim a summary, and close the tab. It feels effortless, yet traps reasoning inside a single page—blind to external evidence and blind to the years of thinking already sitting in your local vault.</p>
+          <p><mark class="cf-hl" data-hl-id="seed-2" data-color="blue">When you can invoke a local coding agent right beside a passage—combining the current text, live web search, and your authorized Obsidian notes on one desk</mark>—reading turns from disposable consumption into compounding synthesis.</p>
+
+          <h2>Bring Your Marginalia Back to Plain-Text Files You Own</h2>
+          <p>Thoughtful reading notes should never be locked inside a proprietary cloud account. <span id="sample-target">ContextFlow renders zero-DOM highlights via the CSS Custom Highlight API, draws a quiet 1px hairline tether from quote to margin card, and syncs every update into one living local Markdown file.</span></p>
+          <p>Try drag-selecting any phrase in this paragraph to pick a highlight color or click <strong>Annotate</strong>. Hover any card to watch the 1px Bézier tether route in real time, click the color dots to recolor instantly, or export your notes to Markdown and Obsidian below.</p>
+        </div>
+      </article>
+
+      <aside class="sandbox-sidebar" aria-label="ContextFlow live margin sidebar simulation">
+        <div class="sidebar-head">
+          <span class="sidebar-title">Margin Notes <span class="sidebar-count" id="note-count">2</span></span>
+          <span class="tether-badge"><i aria-hidden="true"></i>1px Spatial Tether</span>
+        </div>
+        <div class="minimap-row">
+          <span>Edge Minimap</span>
+          <div class="minimap-dots" id="minimap-dots" aria-label="Jump to annotation"></div>
+        </div>
+        <div class="card-list" id="card-list"></div>
+        <div class="sidebar-foot">
+          <div class="export-bar">
+            <button type="button" class="export-btn" id="btn-copy-md">Copy Markdown</button>
+            <button type="button" class="export-btn" id="btn-download-md">Download .md</button>
+            <button type="button" class="export-btn obsidian" id="btn-obsidian">Send to Obsidian ↗</button>
+          </div>
+          <div class="export-status" id="export-status" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="conversion-banner" id="conversion-banner" aria-label="Install ContextFlow extension">
+      <div class="conversion-copy">
+        <strong>Enjoy thinking right beside the prose?</strong>
+        <p>Install the ContextFlow Chrome extension to bring zero-DOM highlights, 1px hairline tethers, 8 local coding agents, and seamless Obsidian sync to every article on the web.</p>
+      </div>
+      <div class="actions">
+        <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="obsidian-web-highlighter.html">Compare with Obsidian Clipper &amp; Readwise <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <div class="float-bar" id="cf-float-bar" role="toolbar" aria-label="Selection highlight toolbar">
+    <div class="swatch-picker" aria-label="Pick highlight color">
+      <button type="button" class="swatch-btn" data-pick="yellow" data-color="yellow" aria-label="Yellow highlight"></button>
+      <button type="button" class="swatch-btn" data-pick="green" data-color="green" aria-label="Green highlight"></button>
+      <button type="button" class="swatch-btn" data-pick="blue" data-color="blue" aria-label="Blue highlight"></button>
+      <button type="button" class="swatch-btn" data-pick="pink" data-color="pink" aria-label="Pink highlight"></button>
+    </div>
+    <span class="float-sep" aria-hidden="true"></span>
+    <button type="button" class="float-note-btn" id="float-annotate-btn">Annotate</button>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Highlight the web. Think with local AI. Sync to Obsidian.</p>
+      <nav aria-label="Footer navigation"><a href="./">Home</a><a href="download.html">Desktop</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="../try.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>100% client-side sandbox · Zero network calls</span></div>
+  </footer>
+
+  <script>
+  (() => {
+    const COLORS = {
+      yellow: '#ca8a04',
+      green: '#16a34a',
+      blue: '#2563eb',
+      pink: '#e11d48',
+    };
+    const stage = document.getElementById('sandbox-stage');
+    const articleBody = document.getElementById('article-body');
+    const initialArticleHTML = articleBody.innerHTML;
+    const cardList = document.getElementById('card-list');
+    const minimapDots = document.getElementById('minimap-dots');
+    const noteCount = document.getElementById('note-count');
+    const tetherLayer = document.getElementById('tether-layer');
+    const floatBar = document.getElementById('cf-float-bar');
+    const exportStatus = document.getElementById('export-status');
+    const conversionBanner = document.getElementById('conversion-banner');
+
+    const seedNotes = () => ([
+      {
+        id: 'seed-1',
+        kind: 'note',
+        color: 'yellow',
+        quote: 'What makes an idea stick is rarely saving it to a read-later inbox—it is writing one sentence of your own judgment at the exact moment you pause.',
+        body: 'Key insight: bookmarks archive the author\'s words, whereas inline marginalia preserves why I stopped in the first place.',
+      },
+      {
+        id: 'seed-2',
+        kind: 'agent',
+        agentName: 'Chat2Agent · Claude Code',
+        color: 'blue',
+        quote: 'When you can invoke a local coding agent right beside a passage—combining the current text, live web search, and your authorized Obsidian notes on one desk',
+        question: 'How does this connect with my earlier evergreen notes on external memory?',
+        body: 'Matches your authorized vault note [[External Memory & Synthesis]]: durable notes need source anchors. ContextFlow bridges external research and local vault context inline, then updates one Markdown file per article.',
+        wikilink: '[[External Memory & Synthesis]]',
+      },
+    ]);
+
+    let notes = seedNotes();
+    let activeId = 'seed-1';
+    let editingId = null;
+    let pendingRange = null;
+    let nextSeq = 1;
+    let rafToken = 0;
+
+    const engage = () => {
+      conversionBanner.classList.add('is-engaged');
+    };
+
+    const showStatus = text => {
+      exportStatus.textContent = text;
+    };
+
+    const setActive = id => {
+      activeId = id;
+      for (const mark of articleBody.querySelectorAll('.cf-hl')) {
+        mark.classList.toggle('is-active', mark.dataset.hlId === id);
+      }
+      for (const card of cardList.querySelectorAll('.margin-card')) {
+        card.classList.toggle('is-active', card.dataset.hlId === id);
+      }
+      for (const pip of minimapDots.querySelectorAll('.mm-pip')) {
+        pip.classList.toggle('is-active', pip.dataset.hlId === id);
+      }
+      scheduleTether();
+    };
+
+    const scheduleTether = () => {
+      if (rafToken) cancelAnimationFrame(rafToken);
+      rafToken = requestAnimationFrame(drawTether);
+    };
+
+    const drawTether = () => {
+      rafToken = 0;
+      tetherLayer.textContent = '';
+      if (window.innerWidth <= 960 || !activeId) return;
+      const marks = [...articleBody.querySelectorAll(`.cf-hl[data-hl-id="${activeId}"]`)];
+      const card = cardList.querySelector(`.margin-card[data-hl-id="${activeId}"]`);
+      if (!marks.length || !card) return;
+      const stageRect = stage.getBoundingClientRect();
+      const rects = marks[marks.length - 1].getClientRects();
+      const markRect = rects.length ? rects[rects.length - 1] : marks[marks.length - 1].getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const sidebarRect = cardList.getBoundingClientRect();
+      if (cardRect.bottom < sidebarRect.top || cardRect.top > sidebarRect.bottom) return;
+
+      const x1 = markRect.right - stageRect.left + 4;
+      const y1 = markRect.top + markRect.height / 2 - stageRect.top;
+      const x2 = cardRect.left - stageRect.left - 3;
+      const y2 = Math.min(Math.max(cardRect.top + 22, sidebarRect.top + 12), sidebarRect.bottom - 12) - stageRect.top;
+      const articleRight = articleBody.getBoundingClientRect().right - stageRect.left + 8;
+      const startX = Math.min(x1, articleRight);
+      const midX = Math.max(startX + 16, (articleRight + x2) / 2);
+      const color = COLORS[card.dataset.color] || COLORS.yellow;
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('class', 'tether-path');
+      path.setAttribute('stroke', color);
+      path.setAttribute('d', `M ${startX.toFixed(1)} ${y1.toFixed(1)} L ${articleRight.toFixed(1)} ${y1.toFixed(1)} C ${midX.toFixed(1)} ${y1.toFixed(1)}, ${midX.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+      tetherLayer.appendChild(path);
+
+      for (const [cx, cy] of [[startX, y1], [x2, y2]]) {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', cx.toFixed(1));
+        dot.setAttribute('cy', cy.toFixed(1));
+        dot.setAttribute('r', '2.8');
+        dot.setAttribute('fill', color);
+        dot.setAttribute('stroke', '#ffffff');
+        dot.setAttribute('stroke-width', '1.2');
+        tetherLayer.appendChild(dot);
+      }
+    };
+
+    const recolorNote = (id, color) => {
+      const note = notes.find(item => item.id === id);
+      if (!note) return;
+      note.color = color;
+      for (const mark of articleBody.querySelectorAll(`.cf-hl[data-hl-id="${id}"]`)) {
+        mark.dataset.color = color;
+      }
+      engage();
+      renderCards();
+      setActive(id);
+    };
+
+    const deleteNote = id => {
+      notes = notes.filter(item => item.id !== id);
+      for (const mark of articleBody.querySelectorAll(`.cf-hl[data-hl-id="${id}"]`)) {
+        const parent = mark.parentNode;
+        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+        parent.removeChild(mark);
+        parent.normalize();
+      }
+      if (editingId === id) editingId = null;
+      if (activeId === id) activeId = notes[0]?.id || null;
+      renderCards();
+      setActive(activeId);
+    };
+
+    const renderBodyWithWikilink = (container, text, wikilink) => {
+      if (!wikilink || !text.includes(wikilink)) {
+        container.textContent = text;
+        return;
+      }
+      const parts = text.split(wikilink);
+      parts.forEach((part, index) => {
+        if (part) container.appendChild(document.createTextNode(part));
+        if (index < parts.length - 1) {
+          const pill = document.createElement('span');
+          pill.className = 'wikilink';
+          pill.textContent = wikilink;
+          container.appendChild(pill);
+        }
+      });
+    };
+
+    const renderCards = () => {
+      noteCount.textContent = String(notes.length);
+      cardList.textContent = '';
+      minimapDots.textContent = '';
+
+      notes.forEach((note, index) => {
+        const pip = document.createElement('button');
+        pip.type = 'button';
+        pip.className = 'mm-pip' + (note.id === activeId ? ' is-active' : '');
+        pip.dataset.hlId = note.id;
+        pip.dataset.color = note.color;
+        pip.setAttribute('aria-label', `Jump to note ${index + 1}`);
+        pip.addEventListener('click', () => {
+          setActive(note.id);
+          const mark = articleBody.querySelector(`.cf-hl[data-hl-id="${note.id}"]`);
+          mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        minimapDots.appendChild(pip);
+
+        const card = document.createElement('article');
+        card.className = 'margin-card' + (note.id === activeId ? ' is-active' : '');
+        card.dataset.hlId = note.id;
+        card.dataset.color = note.color;
+        card.addEventListener('mouseenter', () => setActive(note.id));
+        card.addEventListener('click', () => setActive(note.id));
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+        const kind = document.createElement('span');
+        kind.className = 'card-kind' + (note.kind === 'agent' ? ' agent' : '');
+        kind.textContent = note.kind === 'agent' ? `#0${index + 1} · ${note.agentName}` : `#0${index + 1} · NOTE`;
+        top.appendChild(kind);
+
+        const swatches = document.createElement('div');
+        swatches.className = 'swatch-picker';
+        for (const color of ['yellow', 'green', 'blue', 'pink']) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn' + (note.color === color ? ' on' : '');
+          btn.dataset.color = color;
+          btn.setAttribute('aria-label', `Switch color to ${color}`);
+          btn.addEventListener('click', event => {
+            event.stopPropagation();
+            recolorNote(note.id, color);
+          });
+          swatches.appendChild(btn);
+        }
+        top.appendChild(swatches);
+        card.appendChild(top);
+
+        const quote = document.createElement('div');
+        quote.className = 'card-quote';
+        quote.textContent = note.quote.length > 96 ? note.quote.slice(0, 96) + '…' : note.quote;
+        card.appendChild(quote);
+
+        if (note.question) {
+          const q = document.createElement('div');
+          q.className = 'card-question';
+          q.textContent = 'Q: ' + note.question;
+          card.appendChild(q);
+        }
+
+        if (editingId === note.id) {
+          const textarea = document.createElement('textarea');
+          textarea.className = 'card-editor';
+          textarea.value = note.body;
+          textarea.placeholder = 'Write your thought or question (Cmd/Ctrl + Enter to save)…';
+          textarea.addEventListener('keydown', event => {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+              note.body = textarea.value.trim();
+              editingId = null;
+              engage();
+              renderCards();
+              setActive(note.id);
+            }
+          });
+          card.appendChild(textarea);
+
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'card-act primary';
+          saveBtn.textContent = 'Save note';
+          saveBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            note.body = textarea.value.trim();
+            editingId = null;
+            engage();
+            renderCards();
+            setActive(note.id);
+          });
+          actions.appendChild(saveBtn);
+          card.appendChild(actions);
+          requestAnimationFrame(() => textarea.focus());
+        } else {
+          if (note.body) {
+            const body = document.createElement('div');
+            body.className = 'card-body';
+            renderBodyWithWikilink(body, note.body, note.wikilink);
+            card.appendChild(body);
+          }
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          const locateBtn = document.createElement('button');
+          locateBtn.type = 'button';
+          locateBtn.className = 'card-act';
+          locateBtn.textContent = 'Locate ↗';
+          locateBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            setActive(note.id);
+            const mark = articleBody.querySelector(`.cf-hl[data-hl-id="${note.id}"]`);
+            mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+          actions.appendChild(locateBtn);
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'card-act';
+          editBtn.textContent = note.body ? 'Edit' : 'Add note';
+          editBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            editingId = note.id;
+            renderCards();
+            setActive(note.id);
+          });
+          actions.appendChild(editBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'card-act right';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', event => {
+            event.stopPropagation();
+            deleteNote(note.id);
+          });
+          actions.appendChild(delBtn);
+          card.appendChild(actions);
+        }
+        cardList.appendChild(card);
+      });
+      scheduleTether();
+    };
+
+    const bindMarkEvents = () => {
+      for (const mark of articleBody.querySelectorAll('.cf-hl')) {
+        if (mark.dataset.bound) continue;
+        mark.dataset.bound = '1';
+        mark.addEventListener('mouseenter', () => setActive(mark.dataset.hlId));
+        mark.addEventListener('click', () => {
+          setActive(mark.dataset.hlId);
+          const card = cardList.querySelector(`.margin-card[data-hl-id="${mark.dataset.hlId}"]`);
+          card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+    };
+
+    const wrapRangeSafely = (range, id, color) => {
+      const walker = document.createTreeWalker(articleBody, NodeFilter.SHOW_TEXT);
+      const targets = [];
+      let current;
+      while ((current = walker.nextNode())) {
+        if (!current.nodeValue || !current.nodeValue.trim()) continue;
+        if (current.parentElement?.closest('.cf-hl')) continue;
+        if (!range.intersectsNode(current)) continue;
+        const startOffset = current === range.startContainer ? range.startOffset : 0;
+        const endOffset = current === range.endContainer ? range.endOffset : current.nodeValue.length;
+        if (endOffset > startOffset) targets.push({ node: current, startOffset, endOffset });
+      }
+      if (!targets.length) return false;
+      for (const item of targets.reverse()) {
+        const piece = item.node.splitText(item.startOffset);
+        piece.splitText(item.endOffset - item.startOffset);
+        const mark = document.createElement('mark');
+        mark.className = 'cf-hl';
+        mark.dataset.hlId = id;
+        mark.dataset.color = color;
+        piece.parentNode.replaceChild(mark, piece);
+        mark.appendChild(piece);
+      }
+      bindMarkEvents();
+      return true;
+    };
+
+    const hideFloatBar = () => {
+      floatBar.classList.remove('is-open');
+      pendingRange = null;
+    };
+
+    const createHighlightFromSelection = (color, openEditor) => {
+      if (!pendingRange) return;
+      const quote = pendingRange.toString().trim();
+      if (!quote) return hideFloatBar();
+      const id = 'user-' + nextSeq++;
+      const ok = wrapRangeSafely(pendingRange, id, color);
+      window.getSelection()?.removeAllRanges();
+      hideFloatBar();
+      if (!ok) {
+        showStatus('Select unhighlighted text in the article to create a new mark.');
+        return;
+      }
+      notes.push({ id, kind: 'note', color, quote, body: '' });
+      editingId = openEditor ? id : null;
+      engage();
+      renderCards();
+      setActive(id);
+      const card = cardList.querySelector(`.margin-card[data-hl-id="${id}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showStatus(openEditor ? 'Created inline note—type and press Cmd/Ctrl+Enter to save.' : 'Highlight added with live 1px spatial tether ✓');
+    };
+
+    articleBody.addEventListener('mouseup', () => {
+      requestAnimationFrame(() => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return hideFloatBar();
+        const range = sel.getRangeAt(0);
+        if (!articleBody.contains(range.commonAncestorContainer)) return hideFloatBar();
+        if (!range.toString().trim()) return hideFloatBar();
+        const rect = range.getBoundingClientRect();
+        if (!rect.width && !rect.height) return hideFloatBar();
+        pendingRange = range.cloneRange();
+        floatBar.classList.add('is-open');
+        const barWidth = floatBar.offsetWidth || 200;
+        const left = Math.min(Math.max(12, rect.left + rect.width / 2 - barWidth / 2), window.innerWidth - barWidth - 12);
+        const top = Math.max(12, rect.top - 48);
+        floatBar.style.left = `${left}px`;
+        floatBar.style.top = `${top}px`;
+      });
+    });
+
+    document.addEventListener('mousedown', event => {
+      if (!floatBar.contains(event.target)) hideFloatBar();
+    });
+
+    for (const btn of floatBar.querySelectorAll('[data-pick]')) {
+      btn.addEventListener('click', () => createHighlightFromSelection(btn.dataset.pick, false));
+    }
+    document.getElementById('float-annotate-btn').addEventListener('click', () => {
+      createHighlightFromSelection('yellow', true);
+    });
+
+    document.getElementById('btn-sample-annotate').addEventListener('click', () => {
+      const existing = notes.find(item => item.id === 'sample-1');
+      if (existing) {
+        setActive('sample-1');
+        const mark = articleBody.querySelector('.cf-hl[data-hl-id="sample-1"]');
+        mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const target = document.getElementById('sample-target');
+      if (!target) return;
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const quote = target.textContent.trim();
+      const ok = wrapRangeSafely(range, 'sample-1', 'green');
+      if (!ok) return;
+      notes.push({
+        id: 'sample-1',
+        kind: 'note',
+        color: 'green',
+        quote,
+        body: 'Zero-DOM highlights keep React/Vue layouts intact, and continuous vault sync keeps one clean Markdown file per article.',
+      });
+      engage();
+      renderCards();
+      setActive('sample-1');
+      const mark = articleBody.querySelector('.cf-hl[data-hl-id="sample-1"]');
+      mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showStatus('Sample highlight created with live green 1px tether! Try selecting any sentence yourself.');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      articleBody.innerHTML = initialArticleHTML;
+      notes = seedNotes();
+      activeId = 'seed-1';
+      editingId = null;
+      hideFloatBar();
+      bindMarkEvents();
+      renderCards();
+      setActive('seed-1');
+      showStatus('Reset to the 2 initial example notes.');
+    });
+
+    const buildMarkdown = () => {
+      const lines = [
+        '# Why Most Web Reading Vanishes After Forty-Eight Hours',
+        'Source: https://pengheliu.github.io/ContextFlow/en/try.html',
+        '',
+      ];
+      const annos = notes.filter(item => item.kind !== 'agent');
+      const agents = notes.filter(item => item.kind === 'agent');
+      if (annos.length) {
+        lines.push('## Annotations');
+        for (const item of annos) {
+          lines.push(`- > ${item.quote}`);
+          if (item.body) lines.push(`  - 💬 ${item.body}`);
+        }
+        lines.push('');
+      }
+      if (agents.length) {
+        lines.push('## Explanations');
+        for (const item of agents) {
+          lines.push(`- > ${item.quote}`);
+          if (item.question) lines.push(`  - Q: ${item.question}`);
+          if (item.body) lines.push(`  - A (${item.agentName}): ${item.body}`);
+        }
+        lines.push('');
+      }
+      return lines.join('\n').trim() + '\n';
+    };
+
+    document.getElementById('btn-copy-md').addEventListener('click', async () => {
+      const md = buildMarkdown();
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(md);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = md;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+        }
+        engage();
+        showStatus('Copied source-linked Markdown to clipboard ✓');
+      } catch {
+        showStatus('Clipboard unavailable—click Download .md instead.');
+      }
+    });
+
+    document.getElementById('btn-download-md').addEventListener('click', () => {
+      const blob = new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'contextflow-sandbox-notes.md';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      engage();
+      showStatus('Downloaded contextflow-sandbox-notes.md locally ✓');
+    });
+
+    document.getElementById('btn-obsidian').addEventListener('click', () => {
+      const name = encodeURIComponent('ContextFlow Sandbox Reading Notes');
+      const content = encodeURIComponent(buildMarkdown());
+      const uri = `obsidian://new?name=${name}&content=${content}`;
+      const link = document.createElement('a');
+      link.href = uri;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      engage();
+      showStatus('Opened obsidian://new URI · Or use Download .md if Obsidian is not installed');
+    });
+
+    window.addEventListener('resize', scheduleTether, { passive: true });
+    window.addEventListener('scroll', scheduleTether, { passive: true });
+    cardList.addEventListener('scroll', scheduleTether, { passive: true });
+
+    bindMarkEvents();
+    renderCards();
+    setActive('seed-1');
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+{
+  "extName": {
+    "message": "ContextFlow：网页划词高亮批注 · 本地 AI 与 Obsidian 同步",
+    "description": "Chrome 商店与扩展管理页中显示的扩展名称。"
+  },
+  "extDescription": {
+    "message": "开源本地优先网页划词高亮与边栏批注工具，按需连接本地 AI 助手，一键导出 Markdown 或同步至 Obsidian 与思源笔记。",
+    "description": "Chrome 商店搜索与扩展详情展示的简介。"
+  },
+  "actionTitle": {
+    "message": "ContextFlow：开合阅读边栏",
+    "description": "浏览器工具栏图标的悬浮提示。"
+  },
+  "panel_tab_records": {
+    "message": "阅读记录"
+  },
+  "panel_tab_summary": {
+    "message": "文章速览"
+  },
+  "panel_tab_notes": {
+    "message": "我的笔记"
+  },
+  "panel_tab_library": {
+    "message": "我的阅读库"
+  },
+  "panel_settings": {
+    "message": "配置"
+  },
+  "panel_back": {
+    "message": "返回"
+  },
+  "panel_toggle_open": {
+    "message": "展开 ContextFlow"
+  },
+  "panel_toggle_close": {
+    "message": "收起 ContextFlow"
+  },
+  "panel_note_heading": {
+    "message": "你的理解，而非 AI 的回答"
+  },
+  "panel_autosave": {
+    "message": "自动保存"
+  },
+  "panel_note_placeholder": {
+    "message": "记下整体理解、与其他工作的关系，以及仍待验证的问题…"
+  },
+  "panel_storage_note": {
+    "message": "编辑自动保存在浏览器；写入笔记软件请点击「同步」。"
+  },
+  "panel_stat_empty": {
+    "message": "暂无批注"
+  },
+  "panel_stat_located": {
+    "message": "已定位 $1/$2"
+  },
+  "panel_undo_deleted": {
+    "message": "记录已删除"
+  },
+  "panel_undo_btn": {
+    "message": "撤销删除"
+  },
+  "panel_conn_ready": {
+    "message": "批注与导出可直接使用"
+  },
+  "btn_annotate": {
+    "message": "批注"
+  },
+  "btn_explain": {
+    "message": "解释"
+  },
+  "btn_translate": {
+    "message": "翻译"
+  },
+  "btn_highlight_title": {
+    "message": "高亮"
+  },
+  "btn_disable_site": {
+    "message": "在此页面或站点停用 ContextFlow"
+  },
+  "btn_copy_md": {
+    "message": "复制"
+  },
+  "btn_copy_md_aria": {
+    "message": "复制 Markdown"
+  },
+  "btn_download_md": {
+    "message": "下载"
+  },
+  "btn_download_md_aria": {
+    "message": "下载 Markdown"
+  },
+  "btn_obsidian": {
+    "message": "Obsidian"
+  },
+  "btn_obsidian_aria": {
+    "message": "发送到 Obsidian"
+  },
+  "btn_sync": {
+    "message": "同步"
+  },
+  "btn_sync_aria": {
+    "message": "同步到笔记"
+  },
+  "btn_enable_ai": {
+    "message": "开启 AI / 同步"
+  },
+  "btn_connect_help": {
+    "message": "下载客户端 / 连接设置 ↗"
+  },
+  "btn_quote_card": {
+    "message": "卡片"
+  },
+  "btn_quote_card_title": {
+    "message": "生成分享卡片"
+  },
+  "onboarding_empty_title": {
+    "message": "把阅读变成自己的积累"
+  },
+  "onboarding_step_1": {
+    "message": "拖选左侧任意句子 → 点击「批注」或四色高亮"
+  },
+  "onboarding_step_2": {
+    "message": "悬停高亮即刻换色；点击卡片体验 1px 空间虚线"
+  },
+  "onboarding_step_3": {
+    "message": "点击底部「Obsidian」或「下载」立刻带走笔记（免桌面端）"
+  },
+  "onboarding_no_match_title": {
+    "message": "没有匹配的记录"
+  },
+  "onboarding_no_match_hint": {
+    "message": "试试其他关键词，或切换到「全部」。"
+  },
+  "unpaired_ai_title": {
+    "message": "本地 AI 尚未连接"
+  },
+  "unpaired_ai_hint": {
+    "message": "AI 解释与翻译通过可选的本地 ContextFlow 桌面端连接。高亮批注、发送到 Obsidian、分享卡片和 Markdown 导出无需连接即可直接使用。"
+  },
+  "unpaired_ai_cta": {
+    "message": "前往连接桌面端 ↗"
+  },
+  "record_search_placeholder": {
+    "message": "搜索原文、回答或自己的想法…"
+  },
+  "record_filter_all": {
+    "message": "全部"
+  },
+  "record_filter_comments": {
+    "message": "批注"
+  },
+  "record_filter_explain": {
+    "message": "解释"
+  },
+  "record_filter_translate": {
+    "message": "翻译"
+  },
+  "record_jump_source": {
+    "message": "原文 ↗"
+  },
+  "record_unlocated": {
+    "message": "未定位"
+  },
+  "record_in_view": {
+    "message": "在读"
+  },
+  "record_open_inline": {
+    "message": "原位"
+  },
+  "record_follow_up": {
+    "message": "追问"
+  },
+  "record_copy_answer": {
+    "message": "复制"
+  },
+  "record_retry": {
+    "message": "重试"
+  },
+  "record_cancel": {
+    "message": "取消"
+  },
+  "record_delete": {
+    "message": "删除"
+  },
+  "peek_edit": {
+    "message": "编辑"
+  },
+  "peek_add_note": {
+    "message": "写批注"
+  },
+  "peek_sidebar": {
+    "message": "侧栏"
+  },
+  "peek_empty_hint": {
+    "message": "暂无批注，点击补充你的想法…"
+  },
+  "comment_title": {
+    "message": "批注"
+  },
+  "comment_sync_sub": {
+    "message": "与右侧栏同步"
+  },
+  "comment_source_label": {
+    "message": "引用原文"
+  },
+  "comment_thought_label": {
+    "message": "你的想法"
+  },
+  "comment_placeholder": {
+    "message": "写下你的想法…"
+  },
+  "comment_done": {
+    "message": "完成"
+  },
+  "comment_live_sync": {
+    "message": "与右侧栏实时同步"
+  },
+  "qc_title": {
+    "message": "分享阅读卡片"
+  },
+  "qc_theme_paper": {
+    "message": "暖纸"
+  },
+  "qc_theme_dark": {
+    "message": "暗黑"
+  },
+  "qc_copy_img": {
+    "message": "复制图片"
+  },
+  "qc_download_png": {
+    "message": "下载 PNG"
+  },
+  "qc_close": {
+    "message": "关闭"
+  },
+  "qc_note_kicker": {
+    "message": "我的批注"
+  },
+  "qc_footer_brand": {
+    "message": "ContextFlow · 网页原位批注"
+  },
+  "qc_copied": {
+    "message": "图片已复制，可直接粘贴分享。"
+  },
+  "qc_copy_fallback": {
+    "message": "当前页面不支持直接复制图片，请点击「下载 PNG」保存分享。"
+  },
+  "qc_downloaded": {
+    "message": "PNG 卡片已下载，可随时分享。"
+  },
+  "lib_title": {
+    "message": "我的阅读库"
+  },
+  "lib_subtitle": {
+    "message": "找回读过的原文与自己的想法。不需要本地服务，也不会调用 AI。"
+  },
+  "lib_jump_backup": {
+    "message": "备份与恢复 ↓"
+  },
+  "lib_search_label": {
+    "message": "搜索全部文章"
+  },
+  "lib_search_placeholder": {
+    "message": "标题、网址、原文、问题或笔记"
+  },
+  "lib_refresh": {
+    "message": "刷新记录"
+  },
+  "lib_open_source": {
+    "message": "打开原文 ↗"
+  },
+  "lib_download_md": {
+    "message": "下载 Markdown"
+  },
+  "lib_send_obsidian": {
+    "message": "发送到 Obsidian"
+  },
+  "lib_back_list": {
+    "message": "返回列表"
+  },
+  "lib_backup_title": {
+    "message": "备份与恢复"
+  },
+  "lib_backup_download": {
+    "message": "下载完整备份"
+  },
+  "lib_backup_choose": {
+    "message": "选择备份文件"
+  },
+  "review_copy": {
+    "message": "这些阅读记录帮上忙了吗？如果你愿意，在 Chrome 商店留下一条简短评价，能让更多读者发现 ContextFlow。"
+  },
+  "review_cta": {
+    "message": "去商店留一条评价 ↗"
+  },
+  "review_snooze": {
+    "message": "14 天后再提醒"
+  },
+  "review_dismiss": {
+    "message": "不再提示"
+  },
+  "opt_tagline": {
+    "message": "你的阅读，留下自己的理解"
+  },
+  "opt_installed": {
+    "message": "扩展已安装"
+  },
+  "opt_website_link": {
+    "message": "官网与指南 ↗"
+  },
+  "opt_nav_start": {
+    "message": "开始使用"
+  },
+  "opt_nav_connect": {
+    "message": "连接与设置"
+  },
+  "opt_nav_library": {
+    "message": "我的阅读库"
+  },
+  "opt_nav_support": {
+    "message": "帮助与诊断"
+  },
+  "opt_welcome_eyebrow": {
+    "message": "一切从阅读开始"
+  },
+  "opt_welcome_title": {
+    "message": "读到这里，留下自己的理解。"
+  },
+  "opt_welcome_lead": {
+    "message": "选中原文，就地批注。把值得留下的想法，变成真正属于你的阅读笔记。"
+  },
+  "opt_practice_cta": {
+    "message": "打开练习文章 →"
+  },
+  "opt_connect_cta": {
+    "message": "我想开启 AI 或笔记同步 ↓"
+  },
+  "opt_welcome_meta": {
+    "message": "免费开源，无需注册或配置 AI。已打开的网页点击右上角图标即可立即启用。"
+  },
+  "opt_first_note_eyebrow": {
+    "message": "第一次使用"
+  },
+  "opt_first_note_title": {
+    "message": "用一条批注，走完一次阅读"
+  },
+  "opt_step1_title": {
+    "message": "选中一句原文"
+  },
+  "opt_step1_body": {
+    "message": "在任意网页拖选文字，工具条即刻浮现，支持四色高亮、批注、解释与翻译。"
+  },
+  "opt_step2_title": {
+    "message": "原位记录与联动"
+  },
+  "opt_step2_body": {
+    "message": "直接在原文旁写批注或粘贴截图；悬停可速览换色，侧栏支持空间虚线指引。"
+  },
+  "opt_step3_title": {
+    "message": "带走你的理解"
+  },
+  "opt_step3_body": {
+    "message": "点右侧把手展开阅读记录，一键下载带来源的 Markdown，或同步回笔记库。"
+  },
+  "opt_pin_tip": {
+    "message": "小提示：点击浏览器右上角拼图图标，将 ContextFlow 固定到工具栏，随时一键开关侧栏。"
+  },
+  "opt_conn_optional": {
+    "message": "按需开启"
+  },
+  "opt_conn_title": {
+    "message": "连接你的 AI 与笔记"
+  },
+  "opt_conn_summary": {
+    "message": "扩展已经就绪，桌面端让本地 Agent 与笔记库接入阅读"
+  }
+}

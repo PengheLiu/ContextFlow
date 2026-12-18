@@ -6,6 +6,7 @@ import { T, FLOAT, shadowHost, releaseThemeHost } from './theme.js';
 import { EventScope } from './event-scope.js';
 import { brandMark, icon } from './icons.js';
 import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
+import { t } from '../core/i18n.js';
 
 const CSS = `${FLOAT}${RICH_COMPOSER_CSS}
   .card{display:none;flex-direction:column;width:min(430px,calc(100vw - 24px));padding:0 0 12px;
@@ -70,24 +71,24 @@ export class CommentPopover {
     sh.innerHTML += `<section class="card" id="c" aria-label="原位批注编辑器">
       <div class="hd">
         <span class="hd-lock"><span class="hd-seal">${brandMark()}</span>
-          <span class="hd-copy"><b>批注</b><small>与右侧栏同步</small></span></span>
+          <span class="hd-copy"><b>${t('comment_title', '批注')}</b><small>${t('comment_sync_sub', '与右侧栏同步')}</small></span></span>
         <button class="x" id="x" type="button" title="收起" aria-label="收起批注编辑器">${icon('close')}</button>
       </div>
-      <section class="source"><div class="eyebrow">引用原文</div><div class="src" id="src"></div></section>
-      <div class="edit"><label>你的想法</label><div id="q"></div></div>
+      <section class="source"><div class="eyebrow">${t('comment_source_label', '引用原文')}</div><div class="src" id="src"></div></section>
+      <div class="edit"><label>${t('comment_thought_label', '你的想法')}</label><div id="q"></div></div>
       <section class="draft-recovery" id="draftRecovery" aria-label="备份未保存的批注" hidden>
         <div class="draft-actions"><button id="copyDraft" type="button">${icon('copy')}<span>复制批注</span></button>
           <button id="downloadDraft" type="button">${icon('download')}<span>下载草稿</span></button></div>
         <p class="draft-backup-status" id="draftBackupStatus" role="status" aria-live="polite">草稿仅保留在当前页面内存中。请先备份，再刷新页面恢复连接。</p>
       </section>
-      <div class="ft"><span class="state" id="state" role="status">${icon('sync')}<span>与右侧栏实时同步</span></span>
-        <button class="done" id="done" type="button">${icon('check')}<span>完成</span></button></div>
+      <div class="ft"><span class="state" id="state" role="status">${icon('sync')}<span>${t('comment_live_sync', '与右侧栏实时同步')}</span></span>
+        <button class="done" id="done" type="button">${icon('check')}<span>${t('comment_done', '完成')}</span></button></div>
     </section>`;
     this.sh = sh;
     this.$ = (id) => sh.getElementById(id);
     this.el = this.$('c');
     this.composer = new RichComposer(this.$('q'), {
-      placeholder: '写下你的想法…', debounce: 500,
+      placeholder: t('comment_placeholder', '写下你的想法…'), debounce: 500,
       onInput: (value) => {
         this.dirty = true;
         if (this.recoveryError) this.$('draftBackupStatus').textContent = '内容已修改，请重新复制或下载当前草稿；尚未保存到浏览器。';

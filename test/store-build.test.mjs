@@ -1,17 +1,29 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { assertExtensionText } from '../tools/extension-text.mjs';
 
-const extractListingSummary=source=>{
-  const sections=source.replace(/\r\n?/g,'\n').split('## 简介\n\n');
-  assert.equal(sections.length,2,'商店资料必须有且仅有一个「简介」段落');
-  const summary=sections[1].split('\n')[0];
-  assert.ok(summary.trim(),'商店简介不可为空');
+const collectFiles = (base, rel = '', out = []) => {
+  const dir = rel ? join(base, rel) : base;
+  for (const name of readdirSync(dir)) {
+    const child = rel ? `${rel}/${name}` : name;
+    const entry = lstatSync(join(dir, name));
+    if (entry.isDirectory()) collectFiles(base, child, out);
+    else out.push(child);
+  }
+  return out.sort();
+};
+
+const extractSectionSummary = (source, heading) => {
+  const sections = source.replace(/\r\n?/g, '\n').split(`## ${heading}\n\n`);
+  assert.equal(sections.length, 2, `商店资料必须有且仅有一个「${heading}」段落`);
+  const summary = sections[1].split('\n')[0];
+  assert.ok(summary.trim(), `商店${heading}不可为空`);
   return summary;
 };
+const extractListingSummary = (source) => extractSectionSummary(source, '简介');
 
 const directory = mkdtempSync(join(tmpdir(), 'contextflow-store-test-'));
 const output = join(directory, 'extension');
@@ -21,27 +33,39 @@ try {
   execFileSync(process.execPath, ['tools/build.mjs', '--ext', '--store'], {
     env: { ...process.env, CONTEXTFLOW_DIR: directory, CONTEXTFLOW_EXT_DIR: output }, stdio: 'pipe',
   });
-  const files = readdirSync(output);
+  const files = collectFiles(output);
   for (const file of files) assert.ok(!readFileSync(join(output, file)).includes(sentinel), `${file} 泄露发布者 token`);
   for (const file of files.filter(name => /\.(?:js|json|html|css)$/.test(name))) {
     assertExtensionText(readFileSync(join(output, file)), file);
   }
   const manifest = JSON.parse(readFileSync(join(output, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.default_locale, 'en', '商店包必须声明 default_locale 为 en');
+  assert.equal(manifest.name, '__MSG_extName__');
+  assert.equal(manifest.description, '__MSG_extDescription__');
+  assert.equal(manifest.action.default_title, '__MSG_actionTitle__');
+  assert.ok(files.includes('_locales/en/messages.json'), '缺少英文 locale 消息表');
+  assert.ok(files.includes('_locales/zh_CN/messages.json'), '缺少简体中文 locale 消息表');
+  const enMessages = JSON.parse(readFileSync(join(output, '_locales/en/messages.json'), 'utf8'));
+  const zhMessages = JSON.parse(readFileSync(join(output, '_locales/zh_CN/messages.json'), 'utf8'));
   const { JSDOM }=await import('jsdom');
   const policy=new JSDOM(readFileSync(join(output,'privacy.html'),'utf8')).window.document;
   const sourcePolicy=new JSDOM(readFileSync('store/privacy.html','utf8')).window.document;
   assert.equal(policy.body.textContent,sourcePolicy.body.textContent,'扩展与官网隐私正文必须完全一致');
   assert.ok(files.includes(policy.querySelector('link[rel=icon]').getAttribute('href')),'扩展隐私图标必须随包提供');
   const listing=readFileSync('store/LISTING.zh-CN.md','utf8');
+  const enListing=readFileSync('store/LISTING.en.md','utf8');
   const release=JSON.parse(readFileSync('product/release.json','utf8'));
   const listingSummary=extractListingSummary(listing);
-  assert.equal(listingSummary,manifest.description,'商店简介与实际 manifest 一致');
+  const enListingSummary=extractSectionSummary(enListing,'Summary');
+  assert.equal(listingSummary,zhMessages.extDescription.message,'中文商店简介与 _locales/zh_CN 一致');
+  assert.equal(enListingSummary,enMessages.extDescription.message,'英文商店简介与 _locales/en 一致');
   for(const newline of ['\n','\r\n']) {
-    assert.equal(extractListingSummary(listing.replace(/\r\n?/g,'\n').replace(/\n/g,newline)),manifest.description,'LF / CRLF 商店简介均须与实际 manifest 一致');
+    assert.equal(extractListingSummary(listing.replace(/\r\n?/g,'\n').replace(/\n/g,newline)),zhMessages.extDescription.message,'LF / CRLF 商店简介均须与 _locales/zh_CN 一致');
+    assert.equal(extractSectionSummary(enListing.replace(/\r\n?/g,'\n').replace(/\n/g,newline),'Summary'),enMessages.extDescription.message,'LF / CRLF 英文商店简介均须与 _locales/en 一致');
     assert.throws(()=>extractListingSummary('## 其他\n\n内容'.replace(/\n/g,newline)),/必须有且仅有一个/);
     assert.throws(()=>extractListingSummary('## 简介\n\n重复\n\n## 简介\n\n重复'.replace(/\n/g,newline)),/必须有且仅有一个/);
     assert.throws(()=>extractListingSummary('## 简介\n\n\n\n## 其他'.replace(/\n/g,newline)),/商店简介不可为空/);
-    assert.throws(()=>assert.equal(extractListingSummary('## 简介\n\n错误的简介\n\n## 其他'.replace(/\n/g,newline)),manifest.description),assert.AssertionError,'换行兼容不可掩盖简介与 manifest 的真实差异');
+    assert.throws(()=>assert.equal(extractListingSummary('## 简介\n\n错误的简介\n\n## 其他'.replace(/\n/g,newline)),zhMessages.extDescription.message),assert.AssertionError,'换行兼容不可掩盖简介与 locale 的真实差异');
   }
   assert.equal(manifest.version,release.candidateVersion,'打包候选版本必须与中央发布状态一致');
   assert.ok(release.publishedExtension.version,'中央发布状态保留真实公开版本，不靠营销正文判定商店审核结果');

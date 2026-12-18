@@ -18,7 +18,7 @@ import { buildTextIndex, serializeRange, resolveAnchor, charOffsetOf, boundaryOf
   from '../core/anchor.js';
 import { Highlighter, COLORS, DARK_COLORS, MARKS, supported } from '../core/highlight.js';
 import * as api from '../core/api.js';
-import { T, FLOAT, shadowHost, onPageTheme, releaseThemeHost } from './theme.js';
+import { T, FLOAT, shadowHost, onPageTheme, pageTheme, releaseThemeHost } from './theme.js';
 import { Panel } from './panel.js';
 import { Popover, ticker } from './popover.js';
 import { CommentPopover } from './comment-popover.js';
@@ -26,6 +26,7 @@ import { MarkDeleteControl } from './mark-delete.js';
 import { SpatialTether } from './tether.js';
 import { HoverPeek } from './hover-peek.js';
 import { AnnotationMinimap } from './minimap.js';
+import { openQuoteCardModal } from './quote-card.js';
 import { icon } from './icons.js';
 import { cleanQuestion, lookupKey, lookupId, normalizeLookupPart, hashKey } from '../core/lookupkey.js';
 import { reconcile } from '../core/reconcile.js';
@@ -36,6 +37,8 @@ import {
   migrateArticleIdentity,
 } from '../core/offline-store.js';
 import { renderArticleMarkdown, safeMarkdownFilename } from '../core/markdown.js';
+import { buildObsidianNewUri, openObsidianUri } from '../core/obsidian-uri.js';
+import { t } from '../core/i18n.js';
 import { assetIds, inlineAssetTokens, splitAssetDocument } from '../core/assets.js';
 import { urlKey, articleIdentity, eventIdentityKey } from '../core/urlkey.js';
 import { articleSession } from './article-session.js';
@@ -138,6 +141,7 @@ export class App {
       onRecolor: (id, color) => this.recolorHighlight(id, color),
       onOpen: (id) => this.openRecord(id),
       onAsk: (id) => this.askOnHighlight(id),
+      onShareCard: (id) => this.openQuoteCard(id),
       onLocatePanel: (id) => this.focusRecordInPanel(id),
       onDelete: (id) => this.deleteMarked(id),
       onHoverChange: (id) => {
@@ -238,6 +242,7 @@ export class App {
     this.commentPop?.dispose?.();
     for (const pop of Object.values(this.pops || {})) pop.dispose?.();
     this.tether?.dispose?.(); this.hoverPeek?.dispose?.(); this.minimap?.dispose?.();
+    this.quoteCardModal?.close?.(); this.quoteCardModal = null;
     this.markDelete?.dispose?.(); this.blockMenu?.dispose?.(); this.panel?.dispose?.();
     const toolbarHost = this.tb?.getRootNode?.().host;
     releaseThemeHost(toolbarHost); toolbarHost?.remove();
@@ -311,6 +316,7 @@ export class App {
       },
       onRecolorHighlight: (id, color) => this.recolorHighlight(id, color),
       onAskHighlight: (id) => this.askOnHighlight(id),
+      onShareCard: (id) => this.openQuoteCard(id),
       onStepRecord: (delta) => this.stepRecord(delta),
       onLayoutChange: ({ open, width }) => {
         this.minimap?.setRightOffset(open ? width : 0);
@@ -336,6 +342,7 @@ export class App {
       onRetryLookup: (id) => this.retryLookup(id),
       onCopyMarkdown: () => this.copyMarkdown(),
       onDownloadMarkdown: () => this.downloadMarkdown(),
+      onSendToObsidian: () => this.sendToObsidian(),
       onSync: async () => {
         await this.flushInlineEdits();
         await api.flushAssets();
@@ -398,6 +405,7 @@ export class App {
     this.commentPop?.close();
     for (const pop of Object.values(this.pops || {})) pop.close();
     this.tether?.dispose?.(); this.hoverPeek?.dispose?.(); this.minimap?.dispose?.();
+    this.quoteCardModal?.close?.(); this.quoteCardModal = null;
     this.tether = null; this.hoverPeek = null; this.minimap = null;
     for (const url of this.assetUrls?.values?.() || []) URL.revokeObjectURL(url);
     this.assetUrls?.clear?.();
@@ -857,13 +865,13 @@ export class App {
     const sh = shadowHost('toolbar', TOOLBAR_CSS, 2147483647);
     sh.innerHTML += `<div class="card r" id="tb" role="toolbar" aria-label="选中文本操作">
       ${Object.keys(COLORS).map((c) =>
-        `<button class="sw" data-c="${c}" title="高亮" aria-label="${c} 高亮"></button>`).join('')}
+        `<button class="sw" data-c="${c}" title="${t('btn_highlight_title', '高亮')}" aria-label="${c} ${t('btn_highlight_title', '高亮')}"></button>`).join('')}
       <span class="sep" aria-hidden="true"></span>
-      <button class="txt" data-a="comment" title="高亮并写批注">${icon('comment')}<span>批注</span></button>
-      <button class="txt" data-a="explain" title="就这段内容提问">${icon('explain')}<span>解释</span></button>
-      <button class="txt" data-a="translate" title="翻译选中文本">${icon('translate')}<span>翻译</span></button>
+      <button class="txt" data-a="comment" title="高亮并写批注">${icon('comment')}<span>${t('btn_annotate', '批注')}</span></button>
+      <button class="txt" data-a="explain" title="就这段内容提问">${icon('explain')}<span>${t('btn_explain', '解释')}</span></button>
+      <button class="txt" data-a="translate" title="翻译选中文本">${icon('translate')}<span>${t('btn_translate', '翻译')}</span></button>
       <span class="sep" aria-hidden="true"></span>
-      <button class="txt off" data-a="disable" title="在此页面或站点停用 ContextFlow" aria-label="停用 ContextFlow">${icon('power')}</button>
+      <button class="txt off" data-a="disable" title="${t('btn_disable_site', '在此页面或站点停用 ContextFlow')}" aria-label="${t('btn_disable_site', '停用 ContextFlow')}">${icon('power')}</button>
     </div>`;
     this.tb = sh.getElementById('tb');
     // mousedown + preventDefault：点击若走 click 事件，选区已被清掉
@@ -1252,9 +1260,9 @@ export class App {
     this.pops ??= {};
     if (this.pops[kind]) return this.pops[kind];
     return (this.pops[kind] = kind === 'translate'
-      ? new Popover({ name: 'tip-translate', title: '翻译', showSource: false })
+      ? new Popover({ name: 'tip-translate', title: t('btn_translate', '翻译'), showSource: false })
       : new Popover({
-        name: 'tip-explain', title: '解释', input: true,
+        name: 'tip-explain', title: t('btn_explain', '解释'), input: true,
         placeholder: '想问什么？留空则直接解释这段（Enter 提交）',
         submitLabel: '提问',
         supplement: true,
@@ -1293,6 +1301,18 @@ export class App {
     return { anchor, offset };
   }
 
+  showUnpairedAiHint(pop) {
+    const title = t('unpaired_ai_title', '本地 AI 尚未连接');
+    const hint = t('unpaired_ai_hint', 'AI 解释与翻译通过可选的本地 ContextFlow 桌面端连接。高亮批注、发送到 Obsidian、分享卡片和 Markdown 导出无需连接即可直接使用。');
+    const canConnect = typeof this.openConnectionSettings === 'function';
+    const ctaLabel = canConnect ? t('unpaired_ai_cta', '前往连接桌面端 ↗') : '';
+    if (typeof pop?.notice === 'function') {
+      pop.notice(hint, { title, ctaLabel, onCta: canConnect ? () => this.openConnectionSettings?.() : null });
+    } else {
+      pop?.body?.(hint);
+    }
+  }
+
   async doTranslate(range) {
     if (!this.isCurrentArticle()) return;
     this.hoverPeek?.hide();
@@ -1301,6 +1321,10 @@ export class App {
     const pop = this.tipFor('translate');
     this.hideTbSoon();
     pop.open(range.getBoundingClientRect()).foot('');
+    if (!this.online) {
+      this.showUnpairedAiHint(pop);
+      return;
+    }
     const subject = normalizeLookupPart(text);
     const existing = this.translationSubmissions.get(subject);
     if (existing) {
@@ -1368,6 +1392,7 @@ export class App {
     else if (prev?.extra?.status === 'running') pop.body(prev.extra.progress || '这段正在解释中…', 'prog');
     else if (prev?.extra?.status === 'deferred') pop.body('当前离线，记录已保留', 'bad');
     else if (prev?.extra?.status === 'error') pop.body(`解释失败：${prev.extra.error || '未知错误'}`, 'bad');
+    else if (!this.online) this.showUnpairedAiHint(pop);
     pop.focus(question);
     this.syncExplainSubmit(pop);
   }
@@ -1391,6 +1416,10 @@ export class App {
     // 静默 return 会表现成"点了提问毫无反应"，和卡死无从区分
     if (!ctx) {
       pop.body('选区已丢失，请重新划选后再提问。', 'bad').foot('');
+      return;
+    }
+    if (!this.online && typeof this.openConnectionSettings === 'function') {
+      this.showUnpairedAiHint(pop);
       return;
     }
     question = cleanQuestion(question);
@@ -1730,6 +1759,7 @@ export class App {
   async copyMarkdown() {
     const text = await this.portableMarkdown();
     await this.copyText(text);
+    this.recordExportMilestone?.();
     return 'Markdown 已复制';
   }
 
@@ -1787,7 +1817,39 @@ export class App {
     a.href = href; a.download = safeMarkdownFilename(this.articleTitle, this.key);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(href), 0);
+    this.recordExportMilestone?.();
     return 'Markdown 已下载';
+  }
+
+  async sendToObsidian() {
+    const result = buildObsidianNewUri({ title: this.articleTitle, markdown: this.markdown() });
+    if (result.mode === 'clipboard') await this.copyText(result.clipboardText);
+    openObsidianUri(result.uri, this.panel?.sh);
+    this.recordExportMilestone?.();
+    const imageHint = result.strippedImages ? '（图片已保留在阅读库）' : '';
+    return result.mode === 'clipboard'
+      ? `内容较长，已复制正文并唤起 Obsidian${imageHint}`
+      : `已唤起 Obsidian 新建笔记${imageHint}`;
+  }
+
+  openQuoteCard(id) {
+    const ev = this.items.find((e) => e.id === id && !e.deletedAt);
+    if (!ev) return null;
+    const isHighlight = ev.action === 'highlight';
+    const quote = ev.text || '';
+    const note = isHighlight ? (this.commentValue(ev.id) || '') : (ev.extra?.supplement || ev.value || '');
+    const color = isHighlight ? (ev.color || 'yellow') : ev.action;
+    this.quoteCardModal?.close?.();
+    this.quoteCardModal = openQuoteCardModal(this.panel?.sh, {
+      quote,
+      note,
+      title: this.articleTitle,
+      url: this.articleUrl,
+      color,
+      theme: pageTheme() === 'dark' ? 'dark' : 'paper',
+      onExport: () => this.recordExportMilestone?.(),
+    });
+    return this.quoteCardModal;
   }
 
   /**

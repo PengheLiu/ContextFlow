@@ -20,15 +20,16 @@ import { brandMark, icon } from './icons.js';
 import { MARKDOWN_CSS, renderMarkdownInto } from './markdown-view.js';
 import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
 import { RecordList, RECORD_CSS } from './record-list.js';
+import { t } from '../core/i18n.js';
 
 // tab 的顺序、内部键、显示名集中在这里 —— 此前散落在 HTML、select()、
 // toggleSettings() 和四个 onclick 里，改一次顺序要同步改四处。
 //
 // UI navigation is independent of persisted event actions. No data migration.
 const TABS = [
-  { key: 'records', label: '阅读记录', icon: 'comment' },
-  { key: 'brief', label: '文章速览', icon: 'sparkle' },
-  { key: 'note', label: '我的笔记', icon: 'note' },
+  { key: 'records', labelKey: 'panel_tab_records', label: '阅读记录', icon: 'comment' },
+  { key: 'brief', labelKey: 'panel_tab_summary', label: '文章速览', icon: 'sparkle' },
+  { key: 'note', labelKey: 'panel_tab_notes', label: '我的笔记', icon: 'note' },
 ];
 const TAB_KEYS = TABS.map((t) => t.key);
 
@@ -199,7 +200,7 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   .storage-note{margin-top:7px;color:${T.quote};font-size:11px;line-height:1.45}
   .item-head.loc:focus-visible,.src[role=button]:focus-visible{outline:2px solid ${T.focusLine};outline-offset:3px;border-radius:3px}
   .wrap.settings-mode > footer{display:none}
-  footer .r{justify-content:space-between;gap:8px}
+  footer .r{justify-content:space-between;gap:6px;flex-wrap:wrap;row-gap:4px}
   #sync{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;color:${T.inkSoft}}
   #sync .ico{width:14px;height:14px;color:${T.accent}}
   .anchor-stat{position:relative;min-width:0;padding:4px 5px;margin-left:-5px;font-size:12px}
@@ -246,8 +247,8 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
         box-shadow:0 2px 6px rgba(20,20,19,.12);font:650 9.5px/1 ${T.mono};font-variant-numeric:tabular-nums}
   .panel-toggle #gn:empty,.panel-toggle.open #gn{display:none}
 
-  .foot-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
-  .foot-actions button{position:relative;display:inline-flex;align-items:center;gap:5px;padding:5px 6px;white-space:nowrap;color:${T.quote};font-size:12px}
+  .foot-actions{display:flex;align-items:center;gap:1px;margin-left:auto;flex-shrink:0}
+  .foot-actions button{position:relative;display:inline-flex;align-items:center;gap:4px;padding:5px 5px;white-space:nowrap;color:${T.quote};font-size:11.5px}
   .foot-actions button:hover{color:${T.ink};background:${T.hover}}.foot-actions .ico{width:14px;height:14px}.foot-actions #sync .ico{color:${T.accent}}
   .has-tip .tip{position:absolute;right:0;bottom:calc(100% + 9px);z-index:8;width:230px;padding:9px 10px;border:1px solid ${T.line};border-radius:7px;
         background:${T.paperRaised};color:${T.inkSoft};box-shadow:${T.shadowControl};font:12px/1.55 ${T.sans};text-align:left;white-space:normal;
@@ -304,7 +305,7 @@ export class Panel {
 
     const sh = shadowHost('panel', PANEL_CSS);
     sh.innerHTML += `
-      <button class="panel-toggle" id="panelToggle" type="button" title="展开 ContextFlow" aria-label="展开 ContextFlow" aria-controls="wrap" aria-expanded="false">
+      <button class="panel-toggle" id="panelToggle" type="button" title="${t('panel_toggle_open', '展开 ContextFlow')}" aria-label="${t('panel_toggle_open', '展开 ContextFlow')}" aria-controls="wrap" aria-expanded="false">
         <span class="toggle-open" aria-hidden="true">${icon('chevron-left')}</span>
         <span class="toggle-close" aria-hidden="true">${icon('chevron-right')}</span><span id="gn"></span>
       </button>
@@ -318,35 +319,36 @@ export class Panel {
             </span>
             <span class="r">
               <button class="icon-action update-action" id="update" type="button" title="应用更新" aria-label="应用更新" hidden>${icon('update')}</button>
-              <button class="icon-action" id="library" type="button" title="跨文章搜索、回顾与备份" aria-label="我的阅读库" hidden>${icon('folder')}<span>我的阅读库</span></button>
-              <button class="icon-action" id="cfg" title="配置翻译、解释与笔记同步" aria-label="配置">${icon('settings')}<span>配置</span></button>
+              <button class="icon-action" id="library" type="button" title="跨文章搜索、回顾与备份" aria-label="${t('panel_tab_library', '我的阅读库')}" hidden>${icon('folder')}<span>${t('panel_tab_library', '我的阅读库')}</span></button>
+              <button class="icon-action" id="cfg" title="配置翻译、解释与笔记同步" aria-label="${t('panel_settings', '配置')}">${icon('settings')}<span>${t('panel_settings', '配置')}</span></button>
               <button class="icon-action" id="mode" title="切换面板布局" aria-label="切换面板布局"></button>
             </span>
           </div>
           <div class="tabs" role="tablist">
-            ${TABS.map((t) => `<button class="tab" id="t-${t.key}" role="tab" aria-controls="p-${t.key}">${icon(t.icon)}`
-              + `<span>${t.label}</span><span class="badge" id="b-${t.key}"></span></button>`).join('')}
+            ${TABS.map((tab) => `<button class="tab" id="t-${tab.key}" role="tab" aria-controls="p-${tab.key}">${icon(tab.icon)}`
+              + `<span>${t(tab.labelKey, tab.label)}</span><span class="badge" id="b-${tab.key}"></span></button>`).join('')}
           </div>
         </header>
-        <aside class="connection-note" id="connectionNote" hidden><strong>批注与导出可直接使用</strong><p id="connectionHint"></p><div class="connection-actions"><button id="connectService" type="button">开启 AI / 同步</button><button id="openConnectHelp" class="secondary-link" type="button" hidden>下载客户端 / 连接设置 ↗</button></div></aside>
+        <aside class="connection-note" id="connectionNote" hidden><strong>${t('panel_conn_ready', '批注与导出可直接使用')}</strong><p id="connectionHint"></p><div class="connection-actions"><button id="connectService" type="button">${t('btn_enable_ai', '开启 AI / 同步')}</button><button id="openConnectHelp" class="secondary-link" type="button" hidden>${t('btn_connect_help', '下载客户端 / 连接设置 ↗')}</button></div></aside>
         <div class="body">
-          ${TABS.map((t) => `<div class="pane" id="p-${t.key}" role="tabpanel" aria-labelledby="t-${t.key}">${t.key === 'note'
-            ? '<div class="note-head"><strong>你的理解，而非 AI 的回答</strong><span>自动保存</span></div>'
+          ${TABS.map((tab) => `<div class="pane" id="p-${tab.key}" role="tabpanel" aria-labelledby="t-${tab.key}">${tab.key === 'note'
+            ? `<div class="note-head"><strong>${t('panel_note_heading', '你的理解，而非 AI 的回答')}</strong><span>${t('panel_autosave', '自动保存')}</span></div>`
               + '<div class="note" id="note"></div>'
-            : t.key === 'brief' ? '<div class="brief" id="brief"></div>' : ''}</div>`).join('')}
+            : tab.key === 'brief' ? '<div class="brief" id="brief"></div>' : ''}</div>`).join('')}
           <div class="set" id="p-set"></div>
         </div>
-        <div class="undo-notice" id="undoNotice" hidden><span role="status" aria-live="polite">记录已删除</span><button type="button" id="undoDelete">撤销删除</button></div>
+        <div class="undo-notice" id="undoNotice" hidden><span role="status" aria-live="polite">${t('panel_undo_deleted', '记录已删除')}</span><button type="button" id="undoDelete">${t('panel_undo_btn', '撤销删除')}</button></div>
         <footer>
           <div class="r">
             <button class="anchor-stat" id="stat" type="button" aria-describedby="stat-tip"></button>
             <span class="foot-actions">
-              <button id="copyMd" class="has-tip" type="button" aria-label="复制 Markdown" aria-describedby="copy-tip">${icon('copy')}<span class="label">复制</span><span class="tip" id="copy-tip" role="tooltip">复制当前文章的速览、翻译、解释、批注和总结；无需本地服务。</span></button>
-              <button id="downloadMd" class="has-tip" type="button" aria-label="下载 Markdown" aria-describedby="download-tip">${icon('download')}<span class="label">下载</span><span class="tip" id="download-tip" role="tooltip">把当前文章的全部本地记录下载为 Markdown；离线也可用。</span></button>
-              <button id="sync" class="has-tip" type="button" aria-label="同步到笔记" aria-describedby="sync-tip">${icon('sync')}<span class="label" id="syncLabel">同步</span><span class="tip" id="sync-tip" role="tooltip">同步到当前配置的 Obsidian 或 Markdown 文件夹。</span></button>
+              <button id="copyMd" class="has-tip" type="button" aria-label="${t('btn_copy_md_aria', '复制 Markdown')}" aria-describedby="copy-tip">${icon('copy')}<span class="label">${t('btn_copy_md', '复制')}</span><span class="tip" id="copy-tip" role="tooltip">复制当前文章的速览、翻译、解释、批注和总结；无需本地服务。</span></button>
+              <button id="downloadMd" class="has-tip" type="button" aria-label="${t('btn_download_md_aria', '下载 Markdown')}" aria-describedby="download-tip">${icon('download')}<span class="label">${t('btn_download_md', '下载')}</span><span class="tip" id="download-tip" role="tooltip">把当前文章的全部本地记录下载为 Markdown；离线也可用。</span></button>
+              <button id="obsidianMd" class="has-tip" type="button" aria-label="${t('btn_obsidian_aria', '发送到 Obsidian')}" aria-describedby="obsidian-tip">${icon('send')}<span class="label">${t('btn_obsidian', 'Obsidian')}</span><span class="tip" id="obsidian-tip" role="tooltip">一键唤起本机 Obsidian 新建笔记；无需桌面端，离线可用。</span></button>
+              <button id="sync" class="has-tip" type="button" aria-label="${t('btn_sync_aria', '同步到笔记')}" aria-describedby="sync-tip">${icon('sync')}<span class="label" id="syncLabel">${t('btn_sync', '同步')}</span><span class="tip" id="sync-tip" role="tooltip">同步到当前配置的 Obsidian 或 Markdown 文件夹。</span></button>
             </span>
           </div>
-          <div class="storage-note">编辑自动保存在浏览器；写入笔记软件请点击「同步」。</div>
+          <div class="storage-note">${t('panel_storage_note', '编辑自动保存在浏览器；写入笔记软件请点击「同步」。')}</div>
           <div class="syncmsg" id="syncmsg" role="status" aria-live="polite" aria-atomic="true"></div>
         </footer>
       </div>`;
@@ -380,6 +382,7 @@ export class Panel {
     this.$('sync').onclick = this.guard(() => this.doSync());
     this.$('copyMd').onclick = this.guard(async () => { await this.flushEdits(); this.syncMsg(await this.h.onCopyMarkdown(), 'ok'); });
     this.$('downloadMd').onclick = this.guard(async () => { await this.flushEdits(); this.syncMsg(await this.h.onDownloadMarkdown(), 'ok'); });
+    this.$('obsidianMd').onclick = this.guard(async () => { await this.flushEdits(); const msg = await this.h.onSendToObsidian?.(); if (msg) this.syncMsg(msg, 'ok'); });
     this.$('cfg').onclick = this.guard(() => this.h.canConnectService?.() && !this.h.isOnline()
       ? this.h.onOpenConnection?.() : this.toggleSettings());
     this.$('connectService').onclick = this.guard(() => this.connectFromSidebar());
@@ -412,7 +415,7 @@ export class Panel {
     });
     this.noteComposer = new RichComposer(this.$('note'), {
       value: this.h.getNote?.() || '',
-      placeholder: '记下整体理解、与其他工作的关系，以及仍待验证的问题…',
+      placeholder: t('panel_note_placeholder', '记下整体理解、与其他工作的关系，以及仍待验证的问题…'),
       onInput: (value) => this.h.onNoteInput?.(value),
       onCommit: (value) => this.h.onNoteChange?.(value),
       onAsset: (file) => this.h.onAsset?.(file),
@@ -443,8 +446,8 @@ export class Panel {
     this.$('brandSub').textContent = folio ? 'SETTINGS' : 'READING MARGIN';
     this.$('p-set').classList.toggle('on', on);
     const cfg = this.$('cfg');
-    setButtonContent(cfg, on ? 'arrow-left' : 'settings', on ? '返回' : '配置');
-    cfg.setAttribute('aria-label', on ? '返回阅读记录' : '配置');
+    setButtonContent(cfg, on ? 'arrow-left' : 'settings', on ? t('panel_back', '返回') : t('panel_settings', '配置'));
+    cfg.setAttribute('aria-label', on ? '返回阅读记录' : t('panel_settings', '配置'));
     cfg.title = on ? '返回阅读记录' : '配置翻译、解释与笔记同步';
     for (const k of TAB_KEYS) this.$(`p-${k}`).classList.toggle('on', !on && this.tab === k);
     this.sh.querySelector('.tabs').style.display = on ? 'none' : 'flex';
@@ -517,7 +520,7 @@ export class Panel {
     }
     if (this.disposed) return;
     clearTimeout(this.syncLabelTimer);
-    this.syncLabelTimer = setTimeout(() => { label.textContent = '同步'; }, 2600);
+    this.syncLabelTimer = setTimeout(() => { label.textContent = t('btn_sync', '同步'); }, 2600);
   }
 
   async flushEdits() {
@@ -718,8 +721,8 @@ export class Panel {
     const panelToggle = this.$('panelToggle');
     panelToggle.classList.toggle('open', open);
     panelToggle.setAttribute('aria-expanded', String(open));
-    panelToggle.setAttribute('aria-label', open ? '收起 ContextFlow' : '展开 ContextFlow');
-    panelToggle.title = open ? '收起 ContextFlow' : '展开 ContextFlow';
+    panelToggle.setAttribute('aria-label', open ? t('panel_toggle_close', '收起 ContextFlow') : t('panel_toggle_open', '展开 ContextFlow'));
+    panelToggle.title = open ? t('panel_toggle_close', '收起 ContextFlow') : t('panel_toggle_open', '展开 ContextFlow');
     this.applyLayout();
     saveUI(this.ui);
     if (open) this.render();
@@ -889,9 +892,9 @@ export class Panel {
         || (unpaired
           ? (canNative ? '一键连接 ContextFlow 桌面端即可开启 AI 与笔记同步。' : 'AI 和笔记同步尚未开启。需要时再连接，不影响本地阅读记录。')
           : '本地服务未连接。记录仍保存在浏览器，可复制或下载。');
-      this.$('connectService').textContent = unpaired ? '开启 AI / 同步' : (canNative ? '连接桌面端' : '检查连接');
+      this.$('connectService').textContent = unpaired ? t('btn_enable_ai', '开启 AI / 同步') : (canNative ? '连接桌面端' : '检查连接');
     }
-    const main = n ? `已定位 ${ok}/${n}` : '暂无批注';
+    const main = n ? t('panel_stat_located', '已定位 $1/$2', ok, n) : t('panel_stat_empty', '暂无批注');
     const details = n
       ? `精确 ${s.position} · 文本匹配 ${s.quote} · 模糊恢复 ${s.fuzzy}`
         + (s.orphan ? ` · 未定位 ${s.orphan}` : '')

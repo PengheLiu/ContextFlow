@@ -9,10 +9,11 @@ import { T, FLOAT, shadowHost, releaseThemeHost } from './theme.js';
 import { COLORS, DARK_COLORS } from '../core/highlight.js';
 import { icon } from './icons.js';
 import { EventScope } from './event-scope.js';
+import { t } from '../core/i18n.js';
 
 const CSS = `${FLOAT}
   .card{
-    display:none;flex-direction:column;gap:8px;width:min(308px,calc(100vw - 24px));
+    display:none;flex-direction:column;gap:8px;width:min(332px,calc(100vw - 24px));
     padding:10px 12px 9px;border-radius:12px;
     background:rgba(255,255,255,.95);
     backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);
@@ -46,7 +47,7 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
   .body.empty{color:${T.placeholder};font-style:italic;cursor:pointer}
   .body.empty:hover{color:${T.accent}}
   .bar{
-    display:flex;align-items:center;gap:4px;padding-top:7px;
+    display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding-top:7px;
     border-top:1px solid ${T.lineSoft};
   }
   .bar button{
@@ -75,6 +76,7 @@ export class HoverPeek {
    *   onRecolor?:(id:string,color:string)=>void,
    *   onOpen?:(id:string)=>void,
    *   onAsk?:(id:string)=>void,
+   *   onShareCard?:(id:string)=>void,
    *   onLocatePanel?:(id:string)=>void,
    *   onDelete?:(id:string)=>void,
    *   onHoverChange?:(id:string|null)=>void,
@@ -93,10 +95,11 @@ export class HoverPeek {
       </div>
       <div class="body" id="body"></div>
       <div class="bar" id="bar">
-        <button type="button" data-act="open">${icon('comment')}<span id="openLabel">批注</span></button>
-        <button type="button" data-act="ask" id="askBtn">${icon('explain')}<span>解释</span></button>
-        <button type="button" data-act="panel">${icon('dock')}<span>侧栏</span></button>
-        <button type="button" data-act="delete" title="删除此记录" aria-label="删除此记录">${icon('trash')}</button>
+        <button type="button" data-act="open">${icon('comment')}<span id="openLabel">${t('btn_annotate', '批注')}</span></button>
+        <button type="button" data-act="ask" id="askBtn">${icon('explain')}<span>${t('btn_explain', '解释')}</span></button>
+        <button type="button" data-act="card" id="cardBtn" title="${t('btn_quote_card_title', '生成分享卡片')}" aria-label="${t('btn_quote_card_title', '分享卡片')}" hidden>${icon('quote')}<span>${t('btn_quote_card', '卡片')}</span></button>
+        <button type="button" data-act="panel">${icon('dock')}<span>${t('peek_sidebar', '侧栏')}</span></button>
+        <button type="button" data-act="delete" title="${t('record_delete', '删除此记录')}" aria-label="${t('record_delete', '删除此记录')}">${icon('trash')}</button>
       </div>
     </div>`;
     this.sh = sh;
@@ -140,6 +143,7 @@ export class HoverPeek {
       this.hide();
       if (act === 'open') this.h.onOpen?.(id);
       else if (act === 'ask') this.h.onAsk?.(id);
+      else if (act === 'card') this.h.onShareCard?.(id);
       else if (act === 'panel') this.h.onLocatePanel?.(id);
       else if (act === 'delete') this.h.onDelete?.(id);
     });
@@ -191,11 +195,12 @@ export class HoverPeek {
 
     const body = this.$('body');
     const text = String(data.preview || '').trim();
-    body.textContent = text || (isHighlight ? '暂无批注，点击补充你的想法…' : '点击查看完整内容…');
+    body.textContent = text || (isHighlight ? t('peek_empty_hint', '暂无批注，点击补充你的想法…') : '点击查看完整内容…');
     body.classList.toggle('empty', !text);
 
-    this.$('openLabel').textContent = isHighlight ? (hasComment ? '编辑' : '写批注') : data.kind === 'explain' ? '查看 / 追问' : '查看';
+    this.$('openLabel').textContent = isHighlight ? (hasComment ? t('peek_edit', '编辑') : t('peek_add_note', '写批注')) : data.kind === 'explain' ? '查看 / 追问' : '查看';
     this.$('askBtn').hidden = !isHighlight;
+    this.$('cardBtn').hidden = !this.h.onShareCard;
 
     this.card.classList.add('on');
     const box = this.card.getBoundingClientRect();

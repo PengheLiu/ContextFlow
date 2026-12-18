@@ -5,6 +5,7 @@ import { icon } from './icons.js';
 import { RichComposer } from './rich-composer.js';
 import { renderMarkdownInto } from './markdown-view.js';
 import { T } from './theme.js';
+import { t } from '../core/i18n.js';
 
 export const RECORD_CSS = `
   [hidden]{display:none!important}
@@ -221,11 +222,27 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
   }
   .undo-notice button{color:${T.accent};font-weight:640;white-space:nowrap;padding:4px 9px;border-radius:7px}
   .undo-notice button:hover{background:${T.accentSoft}}
+  .empty-steps{
+    list-style:none;margin:14px 0 0;padding:12px 13px;width:100%;max-width:296px;
+    display:grid;gap:9px;text-align:left;
+    border:1px solid ${T.lineSoft};border-radius:12px;background:${T.paperRaised};
+    box-shadow:inset 0 1px 0 ${T.specular};
+  }
+  .empty-steps li{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.52;color:${T.inkSoft}}
+  .empty-steps .step-num{
+    flex:none;font:650 10px/1.6 ${T.mono};letter-spacing:.04em;
+    padding:0 5px;border-radius:5px;background:${T.accentWash};color:${T.accent};border:1px solid ${T.accentSoft};
+  }
   @media(hover:none){.record-actions,.source-head button{opacity:1}}
   @media(prefers-reduced-motion:reduce){.pane.on,.st .dot2,.st.run::before,.brief.run .dot2,.badge.busy::after,.source-group,.color-dots .cdot{animation:none!important;transition:none!important}}
 `;
 
-const labels = { comments: '批注', explain: '解释', translate: '翻译' };
+const labels = () => ({
+  comments: t('record_filter_comments', '批注'),
+  explain: t('record_filter_explain', '解释'),
+  translate: t('record_filter_translate', '翻译'),
+});
+const filterLabel = (key, fallback) => t(`record_filter_${key}`, fallback);
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const time = value => new Date(value || Date.now()).toLocaleString('zh-CN', { hour12: false });
 
@@ -281,7 +298,7 @@ export class RecordList {
     this.p = panel; this.h = panel.h; this.mount = mount;
     this.filter = 'all'; this.query = ''; this.groups = new Map(); this.views = new Map();
     this.inViewIds = new Set(); this.hoveredId = null; this.groupIds = new Map();
-    mount.innerHTML = `<div class="record-controls"><input class="record-search" type="search" aria-label="搜索当前文章的阅读记录" placeholder="搜索原文、回答或自己的想法…"><div class="record-filters" role="group" aria-label="筛选记录类型">${RECORD_FILTERS.map(([key, label]) => `<button type="button" data-filter="${key}" aria-pressed="${key === 'all'}">${label} <span></span></button>`).join('')}</div><div class="record-meta"><p class="record-count" role="status" aria-live="polite"></p><div class="record-stepper" hidden><button type="button" data-step="-1" title="上一条批注 (Alt+[)" aria-label="上一条批注">↑</button><button type="button" data-step="1" title="下一条批注 (Alt+])" aria-label="下一条批注">↓</button></div></div></div><div class="record-groups"></div><div class="empty"><span class="empty-icon">${icon('comment')}</span><strong></strong><span></span></div>`;
+    mount.innerHTML = `<div class="record-controls"><input class="record-search" type="search" aria-label="搜索当前文章的阅读记录" placeholder="${t('record_search_placeholder', '搜索原文、回答或自己的想法…')}"><div class="record-filters" role="group" aria-label="筛选记录类型">${RECORD_FILTERS.map(([key, label]) => `<button type="button" data-filter="${key}" aria-pressed="${key === 'all'}">${filterLabel(key, label)} <span></span></button>`).join('')}</div><div class="record-meta"><p class="record-count" role="status" aria-live="polite"></p><div class="record-stepper" hidden><button type="button" data-step="-1" title="上一条批注 (Alt+[)" aria-label="上一条批注">↑</button><button type="button" data-step="1" title="下一条批注 (Alt+])" aria-label="下一条批注">↓</button></div></div></div><div class="record-groups"></div><div class="empty"><span class="empty-icon">${icon('comment')}</span><strong></strong><ol class="empty-steps" aria-label="快速开始"><li><span class="step-num">01</span><span>${t('onboarding_step_1', '拖选左侧任意句子 → 点击「批注」或四色高亮')}</span></li><li><span class="step-num">02</span><span>${t('onboarding_step_2', '悬停高亮即刻换色；点击卡片体验 1px 空间虚线')}</span></li><li><span class="step-num">03</span><span>${t('onboarding_step_3', '点击底部「Obsidian」或「下载」立刻带走笔记（免桌面端）')}</span></li></ol><span class="empty-hint"></span></div>`;
     this.list = mount.querySelector('.record-groups');
     this.empty = mount.querySelector('.empty');
     this.search = mount.querySelector('input');
@@ -341,7 +358,7 @@ export class RecordList {
       let shell = this.groups.get(group.key);
       if (!shell) {
         shell = document.createElement('section'); shell.className = 'source-group';
-        shell.innerHTML = '<div class="source-head"><span class="source-id-wrap"><span class="source-num"></span><span class="in-view-pill">在读</span></span><button type="button"></button></div><div class="src clamped" tabindex="0" role="button" aria-label="回到这条记录的原文位置"></div><button class="quote-toggle" type="button" hidden>展开引文</button><div class="group-items"></div>';
+        shell.innerHTML = `<div class="source-head"><span class="source-id-wrap"><span class="source-num"></span><span class="in-view-pill">${t('record_in_view', '在读')}</span></span><button type="button"></button></div><div class="src clamped" tabindex="0" role="button" aria-label="回到这条记录的原文位置"></div><button class="quote-toggle" type="button" hidden>展开引文</button><div class="group-items"></div>`;
         this.groups.set(group.key, shell);
         const quote = shell.querySelector('.src'), toggle = shell.querySelector('.quote-toggle');
         toggle.onclick = () => { const collapsed = quote.classList.toggle('clamped'); toggle.textContent = collapsed ? '展开引文' : '收起引文'; toggle.setAttribute('aria-expanded', String(!collapsed)); };
@@ -361,7 +378,7 @@ export class RecordList {
       if (located) locatedTotal++;
       const locate = () => { if (located) this.h.onLocate?.(located.id); };
       const jump = shell.querySelector('.source-head button');
-      jump.textContent = located ? '原文 ↗' : '未定位'; jump.disabled = !located; jump.onclick = locate;
+      jump.textContent = located ? t('record_jump_source', '原文 ↗') : t('record_unlocated', '未定位'); jump.disabled = !located; jump.onclick = locate;
       const quote = shell.querySelector('.src');
       renderHighlightedQuote(quote, group.text, this.query);
       quote.onclick = locate; quote.tabIndex = located ? 0 : -1;
@@ -398,8 +415,16 @@ export class RecordList {
     const counter = this.mount.querySelector('.record-count'); if (counter.textContent !== count) counter.textContent = count;
     if (this.stepper) this.stepper.hidden = locatedTotal < 2 || !this.h.onStepRecord;
     this.empty.hidden = visible > 0;
-    this.empty.querySelector('strong').textContent = items.length ? '没有匹配的记录' : '把阅读变成自己的积累';
-    this.empty.querySelector('span:last-child').textContent = items.length ? '试试其他关键词，或切换到「全部」。' : '划选正文，写批注、提问或翻译。所有记录都会留在这里。';
+    this.empty.querySelector('strong').textContent = items.length
+      ? t('onboarding_no_match_title', '没有匹配的记录')
+      : t('onboarding_empty_title', '把阅读变成自己的积累');
+    const stepsEl = this.empty.querySelector('.empty-steps');
+    const hintEl = this.empty.querySelector('.empty-hint');
+    if (stepsEl) stepsEl.hidden = items.length > 0;
+    if (hintEl) {
+      hintEl.hidden = items.length === 0;
+      hintEl.textContent = items.length ? t('onboarding_no_match_hint', '试试其他关键词，或切换到「全部」。') : '';
+    }
   }
   create(item) {
     const kind = recordKind(item), el = document.createElement('article');
@@ -407,8 +432,9 @@ export class RecordList {
     const colorDots = kind === 'comments'
       ? `<span class="color-dots" role="group" aria-label="切换高亮颜色">${Object.keys(COLORS).map(c => `<button class="cdot" type="button" data-c="${c}" title="切换为 ${c} 高亮" aria-label="切换为 ${c} 高亮" aria-pressed="false"></button>`).join('')}</span>`
       : '';
-    const askBtn = kind === 'comments' ? `<button data-act="ask" type="button" hidden>解释</button>` : '';
-    el.innerHTML = `<div class="item-bar"><div class="item-head"><span class="kind"><span class="kind-dot" aria-hidden="true"></span>${labels[kind]}</span><span class="seq"></span></div><div class="record-actions">${colorDots}<button data-act="open" type="button">${kind === 'comments' ? '原位' : kind === 'translate' ? '原位' : '追问'}</button>${askBtn}<button data-act="copy" type="button" title="复制回答">复制</button><button data-act="retry" type="button" title="重新生成">重试</button><button data-act="cancel" type="button" hidden>取消</button><button data-act="del" type="button" aria-label="删除">${icon('trash')}</button></div></div><div class="q2" hidden></div><div class="st" hidden><span class="status-text"></span></div><div class="answer-preview" hidden></div><details class="answer-details"><summary aria-label="展开或收起回答">展开完整回答</summary><div class="ans"></div></details><details class="answer-history" hidden><summary>之前的答案</summary><div></div></details><div class="supplement"><div class="supplement-label">${kind === 'comments' ? '我的批注' : '我的补充'}</div><div class="cmt supp-editor"></div></div>`;
+    const kindLabels = labels();
+    const askBtn = kind === 'comments' ? `<button data-act="ask" type="button" hidden>${t('btn_explain', '解释')}</button>` : '';
+    el.innerHTML = `<div class="item-bar"><div class="item-head"><span class="kind"><span class="kind-dot" aria-hidden="true"></span>${kindLabels[kind]}</span><span class="seq"></span></div><div class="record-actions">${colorDots}<button data-act="open" type="button">${kind === 'comments' ? t('record_open_inline', '原位') : kind === 'translate' ? t('record_open_inline', '原位') : t('record_follow_up', '追问')}</button>${askBtn}<button data-act="card" type="button" title="${t('btn_quote_card_title', '生成分享卡片')}" aria-label="${t('btn_quote_card_title', '分享卡片')}" hidden>${t('btn_quote_card', '卡片')}</button><button data-act="copy" type="button" title="复制回答">${t('record_copy_answer', '复制')}</button><button data-act="retry" type="button" title="重新生成">${t('record_retry', '重试')}</button><button data-act="cancel" type="button" hidden>${t('record_cancel', '取消')}</button><button data-act="del" type="button" aria-label="${t('record_delete', '删除')}">${icon('trash')}</button></div></div><div class="q2" hidden></div><div class="st" hidden><span class="status-text"></span></div><div class="answer-preview" hidden></div><details class="answer-details"><summary aria-label="展开或收起回答">展开完整回答</summary><div class="ans"></div></details><details class="answer-history" hidden><summary>之前的答案</summary><div></div></details><div class="supplement"><div class="supplement-label">${kind === 'comments' ? t('qc_note_kicker', '我的批注') : '我的补充'}</div><div class="cmt supp-editor"></div></div>`;
     const view = { el, kind, item, value: Symbol('initial') };
     const details = el.querySelector('.answer-details');
     details.ontoggle = () => { el.querySelector('.answer-preview').hidden = !view.long || details.open; details.querySelector('summary').textContent = details.open ? '收起回答' : '展开完整回答'; };
@@ -423,6 +449,7 @@ export class RecordList {
     const remove = el.querySelector('[data-act=del]'); remove.title = '删除记录，可撤销';
     act('open', it => this.h.onOpenRecord?.(it.id));
     act('ask', it => this.h.onAskHighlight?.(it.id));
+    act('card', it => this.h.onShareCard?.(it.id));
     act('copy', async it => { await this.h.onCopyAnswer?.(it.value || ''); this.p.syncMsg('回答已复制', 'ok'); });
     act('retry', it => this.h.onRetryLookup?.(it.id));
     act('cancel', it => this.h.onCancelLookup?.(it.id));
@@ -475,6 +502,8 @@ export class RecordList {
       const ask = el.querySelector('[data-act=ask]');
       if (ask) ask.hidden = orphan || !this.h.onAskHighlight;
     }
+    const cardBtn = el.querySelector('[data-act=card]');
+    if (cardBtn) cardBtn.hidden = !this.h.onShareCard;
     const state = el.querySelector('.seq'); state.textContent = editing ? '编辑中' : orphan ? '未定位' : '';
     const question = el.querySelector('.q2'); question.hidden = !item.extra?.question; question.textContent = item.extra?.question || '';
     const running = item.extra?.status === 'running';

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Interactive practice article for ContextFlow: select any sentence to try zero-DOM highlights, 1px hairline tethers, hover peek recolor, and Markdown export.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/demo.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/demo.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/demo.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/demo.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="Read More, or Understand Deeper? — ContextFlow Practice Article">
+  <meta property="og:description" content="Try ContextFlow inline highlights, 1px hairline spatial tethers, hover peek recolor, and Markdown export in ten seconds.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/demo.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read More, or Understand Deeper? — ContextFlow Practice Article">
+  <meta name="twitter:description" content="Try ContextFlow inline highlights, 1px hairline spatial tethers, hover peek recolor, and Markdown export in ten seconds.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>Read More, or Understand Deeper? — ContextFlow Practice Article</title>
+  <style>
+body.demo-page{
+  background:var(--cf-paper);
+  color:var(--cf-ink);
+  font:18px/1.88 var(--cf-font-sans);
+}
+.demo-page a{color:var(--cf-accent);text-decoration:none;text-underline-offset:4px;transition:color .16s var(--cf-motion-ease-out)}
+.demo-page a:hover{color:var(--cf-accent-hover);text-decoration:underline}
+
+.demo-header{
+  position:sticky;top:0;z-index:20;
+  border-bottom:1px solid var(--cf-line-soft);
+  background:var(--cf-glass);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+}
+.demo-nav{
+  max-width:780px;margin:0 auto;padding:0 28px;min-height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  font:500 13px/1 var(--cf-font-sans);
+}
+.demo-brand{display:inline-flex;align-items:center;gap:9px;color:var(--cf-ink);font:680 15.5px/1 var(--cf-font-sans);letter-spacing:-.03em}
+.demo-brand:hover{text-decoration:none;color:var(--cf-ink)}
+.demo-brand em{font-style:normal;color:var(--cf-accent)}
+.demo-tag{
+  font:600 10px/1 var(--cf-font-mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--cf-quote);padding:4px 8px;border:1px solid var(--cf-line-soft);
+  border-radius:999px;background:var(--cf-paper-raised);
+}
+.demo-nav-right{display:inline-flex;align-items:center;gap:14px}
+.demo-page .lang-switch{
+  padding:4px 9px;font-size:10.5px;color:var(--cf-ink-soft);
+}
+.demo-page .lang-switch:hover{text-decoration:none;color:var(--cf-accent)}
+.demo-back{font-size:12.5px;font-weight:560;color:var(--cf-quote)}
+.demo-back:hover{color:var(--cf-accent)}
+
+.practice{
+  max-width:780px;margin:30px auto 0;padding:0 28px;
+}
+.practice-card{
+  padding:20px 24px;
+  border:1px solid var(--cf-line);border-radius:var(--cf-radius-panel);
+  background:
+    radial-gradient(var(--cf-grid-line) 1px,transparent 1px),
+    var(--cf-paper-raised);
+  background-size:16px 16px,auto;
+  box-shadow:inset 0 1px 0 var(--cf-specular),var(--cf-shadow-control);
+  font:13px/1.72 var(--cf-font-sans);color:var(--cf-ink-soft);
+}
+.practice-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.practice-head strong{font-size:14px;font-weight:650;color:var(--cf-ink);letter-spacing:-.01em}
+.practice-pill{
+  font:600 10px/1.2 var(--cf-font-mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--cf-accent);background:var(--cf-accent-wash);border:1px solid var(--cf-accent-soft);
+  padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+.practice ol{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+}
+.practice li{
+  padding:12px 13px;border:1px solid var(--cf-line-soft);border-radius:10px;
+  background:var(--cf-paper);color:var(--cf-ink-soft);font-size:12.5px;line-height:1.65;
+}
+.practice li span{
+  display:inline-block;margin-bottom:5px;
+  font:600 10.5px/1 var(--cf-font-mono);color:var(--cf-accent);letter-spacing:.06em;
+}
+.practice-foot{
+  margin:13px 0 0;padding-top:11px;border-top:1px dashed var(--cf-line);
+  font-size:12px;color:var(--cf-quote);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;
+}
+.practice-foot kbd{
+  font:600 10.5px/1 var(--cf-font-mono);padding:2px 5px;border-radius:5px;
+  border:1px solid var(--cf-line);background:var(--cf-paper);color:var(--cf-ink-soft);
+}
+
+.demo-page article{
+  max-width:780px;margin:48px auto 96px;padding:0 28px;
+}
+.demo-page .eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font:600 11px/1.2 var(--cf-font-mono);color:var(--cf-accent);letter-spacing:.14em;text-transform:uppercase;
+}
+.demo-page .eyebrow::before{content:"";width:18px;height:1.5px;border-radius:2px;background:currentColor}
+.demo-page h1{
+  font:500 clamp(32px,4.2vw,44px)/1.24 var(--cf-font-serif);
+  letter-spacing:-.035em;margin:16px 0 18px;color:var(--cf-ink);
+}
+.article-rule{width:44px;height:2px;border-radius:2px;background:var(--cf-accent);margin:0 0 28px;opacity:.85}
+.demo-page h2{
+  font:550 24px/1.4 var(--cf-font-serif);letter-spacing:-.02em;
+  margin:40px 0 14px;color:var(--cf-ink);
+}
+.demo-page article p{margin:20px 0;color:var(--cf-ink-soft)}
+@media(max-width:780px){
+  .demo-nav,.practice,.demo-page article{padding:0 18px}
+  .demo-tag{display:none}
+  .practice{margin-top:20px}
+  .practice-card{padding:16px}
+  .practice ol{grid-template-columns:1fr;gap:8px}
+  .demo-page article{margin:34px auto 72px}
+  .demo-page h1{font-size:30px}
+}
+  </style>
+</head>
+<body class="demo-page">
+  <header class="demo-header">
+    <nav class="demo-nav" aria-label="Page navigation">
+      <a class="demo-brand" href="./"><img src="../assets/mark.svg" alt="" width="24" height="24"><span>Context<em>Flow</em></span><span class="demo-tag">PRACTICE FOLIO</span></a>
+      <div class="demo-nav-right">
+        <a class="lang-switch" href="../demo.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文版练习文章">中文</a>
+        <a class="demo-back" href="./">← ContextFlow Home</a>
+      </div>
+    </nav>
+  </header>
+
+  <aside class="practice" aria-label="Practice instructions">
+    <div class="practice-card">
+      <div class="practice-head"><strong>Try inline annotation in ten seconds</strong><span class="practice-pill">Interactive Sample</span></div>
+      <ol>
+        <li><span>STEP 01</span><br>Drag-select any sentence in the opening paragraph below, then pick a highlight color or click <strong>Annotate</strong> (批注) on the floating bar.</li>
+        <li><span>STEP 02</span><br>Write a short note or paste a screenshot beside the text. Hover any highlight to peek and recolor; expand the sidebar to see the 1px hairline tether.</li>
+        <li><span>STEP 03</span><br>Step across marks via the right-edge minimap or <kbd>Alt+[</kbd> / <kbd>Alt+]</kbd>, then click <strong>Download</strong> (下载) at the bottom of the panel for Markdown.</li>
+      </ol>
+      <p class="practice-foot"><span>If this tab was already open before installing the extension, click the ContextFlow toolbar icon to activate right away—no reload needed.</span><a href="https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md">Quick-start docs ↗</a></p>
+    </div>
+  </aside>
+
+  <article>
+    <div class="eyebrow">CONTEXTFLOW · PRACTICE FOLIO</div>
+    <h1>Read More, or Understand Deeper?</h1>
+    <div class="article-rule" aria-hidden="true"></div>
+    <p id="selection">Most of what we read online evaporates within forty-eight hours—not because the writing was forgettable, but because reading without a reaction leaves no handle for memory to hold onto. Highlighting a single claim and writing one sentence about why it surprised you turns passive scrolling into a reusable trail of thought.</p>
+    <p>Bookmark folders and open tabs quietly collect articles we intend to revisit someday, yet rarely do. When we return weeks later, we remember that an essay felt important without remembering the exact paragraph that shifted our perspective. A highlight preserves the author's wording; an inline note preserves your reason for stopping.</p>
+    <h2>Keep the Judgment, Not Just the Quote</h2>
+    <p>Rather than clipping an entire webpage into a note vault, choose one decisive passage and record three small things beside it: which question it answered, where it challenged your previous mental model, and what still needs verification against outside sources.</p>
+    <p>When your marginalia can also call a local AI agent that searches beyond the current page and checks your own past notes, reading stops being an isolated single-page chat. Prior context and live questions enter the same conversation right next to the prose.</p>
+    <h2>Bring Your Thinking Back to Tools You Own</h2>
+    <p>Good reading notes should remain portable, plain text, and yours to reorganize years later. Whether you keep them in Obsidian, a local Markdown folder, or SiYuan, exporting or syncing source-linked notes ensures that every careful reading session compounds inside the library you already trust.</p>
+  </article>
+</body>
+</html>

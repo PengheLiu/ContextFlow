@@ -1,6 +1,9 @@
 import { readingLibrarySnapshot, restoreReadingLibrary, getOfflineAsset } from '../core/offline-store.js';
 import { libraryArticles, searchLibrary, encodeReadingBackup, decodeReadingBackup, MAX_BACKUP_BYTES } from '../core/reading-library.js';
 import { renderArticleMarkdown, safeMarkdownFilename } from '../core/markdown.js';
+import { buildObsidianNewUri, openObsidianUri } from '../core/obsidian-uri.js';
+import { REVIEW_URL, shouldShowReviewPrompt } from '../core/review-prompt.js';
+import { t } from '../core/i18n.js';
 import { inlineAssetTokens, assetIds, splitAssetDocument } from '../core/assets.js';
 import { BASE, T } from '../skill/theme.js';
 import { renderMarkdownInto, MARKDOWN_CSS } from '../skill/markdown-view.js';
@@ -18,6 +21,13 @@ const CSS=`
  button.primary{background:${T.accent};border-color:${T.accent};color:${T.onAccent};box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 1px 2px rgba(20,20,19,.14)}
  button.primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent};transform:translateY(-1px)}
  .stats{margin:18px 0 14px;padding:12px 16px;border:1px solid ${T.lineSoft};border-left:2.5px solid ${T.accent};border-radius:12px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular},0 1px 2px rgba(20,20,19,.04);color:${T.inkSoft};font:560 12.5px/1.5 ${T.mono};font-variant-numeric:tabular-nums}
+ .review-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid ${T.accentSoft};border-radius:12px;background:${T.accentWash};color:${T.inkSoft};font-size:12.5px;line-height:1.5}
+ .review-copy{flex:1 1 260px}
+ .review-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .review-primary{display:inline-flex;align-items:center;padding:5px 11px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};text-decoration:none;font-size:12px;font-weight:580;white-space:nowrap}
+ .review-primary:hover{background:${T.accentHover};border-color:${T.accentHover}}
+ .review-link{padding:4px 7px;font-size:12px;color:${T.quote};white-space:nowrap}
+ .review-link:hover{color:${T.ink};background:${T.hover}}
  .library-tools{margin:14px 0 16px;padding:14px 16px;border:1px solid ${T.lineSoft};border-radius:14px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular};align-items:end}.search{flex:1;min-width:170px}label{display:block;font:600 10.5px/1.3 ${T.mono};letter-spacing:.07em;text-transform:uppercase;color:${T.quote}}
  input,select{width:100%;min-width:0;margin-top:6px;padding:8px 11px;border:1px solid ${T.line};border-radius:8px;background:${T.paper};color:${T.ink};font:13px ${T.sans};min-height:38px;transition:border-color .16s ${T.easeOut},box-shadow .16s ${T.easeOut},background .16s ${T.easeOut}}
  input:hover,select:hover{border-color:${T.lineStrong}}
@@ -115,24 +125,25 @@ function matchingExcerpt(row,terms) {
 }
 
 export class ReadingLibrary {
-  constructor(host,{flush=async()=>{},version='',snapshot=readingLibrarySnapshot,restore=restoreReadingLibrary,loadAsset=getOfflineAsset}={}) {
-    this.o={flush,version,snapshot,restore,loadAsset};this.urls=new Set();this.page=0;this.articles=[];
+  constructor(host,{flush=async()=>{},version='',snapshot=readingLibrarySnapshot,restore=restoreReadingLibrary,loadAsset=getOfflineAsset,getReviewState=null,onReviewAction=null}={}) {
+    this.o={flush,version,snapshot,restore,loadAsset,getReviewState,onReviewAction};this.urls=new Set();this.page=0;this.articles=[];this.reviewState=null;
     this.sh=host.attachShadow({mode:'open'});
     this.sh.innerHTML=`<style>${BASE}${MARKDOWN_CSS}${CSS}</style><section class="library" aria-labelledby="library-title">
-      <p class="kicker">YOUR READING, KEPT TOGETHER</p><h1 id="library-title">我的阅读库</h1>
-      <p class="muted">找回读过的原文与自己的想法。不需要本地服务，也不会调用 AI。</p>
-      <div class="library-shortcuts"><button id="library-jump-data" type="button">备份与恢复 ↓</button></div>
+      <p class="kicker">YOUR READING, KEPT TOGETHER</p><h1 id="library-title">${t('lib_title','我的阅读库')}</h1>
+      <p class="muted">${t('lib_subtitle','找回读过的原文与自己的想法。不需要本地服务，也不会调用 AI。')}</p>
+      <div class="library-shortcuts"><button id="library-jump-data" type="button">${t('lib_jump_backup','备份与恢复 ↓')}</button></div>
       <div class="stats" id="library-stats">正在读取已保存的记录…</div>
+      <aside class="review-bar" id="library-review" hidden aria-label="Chrome 商店评价邀请"><span class="review-copy">${t('review_copy','这些阅读记录帮上忙了吗？如果你愿意，在 Chrome 商店留下一条简短评价，能让更多读者发现 ContextFlow。')}</span><span class="review-actions"><a class="review-primary" id="library-review-go" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${t('review_cta','去商店留一条评价 ↗')}</a><button type="button" class="review-link" id="library-review-snooze">${t('review_snooze','14 天后再提醒')}</button><button type="button" class="review-link" id="library-review-dismiss">${t('review_dismiss','不再提示')}</button></span></aside>
       <p class="notice" id="library-notice" role="status" aria-live="polite" aria-atomic="true"></p>
-      <div class="library-tools"><label class="search" for="library-query">搜索全部文章<input id="library-query" type="search" maxlength="256" placeholder="标题、网址、原文、问题或笔记" autocomplete="off"></label>
+      <div class="library-tools"><label class="search" for="library-query">${t('lib_search_label','搜索全部文章')}<input id="library-query" type="search" maxlength="256" placeholder="${t('lib_search_placeholder','标题、网址、原文、问题或笔记')}" autocomplete="off"></label>
       <label for="library-kind">内容类型<select id="library-kind"><option value="all">全部内容</option><option value="comments">批注与高亮</option><option value="explain">解释</option><option value="translate">翻译</option><option value="summary">速览</option><option value="note">我的笔记</option></select></label>
       <label for="library-sort">排序<select id="library-sort"><option value="recent">最近更新</option><option value="oldest">最早更新</option><option value="title">标题</option></select></label>
-      <button type="button" class="action" id="library-refresh">刷新记录</button></div>
+      <button type="button" class="action" id="library-refresh">${t('lib_refresh','刷新记录')}</button></div>
       <p class="results" id="library-results" role="status" aria-live="polite"></p>
       <div class="library-grid"><div><div class="article-list" id="library-list"></div><div class="pager" id="library-pager" hidden><button type="button" id="library-prev">上一页</button><span id="library-page"></span><button type="button" id="library-next">下一页</button></div></div>
       <article class="preview" id="library-preview" aria-labelledby="library-preview-title"><h2 class="preview-heading" id="library-preview-title" tabindex="-1">在左侧选择一篇文章</h2><div class="preview-tools" id="library-preview-tools" hidden></div><div class="preview-body" id="library-preview-body"></div></article></div>
-      <section class="data-box" aria-labelledby="library-data-title"><h2 id="library-data-title">备份与恢复</h2><p class="muted">卸载扩展会清除浏览器内记录。保留一份备份，换浏览器或重新安装后也能找回。</p>
-      <div class="data-actions"><button class="action primary" type="button" id="library-backup">下载完整备份</button><button class="action" type="button" id="library-choose">选择备份文件</button><input id="library-file" type="file" accept=".json,application/json" hidden></div>
+      <section class="data-box" aria-labelledby="library-data-title"><h2 id="library-data-title">${t('lib_backup_title','备份与恢复')}</h2><p class="muted">卸载扩展会清除浏览器内记录。保留一份备份，换浏览器或重新安装后也能找回。</p>
+      <div class="data-actions"><button class="action primary" type="button" id="library-backup">${t('lib_backup_download','下载完整备份')}</button><button class="action" type="button" id="library-choose">${t('lib_backup_choose','选择备份文件')}</button><input id="library-file" type="file" accept=".json,application/json" hidden></div>
       <p class="privacy-note">备份包含当前有效记录、历史回答与引用图片（不含密钥、配对码或缓存全文）；单份上限 32 MB，未加密请妥善保管。</p>
       <section class="restore-preview" id="library-restore-preview" aria-labelledby="library-restore-title" hidden><h3 id="library-restore-title">确认恢复内容</h3><p id="library-restore-info"></p><p>仅补充缺失记录，不覆盖已有或已删除内容，也不会自动触发 AI 或笔记同步。</p><div class="data-actions"><button class="action primary" type="button" id="library-restore">确认补充记录</button><button class="action" type="button" id="library-cancel">取消恢复</button></div></section>
       </section></section>`;
@@ -156,6 +167,9 @@ export class ReadingLibrary {
     this.$('library-file').onchange=()=>this.action(()=>this.inspectFile(this.$('library-file').files?.[0]));
     this.$('library-cancel').onclick=()=>this.cancelRestore();
     this.$('library-restore').onclick=()=>this.action(()=>this.restore());
+    this.$('library-review-go').onclick=()=>this.handleReviewAction('rate');
+    this.$('library-review-snooze').onclick=()=>this.handleReviewAction('snooze');
+    this.$('library-review-dismiss').onclick=()=>this.handleReviewAction('dismiss');
   }
   notice(message,bad=false) {const el=this.$('library-notice');el.textContent=message;el.classList.toggle('bad',bad);el.setAttribute('role',bad?'alert':'status');}
   async action(fn) {
@@ -169,6 +183,30 @@ export class ReadingLibrary {
     const snapshot=await this.o.snapshot();this.articles=libraryArticles(snapshot.events);this.snapshot=snapshot;
     this.$('library-stats').textContent=`${this.articles.length} 篇文章 · ${snapshot.events.filter(e=>!e.deletedAt).length} 条已保存记录`;
     this.renderList();
+    await this.syncReviewPrompt();
+  }
+  async syncReviewPrompt() {
+    if(typeof this.o.getReviewState!=='function'){this.$('library-review').hidden=true;return;}
+    try { this.reviewState=await this.o.getReviewState(); }
+    catch { this.reviewState=null; }
+    this.renderReviewPrompt();
+  }
+  renderReviewPrompt() {
+    const show=!!this.reviewState && shouldShowReviewPrompt({...this.reviewState,annotatedArticles:this.articles.length});
+    this.$('library-review').hidden=!show;
+  }
+  async handleReviewAction(action) {
+    this.$('library-review').hidden=true;
+    if(typeof this.o.onReviewAction!=='function')return;
+    try { this.reviewState=await this.o.onReviewAction(action); }
+    catch { /* 非关键提醒状态 */ }
+    this.renderReviewPrompt();
+  }
+  async recordExport() {
+    if(typeof this.o.onReviewAction!=='function')return;
+    try { this.reviewState=await this.o.onReviewAction('export'); }
+    catch { /* 非关键里程碑 */ }
+    this.renderReviewPrompt();
   }
   renderList() {
     clearTimeout(this.searchTimer);
@@ -223,9 +261,10 @@ export class ReadingLibrary {
     heading.replaceChildren();
     if(!row){heading.textContent='选择文章后，在这里回顾记录';return;}
     appendHighlighted(heading,row.title,regex);
-    if(row.url){const link=node('a','','打开原文 ↗');link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';tools.append(link);}
-    const download=node('button','action','下载 Markdown');download.type='button';download.onclick=()=>this.action(()=>this.downloadArticle(row));tools.append(download);
-    const back=node('button','action','返回列表');back.type='button';back.onclick=()=>{const selected=this.$('library-list').querySelector('[aria-pressed=true]') || this.$('library-query');selected.focus();selected.scrollIntoView({block:'center'});};tools.append(back);
+    if(row.url){const link=node('a','',t('lib_open_source','打开原文 ↗'));link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';tools.append(link);}
+    const download=node('button','action',t('lib_download_md','下载 Markdown'));download.type='button';download.onclick=()=>this.action(()=>this.downloadArticle(row));tools.append(download);
+    const obsidian=node('button','action',t('lib_send_obsidian','发送到 Obsidian'));obsidian.type='button';obsidian.onclick=()=>this.action(()=>this.sendToObsidian(row));tools.append(obsidian);
+    const back=node('button','action',t('lib_back_list','返回列表'));back.type='button';back.onclick=()=>{const selected=this.$('library-list').querySelector('[aria-pressed=true]') || this.$('library-query');selected.focus();selected.scrollIntoView({block:'center'});};tools.append(back);
     const source=renderArticleMarkdown({title:row.title,url:row.url,events:row.events});
     for(const block of splitAssetDocument(source.replace(/^#[^\n]*\n/,'').slice(0,200000))) {
       if(block.type==='text'){const part=node('div');renderMarkdownInto(part,block.value);body.append(part);continue;}
@@ -259,7 +298,31 @@ export class ReadingLibrary {
     row=this.articles.find(a=>a.key===row.key);if(!row)throw new Error('这篇文章已没有有效记录，请刷新列表');
     const source=await inlineAssetTokens(renderArticleMarkdown({title:row.title,url:row.url,events:row.events}),this.o.loadAsset);
     if(assetIds(source).length)throw new Error('部分图片暂不可用，请先在原文章加载后重试，未下载不完整文件');
-    this.download(source,safeMarkdownFilename(row.title,row.key),'text/markdown');this.notice('已生成 Markdown，请确认浏览器下载完成。');
+    this.download(source,safeMarkdownFilename(row.title,row.key),'text/markdown');
+    await this.recordExport();
+    this.notice('已生成 Markdown，请确认浏览器下载完成。');
+  }
+  async copyText(text) {
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return;}
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try { if(!document.execCommand?.('copy'))throw new Error('无法写入剪贴板，请改用「下载 Markdown」'); }
+    finally { ta.remove(); }
+  }
+  openUri(uri) { openObsidianUri(uri,this.sh); }
+  async sendToObsidian(row) {
+    await this.o.flush();await this.refresh();
+    row=this.articles.find(a=>a.key===row.key);if(!row)throw new Error('这篇文章已没有有效记录，请刷新列表');
+    const markdown=renderArticleMarkdown({title:row.title,url:row.url,events:row.events});
+    const result=buildObsidianNewUri({title:row.title,markdown});
+    if(result.mode==='clipboard')await this.copyText(result.clipboardText);
+    this.openUri(result.uri);
+    await this.recordExport();
+    const imageHint=result.strippedImages ? `（${result.strippedImages} 张图片已保留在阅读库，完整导出请用「下载 Markdown」或桌面端同步）` : '。';
+    this.notice(result.mode==='clipboard'
+      ? `内容较长，已复制正文并唤起 Obsidian${imageHint}`
+      : `已唤起 Obsidian 新建笔记${imageHint}`);
   }
   download(source,name,type='application/json') {
     const href=URL.createObjectURL(new Blob([source],{type:`${type};charset=utf-8`})),link=node('a');link.href=href;link.download=name;

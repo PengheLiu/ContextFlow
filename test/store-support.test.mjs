@@ -33,7 +33,18 @@ try {
     const document = new JSDOM(html).window.document;
     assert.ok(document.title);
     assert.equal(document.documentElement.lang, 'zh-CN');
-    assert.equal(document.querySelectorAll('script,iframe,form').length, 0);
+    if (filename === 'try.html') {
+      assert.equal(document.querySelectorAll('iframe,form,script[src]').length, 0);
+      const inlineScripts = [...document.querySelectorAll('script:not([type="application/ld+json"])')];
+      assert.equal(inlineScripts.length, 1);
+      assert.doesNotMatch(inlineScripts[0].textContent, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|googletagmanager|google-analytics|plausible|posthog|umami/i);
+    } else {
+      assert.equal(document.querySelectorAll('script:not([type="application/ld+json"]),iframe,form').length, 0);
+    }
+    for (const ld of document.querySelectorAll('script[type="application/ld+json"]')) {
+      assert.equal(ld.hasAttribute('src'), false);
+      assert.equal(JSON.parse(ld.textContent)['@context'], 'https://schema.org');
+    }
     for (const link of document.querySelectorAll('a[href]')) {
       const href = link.getAttribute('href');
       if (href.startsWith('#')) assert.ok(document.getElementById(href.slice(1)), `锚点不可用：${href}`);

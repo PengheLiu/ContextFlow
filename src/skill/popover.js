@@ -92,6 +92,11 @@ const CSS = `${FLOAT}
   #b:empty::before{content:'答案会显示在这里';color:${T.placeholder};font:italic 13px/1.7 ${T.serif}}
   #b.prog{color:${T.quote};font-variant-numeric:tabular-nums}
   #b .prog-time{display:inline-block;min-width:4ch;white-space:nowrap}
+  .unpaired-hint{white-space:normal;padding:11px 13px;border:1px solid ${T.accentSoft};border-left:2.5px solid ${T.accent};border-radius:10px;background:${T.accentWash};color:${T.inkSoft};font-size:12.5px;line-height:1.6}
+  .unpaired-hint strong{display:block;color:${T.ink};font-size:12.5px;margin-bottom:4px}
+  .unpaired-hint p{margin:0;color:${T.inkSoft}}
+  .unpaired-hint button{margin-top:9px;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};font-size:12px;font-weight:600}
+  .unpaired-hint button:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
   #again{flex:0 0 auto;padding:5px 0 0}
   #again button{display:inline-flex;align-items:center;gap:5px;border:1px solid ${T.line};
       background:transparent;padding:4px 8px;font-size:12px}
@@ -360,6 +365,33 @@ export class Popover {
   body(text, cls = '') {
     releaseTicker(this);
     const b = this.$('b'); b.replaceChildren(document.createTextNode(text || '')); b.className = cls;
+    this.progressNodes = null;
+    return this.reposition();
+  }
+  /** 温和的非错误引导提示（例如尚未连接本地 AI 桌面端），可选附带一键连接按钮。 */
+  notice(message, { title = '', ctaLabel = '', onCta = null } = {}) {
+    releaseTicker(this);
+    const b = this.$('b');
+    b.className = '';
+    const box = document.createElement('div');
+    box.className = 'unpaired-hint';
+    box.setAttribute('role', 'status');
+    if (title) {
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      box.append(strong);
+    }
+    const p = document.createElement('p');
+    p.textContent = message || '';
+    box.append(p);
+    if (ctaLabel && typeof onCta === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = ctaLabel;
+      btn.onclick = () => onCta();
+      box.append(btn);
+    }
+    b.replaceChildren(box);
     this.progressNodes = null;
     return this.reposition();
   }

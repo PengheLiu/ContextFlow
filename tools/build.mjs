@@ -98,16 +98,17 @@ async function buildExtension() {
   const storeBuild = STORE;
   const manifest = {
     manifest_version: 3,
-    name: 'ContextFlow',
+    default_locale: 'en',
+    name: '__MSG_extName__',
     version: JSON.parse(readFileSync('package.json', 'utf8')).version,
-    description: '在网页原文旁批注、追问与 Markdown 导出；按需连接自己的 AI 和笔记。',
+    description: '__MSG_extDescription__',
     minimum_chrome_version: '111',
     permissions: ['storage', 'nativeMessaging', 'alarms', 'activeTab', 'scripting'],
     host_permissions: ['http://127.0.0.1/*', 'https://pengheliu.github.io/ContextFlow/*'],
     background: { service_worker: 'sw.js', type: 'module' },
     options_ui: { page: 'options.html', open_in_tab: true },
     action: {
-      default_title: 'ContextFlow：开合面板',
+      default_title: '__MSG_actionTitle__',
       // 工具栏图标用紧贴边界的那套（assets/toolbar-*.png）。
       // icon-512 是给应用/扩展管理页的构图：有圆角底和大留白，塞进工具栏 16px
       // 的格子里墨迹只占 31% 高度、底色又接近白色，实测就是"又小又淡"。
@@ -142,12 +143,18 @@ async function buildExtension() {
   for (const file of ['options.html', 'options.css']) {
     copyFileSync(`extension/${file}`, join(EXT_DIR, file));
   }
+  const localeFiles = ['_locales/en/messages.json', '_locales/zh_CN/messages.json'];
+  for (const rel of localeFiles) {
+    const target = join(EXT_DIR, rel);
+    mkdirSync(join(target, '..'), { recursive: true });
+    copyFileSync(`extension/${rel}`, target);
+  }
   // The hosted policy uses assets/mark.svg; the extension ships toolbar icons.
   writeFileSync(join(EXT_DIR, 'privacy.html'), readFileSync('store/privacy.html','utf8').replace('href="assets/mark.svg"','href="toolbar-32.png"'));
 
   // charset does not escape regex literals or banner comments, so also check
   // actual bytes. Fail the build before handing an unloadable extension over.
-  for (const file of ['app.js','sw.js','options.js','manifest.json','options.html','options.css','privacy.html']) {
+  for (const file of ['app.js','sw.js','options.js','manifest.json','options.html','options.css','privacy.html',...localeFiles]) {
     assertExtensionText(readFileSync(join(EXT_DIR, file)), file);
   }
 

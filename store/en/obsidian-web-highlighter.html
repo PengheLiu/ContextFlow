@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Compare ContextFlow vs Obsidian Web Clipper, Readwise Reader, Glasp, and Hypothes.is: an open-source, local-first Chrome web highlighter with local AI agents &amp; Obsidian sync.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="Open-Source Obsidian Web Highlighter — Local-First Readwise &amp; Omnivore Alternative">
+  <meta property="og:description" content="Honest side-by-side comparison of ContextFlow, Obsidian Web Clipper, Readwise Reader, Glasp, and Hypothes.is for local-first web annotations and Obsidian sync.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Open-Source Obsidian Web Highlighter — Local-First Readwise &amp; Omnivore Alternative">
+  <meta name="twitter:description" content="Zero-DOM web highlights, 1px hairline tethers, 8 local coding agents, and continuous one-file Obsidian sync—MIT open source.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>Open-Source Obsidian Web Highlighter — Local-First Readwise &amp; Omnivore Alternative</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ContextFlow",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "ProductivityApplication",
+        "operatingSystem": "Chrome, Chromium, Edge, Arc, Brave, macOS 13.5+, Windows 10, Windows 11",
+        "softwareVersion": "1.1.7",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html",
+        "downloadUrl": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "description": "Open-source, local-first Chrome web highlighter and Chat2Agent workbench with zero-DOM highlights, 1px hairline tethers, 8 local coding agents, and continuous one-file Obsidian Markdown sync."
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does ContextFlow differ from Obsidian Web Clipper, and can I use both?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Obsidian Web Clipper excels at saving full-page snapshots and YAML metadata into Obsidian using customizable templates. ContextFlow focuses on active reading right on the web page—zero-DOM highlights, 1px spatial margin tethers, local AI coding agents that cross-check external sources and your vault, and continuous updates to one Markdown file per article. They complement each other well and can run side by side."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can ContextFlow replace Readwise Reader or Omnivore?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For desktop Chrome and Chromium users who annotate web essays, research HTML, and docs and want clean Markdown synced to Obsidian without a recurring subscription or cloud account, ContextFlow is a strong local-first, open-source alternative. If you rely heavily on iOS/Android mobile reading, RSS feeds, newsletters, or EPUB sync, a cross-device cloud reader like Readwise Reader remains better suited."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need a cloud account or paid subscription to sync highlights to Obsidian?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. ContextFlow is MIT-licensed and free with no reading cloud account. The Chrome extension alone copies or downloads source-linked Markdown anytime; pairing with the free local desktop companion writes directly into your chosen Obsidian vault or Markdown directory. Optional AI calls run through your own provider or local agent, so model costs stay directly with your provider."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need the desktop app for Obsidian, and are the installers code-signed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can highlight, annotate, paste images, search the offline reading library, and export Markdown using only the Chrome extension. The optional desktop companion (v1.1.7) adds automatic Obsidian folder sync and local AI agents. Current macOS and Windows desktop installers are independent unsigned builds published with SHA-256 checksums and transparent first-launch instructions."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="obsidian-web-highlighter.html" aria-current="page">Obsidian Comparison</a><a href="download.html">Desktop</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../obsidian-web-highlighter.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文对比页">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="compare-title">
+      <p class="eyebrow">OBSIDIAN WORKFLOW &amp; COMPARISON</p>
+      <h1 id="compare-title">Open-Source Obsidian Web Highlighter: <span class="ink">Local-First Readwise &amp; Omnivore Alternative</span>.</h1>
+      <p class="download-lead">If you want zero-DOM web highlights, inline marginalia, local AI coding agents grounded in your own notes, and continuous one-file Markdown sync to Obsidian—without another cloud reading subscription—here is an honest side-by-side comparison.</p>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="try.html">Try Interactive Sandbox <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="download.html">Download Desktop v1.1.7 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">FEATURE MATRIX</p><h2 id="matrix-title">Five web annotation &amp; Obsidian tools, compared fairly.</h2></div>
+        <p>Focused on real architecture and daily workflow trade-offs—acknowledging where each tool shines.</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col" class="col-cf">ContextFlow</th>
+              <th scope="col">Obsidian Web Clipper</th>
+              <th scope="col">Readwise Reader</th>
+              <th scope="col">Glasp</th>
+              <th scope="col">Hypothes.is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Zero-DOM Spatial Margin Notes</th>
+              <td class="col-cf"><span class="cmp-yes">Core design</span><br>CSS Custom Highlight API never mutates host DOM; 1px glyph-avoiding hairline tether links passage to margin card with hover peek &amp; recolor.</td>
+              <td><span class="cmp-part">Basic highlights</span><br>Built for template clipping and lightweight highlights without a spatial margin workbench.</td>
+              <td><span class="cmp-part">Inside Reader view</span><br>Annotates inside Readwise's hosted reader view rather than on the live webpage.</td>
+              <td><span class="cmp-part">In-page sidebar</span><br>Highlights and sidebar notes centered around public profile curation.</td>
+              <td><span class="cmp-part">Side overlay</span><br>In-page margin panel designed for open web &amp; group annotation.</td>
+            </tr>
+            <tr>
+              <th scope="row">Local-First / No Cloud Account</th>
+              <td class="col-cf"><span class="cmp-yes">100% local-first</span><br>Extension-private IndexedDB + optional local desktop bridge; zero sign-up, zero ads or telemetry.</td>
+              <td><span class="cmp-yes">100% local-first</span><br>Writes directly to local Obsidian vault with no cloud account.</td>
+              <td><span class="cmp-no">Cloud account</span><br>Hosted cloud read-it-later inbox and cross-device sync service.</td>
+              <td><span class="cmp-no">Cloud account</span><br>Requires an account for profile and highlight archive.</td>
+              <td><span class="cmp-no">Cloud account</span><br>Annotations stored in Hypothes.is user or group accounts.</td>
+            </tr>
+            <tr>
+              <th scope="row">Continuous One-File Obsidian Sync</th>
+              <td class="col-cf"><span class="cmp-yes">Living file sync</span><br>Revisit an article weeks later, add notes or AI answers, and update the exact same Obsidian / Markdown / SiYuan file without duplicate clips.</td>
+              <td><span class="cmp-part">Clip / append</span><br>Flexible template clipping to new notes or rule-based appends.</td>
+              <td><span class="cmp-yes">Official plugin</span><br>Mature official Obsidian sync plugin (requires paid Readwise subscription).</td>
+              <td><span class="cmp-part">Manual export</span><br>Copy or export Markdown highlights into Obsidian manually.</td>
+              <td><span class="cmp-part">Community plugins</span><br>Integrates via community Obsidian plugins or export tools.</td>
+            </tr>
+            <tr>
+              <th scope="row">Local Coding Agents (Chat2Agent)</th>
+              <td class="col-cf"><span class="cmp-yes">8 local agents</span><br>Codex, Claude Code, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi + BYOK LLM / Ollama with authorized vault context.</td>
+              <td><span class="cmp-part">Clip interpreter</span><br>Built-in Interpreter prompts to extract structured fields during clipping.</td>
+              <td><span class="cmp-part">Cloud Ghostreader</span><br>Built-in cloud AI summaries and prompts; does not run local CLI agents.</td>
+              <td><span class="cmp-part">Cloud summaries</span><br>Cloud-hosted article and video summaries.</td>
+              <td><span class="cmp-no">None built-in</span><br>Focused on human collaborative annotation.</td>
+            </tr>
+            <tr>
+              <th scope="row">Offline Reading Library &amp; Backup</th>
+              <td class="col-cf"><span class="cmp-yes">Search + 32 MB JSON</span><br>Offline cross-article full-text search with 32 MB JSON backup and non-destructive additive restore.</td>
+              <td><span class="cmp-part">Via Obsidian</span><br>Clipped files live directly inside your Obsidian vault.</td>
+              <td><span class="cmp-yes">Cloud + offline cache</span><br>Full multi-platform read-later inbox with offline access.</td>
+              <td><span class="cmp-part">Cloud profile</span><br>Online profile archive and discovery feed.</td>
+              <td><span class="cmp-part">Cloud archive</span><br>Online search across personal and group streams.</td>
+            </tr>
+            <tr>
+              <th scope="row">Open Source &amp; Pricing</th>
+              <td class="col-cf"><span class="cmp-yes">MIT · Free</span><br>Free and open source forever. Optional BYOK / local agent usage is billed directly by your model provider.</td>
+              <td><span class="cmp-yes">MIT · Free</span><br>Free open-source extension maintained by the Obsidian team.</td>
+              <td><span class="cmp-no">Paid subscription</span><br>Subscription cloud service with free trial.</td>
+              <td><span class="cmp-part">Freemium</span><br>Free core tier with paid upgrades.</td>
+              <td><span class="cmp-yes">Open source · Free tier</span><br>Free public annotation; paid institutional plans.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">Comparison reflects public capabilities and typical desktop workflows. ContextFlow currently targets desktop Chrome / Chromium 111+ on standard HTTP/HTTPS pages and does not yet support Chrome's built-in PDF viewer or mobile browsers.</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="fit-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">HONEST FIT GUIDE</p><h2 id="fit-title">When another tool fits better—and when ContextFlow clicks.</h2></div>
+        <p>Great tools are honest about scope. Pick the workflow that matches how you actually read.</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>Choose ContextFlow when you want…</h3>
+          <p>Deep desktop reading in Chrome, Edge, Arc, or Brave where highlights never break page layouts, 1px spatial tethers keep margin notes anchored to prose, local agents (Claude Code, Codex, OpenCode, Pi) cross-reference your vault on demand, and one living Markdown file stays synced in Obsidian with zero cloud account.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Choose Obsidian Web Clipper when you want…</h3>
+          <p>Clean, full-article snapshots with rich YAML frontmatter templates saved in one click. Both extensions pair naturally: clip permanent archival snapshots with Web Clipper, and annotate or interrogate live technical pages with ContextFlow.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Choose Readwise Reader when you want…</h3>
+          <p>An all-in-one cross-device inbox covering iOS/Android mobile reading, email newsletters, RSS feeds, YouTube transcripts, and EPUB books synced seamlessly across every screen.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Choose Hypothes.is or Glasp when you want…</h3>
+          <p>Public or classroom group annotation directly on research papers (Hypothes.is), or social highlight discovery alongside other readers' public profiles (Glasp). ContextFlow stays strictly private and local-first.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="workflow-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP OBSIDIAN LOOP</p><h2 id="workflow-title">From web highlight to Obsidian vault in three steps.</h2></div>
+        <p>Zero copy-paste reformatting, and no duplicate clipped notes when you revisit an article.</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>Highlight &amp; annotate inline</h3><p>Install the Chrome extension and start capturing four-color highlights, margin notes, and screenshots immediately. Copy or download clean source-linked Markdown with zero desktop or API setup.</p></li>
+        <li><span>02</span><h3>Query local agents on demand</h3><p>Attach Desktop v1.1.7 when you want Chat2Agent: auto-discover 8 local coding agents and registered Obsidian vaults, keeping agents in Safe mode limited strictly to directories you authorize.</p></li>
+        <li><span>03</span><h3>Sync one living Markdown file</h3><p>Click Sync to write straight into your Obsidian vault, local Markdown directory, or SiYuan. Return to the same article later and every new annotation updates that same note cleanly.</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="eyebrow">COMPARISON FAQ</p>
+        <h2 id="faq-title">Four questions readers ask before switching.</h2>
+        <p class="faq-help">Want to feel the workflow first?<br><a class="text-link" href="try.html">Open the zero-install sandbox <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>How does ContextFlow differ from Obsidian Web Clipper, and can I use both?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Obsidian Web Clipper excels at saving full-page snapshots and YAML metadata into Obsidian using customizable templates. ContextFlow focuses on active reading right on the web page—zero-DOM highlights, 1px spatial margin tethers, local AI coding agents that cross-check external sources and your vault, and continuous updates to one Markdown file per article. They complement each other well and can run side by side.</p></div></details>
+        <details><summary>Can ContextFlow replace Readwise Reader or Omnivore?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>For desktop Chrome and Chromium users who annotate web essays, research HTML, and docs and want clean Markdown synced to Obsidian without a recurring subscription or cloud account, ContextFlow is a strong local-first, open-source alternative. If you rely heavily on iOS/Android mobile reading, RSS feeds, newsletters, or EPUB sync, a cross-device cloud reader like Readwise Reader remains better suited.</p></div></details>
+        <details><summary>Do I need a cloud account or paid subscription to sync highlights to Obsidian?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>No. ContextFlow is MIT-licensed and free with no reading cloud account. The Chrome extension alone copies or downloads source-linked Markdown anytime; pairing with the free local desktop companion writes directly into your chosen Obsidian vault or Markdown directory. Optional AI calls run through your own provider or local agent, so model costs stay directly with your provider.</p></div></details>
+        <details><summary>Do I need the desktop app for Obsidian, and are the installers code-signed?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>You can highlight, annotate, paste images, search the offline reading library, and export Markdown using only the Chrome extension. The optional desktop companion (v1.1.7) adds automatic Obsidian folder sync and local AI agents. Current macOS and Windows desktop installers are independent unsigned builds published with SHA-256 checksums and transparent first-launch steps on the <a href="download.html">desktop download page</a>.</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">TRY BEFORE YOU INSTALL</p>
+        <h2 id="closing-title">Experience the reading workbench in ten seconds—no install required.</h2>
+        <div class="actions">
+          <a class="button" href="try.html">Launch Interactive Sandbox <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Highlight the web. Think with local AI. Sync to Obsidian.</p>
+      <nav aria-label="Footer navigation"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="download.html">Desktop</a><a href="../obsidian-web-highlighter.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Built for thoughtful reading.</span></div>
+  </footer>
+</body>
+</html>

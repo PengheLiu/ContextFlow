@@ -1,0 +1,377 @@
+{
+  "extName": {
+    "message": "ContextFlow: Web Highlighter, Local AI & Obsidian Sync",
+    "description": "Extension name shown in Chrome Web Store and Chrome Extensions."
+  },
+  "extDescription": {
+    "message": "Highlight web pages, write inline margin notes, query local AI agents, and export clean Markdown to Obsidian & SiYuan.",
+    "description": "Short summary shown in Chrome Web Store search and extension details."
+  },
+  "actionTitle": {
+    "message": "ContextFlow: Toggle Reading Margin",
+    "description": "Tooltip for the browser toolbar icon."
+  },
+  "panel_tab_records": {
+    "message": "Highlights"
+  },
+  "panel_tab_summary": {
+    "message": "Summary"
+  },
+  "panel_tab_notes": {
+    "message": "My Notes"
+  },
+  "panel_tab_library": {
+    "message": "Reading Library"
+  },
+  "panel_settings": {
+    "message": "Settings"
+  },
+  "panel_back": {
+    "message": "Back"
+  },
+  "panel_toggle_open": {
+    "message": "Open ContextFlow"
+  },
+  "panel_toggle_close": {
+    "message": "Close ContextFlow"
+  },
+  "panel_note_heading": {
+    "message": "Your understanding, not AI output"
+  },
+  "panel_autosave": {
+    "message": "Auto-saved"
+  },
+  "panel_note_placeholder": {
+    "message": "Capture takeaways, connections, and open questions…"
+  },
+  "panel_storage_note": {
+    "message": "Saved automatically in this browser; click Sync to write to your notes app."
+  },
+  "panel_stat_empty": {
+    "message": "No notes yet"
+  },
+  "panel_stat_located": {
+    "message": "Located $1/$2"
+  },
+  "panel_undo_deleted": {
+    "message": "Record deleted"
+  },
+  "panel_undo_btn": {
+    "message": "Undo"
+  },
+  "panel_conn_ready": {
+    "message": "Highlights & exports work immediately"
+  },
+  "btn_annotate": {
+    "message": "Annotate"
+  },
+  "btn_explain": {
+    "message": "Explain"
+  },
+  "btn_translate": {
+    "message": "Translate"
+  },
+  "btn_highlight_title": {
+    "message": "Highlight"
+  },
+  "btn_disable_site": {
+    "message": "Disable ContextFlow on this page or site"
+  },
+  "btn_copy_md": {
+    "message": "Copy"
+  },
+  "btn_copy_md_aria": {
+    "message": "Copy Markdown"
+  },
+  "btn_download_md": {
+    "message": "Download"
+  },
+  "btn_download_md_aria": {
+    "message": "Download Markdown"
+  },
+  "btn_obsidian": {
+    "message": "Obsidian"
+  },
+  "btn_obsidian_aria": {
+    "message": "Send to Obsidian"
+  },
+  "btn_sync": {
+    "message": "Sync"
+  },
+  "btn_sync_aria": {
+    "message": "Sync to Notes"
+  },
+  "btn_enable_ai": {
+    "message": "Enable AI / Sync"
+  },
+  "btn_connect_help": {
+    "message": "Desktop Companion / Setup ↗"
+  },
+  "btn_quote_card": {
+    "message": "Card"
+  },
+  "btn_quote_card_title": {
+    "message": "Share Quote Card"
+  },
+  "onboarding_empty_title": {
+    "message": "Turn reading into lasting notes"
+  },
+  "onboarding_step_1": {
+    "message": "Select any passage on the page → click Annotate or pick a highlight color"
+  },
+  "onboarding_step_2": {
+    "message": "Hover a highlight to recolor; click a card to see the 1px spatial tether"
+  },
+  "onboarding_step_3": {
+    "message": "Click Obsidian or Download below to take your notes anywhere (no desktop app needed)"
+  },
+  "onboarding_no_match_title": {
+    "message": "No matching records"
+  },
+  "onboarding_no_match_hint": {
+    "message": "Try another keyword or switch back to All."
+  },
+  "unpaired_ai_title": {
+    "message": "Optional local AI not connected"
+  },
+  "unpaired_ai_hint": {
+    "message": "AI Explain and Translate connect via the optional local ContextFlow Desktop Companion. Highlights, Send to Obsidian, Quote Cards, and Markdown export work right now with no setup."
+  },
+  "unpaired_ai_cta": {
+    "message": "Connect Desktop Companion ↗"
+  },
+  "record_search_placeholder": {
+    "message": "Search quotes, answers, or your notes…"
+  },
+  "record_filter_all": {
+    "message": "All"
+  },
+  "record_filter_comments": {
+    "message": "Notes"
+  },
+  "record_filter_explain": {
+    "message": "Explain"
+  },
+  "record_filter_translate": {
+    "message": "Translate"
+  },
+  "record_jump_source": {
+    "message": "Source ↗"
+  },
+  "record_unlocated": {
+    "message": "Unlocated"
+  },
+  "record_in_view": {
+    "message": "Reading"
+  },
+  "record_open_inline": {
+    "message": "Inline"
+  },
+  "record_follow_up": {
+    "message": "Ask"
+  },
+  "record_copy_answer": {
+    "message": "Copy"
+  },
+  "record_retry": {
+    "message": "Retry"
+  },
+  "record_cancel": {
+    "message": "Cancel"
+  },
+  "record_delete": {
+    "message": "Delete"
+  },
+  "peek_edit": {
+    "message": "Edit"
+  },
+  "peek_add_note": {
+    "message": "Add note"
+  },
+  "peek_sidebar": {
+    "message": "Sidebar"
+  },
+  "peek_empty_hint": {
+    "message": "No margin note yet — click to add your thought…"
+  },
+  "comment_title": {
+    "message": "Annotation"
+  },
+  "comment_sync_sub": {
+    "message": "Synced with sidebar"
+  },
+  "comment_source_label": {
+    "message": "Quoted Passage"
+  },
+  "comment_thought_label": {
+    "message": "Your Thought"
+  },
+  "comment_placeholder": {
+    "message": "Write your thought…"
+  },
+  "comment_done": {
+    "message": "Done"
+  },
+  "comment_live_sync": {
+    "message": "Live synced with sidebar"
+  },
+  "qc_title": {
+    "message": "Share Reading Card"
+  },
+  "qc_theme_paper": {
+    "message": "Paper"
+  },
+  "qc_theme_dark": {
+    "message": "Dark"
+  },
+  "qc_copy_img": {
+    "message": "Copy Image"
+  },
+  "qc_download_png": {
+    "message": "Download PNG"
+  },
+  "qc_close": {
+    "message": "Close"
+  },
+  "qc_note_kicker": {
+    "message": "My Margin Note"
+  },
+  "qc_footer_brand": {
+    "message": "ContextFlow · Inline Web Notes"
+  },
+  "qc_copied": {
+    "message": "Image copied — paste anywhere to share."
+  },
+  "qc_copy_fallback": {
+    "message": "Direct image copy is unavailable on this page. Click Download PNG instead."
+  },
+  "qc_downloaded": {
+    "message": "PNG card downloaded and ready to share."
+  },
+  "lib_title": {
+    "message": "My Reading Library"
+  },
+  "lib_subtitle": {
+    "message": "Revisit highlighted passages and margin notes across articles. Works offline with no local service or AI calls."
+  },
+  "lib_jump_backup": {
+    "message": "Backup & Restore ↓"
+  },
+  "lib_search_label": {
+    "message": "Search all articles"
+  },
+  "lib_search_placeholder": {
+    "message": "Title, URL, passage, question, or note"
+  },
+  "lib_refresh": {
+    "message": "Refresh"
+  },
+  "lib_open_source": {
+    "message": "Open source ↗"
+  },
+  "lib_download_md": {
+    "message": "Download Markdown"
+  },
+  "lib_send_obsidian": {
+    "message": "Send to Obsidian"
+  },
+  "lib_back_list": {
+    "message": "Back to list"
+  },
+  "lib_backup_title": {
+    "message": "Backup & Restore"
+  },
+  "lib_backup_download": {
+    "message": "Download Full Backup"
+  },
+  "lib_backup_choose": {
+    "message": "Choose Backup File"
+  },
+  "review_copy": {
+    "message": "Finding your reading notes helpful? A brief review on the Chrome Web Store helps other readers discover ContextFlow."
+  },
+  "review_cta": {
+    "message": "Leave a Store Review ↗"
+  },
+  "review_snooze": {
+    "message": "Remind me in 14 days"
+  },
+  "review_dismiss": {
+    "message": "Don't ask again"
+  },
+  "opt_tagline": {
+    "message": "Keep your own understanding as you read"
+  },
+  "opt_installed": {
+    "message": "Extension installed"
+  },
+  "opt_website_link": {
+    "message": "Website & Guide ↗"
+  },
+  "opt_nav_start": {
+    "message": "Get Started"
+  },
+  "opt_nav_connect": {
+    "message": "Connect & Settings"
+  },
+  "opt_nav_library": {
+    "message": "Reading Library"
+  },
+  "opt_nav_support": {
+    "message": "Help & Diagnostics"
+  },
+  "opt_welcome_eyebrow": {
+    "message": "START FROM READING"
+  },
+  "opt_welcome_title": {
+    "message": "Read right here. Keep your own insight."
+  },
+  "opt_welcome_lead": {
+    "message": "Select any passage and annotate inline. Turn thoughts worth keeping into clean Markdown notes you own."
+  },
+  "opt_practice_cta": {
+    "message": "Open Practice Article →"
+  },
+  "opt_connect_cta": {
+    "message": "Enable optional AI or note sync ↓"
+  },
+  "opt_welcome_meta": {
+    "message": "Free & open-source — no account or AI setup required. Click the toolbar icon on any open webpage to start."
+  },
+  "opt_first_note_eyebrow": {
+    "message": "FIRST 60 SECONDS"
+  },
+  "opt_first_note_title": {
+    "message": "One note to complete your first reading loop"
+  },
+  "opt_step1_title": {
+    "message": "Select a passage"
+  },
+  "opt_step1_body": {
+    "message": "Drag over text on any webpage to open the 4-color highlight, margin note, explain, and translate bar."
+  },
+  "opt_step2_title": {
+    "message": "Annotate inline & stay anchored"
+  },
+  "opt_step2_body": {
+    "message": "Write thoughts or paste screenshots right beside the text; hover to recolor and open the sidebar for the 1px tether."
+  },
+  "opt_step3_title": {
+    "message": "Take your notes anywhere"
+  },
+  "opt_step3_body": {
+    "message": "Open the reading margin to send straight to Obsidian, download Markdown, share a Quote Card, or sync your vault."
+  },
+  "opt_pin_tip": {
+    "message": "Tip: Click the puzzle icon in Chrome's toolbar to pin ContextFlow for one-click sidebar toggling."
+  },
+  "opt_conn_optional": {
+    "message": "Optional"
+  },
+  "opt_conn_title": {
+    "message": "Connect Your Local AI & Notes"
+  },
+  "opt_conn_summary": {
+    "message": "Core highlighting and exports work immediately; connect the Desktop Companion anytime for local AI and vault sync."
+  }
+}

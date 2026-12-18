@@ -4,16 +4,16 @@
 
 <h1>ContextFlow</h1>
 
-<h3>把阅读，变成可复用的上下文。</h3>
+<h3>网页划词批注，直连本地 AI 与笔记库。</h3>
 
-<p>从 Chat2HTML 升级为 Chat2Agent：在原文旁思考、调用本地 Agent 搜索域外资料并串联历史笔记，一键无缝同步回自己的笔记库。</p>
+<p>把阅读，变成可复用的上下文。从 Chat2HTML 升级为 Chat2Agent：零侵入网页四色高亮与 1px 空间连线、调用本机 8 款 Agent 搜索域外资料并串联历史笔记，一键同步回 Obsidian / Markdown / 思源笔记。</p>
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>从 Chrome 商店安装</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/try.html"><strong>免安装在线试玩</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>观看宣传片 (1:29)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/">产品官网</a>
   · <a href="https://pengheliu.github.io/ContextFlow/download.html">桌面端下载</a>
-  · <a href="./docs/GETTING_STARTED.md">使用指南</a>
   · <a href="./README.en.md">English</a>
 </p>
 
@@ -102,6 +102,6 @@
 - **本地优先，无阅读云账号**：阅读记录保存在扩展私有存储与本机服务，不设集中云端账户，不加入广告或遥测。
 - **权限显式分离**：笔记写入目录与 Agent 读取目录分别配置；新 Agent 默认采用 Safe 受限模式，模型费用与数据处理取决于你自行配置的服务。
 
-[隐私政策](https://pengheliu.github.io/ContextFlow/privacy.html) · [完整使用指南](./docs/GETTING_STARTED.md) · [版本更新说明](./docs/UPDATES.md) · [架构与安全设计](./DESIGN.md) · [开发指南](./docs/DEVELOPMENT.md) · [发行记录](https://github.com/PengheLiu/ContextFlow/releases) · [反馈问题](https://github.com/PengheLiu/ContextFlow/issues) · [MIT License](./LICENSE)
+[隐私政策](https://pengheliu.github.io/ContextFlow/privacy.html) · [对比指南：Obsidian / Readwise / Glasp](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html) · [完整使用指南](./docs/GETTING_STARTED.md) · [版本更新说明](./docs/UPDATES.md) · [架构与安全设计](./DESIGN.md) · [开发指南](./docs/DEVELOPMENT.md) · [发行记录](https://github.com/PengheLiu/ContextFlow/releases) · [反馈问题](https://github.com/PengheLiu/ContextFlow/issues) · [MIT License](./LICENSE)
 
 <sub>当前源码与官网桌面客户端版本为 v1.1.7；Chrome 扩展由商店独立分发，可安装版本以商店页面为准。</sub>

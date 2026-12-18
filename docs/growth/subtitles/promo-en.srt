@@ -1,0 +1,47 @@
+1
+00:00:00,420 --> 00:00:04,590
+If you read papers, technical docs, and deep essays in your browser every day—
+
+2
+00:00:05,130 --> 00:00:12,066
+capturing ideas means switching apps to copy-paste, and manually syncing notes is so tedious your vault stays empty.
+
+3
+00:00:12,426 --> 00:00:20,183
+Meanwhile, traditional Chat2HTML plugins are trapped on the current page—blind to outside research and your past notes.
+
+4
+00:00:20,723 --> 00:00:28,367
+That's why we built ContextFlow: upgrading web reading from Chat2HTML to Chat2Agent, uniting thought, AI, and your local vault.
+
+5
+00:00:28,907 --> 00:00:36,188
+See a sentence that clicks? Never leave the page—highlight inline, write a margin note, and watch it land in the sidebar.
+
+6
+00:00:36,548 --> 00:00:42,483
+Even with the sidebar closed, hover to peek or switch across 4 colors; the edge minimap shows every mark at a glance.
+
+7
+00:00:42,843 --> 00:00:49,090
+Open the margin and a 1px hairline tether routes cleanly around text to reconnect each note with its exact passage.
+
+8
+00:00:49,630 --> 00:00:56,601
+Have a deeper question? Launch Chat2Agent right beside the text to search external research and link your local notes vault.
+
+9
+00:00:56,961 --> 00:01:03,469
+The desktop companion auto-discovers your local tools—connecting Claude Code, Codex, Antigravity, and DeepSeek Harness in one click,
+
+10
+00:01:03,629 --> 00:01:11,622
+plus OpenCode, Kimi Code, ZCode, and Pi—alongside BYOK APIs and Ollama across macOS and Windows.
+
+11
+00:01:12,162 --> 00:01:19,929
+Done reading? Skip manual formatting—sync quotes, notes, AI follow-ups, and backlinks straight into clean local Markdown.
+
+12
+00:01:20,469 --> 00:01:27,721
+ContextFlow: free, open-source, and local-first. Move from Chat2HTML to Chat2Agent and turn every page into reusable knowledge.

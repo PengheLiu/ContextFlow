@@ -4,16 +4,16 @@
 
 <h1>ContextFlow</h1>
 
-<h3>Turn what you read into context you can reuse.</h3>
+<h3>Highlight the web. Think with local AI. Sync to Obsidian.</h3>
 
-<p>From Chat2HTML to Chat2Agent: annotate beside the text, search beyond the page &amp; connect your local notes with local agents, and sync seamlessly back to Obsidian &amp; Markdown.</p>
+<p>Turn what you read into reusable context. Move from Chat2HTML to Chat2Agent: zero-DOM web highlights with a 1px spatial tether, inline Q&amp;A via 8 local coding agents that search beyond the page &amp; connect your local notes, and continuous single-file sync back to Obsidian, Markdown, or SiYuan.</p>
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Install from Chrome Web Store</strong></a>
-  · <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>Watch Film (1:29)</strong></a>
-  · <a href="https://pengheliu.github.io/ContextFlow/">Website</a>
-  · <a href="https://pengheliu.github.io/ContextFlow/download.html">Desktop app</a>
-  · <a href="#quick-start">Quick start</a>
+  · <a href="https://pengheliu.github.io/ContextFlow/en/try.html"><strong>Try Interactive Sandbox</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>Watch Film (1:29)</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/en/">Website</a>
+  · <a href="https://pengheliu.github.io/ContextFlow/en/download.html">Desktop app</a>
   · <a href="./README.md">中文</a>
 </p>
 
@@ -25,12 +25,12 @@
 
 ## Product Film
 
-<a href="https://pengheliu.github.io/ContextFlow/#promo-video">
+<a href="https://pengheliu.github.io/ContextFlow/en/#promo-video">
   <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 1:29 Product Film: From Chat2HTML to Chat2Agent, spatial 1px tether, 8 local agents, and seamless Obsidian sync" width="100%">
 </a>
 
 <p align="center">
-  <a href="https://pengheliu.github.io/ContextFlow/#promo-video"><strong>▶ Watch the full film on the website (1:29 · Voiceover + Subtitles)</strong></a>
+  <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>▶ Watch the full film on the website (1:29 · Voiceover + Subtitles)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/assets/promo.mp4">Open direct MP4</a>
 </p>
 
@@ -68,12 +68,12 @@
 ### Basic reading (Extension only, zero setup)
 
 1. **Install**: Click **Add to Chrome** on the [Chrome Web Store](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm).
-2. **Capture a thought**: Open any web article or the [practice folio](https://pengheliu.github.io/ContextFlow/demo.html), select a sentence, and click **批注** (Annotate) or pick a highlight color.
+2. **Capture a thought**: Open any web article or the [practice folio](https://pengheliu.github.io/ContextFlow/en/demo.html), select a sentence, and click **批注** (Annotate) or pick a highlight color.
 3. **Export**: Open the right-hand margin panel and click **下载** (Download) for source-linked Markdown.
 
 ### Add AI & note sync (Optional desktop app)
 
-1. Download **Desktop v1.1.7** (**macOS Apple Silicon / Intel** and **Windows x64 / ARM64**) from the [desktop download page](https://pengheliu.github.io/ContextFlow/download.html) (bundled runtime—no Node.js, Git, or terminal needed).
+1. Download **Desktop v1.1.7** (**macOS Apple Silicon / Intel** and **Windows x64 / ARM64**) from the [desktop download page](https://pengheliu.github.io/ContextFlow/en/download.html) (bundled runtime—no Node.js, Git, or terminal needed).
 2. Open the desktop app, click **连接桌面端** in the extension's **连接与设置**, and confirm **允许连接** in the desktop prompt.
 3. Enable a discovered local agent, model, or Obsidian vault in one click and return to reading.
 
@@ -102,6 +102,6 @@
 - **Local-first, no reading cloud account**: Browser records stay in extension-private storage and optional local service storage—no telemetry, no ads.
 - **Explicit permissions**: Note sync destinations and agent read directories are configured separately; new agents default to Safe mode, and AI requests go only to services you configure.
 
-[Privacy policy](https://pengheliu.github.io/ContextFlow/privacy.html) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture & security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [Report an issue](https://github.com/PengheLiu/ContextFlow/issues) · [MIT License](./LICENSE)
+[Privacy policy](https://pengheliu.github.io/ContextFlow/privacy.html) · [Compare vs Obsidian Web Clipper &amp; Readwise](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture & security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [Report an issue](https://github.com/PengheLiu/ContextFlow/issues) · [MIT License](./LICENSE)
 
 <sub>Current source and desktop download: v1.1.7. Check the Chrome Web Store listing for the published extension version.</sub>

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "project": "ContextFlow",
+  "repository": "PengheLiu/ContextFlow",
+  "chromeExtensionId": "aemncphfnlpbhlddifhohpgegejjejfm",
+  "snapshots": [
+    {
+      "date": "2026-12-18",
+      "capturedAt": "2026-12-18T06:33:35.681Z",
+      "chromeWebStore": {
+        "available": true,
+        "users": 3,
+        "usersDisplay": "3",
+        "version": "1.1.7",
+        "rating": 0,
+        "ratingCount": 0,
+        "updated": "December 14, 2026",
+        "size": "573KiB",
+        "languages": [
+          "中文（中国）"
+        ]
+      },
+      "github": {
+        "available": true,
+        "source": "gh",
+        "stars": 4,
+        "forks": 0,
+        "openIssues": 1,
+        "watchers": 0,
+        "topicsCount": 15,
+        "topics": [
+          "ai-agent",
+          "annotation",
+          "chat2agent",
+          "chrome-extension",
+          "claude-code",
+          "codex",
+          "electron",
+          "knowledge-management",
+          "local-first",
+          "markdown",
+          "obsidian",
+          "open-source",
+          "pkm",
+          "reading-assistant",
+          "web-highlighter"
+        ]
+      },
+      "traffic14d": {
+        "available": true,
+        "views": {
+          "count": 1,
+          "uniques": 1
+        },
+        "clones": {
+          "count": 171,
+          "uniques": 89
+        },
+        "referrers": []
+      },
+      "releases": {
+        "available": true,
+        "latestTag": "v1.1.7",
+        "latest3TotalDownloads": 75,
+        "latest3BinaryDownloads": 40,
+        "items": [
+          {
+            "tag": "v1.1.7",
+            "publishedAt": "2026-12-12T12:50:26Z",
+            "totalDownloads": 35,
+            "binaryDownloads": 19,
+            "assets": {
+              "ContextFlow-1.1.7-mac-arm64.dmg": 4,
+              "ContextFlow-1.1.7-mac-arm64.dmg.sha256": 3,
+              "ContextFlow-1.1.7-mac-x64.dmg": 3,
+              "ContextFlow-1.1.7-mac-x64.dmg.sha256": 3,
+              "ContextFlow-1.1.7-win-arm64.exe": 3,
+              "ContextFlow-1.1.7-win-arm64.exe.sha256": 3,
+              "ContextFlow-1.1.7-win-x64.exe": 3,
+              "ContextFlow-1.1.7-win-x64.exe.sha256": 3,
+              "contextflow-chrome-1.1.7.zip": 2,
+              "contextflow-chrome-1.1.7.zip.sha256": 1,
+              "contextflow-companion-1.1.7.zip": 4,
+              "contextflow-companion-1.1.7.zip.sha256": 3
+            }
+          },
+          {
+            "tag": "v1.1.6",
+            "publishedAt": "2026-12-07T02:39:13Z",
+            "totalDownloads": 30,
+            "binaryDownloads": 16
+          },
+          {
+            "tag": "v1.1.5",
+            "publishedAt": "2026-11-16T03:48:18Z",
+            "totalDownloads": 10,
+            "binaryDownloads": 5
+          }
+        ]
+      }
+    }
+  ]
+}
