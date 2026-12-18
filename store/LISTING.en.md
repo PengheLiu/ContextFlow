@@ -4,11 +4,11 @@ Source draft for the 1.1 line (current source version **1.1.7**). The optional d
 
 ## Name
 
-ContextFlow: Web Highlighter, Local AI & Obsidian Sync
+ContextFlow: Annotate Web Pages with Your Local Notes & AI Agent
 
 ## Summary
 
-Highlight web pages, write inline margin notes, query local AI agents, and export clean Markdown to Obsidian & SiYuan.
+Local-first web reading workbench: inline margin notes & Markdown export, plus optional local AI agent with your own notes.
 
 ## Store URLs
 
@@ -19,21 +19,20 @@ Highlight web pages, write inline margin notes, query local AI agents, and expor
 
 ## Detailed Description
 
-Turn deep reading into reusable context you actually own.
+Annotate web pages beside the original text—with your own local notes and AI agent.
 
-ContextFlow is an open-source, local-first reading margin for Chrome. Highlight passages directly on web articles, write inline margin notes with pasted screenshots, send clean Markdown straight to Obsidian, and optionally connect the local Desktop Companion to query your own local AI assistants and continuously sync reading notes back to your vault.
+ContextFlow is an open-source, local-first web reading workbench built for personal knowledge bases and local AI agents. Highlight passages directly on web articles, write inline margin notes with pasted screenshots, and export clean Markdown right after install. Optionally pair with the local Desktop Companion to query your own local AI agent against your authorized local notes and continuously update a single Markdown note per article. Complements web clippers: clippers archive whole pages, while ContextFlow captures your ongoing reading thoughts.
 
 Core features (work immediately after install — no account, no cloud, no desktop app required):
 - Non-destructive 4-color highlights: Rendered via the standard CSS Custom Highlight API without mutating page DOM or breaking layouts; anchors automatically restore when you revisit an article.
-- Spatial inline margin notes: Select text to jot down thoughts or paste screenshots right beside the passage. Hover highlights to preview and recolor in place; expand the sidebar to see a quiet 1px dashed spatial tether linking each note to its exact passage.
-- Edge minimap & keyboard stepping: See the distribution of your annotations along the page edge and jump between notes with Alt+[ and Alt+].
-- One-click Send to Obsidian & Markdown export: Export clean Markdown with source links, copy or download offline, or send straight to Obsidian via `obsidian://new` with zero desktop companion required.
+- Inline margin notes & reading sidebar: Select text to jot down thoughts or paste screenshots right beside the passage. Hover highlights to preview and recolor in place; expand the sidebar to review notes in reading order with keyboard stepping (Alt+[ and Alt+]).
+- One-click Send to Obsidian & Markdown export: Copy or download clean Markdown with source links and images offline, or send straight to Obsidian via `obsidian://new` with zero desktop companion required.
 - Shareable editorial Reading Quote Cards: Turn any highlight and margin note into a crisp 2× HiDPI PNG card (Paper / Dark themes) rendered locally on HTML5 Canvas — copy to clipboard or download PNG.
 - Offline Reading Library & local backup: Full-text search across every annotated article with match highlighting, plus up to 32 MB unencrypted JSON backup and additive restore (preserving existing records and images).
 
 Optional capabilities (when paired with the ContextFlow Desktop Companion):
-- Context-aware local AI Q&A & summaries: Connect your own local AI assistants, local models, or personal API keys to stream passage explanations, article briefs, and follow-up turns with up to 5 saved answer revisions. Translation requires a configured LLM; ContextFlow does not bundle paid model credits.
-- Continuous note vault sync: Automatically keep one clean Markdown note per article updated in your Obsidian vault, local Markdown folder, or SiYuan notebook. Note sync works independently without configuring AI.
+- Local AI agent with your own notes: Go beyond the single webpage. Invoke your own installed local AI agent, local model, or personal API key right beside the passage for streaming explanations, article briefs, and follow-up questions—including one-click "Compare with my notes" across your authorized note directory, keeping up to 5 saved answer revisions. Translation requires a configured LLM; ContextFlow does not bundle paid model credits.
+- Continuous single-file vault sync: Keep one clean Markdown document per article updated in your Obsidian vault, local Markdown folder, or SiYuan notebook as you revisit and add thoughts—no duplicate copies. Note sync works independently without configuring AI.
 - One-click local pairing: Download and open the Desktop Companion, click "Connect Desktop" in the extension, and approve the connection prompt locally — no terminal setup required.
 
 Try it in 60 seconds: Open the interactive practice article at https://pengheliu.github.io/ContextFlow/en/demo.html, highlight a sentence, add a margin note, and click "Obsidian" or "Download" at the bottom of the sidebar.

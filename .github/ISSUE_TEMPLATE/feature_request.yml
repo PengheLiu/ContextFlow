@@ -1,18 +1,50 @@
-name: 体验或功能建议
-description: 描述你想完成的阅读任务及当前困难
+name: 体验或功能建议 / Idea
+description: 描述你想完成的阅读任务、现在怎么做，以及卡在哪里
 title: "[Idea] "
+labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        比起「加一个按钮」，我们更想知道**你在读什么、想完成什么**。真实的场景能帮我们判断优先级，也可能找到比你预想更简单的办法。不需要提供私人内容。
   - type: textarea
     id: scenario
     attributes:
-      label: 使用场景与当前困难
-      description: 你在阅读、理解、找回或保存哪一步遇到了什么困难？不需要提供私人内容。
+      label: 使用场景与当前困难 / Scenario
+      description: 你在阅读、理解、找回或保存哪一步遇到了什么困难？最近一次是什么时候？
+      placeholder: "例如：我每周读 10 篇英文论文，读完想把批注整理进 Obsidian 的文献笔记，但……"
     validations:
       required: true
   - type: textarea
+    id: workaround
+    attributes:
+      label: 现在怎么解决 / Current workaround
+      description: 目前用什么方法或其他工具代替？哪里不满意？
+  - type: textarea
     id: outcome
     attributes:
-      label: 期望的体验
-      description: 希望怎样完成这件事？也可以补充目前的替代方式。
+      label: 期望的体验 / Desired outcome
+      description: 希望怎样完成这件事？
     validations:
       required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 这件事多常发生 / How often
+      options:
+        - 几乎每天
+        - 每周几次
+        - 偶尔
+    validations:
+      required: true
+  - type: input
+    id: extension_version
+    attributes:
+      label: 扩展版本（可选）/ Extension version
+      placeholder: "例如 1.1.7"
+  - type: checkboxes
+    id: followup
+    attributes:
+      label: 回访 / Follow-up
+      options:
+        - label: 我愿意在这个 Issue 里回答几个追问，帮助完善这个想法。

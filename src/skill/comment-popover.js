@@ -68,18 +68,18 @@ export class CommentPopover {
     this.o = o;
     this.events = new EventScope();
     const sh = shadowHost('tip-comment', CSS, 2147483647);
-    sh.innerHTML += `<section class="card" id="c" aria-label="原位批注编辑器">
+    sh.innerHTML += `<section class="card" id="c" aria-label="${t('cf_comment_editor_aria', '原位批注编辑器')}">
       <div class="hd">
         <span class="hd-lock"><span class="hd-seal">${brandMark()}</span>
           <span class="hd-copy"><b>${t('comment_title', '批注')}</b><small>${t('comment_sync_sub', '与右侧栏同步')}</small></span></span>
-        <button class="x" id="x" type="button" title="收起" aria-label="收起批注编辑器">${icon('close')}</button>
+        <button class="x" id="x" type="button" title="${t('cf_collapse', '收起')}" aria-label="${t('cf_comment_close_aria', '收起批注编辑器')}">${icon('close')}</button>
       </div>
       <section class="source"><div class="eyebrow">${t('comment_source_label', '引用原文')}</div><div class="src" id="src"></div></section>
       <div class="edit"><label>${t('comment_thought_label', '你的想法')}</label><div id="q"></div></div>
-      <section class="draft-recovery" id="draftRecovery" aria-label="备份未保存的批注" hidden>
-        <div class="draft-actions"><button id="copyDraft" type="button">${icon('copy')}<span>复制批注</span></button>
-          <button id="downloadDraft" type="button">${icon('download')}<span>下载草稿</span></button></div>
-        <p class="draft-backup-status" id="draftBackupStatus" role="status" aria-live="polite">草稿仅保留在当前页面内存中。请先备份，再刷新页面恢复连接。</p>
+      <section class="draft-recovery" id="draftRecovery" aria-label="${t('cf_draft_recovery_aria', '备份未保存的批注')}" hidden>
+        <div class="draft-actions"><button id="copyDraft" type="button">${icon('copy')}<span>${t('cf_copy_note', '复制批注')}</span></button>
+          <button id="downloadDraft" type="button">${icon('download')}<span>${t('cf_download_draft', '下载草稿')}</span></button></div>
+        <p class="draft-backup-status" id="draftBackupStatus" role="status" aria-live="polite">${t('cf_draft_memory_warn', '草稿仅保留在当前页面内存中。请先备份，再刷新页面恢复连接。')}</p>
       </section>
       <div class="ft"><span class="state" id="state" role="status">${icon('sync')}<span>${t('comment_live_sync', '与右侧栏实时同步')}</span></span>
         <button class="done" id="done" type="button">${icon('check')}<span>${t('comment_done', '完成')}</span></button></div>
@@ -94,9 +94,9 @@ export class CommentPopover {
         if (this.recoveryError) this.$('draftBackupStatus').textContent = '内容已修改，请重新复制或下载当前草稿；尚未保存到浏览器。';
         try {
           this.o.onInput?.(this.id, value);
-          this.status('正在保存到浏览器…');
+          this.status(t('cf_saving_browser', '正在保存到浏览器…'));
         } catch (e) {
-          this.status(`同步失败：${e?.message || e}`, 'bad');
+          this.status(t('cf_sync_err', '同步失败：$1', e?.message || e), 'bad');
         }
       },
       onCommit: () => this.commit(),
@@ -107,7 +107,12 @@ export class CommentPopover {
     this.$('x').onclick = () => this.close();
     this.$('done').onclick = () => {
       const id = this.id, value = this.composer.value();
-      const done = (ok) => { if (ok && this.id === id && !this.dirty && this.composer.value() === value) this.close(false); };
+      const done = (ok) => {
+        if (ok && this.id === id && !this.dirty && this.composer.value() === value) {
+          this.o.onDone?.(id, value);
+          this.close(false);
+        }
+      };
       const result = this.commit({ retry: true });
       if (result?.then) result.then(done);
       else done(result);
@@ -164,7 +169,7 @@ export class CommentPopover {
     this.$('src').textContent = data.source ? `「${data.source}」` : '';
     this.composer.setValue(String(data.value ?? ''), true);
     this.dirty = false;
-    this.status('与右侧栏实时同步');
+    this.status(t('comment_live_sync', '与右侧栏实时同步'));
     this.el.classList.add('on');
     this.openedAt = performance.now();
     this.grow();
@@ -183,7 +188,7 @@ export class CommentPopover {
     }
     this.composer.setValue(String(value ?? ''));
     this.dirty = !!this.recoveryError; // A mirrored edit is not proof of durability.
-    this.status('已同步侧栏修改', 'saved');
+    this.status(t('cf_synced_sidebar_edit', '已同步侧栏修改'), 'saved');
     return this;
   }
 
@@ -195,7 +200,7 @@ export class CommentPopover {
       this.recoveryError = null;
       this.el.classList.remove('recovering');
       this.$('draftRecovery').hidden = true;
-      this.status('已保存在浏览器', 'saved');
+      this.status(t('cf_saved_browser', '已保存在浏览器'), 'saved');
     }
     return this;
   }
@@ -217,7 +222,7 @@ export class CommentPopover {
     else if (pending) { text = `正在保存图片…${assetContext}`; cls = 'saving'; }
     else if (failed) { text = `图片保存失败：${failed.error}。请移除后重新粘贴。${assetContext}`; cls = 'bad'; }
     this.$('done').disabled = !!(pending || failed);
-    this.$('done').querySelector('span').textContent = this.recoveryError ? '重试保存' : '完成';
+    this.$('done').querySelector('span').textContent = this.recoveryError ? t('cf_retry_save', '重试保存') : t('comment_done', '完成');
     const el = this.$('state');
     el.className = `state${cls ? ` ${cls}` : ''}`;
     el.querySelector('span').textContent = text;

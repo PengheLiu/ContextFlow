@@ -6,6 +6,7 @@
 import { T, shadowHost, releaseThemeHost } from './theme.js';
 import { icon } from './icons.js';
 import { EventScope } from './event-scope.js';
+import { t } from '../core/i18n.js';
 
 const CSS = `
   .x{all:unset;display:none;position:fixed;box-sizing:border-box;
@@ -48,7 +49,7 @@ export class MarkDeleteControl {
       if (!id) return;
       this.hide();
       this.onDelete?.(id);
-      this.status.textContent = '记录已删除';
+      this.status.textContent = t('panel_undo_deleted', '记录已删除');
     };
 
     this.events.listen(document, 'click', (e) => {
@@ -67,7 +68,7 @@ export class MarkDeleteControl {
    * @param {DOMRect|object} rect Range 的最后一个视觉碎片
    * @param {string} label action 专属的无障碍文案
    */
-  show(id, rect, label = '删除此记录') {
+  show(id, rect, label = t('cf_del_record', '删除此记录')) {
     if (this.disposed) return;
     if (!id || !rect) return this.hide();
     this.openId = id;

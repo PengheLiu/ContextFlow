@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f5">
-  <meta name="description" content="Zero-install interactive sandbox for ContextFlow: drag-select text for 4-color highlights, live 1px spatial hairline tethers, Chat2Agent vault citations, and 1-click Markdown / Obsidian export.">
+  <meta name="description" content="Zero-install interactive sandbox for ContextFlow: drag-select text for 4-color inline annotations, see how the optional Desktop App connects local agents to your vault, and export Markdown or open in Obsidian.">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/try.html">
   <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/try.html">
   <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/try.html">
@@ -15,15 +15,15 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:site_name" content="ContextFlow">
-  <meta property="og:title" content="Try ContextFlow Live — Zero-Install Web Highlighter &amp; Obsidian Sync Sandbox">
-  <meta property="og:description" content="Experience 4-color inline highlights, 1px hairline spatial tethers, Chat2Agent vault cards, and instant Markdown / Obsidian export right in your browser—no install needed.">
+  <meta property="og:title" content="Try ContextFlow Live — Zero-Install Web Reading Workbench Sandbox">
+  <meta property="og:description" content="Experience 4-color inline annotations, live spatial tethers, a Desktop-unlocked local agent vault example, and instant Markdown / Obsidian export right in your browser.">
   <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/try.html">
   <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Try ContextFlow Live — Zero-Install Interactive Sandbox">
-  <meta name="twitter:description" content="Drag-select any sentence to test 1px spatial tethers, 4-color recoloring, Chat2Agent notes, and 1-click Obsidian export.">
+  <meta name="twitter:description" content="Drag-select any sentence to test inline notes, 4-color recoloring, local agent vault comparison example, and 1-click Obsidian export.">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
-  <title>Try ContextFlow Live — Zero-Install Web Highlighter &amp; Obsidian Sandbox</title>
+  <title>Try ContextFlow Live — Zero-Install Web Reading Workbench Sandbox</title>
   <style>
 body.try-page{background:var(--paper);color:var(--ink)}
 .try-ribbon{
@@ -58,7 +58,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
 
 .sandbox-wrap{padding-top:28px;padding-bottom:64px}
 .sandbox-stage{
-  position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.88fr);
+  position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,.88fr);
   gap:44px;align-items:start;
 }
 .tether-layer{
@@ -77,11 +77,11 @@ body.try-page{background:var(--paper);color:var(--ink)}
 }
 .article-meta{
   display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;
-  font:600 10.5px/1.2 var(--cf-font-mono);color:var(--accent);letter-spacing:.12em;text-transform:uppercase;
+  font:600 10.5px/1.2 var(--cf-font-mono);color:var(--accent);letter-spacing:.1em;text-transform:uppercase;
 }
-.article-meta span:last-child{color:var(--muted);letter-spacing:.04em;text-transform:none}
+.article-meta span:last-child{color:var(--muted);letter-spacing:.03em;text-transform:none}
 .sandbox-article h1{
-  font:500 clamp(28px,3.2vw,38px)/1.24 var(--serif);letter-spacing:-.034em;margin:0 0 16px;color:var(--ink);
+  font:500 clamp(28px,3.2vw,36px)/1.24 var(--serif);letter-spacing:-.034em;margin:0 0 16px;color:var(--ink);
 }
 .article-rule{width:42px;height:2px;border-radius:2px;background:var(--accent);opacity:.85;margin-bottom:24px}
 .sandbox-article-body{font:16.5px/1.88 var(--sans);color:var(--cf-ink-soft)}
@@ -111,22 +111,22 @@ body.try-page{background:var(--paper);color:var(--ink)}
   display:flex;flex-direction:column;max-height:calc(100vh - 116px);overflow:hidden;
 }
 .sidebar-head{
-  padding:14px 16px;border-bottom:1px solid var(--cf-line-soft);background:var(--paper);
+  padding:13px 16px;border-bottom:1px solid var(--cf-line-soft);background:var(--paper);
   display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
-.sidebar-title{display:inline-flex;align-items:center;gap:8px;font:620 13px/1.2 var(--sans);color:var(--ink)}
+.sidebar-title{display:inline-flex;align-items:center;gap:8px;font:620 13.5px/1.2 var(--sans);color:var(--ink)}
 .sidebar-count{
-  font:600 10.5px/1 var(--cf-font-mono);color:var(--accent);
+  font:600 11px/1 var(--cf-font-mono);color:var(--accent);
   padding:3px 7px;border-radius:999px;background:var(--cf-accent-wash);border:1px solid var(--cf-accent-soft);
 }
 .tether-badge{
   display:inline-flex;align-items:center;gap:6px;
-  font:550 10.5px/1 var(--cf-font-mono);color:var(--muted);
+  font:500 11px/1 var(--sans);color:var(--muted);
 }
 .tether-badge i{width:6px;height:6px;border-radius:50%;background:var(--cf-ok);box-shadow:0 0 0 3px var(--cf-ok-soft);display:block}
 .minimap-row{
   display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--cf-line-soft);
-  background:var(--card);font:500 10.5px/1 var(--cf-font-mono);color:var(--muted);
+  background:var(--card);font:500 11px/1 var(--sans);color:var(--muted);
 }
 .minimap-dots{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
 .mm-pip{
@@ -140,10 +140,10 @@ body.try-page{background:var(--paper);color:var(--ink)}
 .mm-pip[data-color="pink"]{background:#e11d48}
 
 .card-list{
-  padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex:1;
+  padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;
 }
 .margin-card{
-  padding:13px 14px 12px;border:1px solid var(--cf-line-soft);border-left:3px solid #ca8a04;
+  padding:12px 14px;border:1px solid var(--cf-line-soft);border-left:2.5px solid #ca8a04;
   border-radius:12px;background:var(--paper);
   transition:border-color .16s var(--cf-motion-ease-out),background .16s var(--cf-motion-ease-out),box-shadow .2s var(--cf-motion-ease-out);
 }
@@ -153,22 +153,69 @@ body.try-page{background:var(--paper);color:var(--ink)}
 .margin-card[data-color="pink"]{border-left-color:#e11d48}
 .margin-card.is-active{
   background:var(--card);border-color:var(--line);
-  box-shadow:0 8px 22px -14px rgba(20,20,19,.2);
+  box-shadow:0 8px 22px -14px rgba(20,20,19,.18);
 }
 .margin-card[data-color="yellow"].is-active{border-left-color:#ca8a04}
 .margin-card[data-color="green"].is-active{border-left-color:#16a34a}
 .margin-card[data-color="blue"].is-active{border-left-color:#2563eb}
 .margin-card[data-color="pink"].is-active{border-left-color:#e11d48}
-
-.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
-.card-kind{
-  display:inline-flex;align-items:center;gap:6px;
-  font:600 10.5px/1.2 var(--cf-font-mono);color:var(--muted);letter-spacing:.04em;
+.margin-card.is-desktop-demo{
+  background:linear-gradient(180deg,rgba(47,101,168,.045),transparent 52%),var(--paper);
 }
-.card-kind.agent{color:var(--cf-blue)}
-.swatch-picker{display:inline-flex;align-items:center;gap:5px}
+.margin-card.is-desktop-demo.is-active{
+  background:linear-gradient(180deg,rgba(47,101,168,.055),transparent 52%),var(--card);
+}
+
+.card-meta-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;min-height:18px;
+}
+.card-desktop-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font:580 10.5px/1.25 var(--sans);color:var(--cf-blue);
+  background:var(--cf-blue-soft);padding:2px 8px;border-radius:999px;
+}
+.card-time{font:500 11px/1 var(--sans);color:var(--cf-placeholder);margin-left:auto}
+.card-locate-top{
+  appearance:none;border:0;background:none;padding:0;cursor:pointer;
+  font:550 11px/1 var(--sans);color:var(--muted);transition:color .14s;
+}
+.card-locate-top:hover{color:var(--accent)}
+
+.card-quote{
+  font:13px/1.58 var(--serif);color:var(--muted);
+  padding:2px 0 2px 9px;border-left:2px solid var(--cf-line);margin-bottom:8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.margin-card[data-color="yellow"] .card-quote{border-left-color:#ca8a04}
+.margin-card[data-color="green"] .card-quote{border-left-color:#16a34a}
+.margin-card[data-color="blue"] .card-quote{border-left-color:#2563eb}
+.margin-card[data-color="pink"] .card-quote{border-left-color:#e11d48}
+
+.card-question{font:600 13px/1.55 var(--sans);color:var(--ink);margin-bottom:5px}
+.card-body{font:14px/1.64 var(--sans);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.card-ghost-add{
+  appearance:none;border:1px dashed var(--cf-line);border-radius:8px;background:transparent;
+  padding:6px 10px;width:100%;text-align:left;cursor:pointer;
+  font:500 12px/1.4 var(--sans);color:var(--muted);transition:border-color .15s,color .15s,background .15s;
+}
+.card-ghost-add:hover{border-color:var(--accent);color:var(--accent);background:var(--cf-accent-wash)}
+.wikilink{
+  display:inline-block;padding:0 5px;border-radius:5px;
+  background:var(--cf-blue-soft);color:var(--cf-blue);
+  font:550 12px/1.55 var(--cf-font-mono);
+}
+.card-editor{
+  width:100%;min-height:66px;padding:8px 10px;border:1px solid var(--cf-focus-line);border-radius:8px;
+  background:var(--card);color:var(--ink);font:13.5px/1.6 var(--sans);resize:vertical;
+}
+.card-editor:focus{outline:none;box-shadow:0 0 0 3px var(--cf-focus-ring)}
+.card-actions{
+  display:flex;align-items:center;gap:10px;margin-top:9px;padding-top:8px;
+  border-top:1px solid var(--cf-line-soft);font:550 11.5px/1 var(--sans);color:var(--muted);
+}
+.swatch-picker{display:inline-flex;align-items:center;gap:6px}
 .swatch-btn{
-  width:13px;height:13px;border-radius:50%;border:1px solid rgba(20,20,19,.18);padding:0;cursor:pointer;
+  width:14px;height:14px;border-radius:50%;border:1px solid rgba(20,20,19,.18);padding:0;cursor:pointer;
   transition:transform .2s var(--cf-motion-spring);
 }
 .swatch-btn:hover{transform:scale(1.18)}
@@ -177,29 +224,8 @@ body.try-page{background:var(--paper);color:var(--ink)}
 .swatch-btn[data-color="blue"]{background:rgba(37,99,235,.72)}
 .swatch-btn[data-color="pink"]{background:rgba(225,29,72,.72)}
 .swatch-btn.on{box-shadow:0 0 0 1.5px var(--card),0 0 0 2.7px var(--ink)}
-
-.card-quote{
-  font:12px/1.55 var(--serif);color:var(--muted);
-  padding:4px 0 6px 9px;border-left:2px solid var(--cf-line);margin-bottom:7px;
-}
-.card-question{font:600 12.5px/1.55 var(--sans);color:var(--ink);margin-bottom:6px}
-.card-body{font:13px/1.66 var(--sans);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
-.wikilink{
-  display:inline-block;padding:0 5px;border-radius:5px;
-  background:var(--cf-blue-soft);color:var(--cf-blue);
-  font:550 11.5px/1.55 var(--cf-font-mono);
-}
-.card-editor{
-  width:100%;min-height:66px;padding:8px 10px;border:1px solid var(--cf-focus-line);border-radius:8px;
-  background:var(--card);color:var(--ink);font:13px/1.6 var(--sans);resize:vertical;
-}
-.card-editor:focus{outline:none;box-shadow:0 0 0 3px var(--cf-focus-ring)}
-.card-actions{
-  display:flex;align-items:center;gap:10px;margin-top:9px;padding-top:8px;
-  border-top:1px solid var(--cf-line-soft);font:550 11px/1 var(--sans);color:var(--muted);
-}
 .card-act{
-  appearance:none;border:0;background:none;padding:2px 0;cursor:pointer;
+  appearance:none;border:0;background:none;padding:3px 2px;cursor:pointer;
   font:inherit;color:var(--muted);transition:color .14s;
 }
 .card-act:hover{color:var(--accent)}
@@ -221,7 +247,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
 .export-btn.obsidian{border-color:var(--cf-accent-soft);background:var(--cf-accent-wash);color:var(--accent)}
 .export-btn.obsidian:hover{background:var(--accent);border-color:var(--accent);color:var(--cf-on-accent)}
 .export-status{
-  margin-top:8px;min-height:16px;font:500 11px/1.4 var(--cf-font-mono);color:var(--cf-ok);
+  margin-top:8px;min-height:16px;font:500 11.5px/1.45 var(--sans);color:var(--cf-ok);
 }
 
 .float-bar{
@@ -272,7 +298,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
     <nav class="container nav" aria-label="Primary navigation">
       <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
       <div class="nav-links"><a href="./">Home</a><a href="try.html" aria-current="page">Sandbox</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="download.html">Desktop</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
-      <a class="lang-switch" href="../try.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文版交互沙盒">中文</a>
+      <a class="lang-switch" href="../try.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文版在线试玩">中文</a>
       <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -281,7 +307,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
     <div class="container try-ribbon-inner">
       <div class="try-ribbon-copy">
         <span class="try-pill">ZERO-INSTALL SANDBOX</span>
-        <span>Runs 100% locally in your browser: drag-select any text below to highlight &amp; annotate, hover for live 1px spatial tethers, and export Markdown or open in Obsidian.</span>
+        <span>Runs 100% locally in your browser: drag-select text below to annotate inline, hover cards for live passage tethers, and export Markdown or send to Obsidian.</span>
       </div>
       <div class="try-ribbon-actions">
         <button type="button" class="try-btn try-btn-primary" id="btn-sample-annotate">Try 1-Click Sample Highlight</button>
@@ -296,7 +322,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
 
       <article class="sandbox-article" aria-labelledby="sandbox-title">
         <div class="article-meta">
-          <span>INTERACTIVE READING WORKBENCH</span>
+          <span>CONTEXTFLOW · READING WORKBENCH SANDBOX</span>
           <span>100% Local · Zero Network Requests</span>
         </div>
         <h1 id="sandbox-title">Why Most Web Reading Vanishes After Forty-Eight Hours</h1>
@@ -304,23 +330,23 @@ body.try-page{background:var(--paper);color:var(--ink)}
         <div class="sandbox-article-body" id="article-body">
           <p>Every week we skim dozens of essays, RFCs, and papers in browser tabs, yet two weeks later we can barely recall a single argument that shifted our judgment. <mark class="cf-hl is-active" data-hl-id="seed-1" data-color="yellow">What makes an idea stick is rarely saving it to a read-later inbox—it is writing one sentence of your own judgment at the exact moment you pause.</mark> Without an anchor beside the prose, passive scrolling leaves memory nothing to hold onto.</p>
 
-          <h2>From Chat2HTML Silos to a Chat2Agent Thinking Loop</h2>
-          <p>Most browser AI sidebars turn reading into “Chat2HTML”: stuff the current page's DOM into a disposable cloud prompt, skim a summary, and close the tab. It feels effortless, yet traps reasoning inside a single page—blind to external evidence and blind to the years of thinking already sitting in your local vault.</p>
-          <p><mark class="cf-hl" data-hl-id="seed-2" data-color="blue">When you can invoke a local coding agent right beside a passage—combining the current text, live web search, and your authorized Obsidian notes on one desk</mark>—reading turns from disposable consumption into compounding synthesis.</p>
+          <h2>Built to Work Alongside Web Clippers—With Your Vault and Local AI Beside the Text</h2>
+          <p>Obsidian Web Clipper is great for saving a clean archival copy of an entire article. Deep reading asks for something complementary: bringing your past notes and external evidence right beside the passage while you think, rather than trapping AI inside a disposable single-page chat.</p>
+          <p><mark class="cf-hl" data-hl-id="seed-2" data-color="blue">When you can invoke local coding agents like Claude Code or Codex right beside a passage—combining the current text, external web search, and your authorized Obsidian notes on one desk</mark>—reading turns from disposable consumption into compounding synthesis.</p>
 
           <h2>Bring Your Marginalia Back to Plain-Text Files You Own</h2>
-          <p>Thoughtful reading notes should never be locked inside a proprietary cloud account. <span id="sample-target">ContextFlow renders zero-DOM highlights via the CSS Custom Highlight API, draws a quiet 1px hairline tether from quote to margin card, and syncs every update into one living local Markdown file.</span></p>
-          <p>Try drag-selecting any phrase in this paragraph to pick a highlight color or click <strong>Annotate</strong>. Hover any card to watch the 1px Bézier tether route in real time, click the color dots to recolor instantly, or export your notes to Markdown and Obsidian below.</p>
+          <p>Thoughtful reading notes should never be locked inside a proprietary cloud account. <span id="sample-target">ContextFlow renders zero-DOM highlights without altering host layouts, connects quotes to margin cards on hover, and syncs every update continuously into one living local Markdown or Obsidian file.</span></p>
+          <p>Try drag-selecting any phrase in this paragraph to pick a highlight color or click <strong>Annotate</strong>. Hover any card to see the live spatial tether, click color dots to recolor instantly, or export your notes to Markdown and Obsidian below.</p>
         </div>
       </article>
 
       <aside class="sandbox-sidebar" aria-label="ContextFlow live margin sidebar simulation">
         <div class="sidebar-head">
           <span class="sidebar-title">Margin Notes <span class="sidebar-count" id="note-count">2</span></span>
-          <span class="tether-badge"><i aria-hidden="true"></i>1px Spatial Tether</span>
+          <span class="tether-badge"><i aria-hidden="true"></i>Stored locally</span>
         </div>
         <div class="minimap-row">
-          <span>Edge Minimap</span>
+          <span>Jump to mark</span>
           <div class="minimap-dots" id="minimap-dots" aria-label="Jump to annotation"></div>
         </div>
         <div class="card-list" id="card-list"></div>
@@ -338,11 +364,11 @@ body.try-page{background:var(--paper);color:var(--ink)}
     <section class="conversion-banner" id="conversion-banner" aria-label="Install ContextFlow extension">
       <div class="conversion-copy">
         <strong>Enjoy thinking right beside the prose?</strong>
-        <p>Install the ContextFlow Chrome extension to bring zero-DOM highlights, 1px hairline tethers, 8 local coding agents, and seamless Obsidian sync to every article on the web.</p>
+        <p>Install the free Chrome extension to annotate any webpage and export Markdown right away; optionally connect Desktop later for local agents and continuous Obsidian sync.</p>
       </div>
       <div class="actions">
-        <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="obsidian-web-highlighter.html">Compare with Obsidian Clipper &amp; Readwise <span aria-hidden="true">→</span></a>
+        <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="obsidian-web-highlighter.html">Compare with Web Clipper &amp; Readwise <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>
@@ -361,8 +387,8 @@ body.try-page{background:var(--paper);color:var(--ink)}
   <footer class="site-footer">
     <div class="container footer-main">
       <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
-      <p>Highlight the web. Think with local AI. Sync to Obsidian.</p>
-      <nav aria-label="Footer navigation"><a href="./">Home</a><a href="download.html">Desktop</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="../try.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Footer navigation"><a href="./">Home</a><a href="download.html">Desktop</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="../feedback.html#in-english">Feedback</a><a href="../try.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
     </div>
     <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>100% client-side sandbox · Zero network calls</span></div>
   </footer>
@@ -391,17 +417,20 @@ body.try-page{background:var(--paper);color:var(--ink)}
         id: 'seed-1',
         kind: 'note',
         color: 'yellow',
+        timeLabel: '2m ago',
         quote: 'What makes an idea stick is rarely saving it to a read-later inbox—it is writing one sentence of your own judgment at the exact moment you pause.',
         body: 'Key insight: bookmarks archive the author\'s words, whereas inline marginalia preserves why I stopped in the first place.',
       },
       {
         id: 'seed-2',
         kind: 'agent',
-        agentName: 'Chat2Agent · Claude Code',
+        badge: 'Unlocked with Desktop App · Local Agent + Vault Example',
+        agentName: 'Claude Code',
         color: 'blue',
-        quote: 'When you can invoke a local coding agent right beside a passage—combining the current text, live web search, and your authorized Obsidian notes on one desk',
+        timeLabel: 'Example',
+        quote: 'When you can invoke local coding agents like Claude Code or Codex right beside a passage—combining the current text, external web search, and your authorized Obsidian notes on one desk',
         question: 'How does this connect with my earlier evergreen notes on external memory?',
-        body: 'Matches your authorized vault note [[External Memory & Synthesis]]: durable notes need source anchors. ContextFlow bridges external research and local vault context inline, then updates one Markdown file per article.',
+        body: 'Matches your authorized vault note [[External Memory & Synthesis]]: durable notes need source anchors. With Desktop connected, ContextFlow invokes your local agent inline and continuously updates one Obsidian file.',
         wikilink: '[[External Memory & Synthesis]]',
       },
     ]);
@@ -545,45 +574,50 @@ body.try-page{background:var(--paper);color:var(--ink)}
         minimapDots.appendChild(pip);
 
         const card = document.createElement('article');
-        card.className = 'margin-card' + (note.id === activeId ? ' is-active' : '');
+        card.className = 'margin-card'
+          + (note.id === activeId ? ' is-active' : '')
+          + (note.kind === 'agent' ? ' is-desktop-demo' : '');
         card.dataset.hlId = note.id;
         card.dataset.color = note.color;
+        card.setAttribute('aria-label', `Reading note ${index + 1}`);
         card.addEventListener('mouseenter', () => setActive(note.id));
         card.addEventListener('click', () => setActive(note.id));
 
-        const top = document.createElement('div');
-        top.className = 'card-top';
-        const kind = document.createElement('span');
-        kind.className = 'card-kind' + (note.kind === 'agent' ? ' agent' : '');
-        kind.textContent = note.kind === 'agent' ? `#0${index + 1} · ${note.agentName}` : `#0${index + 1} · NOTE`;
-        top.appendChild(kind);
-
-        const swatches = document.createElement('div');
-        swatches.className = 'swatch-picker';
-        for (const color of ['yellow', 'green', 'blue', 'pink']) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'swatch-btn' + (note.color === color ? ' on' : '');
-          btn.dataset.color = color;
-          btn.setAttribute('aria-label', `Switch color to ${color}`);
-          btn.addEventListener('click', event => {
+        const metaRow = document.createElement('div');
+        metaRow.className = 'card-meta-row';
+        if (note.kind === 'agent') {
+          const badge = document.createElement('span');
+          badge.className = 'card-desktop-pill';
+          badge.textContent = note.badge;
+          metaRow.appendChild(badge);
+        } else {
+          const locateTop = document.createElement('button');
+          locateTop.type = 'button';
+          locateTop.className = 'card-locate-top';
+          locateTop.textContent = 'Passage ↗';
+          locateTop.addEventListener('click', event => {
             event.stopPropagation();
-            recolorNote(note.id, color);
+            setActive(note.id);
+            const mark = articleBody.querySelector(`.cf-hl[data-hl-id="${note.id}"]`);
+            mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           });
-          swatches.appendChild(btn);
+          metaRow.appendChild(locateTop);
         }
-        top.appendChild(swatches);
-        card.appendChild(top);
+        const timeEl = document.createElement('span');
+        timeEl.className = 'card-time';
+        timeEl.textContent = note.timeLabel || 'Just now';
+        metaRow.appendChild(timeEl);
+        card.appendChild(metaRow);
 
         const quote = document.createElement('div');
         quote.className = 'card-quote';
-        quote.textContent = note.quote.length > 96 ? note.quote.slice(0, 96) + '…' : note.quote;
+        quote.textContent = note.quote;
         card.appendChild(quote);
 
         if (note.question) {
           const q = document.createElement('div');
           q.className = 'card-question';
-          q.textContent = 'Q: ' + note.question;
+          q.textContent = 'Ask: ' + note.question;
           card.appendChild(q);
         }
 
@@ -626,33 +660,52 @@ body.try-page{background:var(--paper);color:var(--ink)}
             body.className = 'card-body';
             renderBodyWithWikilink(body, note.body, note.wikilink);
             card.appendChild(body);
+          } else {
+            const ghostBtn = document.createElement('button');
+            ghostBtn.type = 'button';
+            ghostBtn.className = 'card-ghost-add';
+            ghostBtn.textContent = '+ Add a thought';
+            ghostBtn.addEventListener('click', event => {
+              event.stopPropagation();
+              editingId = note.id;
+              renderCards();
+              setActive(note.id);
+            });
+            card.appendChild(ghostBtn);
           }
+
           const actions = document.createElement('div');
           actions.className = 'card-actions';
 
-          const locateBtn = document.createElement('button');
-          locateBtn.type = 'button';
-          locateBtn.className = 'card-act';
-          locateBtn.textContent = 'Locate ↗';
-          locateBtn.addEventListener('click', event => {
-            event.stopPropagation();
-            setActive(note.id);
-            const mark = articleBody.querySelector(`.cf-hl[data-hl-id="${note.id}"]`);
-            mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          });
-          actions.appendChild(locateBtn);
+          const swatches = document.createElement('div');
+          swatches.className = 'swatch-picker';
+          for (const color of ['yellow', 'green', 'blue', 'pink']) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'swatch-btn' + (note.color === color ? ' on' : '');
+            btn.dataset.color = color;
+            btn.setAttribute('aria-label', `Switch highlight color to ${color}`);
+            btn.addEventListener('click', event => {
+              event.stopPropagation();
+              recolorNote(note.id, color);
+            });
+            swatches.appendChild(btn);
+          }
+          actions.appendChild(swatches);
 
-          const editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'card-act';
-          editBtn.textContent = note.body ? 'Edit' : 'Add note';
-          editBtn.addEventListener('click', event => {
-            event.stopPropagation();
-            editingId = note.id;
-            renderCards();
-            setActive(note.id);
-          });
-          actions.appendChild(editBtn);
+          if (note.body) {
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'card-act';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', event => {
+              event.stopPropagation();
+              editingId = note.id;
+              renderCards();
+              setActive(note.id);
+            });
+            actions.appendChild(editBtn);
+          }
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
@@ -727,14 +780,14 @@ body.try-page{background:var(--paper);color:var(--ink)}
         showStatus('Select unhighlighted text in the article to create a new mark.');
         return;
       }
-      notes.push({ id, kind: 'note', color, quote, body: '' });
+      notes.push({ id, kind: 'note', color, timeLabel: 'Just now', quote, body: '' });
       editingId = openEditor ? id : null;
       engage();
       renderCards();
       setActive(id);
       const card = cardList.querySelector(`.margin-card[data-hl-id="${id}"]`);
       card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showStatus(openEditor ? 'Created inline note—type and press Cmd/Ctrl+Enter to save.' : 'Highlight added with live 1px spatial tether ✓');
+      showStatus(openEditor ? 'Created inline note—type and press Cmd/Ctrl+Enter to save.' : 'Highlight added and linked to the passage.');
     };
 
     articleBody.addEventListener('mouseup', () => {
@@ -786,15 +839,16 @@ body.try-page{background:var(--paper);color:var(--ink)}
         id: 'sample-1',
         kind: 'note',
         color: 'green',
+        timeLabel: 'Just now',
         quote,
-        body: 'Zero-DOM highlights keep React/Vue layouts intact, and continuous vault sync keeps one clean Markdown file per article.',
+        body: 'Zero-DOM highlights keep page layouts intact and pair cleanly alongside Obsidian Web Clipper.',
       });
       engage();
       renderCards();
       setActive('sample-1');
       const mark = articleBody.querySelector('.cf-hl[data-hl-id="sample-1"]');
       mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showStatus('Sample highlight created with live green 1px tether! Try selecting any sentence yourself.');
+      showStatus('Sample highlight added! Try selecting another sentence or exporting below.');
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
@@ -882,7 +936,7 @@ body.try-page{background:var(--paper);color:var(--ink)}
       link.click();
       document.body.removeChild(link);
       engage();
-      showStatus('Opened obsidian://new URI · Or use Download .md if Obsidian is not installed');
+      showStatus('Sent to Obsidian. Didn\'t open? Confirm Obsidian is installed, or use Download .md.');
     });
 
     window.addEventListener('resize', scheduleTether, { passive: true });

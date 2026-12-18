@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "ContextFlow：网页划词高亮批注 · 本地 AI 与 Obsidian 同步",
+    "message": "ContextFlow 笺流：带着本地笔记与 Agent，在网页原文旁批注思考",
     "description": "Chrome 商店与扩展管理页中显示的扩展名称。"
   },
   "extDescription": {
-    "message": "开源本地优先网页划词高亮与边栏批注工具，按需连接本地 AI 助手，一键导出 Markdown 或同步至 Obsidian 与思源笔记。",
+    "message": "开源本地优先网页深度阅读工作台：原位四色批注、离线阅读库与 Markdown 导出；可选连接桌面端，调用本地 Agent 检索历史笔记并持续写回同一份文档。",
     "description": "Chrome 商店搜索与扩展详情展示的简介。"
   },
   "actionTitle": {
-    "message": "ContextFlow：开合阅读边栏",
+    "message": "ContextFlow 笺流：开合阅读边栏",
     "description": "浏览器工具栏图标的悬浮提示。"
   },
   "panel_tab_records": {
@@ -318,7 +318,7 @@
     "message": "我的阅读库"
   },
   "opt_nav_support": {
-    "message": "帮助与诊断"
+    "message": "帮助与反馈"
   },
   "opt_welcome_eyebrow": {
     "message": "一切从阅读开始"
@@ -373,5 +373,1658 @@
   },
   "opt_conn_summary": {
     "message": "扩展已经就绪，桌面端让本地 Agent 与笔记库接入阅读"
+  },
+  "diag_guide_connected": {
+    "message": "本地连接正常。模型与 Agent 是否能回答，请到「连接与设置」分别主动测试；此检查不会调用 AI。"
+  },
+  "diag_guide_unpaired": {
+    "message": "尚未配对。批注、阅读库和导出可离线使用；需要 AI 或笔记同步时，再到「连接与设置」配对。"
+  },
+  "diag_guide_unavailable": {
+    "message": "本地服务没有响应。先启动服务再重新检查，不要重新配对。"
+  },
+  "diag_guide_unauthorized": {
+    "message": "配对授权失效。到「连接与设置」重新生成本扩展的配对码，现有阅读记录不会删除。"
+  },
+  "diag_guide_update_required": {
+    "message": "本地服务能力不足。请下载匹配版本、保留配置与数据并重启；不需要重新配对。"
+  },
+  "diag_guide_incompatible": {
+    "message": "本地端口上的服务不兼容。请确认启动的是 ContextFlow 配套服务。"
+  },
+  "diag_guide_error": {
+    "message": "连接状态暂时无法确认。请检查服务运行状态后重试；无需删除配置或阅读记录。"
+  },
+  "cf_add_thought": {
+    "message": "+ 写下想法"
+  },
+  "cf_ai_need_desktop_body": {
+    "message": "桌面端在本机调用你自己的模型或 Agent，选中的文字不会经过 ContextFlow 服务器。高亮、批注和导出现在就能用。"
+  },
+  "cf_back_records": {
+    "message": "返回阅读记录"
+  },
+  "cf_backend_notes": {
+    "message": "笔记"
+  },
+  "cf_backend_siyuan": {
+    "message": "思源笔记"
+  },
+  "cf_block_page_desc": {
+    "message": "本页关闭工具条、面板与标记；其他页面不受影响"
+  },
+  "cf_block_page_title": {
+    "message": "仅在此页面停用"
+  },
+  "cf_block_site_desc": {
+    "message": "$1 下的页面都不再启动（www 与裸域各算一站）"
+  },
+  "cf_block_site_title": {
+    "message": "在整个站点停用"
+  },
+  "cf_blocked_desc": {
+    "message": "划词工具条、面板与标记已关闭；重新运行脚本或点扩展图标可再打开本提示"
+  },
+  "cf_blocked_page_title": {
+    "message": "ContextFlow 已在此页面停用"
+  },
+  "cf_blocked_site_title": {
+    "message": "ContextFlow 已在 $1 整站停用"
+  },
+  "cf_brief_ai_unconfigured": {
+    "message": "AI 尚未配置，可先写批注与自己的笔记。需要时再配置模型或 Agent。"
+  },
+  "cf_brief_cancel": {
+    "message": "取消生成"
+  },
+  "cf_brief_configure": {
+    "message": "配置 AI"
+  },
+  "cf_brief_generate": {
+    "message": "生成速览"
+  },
+  "cf_brief_label": {
+    "message": "AI 速览"
+  },
+  "cf_brief_need_desktop": {
+    "message": "连接桌面端后，可以一键生成文章要点。现在可直接划词批注或写下自己的笔记。"
+  },
+  "cf_brief_on_demand": {
+    "message": "按需生成文章要点。生成时会发送正文给你配置的模型或 Agent，可能产生费用。"
+  },
+  "cf_brief_regenerate": {
+    "message": "重新生成"
+  },
+  "cf_canceled_retry": {
+    "message": "已取消，可重新生成"
+  },
+  "cf_cfg_tip": {
+    "message": "配置翻译、解释与笔记同步"
+  },
+  "cf_chip_check_notes": {
+    "message": "对照我的笔记"
+  },
+  "cf_chip_plain_explain": {
+    "message": "通俗解释"
+  },
+  "cf_chip_verify_external": {
+    "message": "查证域外资料"
+  },
+  "cf_collapse": {
+    "message": "收起"
+  },
+  "cf_collapse_answer": {
+    "message": "收起回答"
+  },
+  "cf_collapse_quote": {
+    "message": "收起引文"
+  },
+  "cf_color_blue": {
+    "message": "蓝色"
+  },
+  "cf_color_green": {
+    "message": "绿色"
+  },
+  "cf_color_option": {
+    "message": "切换为$1高亮"
+  },
+  "cf_color_pink": {
+    "message": "粉色"
+  },
+  "cf_color_yellow": {
+    "message": "黄色"
+  },
+  "cf_comment_close_aria": {
+    "message": "收起批注编辑器"
+  },
+  "cf_comment_editor_aria": {
+    "message": "原位批注编辑器"
+  },
+  "cf_conn_hint_disconnected": {
+    "message": "桌面端暂未连接。记录仍保存在本机，可复制或下载。"
+  },
+  "cf_conn_hint_unpaired": {
+    "message": "连接本地 ContextFlow 桌面端即可开启 AI 与笔记同步，不影响本地批注。"
+  },
+  "cf_connect_desktop": {
+    "message": "连接桌面端"
+  },
+  "cf_connect_help": {
+    "message": "下载桌面端与指南 ↗"
+  },
+  "cf_copy_note": {
+    "message": "复制批注"
+  },
+  "cf_del_ex": {
+    "message": "删除此解释记录"
+  },
+  "cf_del_hl": {
+    "message": "删除此高亮"
+  },
+  "cf_del_record": {
+    "message": "删除此记录"
+  },
+  "cf_del_tr": {
+    "message": "删除此翻译记录"
+  },
+  "cf_delete_undoable": {
+    "message": "删除记录，可撤销"
+  },
+  "cf_disable_menu_aria": {
+    "message": "停用 ContextFlow"
+  },
+  "cf_dismiss_hint": {
+    "message": "关闭提示"
+  },
+  "cf_download_draft": {
+    "message": "下载草稿"
+  },
+  "cf_draft_memory_warn": {
+    "message": "草稿仅保留在当前页面内存中。请先备份，再刷新页面恢复连接。"
+  },
+  "cf_draft_recovery_aria": {
+    "message": "备份未保存的批注"
+  },
+  "cf_editing_inline": {
+    "message": "原文旁编辑"
+  },
+  "cf_editing_state": {
+    "message": "编辑中"
+  },
+  "cf_empty_step_1": {
+    "message": "拖选网页里的任意句子，点「批注」或选一种颜色高亮"
+  },
+  "cf_empty_step_2": {
+    "message": "写下的想法会按原文顺序出现在这里，随时可以回看"
+  },
+  "cf_empty_step_3": {
+    "message": "点底部「Obsidian」或「下载」，立刻带走 Markdown 笔记"
+  },
+  "cf_empty_title": {
+    "message": "选中左侧任意一句话，点「批注」写下想法"
+  },
+  "cf_expand": {
+    "message": "展开"
+  },
+  "cf_expand_answer": {
+    "message": "展开完整回答"
+  },
+  "cf_expand_quote": {
+    "message": "展开引文"
+  },
+  "cf_explain_need_desktop": {
+    "message": "解释需要连接桌面端"
+  },
+  "cf_explain_placeholder": {
+    "message": "想问什么？留空则直接解释这段（Enter 提交）"
+  },
+  "cf_fallback_download": {
+    "message": "改为下载"
+  },
+  "cf_fallback_download_md": {
+    "message": "改为下载 Markdown"
+  },
+  "cf_generate_failed_retry": {
+    "message": "暂时无法生成，请重试"
+  },
+  "cf_generating": {
+    "message": "正在生成…"
+  },
+  "cf_grab_aria": {
+    "message": "调整侧栏宽度"
+  },
+  "cf_grab_title": {
+    "message": "拖动或按左右方向键调整宽度；Home 最窄，End 最宽，Enter 复位"
+  },
+  "cf_hint_agent_auth": {
+    "message": "这个 Agent 需要先登录：在终端运行 claude 并运行 /login 按提示登录，完成后点「重试」"
+  },
+  "cf_hint_agent_err": {
+    "message": "Agent 没有返回可用结果。可在桌面端「数据与恢复 → 运行日志」查看详情"
+  },
+  "cf_hint_agent_spawn": {
+    "message": "找不到这个 Agent。请在桌面端重新检查已安装的工具"
+  },
+  "cf_hint_agent_timeout": {
+    "message": "Agent 太久没返回；可在设置里调大超时或改用模型 API"
+  },
+  "cf_hint_ai_retry": {
+    "message": "AI 暂时不可用，请稍后手动重试"
+  },
+  "cf_hint_ai_timeout": {
+    "message": "本次等待已结束；晚到结果不会写入，可稍后手动重试"
+  },
+  "cf_hint_ai_unavail": {
+    "message": "AI 暂不可用"
+  },
+  "cf_hint_desktop_down": {
+    "message": "桌面端没有响应。请打开 ContextFlow 桌面端后重试"
+  },
+  "cf_hint_desktop_unreachable": {
+    "message": "桌面端没有响应。请打开 ContextFlow 桌面端后重试"
+  },
+  "cf_hint_fs_perm": {
+    "message": "打开「配置」并点击重新授权"
+  },
+  "cf_hint_fs_unsup": {
+    "message": "当前浏览器不支持文件夹写入，可使用底部「下载」"
+  },
+  "cf_hint_http_status": {
+    "message": "桌面端处理失败（错误 $1）。可在「帮助与诊断」复制报告反馈"
+  },
+  "cf_hint_model_cfg": {
+    "message": "在设置里补齐模型连接配置"
+  },
+  "cf_hint_no_agent": {
+    "message": "请在桌面端选择一个本地 Agent 并点「检查」"
+  },
+  "cf_hint_no_target": {
+    "message": "打开「配置」并选择 Obsidian Vault 或 Markdown 文件夹"
+  },
+  "cf_hint_outdated_desktop": {
+    "message": "桌面端版本较旧，请从官网下载更新（数据会保留）"
+  },
+  "cf_hint_pairing": {
+    "message": "在侧栏点击「连接桌面端」完成连接。批注、复制和下载无需连接。"
+  },
+  "cf_hint_path_escape": {
+    "message": "「配置」里的子目录不能包含 ../，请修改后重试"
+  },
+  "cf_hint_siyuan_down": {
+    "message": "思源笔记没有打开，启动后再试"
+  },
+  "cf_hint_siyuan_token": {
+    "message": "在「配置」里重新核对思源笔记 API token"
+  },
+  "cf_hint_unconfigured": {
+    "message": "点上方「配置」补上目标目录或凭据"
+  },
+  "cf_jump_source_aria": {
+    "message": "回到这条记录的原文位置"
+  },
+  "cf_rc_caption_aria": {
+    "message": "图片说明"
+  },
+  "cf_rc_caption_placeholder": {
+    "message": "添加图片说明"
+  },
+  "cf_rc_edit_aria": {
+    "message": "编辑我的想法"
+  },
+  "cf_rc_img_alt": {
+    "message": "图片"
+  },
+  "cf_rc_img_load_fail": {
+    "message": "图片加载失败"
+  },
+  "cf_rc_img_unavail": {
+    "message": "图片暂不可用"
+  },
+  "cf_rc_paste_hint": {
+    "message": "可粘贴截图或图片"
+  },
+  "cf_rc_remove_img": {
+    "message": "删除图片"
+  },
+  "cf_rc_saving_img": {
+    "message": "正在保存图片…"
+  },
+  "cf_kind_ai_explain": {
+    "message": "AI 解释"
+  },
+  "cf_kind_record": {
+    "message": "记录"
+  },
+  "cf_layout_float": {
+    "message": "浮在正文上"
+  },
+  "cf_layout_push": {
+    "message": "挤开正文"
+  },
+  "cf_library_tip": {
+    "message": "跨文章搜索、回顾与备份"
+  },
+  "cf_menu_copy_answer": {
+    "message": "复制回答"
+  },
+  "cf_menu_edit_inline": {
+    "message": "在原文中编辑"
+  },
+  "cf_menu_explain": {
+    "message": "解释这段"
+  },
+  "cf_menu_open_explain": {
+    "message": "在原文中查看并追问"
+  },
+  "cf_menu_open_inline": {
+    "message": "在原文中查看"
+  },
+  "cf_minimap_aria": {
+    "message": "文章批注分布标尺"
+  },
+  "cf_minimap_jump_aria": {
+    "message": "跳到第 $1 条$2：$3"
+  },
+  "cf_mode_hint_float": {
+    "message": "当前浮在正文上，点击切换为挤开正文"
+  },
+  "cf_mode_hint_narrow": {
+    "message": "窄窗口自动使用浮层，不改变桌面布局偏好"
+  },
+  "cf_mode_hint_push": {
+    "message": "当前挤开正文，点击切换为浮层"
+  },
+  "cf_mode_tip": {
+    "message": "切换面板布局"
+  },
+  "cf_more_actions": {
+    "message": "更多操作"
+  },
+  "cf_obsidian_dup_confirm": {
+    "message": "再次发送会在 Obsidian 新建一份副本。长期保持同步请用「同步」。"
+  },
+  "cf_obsidian_send_anyway": {
+    "message": "仍然发送"
+  },
+  "cf_obsidian_sent": {
+    "message": "已发送到 Obsidian。没有打开？请确认已安装 Obsidian"
+  },
+  "cf_obsidian_sent_clipboard": {
+    "message": "正文已复制并发送到 Obsidian。没有打开？请确认已安装 Obsidian"
+  },
+  "cf_peek_aria": {
+    "message": "批注预览"
+  },
+  "cf_peek_click_full": {
+    "message": "点击查看完整内容…"
+  },
+  "cf_peek_view": {
+    "message": "查看"
+  },
+  "cf_peek_view_ask": {
+    "message": "查看 / 追问"
+  },
+  "cf_popover_answer_placeholder": {
+    "message": "答案会显示在这里"
+  },
+  "cf_popover_ask": {
+    "message": "提问"
+  },
+  "cf_popover_collapse_src": {
+    "message": "收起原文"
+  },
+  "cf_popover_expand_src": {
+    "message": "展开原文"
+  },
+  "cf_popover_move_aria": {
+    "message": "移动面板：方向键移动，Shift 加速"
+  },
+  "cf_popover_move_title": {
+    "message": "拖动或聚焦后按方向键移动面板"
+  },
+  "cf_popover_read_more": {
+    "message": "继续阅读"
+  },
+  "cf_popover_reexplain": {
+    "message": "重新解释"
+  },
+  "cf_popover_resize_aria": {
+    "message": "调整面板大小：方向键调整，Enter 复位"
+  },
+  "cf_popover_resize_title": {
+    "message": "拖动或按方向键调整大小；Enter 复位"
+  },
+  "cf_popover_result": {
+    "message": "$1结果"
+  },
+  "cf_popover_supp_placeholder": {
+    "message": "补充文字，或把原文图片粘贴到这里…"
+  },
+  "cf_popover_supplement": {
+    "message": "我的补充"
+  },
+  "cf_prev_answers": {
+    "message": "之前的答案"
+  },
+  "cf_prompt_check_notes": {
+    "message": "请检查我授权的本地笔记库中是否记录过相关概念、结论或观点冲突，并注明来源笔记标题。"
+  },
+  "cf_prompt_plain_explain": {
+    "message": "请结合上下文用通俗直白的语言解释这段话的核心意思，并举一个具体例子。"
+  },
+  "cf_prompt_verify_external": {
+    "message": "请结合域外公开资料查证这段观点的背景、依据与常见反例，并说明出处。"
+  },
+  "cf_question_badge": {
+    "message": "问"
+  },
+  "cf_quick_prompts_aria": {
+    "message": "快捷提问"
+  },
+  "cf_quick_start_aria": {
+    "message": "快速开始"
+  },
+  "cf_record_card_aria": {
+    "message": "第 $1 条记录"
+  },
+  "cf_record_count": {
+    "message": "$1 条记录 · 按原文顺序"
+  },
+  "cf_record_count_filtered": {
+    "message": "$1 条记录 / 共 $2 条"
+  },
+  "cf_record_filter_aria": {
+    "message": "筛选记录类型"
+  },
+  "cf_record_search_aria": {
+    "message": "搜索当前文章的阅读记录"
+  },
+  "cf_reload_page": {
+    "message": "刷新本页恢复"
+  },
+  "cf_restore": {
+    "message": "恢复"
+  },
+  "cf_retry_save": {
+    "message": "重试保存"
+  },
+  "cf_running_count": {
+    "message": "$1 条正在生成"
+  },
+  "cf_saved_browser": {
+    "message": "已保存在浏览器"
+  },
+  "cf_saved_reading_record": {
+    "message": "已保存的阅读记录"
+  },
+  "cf_saving_browser": {
+    "message": "正在保存到浏览器…"
+  },
+  "cf_scope_active_short": {
+    "message": "当前可用"
+  },
+  "cf_scope_active_with_disabled": {
+    "message": "当前可用 · 本站另有 $1 个页面停用"
+  },
+  "cf_scope_block_page": {
+    "message": "仅停用此页面"
+  },
+  "cf_scope_block_page_sub": {
+    "message": "其他页面照常使用"
+  },
+  "cf_scope_block_site": {
+    "message": "停用整个站点"
+  },
+  "cf_scope_block_site_sub": {
+    "message": "同一来源下都不再启动"
+  },
+  "cf_scope_disabled_count": {
+    "message": "$1 个已停用"
+  },
+  "cf_scope_disabled_list": {
+    "message": "本站点已停用的页面："
+  },
+  "cf_scope_hint": {
+    "message": "名单只保存在本站点的浏览器本地，重新运行脚本或点击扩展图标可恢复。"
+  },
+  "cf_scope_intro": {
+    "message": "不是每个网页都需要阅读工具。把干扰挡在当前页面，或整个站点之外。"
+  },
+  "cf_scope_page_active": {
+    "message": "当前页面可用"
+  },
+  "cf_scope_summary": {
+    "message": "管理停用范围"
+  },
+  "cf_scope_title": {
+    "message": "网站与页面权限"
+  },
+  "cf_settings_desktop_desc": {
+    "message": "连接本地 ContextFlow 桌面端以启用 AI 解释、速览与笔记库同步。下方本机阅读与停用设置现在可用。"
+  },
+  "cf_settings_export_desc": {
+    "message": "无需桌面端，直接下载带来源的 Markdown"
+  },
+  "cf_settings_export_label": {
+    "message": "导出当前文章"
+  },
+  "cf_settings_help_feedback": {
+    "message": "反馈"
+  },
+  "cf_settings_help_prompt": {
+    "message": "遇到问题？"
+  },
+  "cf_settings_help_troubleshoot": {
+    "message": "查看排障"
+  },
+  "cf_settings_layout_label": {
+    "message": "侧栏布局"
+  },
+  "cf_settings_layout_switch": {
+    "message": "切换"
+  },
+  "cf_settings_loading": {
+    "message": "正在读取本地配置…"
+  },
+  "cf_settings_local_summary": {
+    "message": "布局方式与本地导出"
+  },
+  "cf_settings_local_title": {
+    "message": "阅读与导出"
+  },
+  "cf_settings_open_full": {
+    "message": "打开完整设置 ↗"
+  },
+  "cf_settings_quick_desc": {
+    "message": "完整模型、Agent 与笔记库管理可在设置中心完成。"
+  },
+  "cf_settings_quick_title": {
+    "message": "快捷阅读设置"
+  },
+  "cf_settings_save": {
+    "message": "保存更改"
+  },
+  "cf_source_pos": {
+    "message": "原文位置"
+  },
+  "cf_startup_body": {
+    "message": "扩展存储连接尚未恢复，本页批注暂不可用。没有清空已有数据，也没有确认任何新内容已保存；请先保留正在编辑的文字。"
+  },
+  "cf_startup_help": {
+    "message": "打开帮助与诊断"
+  },
+  "cf_startup_help_fail": {
+    "message": "未能打开帮助。请从 Chrome 拼图菜单打开 ContextFlow「扩展程序选项」→「帮助与诊断」。不要卸载或清除数据。"
+  },
+  "cf_startup_help_ok": {
+    "message": "已请求打开扩展帮助页，可在那里运行只读诊断。"
+  },
+  "cf_startup_retry": {
+    "message": "重试初始化"
+  },
+  "cf_startup_retrying": {
+    "message": "正在重新连接扩展存储，不会刷新页面或清除数据…"
+  },
+  "cf_startup_title": {
+    "message": "ContextFlow 暂时无法准备阅读记录"
+  },
+  "cf_stat_count": {
+    "message": "$1 条想法"
+  },
+  "cf_stat_empty": {
+    "message": "暂无想法"
+  },
+  "cf_stat_local_count": {
+    "message": "$1 条想法 · 仅保存在本机"
+  },
+  "cf_stat_local_only": {
+    "message": "仅本地"
+  },
+  "cf_stat_pending": {
+    "message": "待发送 $1"
+  },
+  "cf_stat_reanchor_action": {
+    "message": "点击重新定位"
+  },
+  "cf_stat_reanchor_tip": {
+    "message": "点击重新定位正文记录"
+  },
+  "cf_stat_tiers": {
+    "message": "精确 $1 · 文本匹配 $2 · 模糊恢复 $3"
+  },
+  "cf_stat_tip_ai_ready": {
+    "message": "AI 通道可用"
+  },
+  "cf_stat_tip_connected": {
+    "message": "桌面端已连接"
+  },
+  "cf_stat_tip_local": {
+    "message": "记录保存在本机；AI 与笔记同步需连接桌面端"
+  },
+  "cf_stat_tip_offline": {
+    "message": "当前离线"
+  },
+  "cf_stat_unlocated": {
+    "message": "未定位 $1"
+  },
+  "cf_state_local_ready": {
+    "message": "已就绪"
+  },
+  "cf_state_pending": {
+    "message": "待配置"
+  },
+  "cf_step_next_aria": {
+    "message": "下一条批注"
+  },
+  "cf_step_next_title": {
+    "message": "下一条批注 (Alt+])"
+  },
+  "cf_step_prev_aria": {
+    "message": "上一条批注"
+  },
+  "cf_step_prev_title": {
+    "message": "上一条批注 (Alt+[)"
+  },
+  "cf_submitting": {
+    "message": "处理中…"
+  },
+  "cf_supplement_placeholder": {
+    "message": "补充想法…"
+  },
+  "cf_switch_color": {
+    "message": "切换高亮颜色"
+  },
+  "cf_sync_err": {
+    "message": "同步失败：$1"
+  },
+  "cf_sync_failed": {
+    "message": "同步失败"
+  },
+  "cf_sync_need_desktop": {
+    "message": "同步到笔记库需要桌面端"
+  },
+  "cf_sync_need_desktop_desc": {
+    "message": "桌面端可持续更新同一篇 Obsidian 或本地 Markdown 文件。"
+  },
+  "cf_synced": {
+    "message": "已同步"
+  },
+  "cf_synced_sidebar_edit": {
+    "message": "已同步侧栏修改"
+  },
+  "cf_syncing": {
+    "message": "同步中…"
+  },
+  "cf_tb_comment_tip": {
+    "message": "高亮并写批注"
+  },
+  "cf_tb_explain_tip": {
+    "message": "就这段内容提问"
+  },
+  "cf_tb_translate_tip": {
+    "message": "翻译选中文本"
+  },
+  "cf_time_days_ago": {
+    "message": "$1 天前"
+  },
+  "cf_time_hours_ago": {
+    "message": "$1 小时前"
+  },
+  "cf_time_just_now": {
+    "message": "刚刚"
+  },
+  "cf_time_minutes_ago": {
+    "message": "$1 分钟前"
+  },
+  "cf_tip_copy_md": {
+    "message": "复制当前文章的速览、翻译、解释、批注和总结；无需本地服务。"
+  },
+  "cf_tip_download_md": {
+    "message": "把当前文章的全部本地记录下载为 Markdown；离线也可用。"
+  },
+  "cf_tip_obsidian": {
+    "message": "一键发送到本机 Obsidian 新建笔记；无需桌面端，离线可用。"
+  },
+  "cf_tip_sync": {
+    "message": "同步到当前配置的 Obsidian 或 Markdown 文件夹。"
+  },
+  "cf_toast_answer_copied": {
+    "message": "回答已复制"
+  },
+  "cf_toast_auto_synced": {
+    "message": "已自动同步到 $1 · $2 篇 → $3"
+  },
+  "cf_toast_comment_saved": {
+    "message": "已保存批注"
+  },
+  "cf_toast_desktop_connected": {
+    "message": "桌面端已连接，可直接使用 AI 与笔记同步。"
+  },
+  "cf_toast_downloaded": {
+    "message": "已下载《$1》.md"
+  },
+  "cf_toast_md_copied": {
+    "message": "Markdown 已复制"
+  },
+  "cf_toast_sync_noop": {
+    "message": "$1 已是最新，没有需要新增或改写的内容。"
+  },
+  "cf_toast_synced": {
+    "message": "已同步到 $1 · $2 篇 → $3"
+  },
+  "cf_toast_view_sidebar": {
+    "message": "在侧栏查看"
+  },
+  "cf_toggle_answer_aria": {
+    "message": "展开或收起回答"
+  },
+  "cf_toolbar_aria": {
+    "message": "选中文本操作"
+  },
+  "cf_translate_need_desktop": {
+    "message": "翻译需要连接桌面端"
+  },
+  "cf_undo_del_comment": {
+    "message": "已删除批注 · 可撤销"
+  },
+  "cf_undo_del_record": {
+    "message": "已删除记录 · 可撤销"
+  },
+  "cf_up_to_date": {
+    "message": "已是最新"
+  },
+  "cf_update_available_short": {
+    "message": "查看可用更新"
+  },
+  "cf_update_available_ver": {
+    "message": "查看可用更新 v$1"
+  },
+  "cf_use_annotate_first": {
+    "message": "先只用批注"
+  },
+  "cf_waiting_desktop": {
+    "message": "等待桌面端批准…"
+  },
+  "cf_waiting_desktop_hint": {
+    "message": "请在弹出的 ContextFlow 桌面端窗口中点击「允许连接」。"
+  },
+  "cf_width_px": {
+    "message": "$1 像素"
+  },
+  "lib_action_failed": {
+    "message": "操作失败，原记录保留，请重试"
+  },
+  "lib_backup_desc": {
+    "message": "卸载扩展会清除浏览器内记录。保留一份备份，换浏览器或重新安装后也能找回。"
+  },
+  "lib_backup_done": {
+    "message": "已生成完整阅读备份：$1 条记录 · $2 张图片 · $3 MB。请确认浏览器下载完成并妥善保管；配置与密钥未导出。"
+  },
+  "lib_backup_privacy": {
+    "message": "备份包含当前有效记录、历史回答与引用图片（不含密钥、配对码或缓存全文）；单份上限 32 MB，未加密请妥善保管。"
+  },
+  "lib_backup_waiting": {
+    "message": "正在等待网页编辑保存并校验备份图片…"
+  },
+  "lib_empty_first_body": {
+    "message": "在任意文章写下第一条想法，它会自动出现在这里。"
+  },
+  "lib_empty_first_title": {
+    "message": "你的第一条批注会出现在这里"
+  },
+  "lib_empty_nomatch_body": {
+    "message": "试试更短的关键词，或切回「全部内容」。"
+  },
+  "lib_empty_nomatch_title": {
+    "message": "没有匹配的文章"
+  },
+  "lib_err_clipboard": {
+    "message": "无法写入剪贴板，请改用「下载 Markdown」"
+  },
+  "lib_err_img_unavail": {
+    "message": "部分图片暂不可用，请先在原文章加载后重试，未下载不完整文件"
+  },
+  "lib_err_no_records": {
+    "message": "这篇文章已没有有效记录，请刷新列表"
+  },
+  "lib_err_too_large": {
+    "message": "备份不能超过 32 MB，原记录未改动"
+  },
+  "lib_img_attachment": {
+    "message": "图片附件"
+  },
+  "lib_img_error": {
+    "message": "图片暂不可用，原记录仍保留"
+  },
+  "lib_img_missing": {
+    "message": "图片尚未缓存在此扩展中，请在原文章加载后重试"
+  },
+  "lib_img_screenshot": {
+    "message": "截图"
+  },
+  "lib_img_token": {
+    "message": "〔图片：$1〕"
+  },
+  "lib_kind_all": {
+    "message": "全部内容"
+  },
+  "lib_kind_comments": {
+    "message": "批注与高亮"
+  },
+  "lib_kind_label": {
+    "message": "内容类型"
+  },
+  "lib_kind_summary": {
+    "message": "速览"
+  },
+  "lib_loading_stats": {
+    "message": "正在读取已保存的记录…"
+  },
+  "lib_match_count": {
+    "message": "第 $1 / $2 处匹配"
+  },
+  "lib_md_downloaded": {
+    "message": "已生成 Markdown，请确认浏览器下载完成。"
+  },
+  "lib_md_source": {
+    "message": "来源："
+  },
+  "lib_next_match": {
+    "message": "下一处匹配"
+  },
+  "lib_next_page": {
+    "message": "下一页"
+  },
+  "lib_obsidian_clipboard_sent": {
+    "message": "内容较长，已复制正文并唤起 Obsidian$1"
+  },
+  "lib_obsidian_direct_sent": {
+    "message": "已唤起 Obsidian 新建笔记$1"
+  },
+  "lib_obsidian_img_hint": {
+    "message": "（$1 张图片已保留在阅读库，完整导出请用「下载 Markdown」或桌面端同步）"
+  },
+  "lib_pager_label": {
+    "message": "第 $1 / $2 页"
+  },
+  "lib_prev_match": {
+    "message": "上一处匹配"
+  },
+  "lib_prev_page": {
+    "message": "上一页"
+  },
+  "lib_preview_empty": {
+    "message": "选择文章后，在这里回顾记录"
+  },
+  "lib_preview_pick": {
+    "message": "在左侧选择一篇文章"
+  },
+  "lib_preview_truncated": {
+    "message": "预览仅显示前 20 万字符；下载包含完整记录。"
+  },
+  "lib_restore_cancel": {
+    "message": "取消恢复"
+  },
+  "lib_restore_canceled": {
+    "message": "已取消恢复，没有改动阅读记录。"
+  },
+  "lib_restore_confirm": {
+    "message": "确认补充记录"
+  },
+  "lib_restore_desc": {
+    "message": "仅补充缺失记录，不覆盖已有或已删除内容，也不会自动触发 AI 或笔记同步。"
+  },
+  "lib_restore_done": {
+    "message": "恢复完成：补充 $1 条，保留已有 $2 条。刷新原文章后可查看；未运行 AI 或写入笔记软件。"
+  },
+  "lib_restore_info": {
+    "message": "$1 · $2 篇文章 · $3 条记录 · $4 张图片。预计补充 $5 条、保留已有 $6 条，确认时会再次检查。备份时间：$7。"
+  },
+  "lib_restore_ready": {
+    "message": "备份校验通过。请核对内容，确认后才会补充记录。"
+  },
+  "lib_restore_title": {
+    "message": "确认恢复内容"
+  },
+  "lib_restore_validating": {
+    "message": "正在校验全部记录与图片，较大备份可能需要片刻；暂未写入任何记录…"
+  },
+  "lib_results_count": {
+    "message": "找到 $1 / $2 篇文章"
+  },
+  "lib_row_meta": {
+    "message": "$1 · $2 条记录"
+  },
+  "lib_saved_record": {
+    "message": "已保存阅读记录"
+  },
+  "lib_sentence_end": {
+    "message": "。"
+  },
+  "lib_sort_label": {
+    "message": "排序"
+  },
+  "lib_sort_oldest": {
+    "message": "最早更新"
+  },
+  "lib_sort_recent": {
+    "message": "最近更新"
+  },
+  "lib_sort_title": {
+    "message": "标题"
+  },
+  "lib_stats_summary": {
+    "message": "$1 篇文章 · $2 条已保存记录"
+  },
+  "lib_time_unknown": {
+    "message": "时间未记录"
+  },
+  "lib_url_unavail": {
+    "message": "原文链接不可用"
+  },
+  "opt_adv_download_pkg": {
+    "message": "下载匹配版本的配套服务包"
+  },
+  "opt_adv_intro": {
+    "message": "已在使用旧服务的用户可以继续使用，不必为了配对重新安装。普通用户优先使用上方桌面端流程；桌面端接管后，不要同时启动另一份命令行服务。"
+  },
+  "opt_adv_sub": {
+    "message": "旧命令行服务、手动配对及迁移"
+  },
+  "opt_adv_title": {
+    "message": "高级与兼容方式"
+  },
+  "opt_adv_upgrade_link": {
+    "message": "旧服务升级说明 ↗"
+  },
+  "opt_adv_upgrade_note": {
+    "message": "。保留原配置和数据，停止旧进程后再启动更新后的服务，日常升级无需重新配对。"
+  },
+  "opt_btn_copied": {
+    "message": "已复制"
+  },
+  "opt_btn_copy_manual": {
+    "message": "请手动复制"
+  },
+  "opt_channel_unavail": {
+    "message": "扩展通道暂不可用，请重新打开本页后再检查。"
+  },
+  "opt_checking_service": {
+    "message": "正在检查本地服务…"
+  },
+  "opt_cli_node_link": {
+    "message": "Node.js（22.13 或更高版本）"
+  },
+  "opt_cli_pkg_link": {
+    "message": "下载 ContextFlow 本地服务包"
+  },
+  "opt_cli_s1_a": {
+    "message": "Chrome 扩展不会自动在电脑上安装服务。先安装 "
+  },
+  "opt_cli_s1_b": {
+    "message": "，再"
+  },
+  "opt_cli_s1_c": {
+    "message": "，解压到以后不会随意移动的文件夹。"
+  },
+  "opt_cli_s1_note_a": {
+    "message": "请选择 companion 服务包，不是 Chrome 扩展包或 Source code。解压后的服务文件夹内应能看到 "
+  },
+  "opt_cli_s1_note_b": {
+    "message": "、"
+  },
+  "opt_cli_s1_note_c": {
+    "message": " 和 "
+  },
+  "opt_cli_s1_note_d": {
+    "message": "。"
+  },
+  "opt_cli_s1_title": {
+    "message": "下载并解压服务包"
+  },
+  "opt_cli_s2_check": {
+    "message": "复制下方命令到终端检查。看到「目录确认：ContextFlow」后，再进行第 3 步；否则先返回本步重新进入文件夹。"
+  },
+  "opt_cli_s2_linux_a": {
+    "message": "在服务文件夹右键选择「在终端中打开」，或先用 "
+  },
+  "opt_cli_s2_linux_b": {
+    "message": " 进入该目录。"
+  },
+  "opt_cli_s2_mac_a": {
+    "message": "打开「终端」，输入 "
+  },
+  "opt_cli_s2_mac_b": {
+    "message": " 后敲一个空格，把刚解压的服务文件夹拖进终端，再按回车。只打开终端不会自动进入该目录。"
+  },
+  "opt_cli_s2_title": {
+    "message": "先进入服务文件夹，确认目录"
+  },
+  "opt_cli_s2_warn_a": {
+    "message": "不要在用户主目录（提示符常显示 "
+  },
+  "opt_cli_s2_warn_b": {
+    "message": "）直接运行 "
+  },
+  "opt_cli_s2_warn_c": {
+    "message": "。它会安装当前目录里其他项目的依赖，而不是 ContextFlow。"
+  },
+  "opt_cli_s2_win_a": {
+    "message": "在文件资源管理器中打开服务文件夹，在地址栏输入 "
+  },
+  "opt_cli_s2_win_b": {
+    "message": " 并回车。以下命令使用命令提示符，不使用旧版 PowerShell。"
+  },
+  "opt_cli_s3_body": {
+    "message": "在刚才确认过目录的终端运行下方完整命令。它先校验目录与 Node.js 版本，再安装依赖、生成配对码并启动服务；某步失败不会继续下一步。"
+  },
+  "opt_cli_s3_guide": {
+    "message": "查看完整分步指南 ↗"
+  },
+  "opt_cli_s3_note_a": {
+    "message": "看到配对码和 "
+  },
+  "opt_cli_s3_note_b": {
+    "message": " 后，保持终端打开，直接回本页完成第 4 步。不需要再开第二个终端。"
+  },
+  "opt_cli_s3_title": {
+    "message": "安装、生成配对码并启动"
+  },
+  "opt_cli_s4_body": {
+    "message": "复制第 3 步终端里单独一行的 43 位配对码，不是整段终端输出，也不是模型 API key。"
+  },
+  "opt_cli_s4_title": {
+    "message": "粘贴终端里的配对码"
+  },
+  "opt_cmd_copied_hint": {
+    "message": "命令已复制。先进入服务文件夹再粘贴；目录或 Node.js 版本不对会停止，不执行 npm。"
+  },
+  "opt_cmd_copy_fail": {
+    "message": "浏览器未允许复制，请直接选中完整命令复制。"
+  },
+  "opt_conn_check_btn": {
+    "message": "检查本地服务连接"
+  },
+  "opt_conn_intro": {
+    "message": "浏览器负责沉浸阅读，ContextFlow 桌面端连接本机本地 Agent、主流/本地模型与 Obsidian 笔记库。"
+  },
+  "opt_conn_label_action": {
+    "message": "连接需要处理"
+  },
+  "opt_conn_label_connected": {
+    "message": "本地服务已连接"
+  },
+  "opt_conn_next_default": {
+    "message": "基础批注不受影响，你可以随时返回阅读。"
+  },
+  "opt_conn_reading": {
+    "message": "正在读取连接状态…"
+  },
+  "opt_conn_summary_connected": {
+    "message": "模型、Agent 与笔记分开配置；展开查看各自状态"
+  },
+  "opt_copy_dir_aria": {
+    "message": "复制目录检查命令"
+  },
+  "opt_copy_pair_aria": {
+    "message": "复制配对命令"
+  },
+  "opt_copy_restart_aria": {
+    "message": "复制重新启动命令"
+  },
+  "opt_copy_service_aria": {
+    "message": "复制 macOS 常驻服务命令"
+  },
+  "opt_copy_start_aria": {
+    "message": "复制启动服务命令"
+  },
+  "opt_daemon_p1": {
+    "message": "临时停止命令行服务：在运行服务的终端按 Ctrl+C。关闭终端后 AI / 同步会断开，但配对信息和批注保留。下次使用上方的重新启动命令，不用重新配对。"
+  },
+  "opt_daemon_p2": {
+    "message": "macOS：先用 Ctrl+C 停止前台服务，再在同一个服务文件夹运行下方命令，设置登录后自动启动。Windows / Linux 的旧服务保持前台终端运行。"
+  },
+  "opt_daemon_p3": {
+    "message": "如需立即撤销旧命令行服务的授权，在服务文件夹运行："
+  },
+  "opt_daemon_p4": {
+    "message": "清除配对码不会删除笔记，也不等于撤销服务端授权。桌面端管理的授权请在桌面端撤销，不要并行启动旧服务。"
+  },
+  "opt_daemon_summary": {
+    "message": "旧服务的停止、常驻运行与撤销授权"
+  },
+  "opt_desk_download_btn": {
+    "message": "前往官网下载 ↗"
+  },
+  "opt_desk_eyebrow": {
+    "message": "从扩展，到你的本地工作台"
+  },
+  "opt_desk_jump": {
+    "message": "已安装，直接连接 ↓"
+  },
+  "opt_desk_no_node": {
+    "message": "无需 Node.js 或粘贴配对码"
+  },
+  "opt_desk_s1_body": {
+    "message": "下载安装并打开 ContextFlow 桌面端，自动发现本机 Agent 与 Obsidian 笔记库。"
+  },
+  "opt_desk_s1_hint": {
+    "message": "已安装桌面端可直接进行下一步。"
+  },
+  "opt_desk_s1_title": {
+    "message": "下载并打开桌面端"
+  },
+  "opt_desk_s2_body": {
+    "message": "点击下方按钮，在弹出的桌面端窗口中确认「允许连接」即完成配对。"
+  },
+  "opt_desk_s2_hint": {
+    "message": "仅在主动使用 AI 时发送选区与上下文。"
+  },
+  "opt_desk_s2_title": {
+    "message": "一键发起连接"
+  },
+  "opt_desk_steps_aria": {
+    "message": "桌面端连接步骤"
+  },
+  "opt_desk_title": {
+    "message": "连接 ContextFlow 桌面端"
+  },
+  "opt_desktop_approve_hint": {
+    "message": "请切到 ContextFlow 桌面端点击「允许连接」。"
+  },
+  "opt_desktop_connected": {
+    "message": "桌面端已连接，配置和测试记录会在插件与桌面端实时同步。"
+  },
+  "opt_desktop_saved_wait": {
+    "message": "授权已保存，但本地服务尚未就绪。请检查桌面端后重试连接检查。"
+  },
+  "opt_disconnect_btn": {
+    "message": "断开本扩展连接"
+  },
+  "opt_disconnect_note": {
+    "message": "只清除本扩展的连接凭据，不删除笔记或模型配置。需要撤销桌面端授权时，在桌面端「设置与帮助 → 浏览器授权」操作。"
+  },
+  "opt_disconnected_msg": {
+    "message": "已断开本扩展连接，笔记与模型配置未删除。桌面端授权可在「设置与帮助 → 浏览器授权」中撤销。"
+  },
+  "opt_download_companion_ver": {
+    "message": "下载本地服务包 v$1"
+  },
+  "opt_download_reopen_btn": {
+    "message": "再次打开下载页 ↗"
+  },
+  "opt_download_visited_hint": {
+    "message": "已打开过下载页；启动 ContextFlow 桌面端后点击下方「连接桌面端」即可。"
+  },
+  "opt_err_no_response": {
+    "message": "本地服务未响应"
+  },
+  "opt_footer_feedback": {
+    "message": "反馈问题"
+  },
+  "opt_footer_note": {
+    "message": "阅读记录保存在本机扩展私有存储，建议定期导出或同步备份；卸载扩展会清除浏览器内记录，已导出文件与本地笔记不受影响。"
+  },
+  "opt_footer_privacy": {
+    "message": "隐私政策"
+  },
+  "opt_nav_aria": {
+    "message": "ContextFlow 导航"
+  },
+  "opt_next_ai_body": {
+    "message": "先主动测试，再保存更改。连接成功不代表模型已经测试，也不提供免费额度。"
+  },
+  "opt_next_ai_title": {
+    "message": "AI 与 Agent"
+  },
+  "opt_next_body": {
+    "message": "桌面端、这里和文章侧栏共用同一份配置。可以在桌面端完成发现与设置，也可以在下方继续。"
+  },
+  "opt_next_connected": {
+    "message": "模型、Agent 与笔记各自确认和测试；之后回到文章继续阅读。"
+  },
+  "opt_next_demo_cta": {
+    "message": "回到练习文章 →"
+  },
+  "opt_next_eyebrow": {
+    "message": "连接已准备好"
+  },
+  "opt_next_incompatible": {
+    "message": "更新桌面端后检查连接。使用旧命令行服务的用户请查看下方兼容方式。"
+  },
+  "opt_next_sync_body": {
+    "message": "确认保存位置后，回文章侧栏点击「同步」，核对第一篇笔记。"
+  },
+  "opt_next_sync_title": {
+    "message": "笔记同步"
+  },
+  "opt_next_title": {
+    "message": "现在，把它用在阅读里。"
+  },
+  "opt_next_unauth_desktop": {
+    "message": "原有批注和笔记保留。重新授权不会自动调用模型或读取笔记。"
+  },
+  "opt_next_unauth_legacy": {
+    "message": "已有配对码不能继续使用。旧服务步骤已展开；桌面端用户也可以在上方重新连接。"
+  },
+  "opt_next_unavail_desktop": {
+    "message": "请打开 ContextFlow 桌面端，等服务就绪后点击「检查本地服务连接」。"
+  },
+  "opt_next_unavail_legacy": {
+    "message": "打开原来的命令行服务；下方已展开恢复步骤。也可以安装桌面端并按提示迁移。"
+  },
+  "opt_next_unknown": {
+    "message": "基础阅读仍可用。可以稍后重试，或前往帮助与反馈。"
+  },
+  "opt_next_unpaired": {
+    "message": "先从官网下载并打开桌面端，再回来连接。基础批注和导出现在就能用。"
+  },
+  "opt_next_update_req": {
+    "message": "连接和数据保留。先更新本地端，再测试模型或修改配置。"
+  },
+  "opt_pair_connecting": {
+    "message": "正在连接本机服务…"
+  },
+  "opt_pair_consent": {
+    "message": "我了解：启用 AI 时，网页正文、问题及授权读取的笔记可能发送到我配置的模型或 agent 服务。完整 agent 权限需另外确认。"
+  },
+  "opt_pair_help": {
+    "message": "配对码保存在扩展私有存储，不会发给 ContextFlow 维护者。"
+  },
+  "opt_pair_label": {
+    "message": "粘贴配对码"
+  },
+  "opt_pair_placeholder": {
+    "message": "从终端复制的 43 位配对码"
+  },
+  "opt_pair_submit": {
+    "message": "验证并连接"
+  },
+  "opt_pair_success": {
+    "message": "连接成功，配对码已安全保存。"
+  },
+  "opt_pair_title": {
+    "message": "请只复制终端中单独一行的 43 位配对码"
+  },
+  "opt_preview_aria": {
+    "message": "就地批注示意"
+  },
+  "opt_preview_article_a": {
+    "message": "好的阅读，不止是记住原文，"
+  },
+  "opt_preview_article_b": {
+    "message": "更是"
+  },
+  "opt_preview_article_mark": {
+    "message": "形成自己的理解。"
+  },
+  "opt_preview_caption": {
+    "message": "原文悬停即窥，展开侧栏自动虚线相连。"
+  },
+  "opt_preview_note_a": {
+    "message": "这段让我想到正在研究的问题。"
+  },
+  "opt_preview_note_b": {
+    "message": "先记下来，稍后回到笔记里继续。"
+  },
+  "opt_preview_note_label": {
+    "message": "我的批注"
+  },
+  "opt_preview_saved": {
+    "message": "✓ 自动保存在此浏览器"
+  },
+  "opt_preview_top": {
+    "message": "阅读，在自己的上下文里"
+  },
+  "opt_prog_model_fail": {
+    "message": "模型配置已保存，上次连接测试未通过"
+  },
+  "opt_prog_model_ok": {
+    "message": "模型配置已保存，连接测试已通过"
+  },
+  "opt_prog_model_untested": {
+    "message": "模型配置已保存（尚未测试当前连接）"
+  },
+  "opt_prog_no_model": {
+    "message": "本地服务已连接；模型尚未配齐。只同步笔记可跳过 AI，直接设置「笔记同步」。"
+  },
+  "opt_prog_ready": {
+    "message": "$1；笔记目的地见「笔记同步」。"
+  },
+  "opt_repair_body": {
+    "message": "在服务文件夹另开终端运行。只有首次配对、配对失效或切换扩展时才需要；重新生成会让旧码失效，日常启动不要重复执行。"
+  },
+  "opt_repair_summary": {
+    "message": "已有服务，或需要重新生成配对码？"
+  },
+  "opt_restart_body": {
+    "message": "先进入之前解压的服务文件夹，再运行下方命令。无需重新安装或生成配对码；看到服务地址后点击「检查本地服务连接」。"
+  },
+  "opt_restart_title": {
+    "message": "配对信息已保存，只需重新启动服务"
+  },
+  "opt_rhelp_cta": {
+    "message": "打开练习文章即刻体验 →"
+  },
+  "opt_rhelp_eyebrow": {
+    "message": "回到阅读"
+  },
+  "opt_rhelp_lead": {
+    "message": "普通网页点击扩展图标即可直接开启批注与导出，无需连接 AI。"
+  },
+  "opt_rhelp_s1_a": {
+    "message": "浏览器内部页面（"
+  },
+  "opt_rhelp_s1_b": {
+    "message": "）、扩展商店、内置 PDF 阅读器和本地文件暂不支持注入侧栏。"
+  },
+  "opt_rhelp_s1_title": {
+    "message": "确认是普通 HTTP / HTTPS 网页"
+  },
+  "opt_rhelp_s2_body": {
+    "message": "若普通文章页仍无法展开，可在浏览器扩展管理中确认 ContextFlow 的网站访问权限未被限制。"
+  },
+  "opt_rhelp_s2_title": {
+    "message": "检查站点访问权限"
+  },
+  "opt_rhelp_title": {
+    "message": "当前页面暂不支持打开阅读侧栏"
+  },
+  "opt_state_connected": {
+    "message": "本地服务已连接。现在可直接配置模型与笔记。"
+  },
+  "opt_state_incompatible": {
+    "message": "本地连接响应不兼容。请核对桌面端与扩展版本后重试。"
+  },
+  "opt_state_unauth_desktop": {
+    "message": "浏览器授权已失效或被撤销。请重新连接，并在桌面端批准本次申请。"
+  },
+  "opt_state_unauth_legacy": {
+    "message": "配对码已失效或被撤销。请在高级与兼容方式中恢复连接。"
+  },
+  "opt_state_unavailable": {
+    "message": "配对信息仍保留，但本地服务没有响应。无需重新安装扩展或重新配对。"
+  },
+  "opt_state_unknown": {
+    "message": "暂时无法确认连接。请检查本地应用状态后重试。"
+  },
+  "opt_state_unpaired": {
+    "message": "尚未连接 · 高亮、批注和导出已经可以使用。"
+  },
+  "opt_state_update_req": {
+    "message": "服务已连接，但版本能力不足：请更新并重启本地服务。现有配对、批注和笔记保留。"
+  },
+  "opt_support_copy_btn": {
+    "message": "复制脱敏报告"
+  },
+  "opt_support_intro": {
+    "message": "先检查连接与存储，再按提示处理。不运行模型或 Agent，不修改配置，也不会上传诊断信息。"
+  },
+  "opt_support_next_title": {
+    "message": "下一步怎么做？"
+  },
+  "opt_support_other_feedback": {
+    "message": "其他反馈 ↗"
+  },
+  "opt_support_report_aria": {
+    "message": "脱敏诊断报告"
+  },
+  "opt_support_report_bug": {
+    "message": "带上诊断去报告问题 ↗"
+  },
+  "opt_support_run_btn": {
+    "message": "运行诊断"
+  },
+  "opt_support_status_idle": {
+    "message": "点击后仅检查本地服务健康状态与扩展存储计数。"
+  },
+  "opt_support_tip_1_a": {
+    "message": "文章里打不开插件：先备份未保存内容再刷新原页面，或查看"
+  },
+  "opt_support_tip_1_b": {
+    "message": "。"
+  },
+  "opt_support_tip_1_link": {
+    "message": "阅读帮助"
+  },
+  "opt_support_tip_2_a": {
+    "message": "模型或 Agent 不能回答：前往"
+  },
+  "opt_support_tip_2_b": {
+    "message": "单独测试。测试会使用你自己的额度，诊断不会自动测试。"
+  },
+  "opt_support_tip_3": {
+    "message": "待发送操作一直不减少：启动本地服务、打开对应文章；保存成功不等于已同步到笔记软件。"
+  },
+  "opt_support_tip_4_a": {
+    "message": "需要帮助：点击上方「带上诊断去报告问题」或前往 "
+  },
+  "opt_support_tip_4_b": {
+    "message": "，附上脱敏报告、复现步骤和不含私人内容的截图。"
+  },
+  "opt_support_tip_4_link": {
+    "message": "反馈入口 ↗"
+  },
+  "opt_support_title": {
+    "message": "帮助与反馈"
+  },
+  "opt_support_troubleshoot": {
+    "message": "排障指南 ↗"
+  },
+  "opt_support_what_body": {
+    "message": "扩展、Chromium 与服务版本，连接状态、支持能力及记录 / 图片 / 待发送操作的数量。不包含网址、文章、笔记、密钥、配对码、模型地址、文件路径或完整日志。下方可预览全部报告内容。"
+  },
+  "opt_support_what_summary": {
+    "message": "报告里包含什么？"
+  },
+  "opt_title_connect": {
+    "message": "连接你的 AI 与笔记 · ContextFlow"
+  },
+  "opt_title_library": {
+    "message": "我的阅读库 · ContextFlow"
+  },
+  "opt_title_start": {
+    "message": "欢迎使用 ContextFlow · 从第一条批注开始"
+  },
+  "opt_title_support": {
+    "message": "帮助与反馈 · ContextFlow"
+  },
+  "opt_title_updates": {
+    "message": "应用更新 · ContextFlow"
+  },
+  "opt_trouble_1": {
+    "message": "「npm 不是内部命令」或「command not found」：安装 Node.js 后重新打开终端。"
+  },
+  "opt_trouble_2": {
+    "message": "「目录不对」或无法找到 package.json：回到第 2 步，进入解压后的服务文件夹。"
+  },
+  "opt_trouble_3": {
+    "message": "安装时出现陌生包名或 npm E404：先核对当前目录，可能运行了其他项目的安装；不要急着换源或删文件。"
+  },
+  "opt_trouble_4": {
+    "message": "服务未连接：保持运行服务的终端打开，再点「检查本地服务连接」。"
+  },
+  "opt_trouble_5": {
+    "message": "配对失效：重新复制上方命令生成配对码，旧码会同时失效。"
+  },
+  "opt_trouble_guide": {
+    "message": "查看完整排查指南 ↗"
+  },
+  "opt_trouble_summary": {
+    "message": "连接不上？先检查这几件事"
+  },
+  "opt_uhelp_after": {
+    "message": "，更新桌面端后重新打开并检查连接。请保留原有配置与数据。"
+  },
+  "opt_uhelp_legacy": {
+    "message": "使用旧命令行服务？请展开下方「高级与兼容方式」查看匹配服务包与升级说明。"
+  },
+  "opt_uhelp_link": {
+    "message": "前往官网下载页 ↗"
+  },
+  "opt_uhelp_note": {
+    "message": "。扩展自动更新不会更新电脑上的服务。"
+  },
+  "opt_uhelp_running": {
+    "message": "当前运行："
+  },
+  "opt_uhelp_title": {
+    "message": "更新本地连接，不需要重新配对"
+  },
+  "opt_update_apply_btn": {
+    "message": "保存草稿并立即更新"
+  },
+  "opt_update_available_title": {
+    "message": "有可用更新"
+  },
+  "opt_update_badge": {
+    "message": "可更新"
+  },
+  "opt_update_check_btn": {
+    "message": "检查更新"
+  },
+  "opt_update_checking_short": {
+    "message": "正在检查更新状态…"
+  },
+  "opt_update_details_link": {
+    "message": "查看更新详情 →"
+  },
+  "opt_update_manage_btn": {
+    "message": "打开扩展管理 ↗"
+  },
+  "opt_update_store_btn": {
+    "message": "Chrome 商店 ↗"
+  },
+  "opt_updates_checked_label": {
+    "message": "上次检查"
+  },
+  "opt_updates_current_label": {
+    "message": "当前版本"
+  },
+  "opt_updates_desktop_body": {
+    "message": "在桌面端左下角或「设置与帮助」查看版本，支持端内下载校验并一键打开安装器。"
+  },
+  "opt_updates_desktop_link": {
+    "message": "查看桌面端下载与更新说明 ↗"
+  },
+  "opt_updates_desktop_title": {
+    "message": "桌面客户端"
+  },
+  "opt_updates_ext_sub": {
+    "message": "自动检查公开发行版本"
+  },
+  "opt_updates_ext_title": {
+    "message": "Chrome 扩展"
+  },
+  "opt_updates_install_help": {
+    "message": "Chrome 会自动下载商店更新，下载就绪后可在此一键应用更新。"
+  },
+  "opt_updates_intro": {
+    "message": "扩展从 Chrome 商店更新，桌面端从官网下载。两者分别检查，不影响你的阅读记录与已保存配置。"
+  },
+  "opt_updates_latest_label": {
+    "message": "最新公开版本"
+  },
+  "opt_updates_loading": {
+    "message": "正在读取更新状态…"
+  },
+  "opt_updates_never": {
+    "message": "尚未检查"
+  },
+  "opt_updates_privacy": {
+    "message": "版本检查仅请求公开版本清单，不发送文章、笔记、模型配置或浏览器授权信息。"
+  },
+  "opt_updates_title": {
+    "message": "应用更新"
+  },
+  "opt_updates_unknown": {
+    "message": "尚未确认"
+  },
+  "opt_version_unknown": {
+    "message": "版本未知"
+  },
+  "qc_download_failed": {
+    "message": "下载图片失败，请重试。"
+  },
+  "qc_theme_aria": {
+    "message": "选择卡片主题"
+  },
+  "review_aria": {
+    "message": "Chrome 商店评价邀请"
+  },
+  "support_checking": {
+    "message": "正在检查连接与私有存储，不会调用 AI…"
+  },
+  "support_copied": {
+    "message": "脱敏报告已复制。可在 GitHub 反馈中粘贴，并自行补充复现步骤；请不要附上密钥或私人阅读内容。"
+  },
+  "support_copy_fail": {
+    "message": "浏览器未允许复制，请手动选中下方报告复制。"
+  },
+  "support_pending_ops": {
+    "message": " 待保存到本地服务：$1 条操作（不是写入笔记软件的进度）。"
+  },
+  "support_storage_fail": {
+    "message": " 私有存储检查失败，请先备份能够读取的记录，不要卸载扩展。"
+  },
+  "upd_apply_fail": {
+    "message": "未能应用更新，请先保存阅读页未完成草稿后重试。"
+  },
+  "upd_apply_ver_btn": {
+    "message": "保存草稿并立即更新至 v$1"
+  },
+  "upd_applying_btn": {
+    "message": "正在保存草稿并重启…"
+  },
+  "upd_checking_btn": {
+    "message": "正在检查…"
+  },
+  "upd_help_dev": {
+    "message": "当前副本以开发版方式加载；更新代码后在扩展管理中重新加载即可。"
+  },
+  "upd_help_staged": {
+    "message": "点击上方「保存草稿并立即更新」会自动保存已打开文章页的草稿并完成扩展重启；重启后刷新原页面即可。"
+  },
+  "upd_help_store": {
+    "message": "Chrome 会在后台自动下载商店新版本；下载就绪后可在此一键应用更新，切勿卸载扩展以免清空本地阅读库。"
+  },
+  "upd_indicator_ver": {
+    "message": "有可用更新 v$1"
+  },
+  "upd_msg_available": {
+    "message": "发现新版本 v$1。Chrome 会自动分发更新；若已下载完成可一键应用更新。"
+  },
+  "upd_msg_current": {
+    "message": "当前已是最新公开版本。"
+  },
+  "upd_msg_dev_suffix": {
+    "message": "当前是开发版，Chrome 商店不会自动更新此副本。"
+  },
+  "upd_msg_error": {
+    "message": "暂时无法检查更新，请稍后再试。"
+  },
+  "upd_msg_staged": {
+    "message": "Chrome 已下载 v$1，点击「保存草稿并立即更新」即可一键升级；升级后刷新已打开的文章页即可。"
+  },
+  "upd_msg_throttled_suffix": {
+    "message": "Chrome 暂时限制了商店检查频率，请稍后再试。"
+  },
+  "upd_msg_unavail_suffix": {
+    "message": "Chrome 商店检查暂不可用，可稍后重试。"
+  },
+  "upd_not_checked": {
+    "message": "尚未检查更新"
+  },
+  "upd_open_fail": {
+    "message": "暂时无法打开更新入口，请稍后重试。"
+  },
+  "upd_read_fail": {
+    "message": "无法读取更新状态，请重新打开设置页后重试。"
+  },
+  "upd_short_current": {
+    "message": "已是最新"
+  },
+  "upd_short_error": {
+    "message": "检查失败"
   }
 }

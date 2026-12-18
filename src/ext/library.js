@@ -3,7 +3,7 @@ import { libraryArticles, searchLibrary, encodeReadingBackup, decodeReadingBacku
 import { renderArticleMarkdown, safeMarkdownFilename } from '../core/markdown.js';
 import { buildObsidianNewUri, openObsidianUri } from '../core/obsidian-uri.js';
 import { REVIEW_URL, shouldShowReviewPrompt } from '../core/review-prompt.js';
-import { t } from '../core/i18n.js';
+import { isEnglishLocale, t } from '../core/i18n.js';
 import { inlineAssetTokens, assetIds, splitAssetDocument } from '../core/assets.js';
 import { BASE, T } from '../skill/theme.js';
 import { renderMarkdownInto, MARKDOWN_CSS } from '../skill/markdown-view.js';
@@ -54,15 +54,15 @@ const CSS=`
  .match-nav button:hover{background:${T.sunkHover};border-color:${T.lineStrong}}
  @container(max-width:700px){.library-grid{grid-template-columns:minmax(0,1fr)}.preview{position:static;max-height:none;overflow-y:visible;padding:15px}.library-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.library-tools>.search{grid-column:1/-1}.library-tools>button{grid-column:1/-1;justify-self:end}.library h1{font-size:27px}}
 `;
-const FORMAT_TIME=time=>time ? new Date(time).toLocaleString('zh-CN',{hour12:false}) : '时间未记录';
+const FORMAT_TIME=time=>time ? new Date(time).toLocaleString(globalThis.navigator?.language || undefined,{hour12:false}) : t('lib_time_unknown','时间未记录');
 const node=(tag,className,value)=>{const el=document.createElement(tag);if(className)el.className=className;if(value!=null)el.textContent=value;return el;};
 const queryTerms=raw=>[...new Set(String(raw || '').trim().split(/\s+/).filter(Boolean))].sort((a,b)=>b.length-a.length);
 const buildHighlightRegex=terms=>{
   if(!terms.length)return null;
-  const escaped=terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const escaped=terms.map(term=>term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   return new RegExp(escaped.join('|'),'gi');
 };
-const plainText=value=>splitAssetDocument(value || '').map(block=>block.type==='image' ? `〔图片：${block.alt || '截图'}〕` : block.value).join('');
+const plainText=value=>splitAssetDocument(value || '').map(block=>block.type==='image' ? t('lib_img_token','〔图片：$1〕',block.alt || t('lib_img_screenshot','截图')) : block.value).join('');
 function appendHighlighted(target,text,regex,limit={count:0,max:400}) {
   const str=String(text || '');
   if(!regex || !str || limit.count>=limit.max){target.append(document.createTextNode(str));return;}
@@ -98,7 +98,7 @@ function highlightElementTree(root,regex,limit={count:0,max:400}) {
 }
 function matchingExcerpt(row,terms) {
   const fallbackNote=row.events.find(e=>e.action==='comment' || e.action==='note') || row.events.find(e=>e.value) || row.events[0];
-  const fallback=plainText(fallbackNote?.value || fallbackNote?.text || '已保存阅读记录');
+  const fallback=plainText(fallbackNote?.value || fallbackNote?.text || t('lib_saved_record','已保存阅读记录'));
   if(!terms.length)return fallback;
   const candidates=[];
   for(const e of row.events) {
@@ -129,23 +129,23 @@ export class ReadingLibrary {
     this.o={flush,version,snapshot,restore,loadAsset,getReviewState,onReviewAction};this.urls=new Set();this.page=0;this.articles=[];this.reviewState=null;
     this.sh=host.attachShadow({mode:'open'});
     this.sh.innerHTML=`<style>${BASE}${MARKDOWN_CSS}${CSS}</style><section class="library" aria-labelledby="library-title">
-      <p class="kicker">YOUR READING, KEPT TOGETHER</p><h1 id="library-title">${t('lib_title','我的阅读库')}</h1>
+      <h1 id="library-title">${t('lib_title','我的阅读库')}</h1>
       <p class="muted">${t('lib_subtitle','找回读过的原文与自己的想法。不需要本地服务，也不会调用 AI。')}</p>
       <div class="library-shortcuts"><button id="library-jump-data" type="button">${t('lib_jump_backup','备份与恢复 ↓')}</button></div>
-      <div class="stats" id="library-stats">正在读取已保存的记录…</div>
-      <aside class="review-bar" id="library-review" hidden aria-label="Chrome 商店评价邀请"><span class="review-copy">${t('review_copy','这些阅读记录帮上忙了吗？如果你愿意，在 Chrome 商店留下一条简短评价，能让更多读者发现 ContextFlow。')}</span><span class="review-actions"><a class="review-primary" id="library-review-go" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${t('review_cta','去商店留一条评价 ↗')}</a><button type="button" class="review-link" id="library-review-snooze">${t('review_snooze','14 天后再提醒')}</button><button type="button" class="review-link" id="library-review-dismiss">${t('review_dismiss','不再提示')}</button></span></aside>
+      <div class="stats" id="library-stats">${t('lib_loading_stats','正在读取已保存的记录…')}</div>
+      <aside class="review-bar" id="library-review" hidden aria-label="${t('review_aria','Chrome 商店评价邀请')}"><span class="review-copy">${t('review_copy','这些阅读记录帮上忙了吗？如果你愿意，在 Chrome 商店留下一条简短评价，能让更多读者发现 ContextFlow。')}</span><span class="review-actions"><a class="review-primary" id="library-review-go" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${t('review_cta','去商店留一条评价 ↗')}</a><button type="button" class="review-link" id="library-review-snooze">${t('review_snooze','14 天后再提醒')}</button><button type="button" class="review-link" id="library-review-dismiss">${t('review_dismiss','不再提示')}</button></span></aside>
       <p class="notice" id="library-notice" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="library-tools"><label class="search" for="library-query">${t('lib_search_label','搜索全部文章')}<input id="library-query" type="search" maxlength="256" placeholder="${t('lib_search_placeholder','标题、网址、原文、问题或笔记')}" autocomplete="off"></label>
-      <label for="library-kind">内容类型<select id="library-kind"><option value="all">全部内容</option><option value="comments">批注与高亮</option><option value="explain">解释</option><option value="translate">翻译</option><option value="summary">速览</option><option value="note">我的笔记</option></select></label>
-      <label for="library-sort">排序<select id="library-sort"><option value="recent">最近更新</option><option value="oldest">最早更新</option><option value="title">标题</option></select></label>
+      <label for="library-kind">${t('lib_kind_label','内容类型')}<select id="library-kind"><option value="all">${t('lib_kind_all','全部内容')}</option><option value="comments">${t('lib_kind_comments','批注与高亮')}</option><option value="explain">${t('record_filter_explain','解释')}</option><option value="translate">${t('record_filter_translate','翻译')}</option><option value="summary">${t('lib_kind_summary','速览')}</option><option value="note">${t('panel_tab_notes','我的笔记')}</option></select></label>
+      <label for="library-sort">${t('lib_sort_label','排序')}<select id="library-sort"><option value="recent">${t('lib_sort_recent','最近更新')}</option><option value="oldest">${t('lib_sort_oldest','最早更新')}</option><option value="title">${t('lib_sort_title','标题')}</option></select></label>
       <button type="button" class="action" id="library-refresh">${t('lib_refresh','刷新记录')}</button></div>
       <p class="results" id="library-results" role="status" aria-live="polite"></p>
-      <div class="library-grid"><div><div class="article-list" id="library-list"></div><div class="pager" id="library-pager" hidden><button type="button" id="library-prev">上一页</button><span id="library-page"></span><button type="button" id="library-next">下一页</button></div></div>
-      <article class="preview" id="library-preview" aria-labelledby="library-preview-title"><h2 class="preview-heading" id="library-preview-title" tabindex="-1">在左侧选择一篇文章</h2><div class="preview-tools" id="library-preview-tools" hidden></div><div class="preview-body" id="library-preview-body"></div></article></div>
-      <section class="data-box" aria-labelledby="library-data-title"><h2 id="library-data-title">${t('lib_backup_title','备份与恢复')}</h2><p class="muted">卸载扩展会清除浏览器内记录。保留一份备份，换浏览器或重新安装后也能找回。</p>
+      <div class="library-grid"><div><div class="article-list" id="library-list"></div><div class="pager" id="library-pager" hidden><button type="button" id="library-prev">${t('lib_prev_page','上一页')}</button><span id="library-page"></span><button type="button" id="library-next">${t('lib_next_page','下一页')}</button></div></div>
+      <article class="preview" id="library-preview" aria-labelledby="library-preview-title"><h2 class="preview-heading" id="library-preview-title" tabindex="-1">${t('lib_preview_pick','在左侧选择一篇文章')}</h2><div class="preview-tools" id="library-preview-tools" hidden></div><div class="preview-body" id="library-preview-body"></div></article></div>
+      <section class="data-box" aria-labelledby="library-data-title"><h2 id="library-data-title">${t('lib_backup_title','备份与恢复')}</h2><p class="muted">${t('lib_backup_desc','卸载扩展会清除浏览器内记录。保留一份备份，换浏览器或重新安装后也能找回。')}</p>
       <div class="data-actions"><button class="action primary" type="button" id="library-backup">${t('lib_backup_download','下载完整备份')}</button><button class="action" type="button" id="library-choose">${t('lib_backup_choose','选择备份文件')}</button><input id="library-file" type="file" accept=".json,application/json" hidden></div>
-      <p class="privacy-note">备份包含当前有效记录、历史回答与引用图片（不含密钥、配对码或缓存全文）；单份上限 32 MB，未加密请妥善保管。</p>
-      <section class="restore-preview" id="library-restore-preview" aria-labelledby="library-restore-title" hidden><h3 id="library-restore-title">确认恢复内容</h3><p id="library-restore-info"></p><p>仅补充缺失记录，不覆盖已有或已删除内容，也不会自动触发 AI 或笔记同步。</p><div class="data-actions"><button class="action primary" type="button" id="library-restore">确认补充记录</button><button class="action" type="button" id="library-cancel">取消恢复</button></div></section>
+      <p class="privacy-note">${t('lib_backup_privacy','备份包含当前有效记录、历史回答与引用图片（不含密钥、配对码或缓存全文）；单份上限 32 MB，未加密请妥善保管。')}</p>
+      <section class="restore-preview" id="library-restore-preview" aria-labelledby="library-restore-title" hidden><h3 id="library-restore-title">${t('lib_restore_title','确认恢复内容')}</h3><p id="library-restore-info"></p><p>${t('lib_restore_desc','仅补充缺失记录，不覆盖已有或已删除内容，也不会自动触发 AI 或笔记同步。')}</p><div class="data-actions"><button class="action primary" type="button" id="library-restore">${t('lib_restore_confirm','确认补充记录')}</button><button class="action" type="button" id="library-cancel">${t('lib_restore_cancel','取消恢复')}</button></div></section>
       </section></section>`;
     this.$=id=>this.sh.getElementById(id);
     const query=this.$('library-query');
@@ -175,13 +175,13 @@ export class ReadingLibrary {
   async action(fn) {
     if(this.busy)return;this.busy=true;
     const controls=[...this.sh.querySelectorAll('.action')];for(const el of controls){el.disabled=true;el.setAttribute('aria-busy','true');}
-    try {await fn();}catch(error){this.notice(error.message || '操作失败，原记录保留，请重试',true);}
+    try {await fn();}catch(error){this.notice(error.message || t('lib_action_failed','操作失败，原记录保留，请重试'),true);}
     finally{this.busy=false;for(const el of controls){el.disabled=false;el.removeAttribute('aria-busy');}if(this.focusRestore){this.focusRestore=false;this.$('library-restore').focus();}}
   }
   async refresh(flush=false) {
     if(flush)await this.o.flush();
     const snapshot=await this.o.snapshot();this.articles=libraryArticles(snapshot.events);this.snapshot=snapshot;
-    this.$('library-stats').textContent=`${this.articles.length} 篇文章 · ${snapshot.events.filter(e=>!e.deletedAt).length} 条已保存记录`;
+    this.$('library-stats').textContent=t('lib_stats_summary','$1 篇文章 · $2 条已保存记录',this.articles.length,snapshot.events.filter(e=>!e.deletedAt).length);
     this.renderList();
     await this.syncReviewPrompt();
   }
@@ -214,9 +214,9 @@ export class ReadingLibrary {
     const terms=queryTerms(rawQuery),regex=buildHighlightRegex(terms);
     const results=searchLibrary(this.articles,rawQuery,this.$('library-kind').value);
     if(this.$('library-sort').value==='oldest')results.reverse();
-    if(this.$('library-sort').value==='title')results.sort((a,b)=>a.title.localeCompare(b.title,'zh-CN'));
+    if(this.$('library-sort').value==='title')results.sort((a,b)=>a.title.localeCompare(b.title,globalThis.navigator?.language || undefined));
     this.page=Math.min(Math.max(0,this.page),Math.max(0,Math.ceil(results.length/20)-1));
-    this.$('library-results').textContent=`找到 ${results.length} / ${this.articles.length} 篇文章`;
+    this.$('library-results').textContent=t('lib_results_count','找到 $1 / $2 篇文章',results.length,this.articles.length);
     const list=this.$('library-list');list.replaceChildren();
     const visible=results.slice(this.page*20,this.page*20+20);
     if(!visible.some(a=>a.key===this.selected))this.selected=visible[0]?.key;
@@ -224,18 +224,21 @@ export class ReadingLibrary {
       const button=node('button','article-button');button.type='button';button.setAttribute('aria-pressed',String(row.key===this.selected));
       button.setAttribute('aria-controls','library-preview');
       const titleEl=node('span','article-title');appendHighlighted(titleEl,row.title,regex);button.append(titleEl);
-      const domain=row.url ? new URL(row.url).hostname : '原文链接不可用';
-      button.append(node('span','article-meta',`${domain} · ${row.events.length} 条记录`),node('span','article-meta',FORMAT_TIME(row.updatedAt)));
+      const domain=row.url ? new URL(row.url).hostname : t('lib_url_unavail','原文链接不可用');
+      button.append(node('span','article-meta',t('lib_row_meta','$1 · $2 条记录',domain,row.events.length)),node('span','article-meta',FORMAT_TIME(row.updatedAt)));
       const excerptEl=node('span','article-excerpt');appendHighlighted(excerptEl,matchingExcerpt(row,terms),regex);button.append(excerptEl);
       button.onclick=()=>{this.selected=row.key;this.renderList();this.$('library-preview-title').focus({preventScroll:true});if(this.sh.host.getBoundingClientRect().width<=700)this.$('library-preview').scrollIntoView({block:'start'});};
       list.append(button);
     }
     if(!results.length) {
-      const empty=node('div','empty');empty.append(node('strong','',this.articles.length ? '没有匹配的文章' : '你的第一条批注会出现在这里'),node('p','',this.articles.length ? '试试更短的关键词，或切回「全部内容」。' : '回到文章选中文字并批注，保存后点击「刷新记录」。'));list.append(empty);
+      const empty=node('div','empty');empty.append(
+        node('strong','',this.articles.length ? t('lib_empty_nomatch_title','没有匹配的文章') : t('lib_empty_first_title','你的第一条批注会出现在这里')),
+        node('p','',this.articles.length ? t('lib_empty_nomatch_body','试试更短的关键词，或切回「全部内容」。') : t('lib_empty_first_body','在任意文章写下第一条想法，它会自动出现在这里。'))
+      );list.append(empty);
     }
     this.$('library-pager').hidden=results.length<=20;
     this.$('library-prev').disabled=this.page===0;this.$('library-next').disabled=(this.page+1)*20>=results.length;
-    this.$('library-page').textContent=`第 ${this.page+1} / ${Math.max(1,Math.ceil(results.length/20))} 页`;
+    this.$('library-page').textContent=t('lib_pager_label','第 $1 / $2 页',this.page+1,Math.max(1,Math.ceil(results.length/20)));
     const selected=results.find(a=>a.key===this.selected);
     const normalizedQuery=terms.join(' ');
     if(this.previewRow!==selected || this.previewQuery!==normalizedQuery){
@@ -250,7 +253,7 @@ export class ReadingLibrary {
     this.hitIndex=(this.hitIndex+delta+hits.length)%hits.length;
     const target=hits[this.hitIndex];
     target.classList.add('current');
-    if(this.matchCountEl)this.matchCountEl.textContent=`第 ${this.hitIndex+1} / ${hits.length} 处匹配`;
+    if(this.matchCountEl)this.matchCountEl.textContent=t('lib_match_count','第 $1 / $2 处匹配',this.hitIndex+1,hits.length);
     target.scrollIntoView?.({block:'center',behavior:'smooth'});
   }
   renderPreview(row,terms=[]) {
@@ -259,23 +262,33 @@ export class ReadingLibrary {
     body.replaceChildren();tools.replaceChildren();tools.hidden=!row;
     const regex=buildHighlightRegex(terms);
     heading.replaceChildren();
-    if(!row){heading.textContent='选择文章后，在这里回顾记录';return;}
+    if(!row){heading.textContent=t('lib_preview_empty','选择文章后，在这里回顾记录');return;}
     appendHighlighted(heading,row.title,regex);
     if(row.url){const link=node('a','',t('lib_open_source','打开原文 ↗'));link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';tools.append(link);}
     const download=node('button','action',t('lib_download_md','下载 Markdown'));download.type='button';download.onclick=()=>this.action(()=>this.downloadArticle(row));tools.append(download);
     const obsidian=node('button','action',t('lib_send_obsidian','发送到 Obsidian'));obsidian.type='button';obsidian.onclick=()=>this.action(()=>this.sendToObsidian(row));tools.append(obsidian);
     const back=node('button','action',t('lib_back_list','返回列表'));back.type='button';back.onclick=()=>{const selected=this.$('library-list').querySelector('[aria-pressed=true]') || this.$('library-query');selected.focus();selected.scrollIntoView({block:'center'});};tools.append(back);
     const source=renderArticleMarkdown({title:row.title,url:row.url,events:row.events});
-    for(const block of splitAssetDocument(source.replace(/^#[^\n]*\n/,'').slice(0,200000))) {
+    let previewSource=source.replace(/^#[^\n]*\n/,'').slice(0,200000);
+    if(isEnglishLocale()) {
+      previewSource=previewSource
+        .replace(/^> 来源：/m,`> ${t('lib_md_source','来源：')} `)
+        .replace(/^## 速览$/gm,`## ${t('lib_kind_summary','速览')}`)
+        .replace(/^## 批注$/gm,`## ${t('record_filter_comments','批注')}`)
+        .replace(/^## 解释$/gm,`## ${t('record_filter_explain','解释')}`)
+        .replace(/^## 翻译$/gm,`## ${t('record_filter_translate','翻译')}`)
+        .replace(/^## 总结$/gm,`## ${t('panel_tab_notes','我的笔记')}`);
+    }
+    for(const block of splitAssetDocument(previewSource)) {
       if(block.type==='text'){const part=node('div');renderMarkdownInto(part,block.value);body.append(part);continue;}
-      const figure=node('figure'),caption=node('figcaption','',block.alt || '图片附件');figure.append(caption);body.append(figure);
+      const figure=node('figure'),caption=node('figcaption','',block.alt || t('lib_img_attachment','图片附件'));figure.append(caption);body.append(figure);
       Promise.resolve().then(()=>this.o.loadAsset(block.id)).then(asset=>{
         if(this.previewRow!==row || !figure.isConnected)return;
-        if(!asset?.blob){caption.textContent='图片尚未缓存在此扩展中，请在原文章加载后重试';return;}
-        const href=URL.createObjectURL(asset.blob);this.urls.add(href);const img=node('img');img.alt=block.alt || '图片附件';img.src=href;figure.prepend(img);
-      }).catch(()=>{if(figure.isConnected)caption.textContent='图片暂不可用，原记录仍保留';});
+        if(!asset?.blob){caption.textContent=t('lib_img_missing','图片尚未缓存在此扩展中，请在原文章加载后重试');return;}
+        const href=URL.createObjectURL(asset.blob);this.urls.add(href);const img=node('img');img.alt=block.alt || t('lib_img_attachment','图片附件');img.src=href;figure.prepend(img);
+      }).catch(()=>{if(figure.isConnected)caption.textContent=t('lib_img_error','图片暂不可用，原记录仍保留');});
     }
-    if(source.length>200000)body.append(node('p','muted','预览仅显示前 20 万字符；下载包含完整记录。'));
+    if(source.length>200000)body.append(node('p','muted',t('lib_preview_truncated','预览仅显示前 20 万字符；下载包含完整记录。')));
     if(regex) {
       highlightElementTree(body,regex);
       const hits=[...this.$('library-preview').querySelectorAll('mark.search-hit')];
@@ -283,9 +296,9 @@ export class ReadingLibrary {
       if(hits.length) {
         hits[0].classList.add('current');
         const nav=node('span','match-nav');
-        this.matchCountEl=node('span','',`第 1 / ${hits.length} 处匹配`);
-        const prev=node('button','','↑');prev.type='button';prev.title='上一处匹配';prev.onclick=()=>this.stepHit(-1);
-        const next=node('button','','↓');next.type='button';next.title='下一处匹配';next.onclick=()=>this.stepHit(1);
+        this.matchCountEl=node('span','',t('lib_match_count','第 $1 / $2 处匹配',1,hits.length));
+        const prev=node('button','','↑');prev.type='button';prev.title=t('lib_prev_match','上一处匹配');prev.onclick=()=>this.stepHit(-1);
+        const next=node('button','','↓');next.type='button';next.title=t('lib_next_match','下一处匹配');next.onclick=()=>this.stepHit(1);
         nav.append(this.matchCountEl,prev,next);
         tools.append(nav);
         hits[0].scrollIntoView?.({block:'center',behavior:'smooth'});
@@ -295,62 +308,62 @@ export class ReadingLibrary {
   releaseImages(){for(const url of this.urls)URL.revokeObjectURL(url);this.urls.clear();}
   async downloadArticle(row) {
     await this.o.flush();await this.refresh();
-    row=this.articles.find(a=>a.key===row.key);if(!row)throw new Error('这篇文章已没有有效记录，请刷新列表');
+    row=this.articles.find(a=>a.key===row.key);if(!row)throw new Error(t('lib_err_no_records','这篇文章已没有有效记录，请刷新列表'));
     const source=await inlineAssetTokens(renderArticleMarkdown({title:row.title,url:row.url,events:row.events}),this.o.loadAsset);
-    if(assetIds(source).length)throw new Error('部分图片暂不可用，请先在原文章加载后重试，未下载不完整文件');
+    if(assetIds(source).length)throw new Error(t('lib_err_img_unavail','部分图片暂不可用，请先在原文章加载后重试，未下载不完整文件'));
     this.download(source,safeMarkdownFilename(row.title,row.key),'text/markdown');
     await this.recordExport();
-    this.notice('已生成 Markdown，请确认浏览器下载完成。');
+    this.notice(t('lib_md_downloaded','已生成 Markdown，请确认浏览器下载完成。'));
   }
   async copyText(text) {
     if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return;}
     const ta=document.createElement('textarea');
     ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
     document.body.appendChild(ta);ta.select();
-    try { if(!document.execCommand?.('copy'))throw new Error('无法写入剪贴板，请改用「下载 Markdown」'); }
+    try { if(!document.execCommand?.('copy'))throw new Error(t('lib_err_clipboard','无法写入剪贴板，请改用「下载 Markdown」')); }
     finally { ta.remove(); }
   }
   openUri(uri) { openObsidianUri(uri,this.sh); }
   async sendToObsidian(row) {
     await this.o.flush();await this.refresh();
-    row=this.articles.find(a=>a.key===row.key);if(!row)throw new Error('这篇文章已没有有效记录，请刷新列表');
+    row=this.articles.find(a=>a.key===row.key);if(!row)throw new Error(t('lib_err_no_records','这篇文章已没有有效记录，请刷新列表'));
     const markdown=renderArticleMarkdown({title:row.title,url:row.url,events:row.events});
     const result=buildObsidianNewUri({title:row.title,markdown});
     if(result.mode==='clipboard')await this.copyText(result.clipboardText);
     this.openUri(result.uri);
     await this.recordExport();
-    const imageHint=result.strippedImages ? `（${result.strippedImages} 张图片已保留在阅读库，完整导出请用「下载 Markdown」或桌面端同步）` : '。';
+    const imageHint=result.strippedImages ? t('lib_obsidian_img_hint','（$1 张图片已保留在阅读库，完整导出请用「下载 Markdown」或桌面端同步）',result.strippedImages) : t('lib_sentence_end','。');
     this.notice(result.mode==='clipboard'
-      ? `内容较长，已复制正文并唤起 Obsidian${imageHint}`
-      : `已唤起 Obsidian 新建笔记${imageHint}`);
+      ? t('lib_obsidian_clipboard_sent','内容较长，已复制正文并唤起 Obsidian$1',imageHint)
+      : t('lib_obsidian_direct_sent','已唤起 Obsidian 新建笔记$1',imageHint));
   }
   download(source,name,type='application/json') {
     const href=URL.createObjectURL(new Blob([source],{type:`${type};charset=utf-8`})),link=node('a');link.href=href;link.download=name;
     this.sh.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);
   }
   async backup() {
-    this.notice('正在等待网页编辑保存并校验备份图片…');await this.o.flush();
+    this.notice(t('lib_backup_waiting','正在等待网页编辑保存并校验备份图片…'));await this.o.flush();
     const snapshot=await this.o.snapshot({withAssets:true});
     const source=await encodeReadingBackup(snapshot,this.o.version);
     this.download(source,`contextflow-reading-${new Date().toISOString().slice(0,10)}.json`);
     const size=(new Blob([source]).size/(1024*1024)).toFixed(2);
-    this.notice(`已生成完整阅读备份：${snapshot.events.filter(e=>!e.deletedAt).length} 条记录 · ${snapshot.assets.length} 张图片 · ${size} MB。请确认浏览器下载完成并妥善保管；配置与密钥未导出。`);
+    this.notice(t('lib_backup_done','已生成完整阅读备份：$1 条记录 · $2 张图片 · $3 MB。请确认浏览器下载完成并妥善保管；配置与密钥未导出。',snapshot.events.filter(e=>!e.deletedAt).length,snapshot.assets.length,size));
   }
   async inspectFile(file) {
     this.pendingRestore=null;this.$('library-restore-preview').hidden=true;this.$('library-file').value='';if(!file)return;
-    if(file.size>MAX_BACKUP_BYTES)throw new Error('备份不能超过 32 MB，原记录未改动');
-    this.notice('正在校验全部记录与图片，较大备份可能需要片刻；暂未写入任何记录…');
+    if(file.size>MAX_BACKUP_BYTES)throw new Error(t('lib_err_too_large','备份不能超过 32 MB，原记录未改动'));
+    this.notice(t('lib_restore_validating','正在校验全部记录与图片，较大备份可能需要片刻；暂未写入任何记录…'));
     this.pendingRestore=await decodeReadingBackup(await file.text());
     const backup=this.pendingRestore;
     const current=await this.o.snapshot(),ids=new Set(current.events.map(e=>e.id)),deleted=new Set(current.events.filter(e=>e.deletedAt).map(e=>e.id));
     const additions=backup.events.filter(e=>!ids.has(e.id) && !(e.parentId && deleted.has(e.parentId))).length;
-    this.$('library-restore-info').textContent=`${file.name} · ${backup.articleCount} 篇文章 · ${backup.events.length} 条记录 · ${backup.assets.length} 张图片。预计补充 ${additions} 条、保留已有 ${backup.events.length-additions} 条，确认时会再次检查。备份时间：${FORMAT_TIME(backup.exportedAt)}。`;
-    this.$('library-restore-preview').hidden=false;this.focusRestore=true;this.notice('备份校验通过。请核对内容，确认后才会补充记录。');
+    this.$('library-restore-info').textContent=t('lib_restore_info','$1 · $2 篇文章 · $3 条记录 · $4 张图片。预计补充 $5 条、保留已有 $6 条，确认时会再次检查。备份时间：$7。',file.name,backup.articleCount,backup.events.length,backup.assets.length,additions,backup.events.length-additions,FORMAT_TIME(backup.exportedAt));
+    this.$('library-restore-preview').hidden=false;this.focusRestore=true;this.notice(t('lib_restore_ready','备份校验通过。请核对内容，确认后才会补充记录。'));
   }
-  cancelRestore(){this.pendingRestore=null;this.$('library-restore-preview').hidden=true;this.$('library-file').value='';this.notice('已取消恢复，没有改动阅读记录。');this.$('library-choose').focus();}
+  cancelRestore(){this.pendingRestore=null;this.$('library-restore-preview').hidden=true;this.$('library-file').value='';this.notice(t('lib_restore_canceled','已取消恢复，没有改动阅读记录。'));this.$('library-choose').focus();}
   async restore() {
     if(!this.pendingRestore)return;await this.o.flush();
     const result=await this.o.restore(this.pendingRestore);this.pendingRestore=null;this.$('library-restore-preview').hidden=true;
-    await this.refresh();this.notice(`恢复完成：补充 ${result.added} 条，保留已有 ${result.skipped} 条。刷新原文章后可查看；未运行 AI 或写入笔记软件。`);this.$('library-choose').focus();
+    await this.refresh();this.notice(t('lib_restore_done','恢复完成：补充 $1 条，保留已有 $2 条。刷新原文章后可查看；未运行 AI 或写入笔记软件。',result.added,result.skipped));this.$('library-choose').focus();
   }
 }

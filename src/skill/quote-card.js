@@ -548,7 +548,7 @@ export function openQuoteCardModal(root, data = {}) {
       <div class="cf-qc-head">
         <h2 class="cf-qc-title">${t('qc_title', '分享阅读卡片')}</h2>
         <div class="cf-qc-head-r">
-          <div class="cf-qc-themes" role="group" aria-label="选择卡片主题">
+          <div class="cf-qc-themes" role="group" aria-label="${t('qc_theme_aria', '选择卡片主题')}">
             <button type="button" data-qc-theme="paper" aria-pressed="${currentTheme === 'paper'}">${t('qc_theme_paper', '暖纸')}</button>
             <button type="button" data-qc-theme="dark" aria-pressed="${currentTheme === 'dark'}">${t('qc_theme_dark', '暗黑')}</button>
           </div>
@@ -649,7 +649,7 @@ export function openQuoteCardModal(root, data = {}) {
       setStatus(t('qc_downloaded', 'PNG 卡片已下载，可随时分享。'), 'ok');
       data.onExport?.('quote-card-download');
     } catch {
-      setStatus('下载图片失败，请重试。', 'bad');
+      setStatus(t('qc_download_failed', '下载图片失败，请重试。'), 'bad');
     }
   };
 

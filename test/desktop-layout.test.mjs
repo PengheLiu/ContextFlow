@@ -107,6 +107,7 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
       assert.equal(await evaluate('document.documentElement.dataset.inputModality'),'pointer');
       assert.equal(await evaluate('getComputedStyle(document.querySelector(".skip-link")).opacity'),'0');
       const cases=[{name:'wide',width:1280,height:900,zoom:1},{name:'minimum',width:820,height:620,zoom:1},{name:'zoom-200',width:820,height:740,zoom:2}],reports=[];
+      win.webContents.sendInputEvent({type:'mouseLeave',x:0,y:0});
       for(const sample of cases){
         win.setContentSize(sample.width,sample.height);win.webContents.setZoomFactor(sample.zoom);await frames();
         await evaluate('window.layoutFixture.ui.page("notes")');await frames();
@@ -170,7 +171,7 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
       assert.notDeepEqual(themes[0].shellTokens,themes[1].shellTokens,'Light and dark appearances use their respective token sets');
       nativeTheme.themeSource='light';await frames();
       // Verify focus visually, not just the presence of :focus-visible source.
-      win.webContents.sendInputEvent({type:'keyDown',keyCode:'Tab'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'Tab'});
+      win.webContents.sendInputEvent({type:'keyDown',keyCode:'Tab'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'Tab'});await frames();
       await evaluate('document.querySelector("nav [data-page=ai]").focus()');await frames();
       let focus=await themeProbe();assert.notEqual(focus.navigation.outlineStyle,'none');assert.ok(parseFloat(focus.navigation.outlineWidth)>=2);assert.equal(focus.navigation.outline,focus.colors['focus-line']);
       await evaluate('window.layoutFixture.ui.settings.$("s-model").focus()');await new Promise(resolve=>setTimeout(resolve,200));await frames();focus=await themeProbe();assert.equal(focus.field.border,focus.colors['focus-line']);assert.notEqual(focus.field.shadow,'none');await capture('theme-keyboard-field-focus.png');
@@ -194,6 +195,7 @@ test('Isolated Electron verifies the shared theme, keyboard, pages, notices and 
         for(const button of snapshot.buttons)assert.equal(button.color,button.current==='page'?snapshot.accent:snapshot.quote,name+': settled navigation color for '+button.page);
         return snapshot;
       };
+      win.webContents.sendInputEvent({type:'mouseLeave',x:0,y:0});
       for(const sample of cases){
         win.setContentSize(sample.width,sample.height);win.webContents.setZoomFactor(sample.zoom);await frames();
         for(const name of ['home','ai','notes','support']){

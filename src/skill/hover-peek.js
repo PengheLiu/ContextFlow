@@ -66,9 +66,18 @@ const PEEK_DOT = {
   yellow: '#d97706', green: '#16a34a', blue: '#2563eb', pink: '#db2777',
   explain: 'var(--cf-accent)', translate: 'var(--cf-blue)',
 };
-const KIND_LABEL = {
-  highlight: '高亮', comment: '批注', explain: 'AI 解释', translate: '翻译',
-};
+const kindLabel = (key) => ({
+  highlight: t('btn_highlight_title', '高亮'),
+  comment: t('btn_annotate', '批注'),
+  explain: t('cf_kind_ai_explain', 'AI 解释'),
+  translate: t('btn_translate', '翻译'),
+})[key] || t('cf_kind_record', '记录');
+const peekColorName = (c) => ({
+  yellow: t('cf_color_yellow', '黄色'),
+  green: t('cf_color_green', '绿色'),
+  blue: t('cf_color_blue', '蓝色'),
+  pink: t('cf_color_pink', '粉色'),
+})[c] || c;
 
 export class HoverPeek {
   /**
@@ -86,11 +95,11 @@ export class HoverPeek {
     this.h = handlers;
     this.events = new EventScope();
     const sh = shadowHost('hover-peek', CSS, 2147483647);
-    sh.innerHTML += `<div class="card" id="card" role="dialog" aria-label="批注预览">
+    sh.innerHTML += `<div class="card" id="card" role="dialog" aria-label="${t('cf_peek_aria', '批注预览')}">
       <div class="top">
         <span class="kind"><span class="dot" id="dot"></span><span id="label"></span></span>
-        <div class="swatches" id="swatches" role="group" aria-label="切换高亮颜色">
-          ${Object.keys(COLORS).map((c) => `<button class="sw" type="button" data-c="${c}" title="切换为 ${c} 高亮" aria-label="切换为 ${c} 高亮" aria-pressed="false"></button>`).join('')}
+        <div class="swatches" id="swatches" role="group" aria-label="${t('cf_switch_color', '切换高亮颜色')}">
+          ${Object.keys(COLORS).map((c) => `<button class="sw" type="button" data-c="${c}" title="${t('cf_color_option', '切换为$1高亮', peekColorName(c))}" aria-label="${t('cf_color_option', '切换为$1高亮', peekColorName(c))}" aria-pressed="false"></button>`).join('')}
         </div>
       </div>
       <div class="body" id="body"></div>
@@ -189,16 +198,18 @@ export class HoverPeek {
     const isHighlight = data.kind === 'highlight';
     const hasComment = isHighlight && !!String(data.preview || '').trim();
     const labelKey = isHighlight ? (hasComment ? 'comment' : 'highlight') : data.kind;
-    this.$('label').textContent = KIND_LABEL[labelKey] || '记录';
+    this.$('label').textContent = kindLabel(labelKey);
     this.$('swatches').hidden = !isHighlight;
     this.syncColor(isHighlight ? (data.color || 'yellow') : data.kind);
 
     const body = this.$('body');
     const text = String(data.preview || '').trim();
-    body.textContent = text || (isHighlight ? t('peek_empty_hint', '暂无批注，点击补充你的想法…') : '点击查看完整内容…');
+    body.textContent = text || (isHighlight ? t('peek_empty_hint', '暂无批注，点击补充你的想法…') : t('cf_peek_click_full', '点击查看完整内容…'));
     body.classList.toggle('empty', !text);
 
-    this.$('openLabel').textContent = isHighlight ? (hasComment ? t('peek_edit', '编辑') : t('peek_add_note', '写批注')) : data.kind === 'explain' ? '查看 / 追问' : '查看';
+    this.$('openLabel').textContent = isHighlight
+      ? (hasComment ? t('peek_edit', '编辑') : t('peek_add_note', '写批注'))
+      : data.kind === 'explain' ? t('cf_peek_view_ask', '查看 / 追问') : t('cf_peek_view', '查看');
     this.$('askBtn').hidden = !isHighlight;
     this.$('cardBtn').hidden = !this.h.onShareCard;
 

@@ -12,6 +12,7 @@ import { EventScope } from './event-scope.js';
 import { brandMark, icon } from './icons.js';
 import { MARKDOWN_CSS, renderMarkdownInto } from './markdown-view.js';
 import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
+import { t } from '../core/i18n.js';
 
 import { browserStorage } from '../core/browser-storage.js';
 
@@ -61,13 +62,25 @@ const CSS = `${FLOAT}
   .src{padding:7px 0 0;font:italic 14px/1.7 ${T.serif};color:${T.quote};
        cursor:zoom-in;position:relative;overflow-wrap:anywhere}
   .src.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .src.clip.clipped::after{content:'继续阅读';position:absolute;right:0;bottom:0;
+  .src.clip.clipped::after{content:attr(data-more);position:absolute;right:0;bottom:0;
        background:linear-gradient(90deg,transparent 0,${T.paperRaised} 28%);padding-left:26px;
        font:650 12px/1.7 ${T.sans};color:${T.accent}}
   .src:not(.clipped){cursor:default}.src.open{cursor:zoom-out;max-height:40vh;overflow-y:auto}
   .source .exp{position:absolute;right:-4px;top:-5px}
 
-  .ask{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:end;flex:0 0 auto;padding:17px 17px 0}
+  .quick-chips{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto;padding:12px 17px 0}
+  .quick-chips[hidden]{display:none}
+  .qchip{
+    display:inline-flex;align-items:center;gap:4px;padding:4px 10px;min-height:27px;
+    border:1px solid ${T.line};border-radius:999px;background:${T.paperRaised};
+    color:${T.inkSoft};font-size:12px;font-weight:540;line-height:1.2;
+    transition:border-color .16s ${T.easeOut},background .16s ${T.easeOut},color .16s ${T.easeOut};
+  }
+  .qchip:hover:not(:disabled){border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
+  .qchip.featured{border-color:${T.accentSoft};background:${T.accentWash};color:${T.accent};font-weight:600}
+  .qchip.featured:hover:not(:disabled){border-color:${T.accent};background:${T.accentSoft};color:${T.accent}}
+
+  .ask{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:end;flex:0 0 auto;padding:12px 17px 0}
   .ask-field{min-width:0}
   .ask label{display:block;margin-bottom:6px;font:600 10.5px/1.2 ${T.mono};letter-spacing:.09em;text-transform:uppercase;color:${T.quote}}
   .ask textarea{display:block;width:100%;border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised};
@@ -89,14 +102,19 @@ const CSS = `${FLOAT}
   #b{flex:1 1 auto;min-height:0;padding:8px 0 4px;font-size:13.5px;line-height:1.72;
      white-space:pre-wrap;overflow-y:auto;overflow-wrap:anywhere}
   #b.md{white-space:normal}
-  #b:empty::before{content:'答案会显示在这里';color:${T.placeholder};font:italic 13px/1.7 ${T.serif}}
+  #b:empty::before{content:attr(data-empty);color:${T.placeholder};font:italic 13px/1.7 ${T.serif}}
   #b.prog{color:${T.quote};font-variant-numeric:tabular-nums}
   #b .prog-time{display:inline-block;min-width:4ch;white-space:nowrap}
-  .unpaired-hint{white-space:normal;padding:11px 13px;border:1px solid ${T.accentSoft};border-left:2.5px solid ${T.accent};border-radius:10px;background:${T.accentWash};color:${T.inkSoft};font-size:12.5px;line-height:1.6}
-  .unpaired-hint strong{display:block;color:${T.ink};font-size:12.5px;margin-bottom:4px}
-  .unpaired-hint p{margin:0;color:${T.inkSoft}}
-  .unpaired-hint button{margin-top:9px;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};font-size:12px;font-weight:600}
-  .unpaired-hint button:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
+  .card.unpaired .ask,.card.unpaired .quick-chips,.card.unpaired #again,.card.unpaired .response .eyebrow{display:none!important}
+  .card.unpaired .response{margin-top:12px;padding-top:0;border-top:none}
+  .unpaired-hint{white-space:normal;padding:13px 14px;border:1px solid ${T.line};border-radius:10px;background:${T.paperRaised};color:${T.inkSoft};font-size:12.5px;line-height:1.62}
+  .unpaired-hint strong{display:block;color:${T.ink};font-size:13.5px;font-weight:640;margin-bottom:5px}
+  .unpaired-hint p{margin:0;color:${T.quote}}
+  .unpaired-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .unpaired-hint button.primary{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;min-height:32px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};font-size:12.5px;font-weight:600}
+  .unpaired-hint button.primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
+  .unpaired-hint button.secondary{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;min-height:32px;border:1px solid ${T.line};border-radius:8px;background:${T.paper};color:${T.inkSoft};font-size:12.5px;font-weight:560}
+  .unpaired-hint button.secondary:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
   #again{flex:0 0 auto;padding:5px 0 0}
   #again button{display:inline-flex;align-items:center;gap:5px;border:1px solid ${T.line};
       background:transparent;padding:4px 8px;font-size:12px}
@@ -140,24 +158,29 @@ export class Popover {
     const sh = shadowHost(o.name, CSS, 2147483647);
     const modeIcon = o.name.includes('translate') ? 'translate' : 'explain';
     const sourceSection = o.showSource === false ? '' : `<section class="source">
-      <div class="eyebrow">引用原文</div><div class="src" id="src"></div>
-      <button class="exp" id="exp" type="button" title="展开原文" aria-label="展开原文">${icon('expand')}</button>
+      <div class="eyebrow">${t('comment_source_label', '引用原文')}</div><div class="src" id="src" data-more="${t('cf_popover_read_more', '继续阅读')}"></div>
+      <button class="exp" id="exp" type="button" title="${t('cf_popover_expand_src', '展开原文')}" aria-label="${t('cf_popover_expand_src', '展开原文')}">${icon('expand')}</button>
     </section>`;
+    const quickChipsHtml = o.input && Array.isArray(o.quickPrompts) && o.quickPrompts.length
+      ? `<div class="quick-chips" id="quickChips" role="group" aria-label="${t('cf_quick_prompts_aria', '快捷提问')}" hidden>${o.quickPrompts.map((chip, idx) =>
+        `<button type="button" class="qchip${chip.featured ? ' featured' : ''}" data-qchip="${idx}">${chip.label}</button>`).join('')}</div>`
+      : '';
     sh.innerHTML += `<div class="card${o.input ? ' has-input' : ''}" id="c">
-      <div class="hd" id="hd" tabindex="0" role="group" aria-label="移动面板：方向键移动，Shift 加速" title="拖动或聚焦后按方向键移动面板">
+      <div class="hd" id="hd" tabindex="0" role="group" aria-label="${t('cf_popover_move_aria', '移动面板：方向键移动，Shift 加速')}" title="${t('cf_popover_move_title', '拖动或聚焦后按方向键移动面板')}">
         <span class="hd-lock"><span class="hd-seal">${brandMark()}</span>
           <span class="hd-copy"><b>${o.title}</b><small>ContextFlow</small></span></span>
-        <span class="r"><button class="x" id="x" type="button" title="关闭" aria-label="关闭">${icon('close')}</button></span>
+        <span class="r"><button class="x" id="x" type="button" title="${t('qc_close', '关闭')}" aria-label="${t('qc_close', '关闭')}">${icon('close')}</button></span>
       </div>
       ${sourceSection}
-      ${o.input ? `<div class="ask"><div class="ask-field"><label for="q">追问</label>
+      ${quickChipsHtml}
+      ${o.input ? `<div class="ask"><div class="ask-field"><label for="q">${t('record_follow_up', '追问')}</label>
         <textarea id="q" rows="1" placeholder="${o.placeholder || ''}"></textarea></div>
-        <button id="go">${icon('send')}<span>${o.submitLabel || '提问'}</span></button>
+        <button id="go">${icon('send')}<span>${o.submitLabel || t('cf_popover_ask', '提问')}</span></button>
       </div>` : ''}
-      <section class="response"><div class="eyebrow">${icon(modeIcon)} ${o.title}结果</div><div id="b"></div>
-        <div id="again" style="display:none"><button id="re" type="button">${icon('retry')}<span>重新解释</span></button></div></section>
-      ${o.supplement ? '<section class="supp" id="supp"><div class="eyebrow">我的补充</div><div id="suppEditor"></div></section>' : ''}
-      <div id="f"></div><div class="rz" id="rz" role="button" tabindex="0" aria-label="调整面板大小：方向键调整，Enter 复位" title="拖动或按方向键调整大小；Enter 复位"></div>
+      <section class="response"><div class="eyebrow">${icon(modeIcon)} ${t('cf_popover_result', '$1结果', o.title)}</div><div id="b" data-empty="${t('cf_popover_answer_placeholder', '答案会显示在这里')}"></div>
+        <div id="again" style="display:none"><button id="re" type="button">${icon('retry')}<span>${t('cf_popover_reexplain', '重新解释')}</span></button></div></section>
+      ${o.supplement ? `<section class="supp" id="supp"><div class="eyebrow">${t('cf_popover_supplement', '我的补充')}</div><div id="suppEditor"></div></section>` : ''}
+      <div id="f"></div><div class="rz" id="rz" role="button" tabindex="0" aria-label="${t('cf_popover_resize_aria', '调整面板大小：方向键调整，Enter 复位')}" title="${t('cf_popover_resize_title', '拖动或按方向键调整大小；Enter 复位')}"></div>
     </div>`;
     this.sh = sh;
     this.$ = (id) => sh.getElementById(id);
@@ -184,7 +207,7 @@ export class Popover {
 
     if (o.supplement) {
       this.supplementComposer = new RichComposer(this.$('suppEditor'), {
-        placeholder: '补充文字，或把原文图片粘贴到这里…',
+        placeholder: t('cf_popover_supp_placeholder', '补充文字，或把原文图片粘贴到这里…'),
         onInput: (value) => this.supplementId
           && this.o.onSupplementInput?.(this.supplementId, value),
         onCommit: (value) => this.supplementId
@@ -205,6 +228,19 @@ export class Popover {
         // Enter 提交，Shift+Enter 换行 —— 这是输入框的通用预期
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
       });
+      const chipsWrap = this.$('quickChips');
+      if (chipsWrap) {
+        chipsWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest?.('[data-qchip]');
+          if (!btn || this.$('go')?.disabled) return;
+          const chip = this.o.quickPrompts?.[Number(btn.dataset.qchip)];
+          if (!chip?.prompt) return;
+          q.value = chip.prompt;
+          this.growInput();
+          this.o.onQuestionChange?.(this.question());
+          submit(false);
+        });
+      }
     }
 
     this.events.listen(document, 'click', (e) => {
@@ -231,6 +267,7 @@ export class Popover {
       this.setExpandState(false, !!source);
     }
 
+    this.setUnpairedMode(false);
     this.el.classList.add('on');
     // 量一次是否真的被截断。必须在 .on 之后 —— 元素还没显示时 scrollHeight 是 0。
     if (source && src) src.classList.toggle('clipped', src.scrollHeight > src.clientHeight + 1);
@@ -291,7 +328,7 @@ export class Popover {
     const btn = this.$('exp');
     if (!btn) return;
     btn.innerHTML = icon(open ? 'collapse' : 'expand');
-    btn.title = open ? '收起原文' : '展开原文';
+    btn.title = open ? t('cf_popover_collapse_src', '收起原文') : t('cf_popover_expand_src', '展开原文');
     btn.setAttribute('aria-label', btn.title);
     btn.disabled = !enabled;
   }
@@ -368,9 +405,26 @@ export class Popover {
     this.progressNodes = null;
     return this.reposition();
   }
-  /** 温和的非错误引导提示（例如尚未连接本地 AI 桌面端），可选附带一键连接按钮。 */
-  notice(message, { title = '', ctaLabel = '', onCta = null } = {}) {
+  /** 切换未连接态：隐藏追问输入区与快捷芯片，防止出现可输入却必然失败的死路。 */
+  setUnpairedMode(on) {
+    this.el?.classList.toggle('unpaired', !!on);
+    const q = this.$('q');
+    if (q) q.disabled = !!on;
+    const go = this.$('go');
+    if (go) go.disabled = !!on;
+    if (on) this.setQuickPromptsVisible(false);
+    return this;
+  }
+  /** 控制已连接态的快捷提问芯片显示。 */
+  setQuickPromptsVisible(on) {
+    const wrap = this.$('quickChips');
+    if (wrap) wrap.hidden = !on || !this.o.quickPrompts?.length || this.el?.classList.contains('unpaired');
+    return this;
+  }
+  /** 温和的非错误引导提示（例如尚未连接本地 AI 桌面端），可选附带主/次动作按钮。 */
+  notice(message, { title = '', ctaLabel = '', onCta = null, secondaryLabel = '', onSecondary = null, hideInput = false } = {}) {
     releaseTicker(this);
+    if (hideInput) this.setUnpairedMode(true);
     const b = this.$('b');
     b.className = '';
     const box = document.createElement('div');
@@ -384,12 +438,28 @@ export class Popover {
     const p = document.createElement('p');
     p.textContent = message || '';
     box.append(p);
-    if (ctaLabel && typeof onCta === 'function') {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = ctaLabel;
-      btn.onclick = () => onCta();
-      box.append(btn);
+    if ((ctaLabel && typeof onCta === 'function') || (secondaryLabel && typeof onSecondary === 'function')) {
+      const actions = document.createElement('div');
+      actions.className = 'unpaired-actions';
+      if (ctaLabel && typeof onCta === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'primary';
+        btn.dataset.act = 'connect';
+        btn.textContent = ctaLabel;
+        btn.onclick = () => onCta();
+        actions.append(btn);
+      }
+      if (secondaryLabel && typeof onSecondary === 'function') {
+        const sec = document.createElement('button');
+        sec.type = 'button';
+        sec.className = 'secondary';
+        sec.dataset.act = 'annotate-only';
+        sec.textContent = secondaryLabel;
+        sec.onclick = () => onSecondary();
+        actions.append(sec);
+      }
+      box.append(actions);
     }
     b.replaceChildren(box);
     this.progressNodes = null;
@@ -438,9 +508,10 @@ export class Popover {
     const go = this.$('go');
     if (!go) return this;
     go.querySelector('span').textContent = label;
-    go.disabled = busy;
+    go.disabled = busy || this.el?.classList.contains('unpaired');
     go.setAttribute('aria-busy', String(busy));
     this.$('re').disabled = busy;
+    for (const chip of this.sh.querySelectorAll('.qchip')) chip.disabled = busy;
     return this;
   }
   /** 解释记录存在后才显示补充区；记录 id 用来与右侧栏绑定同一份内容。 */

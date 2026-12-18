@@ -157,9 +157,14 @@ try {
       const posterPreload = document.querySelector('link[rel="preload"][as="image"][href="assets/promo-poster.jpg"]');
       assert.equal(posterPreload?.getAttribute('fetchpriority'), 'high', '首页应预加载首屏宣传海报');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), 'en/');
+      assert.match(document.body.textContent, /ContextFlow.*笺流/, '中文官网应呈现品牌名 ContextFlow 笺流');
+      assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/, '中文首页不应保留自造黑话');
       assert.equal(document.querySelector('.hero-copy .button').href, store);
+      const heroActions = [...document.querySelectorAll('.hero-copy .actions a')];
+      assert.equal(heroActions.length, 2, '首屏 CTA 应收敛为 2 个主次清晰按钮（扩展优先 + 在线试玩）');
       assert.ok(document.querySelector('.hero-copy a[href="try.html"]'), '首页首屏应提供免安装交互沙盒入口');
       assert.ok(document.querySelector('footer a[href="obsidian-web-highlighter.html"]'), '首页页脚应链接到 Obsidian 对比页');
+      assert.ok(document.querySelector('footer a[href="feedback.html"]'), '首页页脚应链接到反馈与排障页');
       assert.ok(document.querySelector('a[href="demo.html"]'));
       assert.ok(document.querySelector('a[href="privacy.html"]'));
       assert.equal(document.querySelectorAll('details > summary').length, 6);
@@ -171,7 +176,10 @@ try {
       assert.equal(releaseNotice.dataset.desktopVersion, desktopRelease.version);
       assert.equal(releaseNotice.dataset.publishedVersion, release.publishedExtension.version);
       assert.ok(releaseNotice.textContent.includes(release.desktop.platforms['darwin-arm64'].version), '公开下载提示绑定实际可下载桌面版本，不能冒充尚未发布的源码候选');
-      assert.match(document.querySelector('.destinations').textContent, /Codex.*Claude Code.*Antigravity.*OpenCode.*Pi/);
+      const tiers = document.querySelector('.two-tiers');
+      assert.ok(tiers, '首屏下方应以两层渐进体验替代堆砌胶囊');
+      assert.equal(tiers.querySelectorAll('.tier-card').length, 2);
+      assert.match(tiers.textContent, /Claude Code.*Codex.*Antigravity.*OpenCode.*Pi/);
       assert.match(document.querySelector('.product-figure figcaption').textContent, /实际阅读界面/);
       const promoVideo = document.querySelector('.product-figure video.product-video');
       assert.ok(promoVideo, '首页主展示区应包含原生宣传视频');
@@ -253,12 +261,44 @@ try {
       assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage'), '中文对比页 JSON-LD 须含 SoftwareApplication 与 FAQPage');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), 'en/obsidian-web-highlighter.html');
       assert.equal(document.querySelector('meta[name="theme-color"]')?.content, LIGHT.paper);
+      assert.match(document.body.textContent, /共存互补/, '对比页应明确与 Obsidian Web Clipper 的共存互补定位');
+      assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/);
       const tableText = document.querySelector('table.compare-table')?.textContent || '';
       assert.match(tableText, /ContextFlow.*Obsidian Web Clipper.*Readwise Reader.*Glasp.*Hypothes\.is/s);
       assert.ok(document.querySelector('a[href="try.html"]'));
       assert.ok(document.querySelector(`a[href="${store}"]`));
     }
     dom.window.close();
+  }
+  {
+    const feedbackHtml = readFileSync(join(directory, 'feedback.html'), 'utf8');
+    assert.doesNotMatch(feedbackHtml, /\/Users\/|__CONTEXTFLOW_TOKEN__|cf-test-token-/);
+    const feedbackDom = new JSDOM(feedbackHtml, { url: new URL('feedback.html', base).href });
+    const { document } = feedbackDom.window;
+    assert.equal(document.documentElement.lang, 'zh-CN');
+    assert.ok(document.title);
+    assert.equal(document.querySelector('meta[name="robots"]')?.content, 'noindex', 'feedback.html 必须保持 noindex');
+    assert.equal(document.querySelector('link[rel="canonical"]')?.href, `${base}feedback.html`);
+    assert.equal(document.querySelectorAll('h1').length, 1);
+    assert.equal(document.querySelectorAll('script, iframe, form').length, 0, 'feedback.html 必须保持零脚本、零表单、零 iframe');
+    assert.match(document.body.textContent, /ContextFlow.*笺流/);
+    assert.doesNotMatch(document.body.textContent, /预览|候选/);
+    for (const element of document.querySelectorAll('[href], img[src]')) {
+      const attr = element.hasAttribute('href') ? 'href' : 'src';
+      const href = element.getAttribute(attr);
+      const url = new URL(href, document.URL);
+      assert.equal(url.protocol, 'https:', `feedback.html 链接必须安全：${href}`);
+      if (url.origin !== new URL(base).origin) continue;
+      assert.ok(url.pathname.startsWith('/ContextFlow/'), `feedback.html 站内资源越界：${href}`);
+      const path = resolveStagedPath(url.pathname);
+      assert.ok(existsSync(join(directory, path)), `feedback.html 站内链接不可用：${href}`);
+      if (url.hash) {
+        const targetDOM = new JSDOM(readFileSync(join(directory, path), 'utf8'));
+        assert.ok(targetDOM.window.document.getElementById(decodeURIComponent(url.hash.slice(1))), `feedback.html 锚点不可用：${href}`);
+        targetDOM.window.close();
+      }
+    }
+    feedbackDom.window.close();
   }
   for (const file of ['en/index.html', 'en/download.html', 'en/demo.html', 'en/obsidian-web-highlighter.html']) {
     const html = readFileSync(join(directory, file), 'utf8');
@@ -274,7 +314,10 @@ try {
       const posterPreload = document.querySelector('link[rel="preload"][as="image"][href="../assets/promo-poster.jpg"]');
       assert.equal(posterPreload?.getAttribute('fetchpriority'), 'high', '英文首页应预加载首屏宣传海报');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), '../');
+      assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/, '英文首页不应保留自造黑话');
       assert.equal(document.querySelector('.hero-copy .button').href, store);
+      const heroActions = [...document.querySelectorAll('.hero-copy .actions a')];
+      assert.equal(heroActions.length, 2, '英文首屏 CTA 应收敛为 2 个主次清晰按钮');
       assert.ok(document.querySelector('.hero-copy a[href="try.html"]'), '英文首页首屏应提供交互沙盒入口');
       assert.ok(document.querySelector('footer a[href="obsidian-web-highlighter.html"]'), '英文首页页脚应链接到 Obsidian 对比页');
       assert.ok(document.querySelector('a[href="download.html"]'));
@@ -285,7 +328,10 @@ try {
       assert.equal(releaseNotice.dataset.desktopVersion, desktopRelease.version);
       assert.equal(releaseNotice.dataset.publishedVersion, release.publishedExtension.version);
       assert.ok(releaseNotice.textContent.includes(desktopRelease.version));
-      assert.match(document.querySelector('.destinations').textContent, /Codex.*Claude Code.*Antigravity.*DeepSeek Harness.*OpenCode.*Kimi Code.*ZCode.*Pi/);
+      const tiers = document.querySelector('.two-tiers');
+      assert.ok(tiers, '英文首屏下方应清晰展示两层渐进体验');
+      assert.equal(tiers.querySelectorAll('.tier-card').length, 2);
+      assert.match(tiers.textContent, /Claude Code.*Codex.*Antigravity.*DeepSeek Harness.*OpenCode.*Kimi Code.*ZCode.*Pi/);
       const promoVideo = document.querySelector('.product-figure video.product-video');
       assert.ok(promoVideo);
       assert.equal(promoVideo.getAttribute('poster'), '../assets/promo-poster.jpg');
@@ -338,6 +384,8 @@ try {
     if (file === 'en/obsidian-web-highlighter.html') {
       assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage'), '英文对比页 JSON-LD 须含 SoftwareApplication 与 FAQPage');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), '../obsidian-web-highlighter.html');
+      assert.match(document.body.textContent, /complement/i);
+      assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/);
       const tableText = document.querySelector('table.compare-table')?.textContent || '';
       assert.match(tableText, /ContextFlow.*Obsidian Web Clipper.*Readwise Reader.*Glasp.*Hypothes\.is/s);
       assert.ok(document.querySelector('a[href="try.html"]'));
@@ -345,12 +393,14 @@ try {
     }
     dom.window.close();
   }
-  for (const [file, expectedLang, expectedSwitch] of [
-    ['try.html', 'zh-CN', 'en/try.html'],
-    ['en/try.html', 'en', '../try.html'],
+  for (const [file, expectedLang, expectedSwitch, expectedDesktopBadge] of [
+    ['try.html', 'zh-CN', 'en/try.html', '连接桌面端后解锁 · 本地 Agent 对照笔记示例'],
+    ['en/try.html', 'en', '../try.html', 'Unlocked with Desktop App · Local Agent + Vault Example'],
   ]) {
     const html = readFileSync(join(directory, file), 'utf8');
     assert.doesNotMatch(html, /\/Users\/|__CONTEXTFLOW_TOKEN__|cf-test-token-/);
+    assert.doesNotMatch(html, /Chat2HTML|Chat2Agent/, `${file}: 沙盒不应保留自造黑话`);
+    assert.ok(html.includes(expectedDesktopBadge), `${file}: 应明确标注桌面端解锁的本地 Agent 示例卡`);
     const dom = new JSDOM(html, { url: new URL(file, base).href });
     const { document } = dom.window;
     assert.equal(document.documentElement.lang, expectedLang);
@@ -366,6 +416,9 @@ try {
   }
   const llmsTxt = readFileSync(join(directory, 'llms.txt'), 'utf8');
   assert.match(llmsTxt, /^# ContextFlow/m);
+  assert.ok(llmsTxt.includes('ContextFlow 笺流'), 'llms.txt 应同步中文品牌名 ContextFlow 笺流');
+  assert.ok(llmsTxt.includes('Web Reading Workbench for Local Knowledge & Local Agents'), 'llms.txt 应包含新核心定位');
+  assert.doesNotMatch(llmsTxt, /Chat2HTML|Chat2Agent/);
   assert.ok(llmsTxt.includes(store), 'llms.txt 应包含 Chrome 商店链接');
   assert.ok(llmsTxt.includes('https://github.com/PengheLiu/ContextFlow'), 'llms.txt 应包含 GitHub 仓库链接');
   for (const url of [
@@ -384,6 +437,7 @@ try {
   assert.match(robots, /^Allow:\s*\//m);
   assert.match(robots, /^Sitemap:\s*https:\/\/pengheliu\.github\.io\/ContextFlow\/sitemap\.xml$/m);
   const sitemapXml = readFileSync(join(directory, 'sitemap.xml'), 'utf8');
+  assert.doesNotMatch(sitemapXml, /feedback\.html/, 'noindex 的 feedback.html 不应纳入 sitemap.xml');
   const sitemapDom = new JSDOM(sitemapXml, { contentType: 'text/xml' });
   const sitemapDoc = sitemapDom.window.document;
   assert.equal(sitemapDoc.querySelector('parsererror'), null, 'sitemap.xml 必须为合法 XML');

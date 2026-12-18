@@ -101,6 +101,9 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   let activeSettingsTab = 'general';
   let pairingSignature = '', recoverySignature = '', discoverySignature = '', explicitPageRequested = false, liveUpdates;
   const busyButtons = new Set();
+  const verifyingCandidates = new Set();
+  const localModelErrors = new Map();
+  let suppressSaveNotice = false;
   let refreshQueued = false;
   function requestRefresh() {
     if (disposed || refreshQueued) return;
@@ -168,7 +171,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
               .then(updated => { if (updated && current) current.journey = updated; renderConfirmation(); renderJourney(); })
               .catch(() => {});
           }
-          notice('更改已保存，浏览器扩展与桌面端即时同步。');
+          if (!suppressSaveNotice) notice('更改已保存，浏览器扩展与桌面端即时同步。');
           showDraft();
           if (current) renderDiscovery();
         },
@@ -200,9 +203,9 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   }
   const SETTINGS_PAGES = new Set(['ai', 'notes', 'support']);
   const SETTINGS_TABS = {
-    general: { title: '通用与后台', intro: '管理登录后自动启动、菜单栏常驻与本地服务运行状态。' },
-    browser: { title: '浏览器授权', intro: '查看与管理已授权连接 ContextFlow 的浏览器实例。' },
-    data: { title: '数据与恢复', intro: '创建本机恢复点、打开数据与日志目录、导出脱敏诊断或重新运行引导。' },
+    general: { title: '通用与后台', intro: '重新运行首次配置、管理登录后自动启动、菜单栏常驻与本地服务运行状态。' },
+    browser: { title: '浏览器授权', intro: '查看与管理已授权连接 ContextFlow 笺流的浏览器实例。' },
+    data: { title: '数据与恢复', intro: '创建本机恢复点、打开数据与日志目录或导出脱敏诊断。' },
     updates: { title: '关于与更新', intro: '查看当前版本、检查更新、应用内下载校验安装或访问在线指南。' },
   };
   function selectSettingsTab(tab) {
@@ -249,8 +252,16 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   for (const button of root.querySelectorAll('[data-page]')) button.onclick = () => perform(button, () => page(button.dataset.page, { force: true, tab: button.dataset.settingsTab }));
   if ($('open-settings')) $('open-settings').onclick = () => perform($('open-settings'), () => page('ai', { force: true }));
   if ($('exit-settings')) $('exit-settings').onclick = () => perform($('exit-settings'), () => page('home', { force: true }));
+  function nextIncompleteStep() {
+    const state = productState(current, cfg);
+    if (!state.browser.ok) return 'connect';
+    if (!state.ai.ok) return 'tools';
+    if (!state.notes.confirmed) return 'notes';
+    return currentStep();
+  }
   for (const button of root.querySelectorAll('[data-step]')) button.onclick = () => perform(button, () => goStep(button.dataset.step));
   $('resume-setup').onclick = () => perform($('resume-setup'), () => goStep(currentStep()));
+  if ($('home-resume-setup')) $('home-resume-setup').onclick = () => perform($('home-resume-setup'), () => goStep(nextIncompleteStep()));
   if ($('reopen-setup')) $('reopen-setup').onclick = () => perform($('reopen-setup'), () => goStep('connect'));
   $('defer-setup').onclick = () => perform($('defer-setup'), async () => { await journey({ dismissed: true }); await page('home'); notice('准备进度已保留，随时可从「继续首次准备」接着设置。'); });
   $('setup-back').onclick = () => perform($('setup-back'), () => goStep(STEPS[Math.max(0, STEPS.indexOf(currentStep()) - 1)]));
@@ -262,10 +273,10 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
     else await goStep(STEPS[STEPS.indexOf(currentStep()) + 1]);
   });
   async function action(name) {
-    if (name === 'browser' && current?.pairingError) throw new Error('浏览器授权记录需要处理，请在「设置与帮助」查看处理指引。原文件未修改。');
+    if (name === 'browser' && current?.pairingError) throw new Error('浏览器授权记录需要处理，请在「设置 → 浏览器授权」查看处理指引。原文件未修改。');
     const result = await desktop.action(name);
     if (name === 'diagnostics' && result) notice('脱敏诊断已导出；未包含文章、网址、密钥或原始日志。');
-    if (name === 'browser') notice('已打开连接指引。请在 Chrome 的目标用户配置中发起连接，再回到桌面端确认授权。');
+    if (name === 'browser') notice('已打开连接指引。请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。');
     return result;
   }
   for (const button of root.querySelectorAll('[data-action]')) button.onclick = () => perform(button, () => action(button.dataset.action));
@@ -348,10 +359,33 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       hint.hidden = !blocked;
       hint.textContent = formBusy ? '正在完成测试或保存，请稍候…' : step === 'tools' ? settings?.dirty ? '测试当前选择并保存更改后，即可继续。' : '请先测试所选回答方式；也可以选择「稍后配置 AI」。'
         : step === 'notes' ? settings?.dirty ? '先保存当前笔记位置，再确认使用。' : '请确认保存位置；确认不会自动写入笔记。'
-          : state.browser.error ? '浏览器授权记录需要处理。请查看处理指引；基础批注与导出仍可用。' : '请先在浏览器扩展中发起连接并授权。';
+          : state.browser.error ? '浏览器授权记录需要处理。请查看处理指引；基础批注与导出仍可用。' : '请先在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。';
     }
-    $('setup-browser-status').textContent = state.browser.error ? state.browser.detail : state.running ? state.browser.count ? `${state.browser.label}。可以继续选择 AI。` : current.bridgeReady ? '本地连接已准备好，等待你在浏览器中发起授权。' : '浏览器桥接尚未就绪，请重新打开应用或在「设置与帮助」检查。' : current.service?.message || '等待本地连接准备完成…';
-    $('setup-browser-status').dataset.error = String(state.browser.error || !state.running && !state.preparing);
+    const browserStatus = $('setup-browser-status');
+    browserStatus.replaceChildren();
+    if (state.browser.error) {
+      browserStatus.textContent = state.browser.detail;
+      browserStatus.dataset.error = 'true';
+      browserStatus.dataset.state = '';
+    } else if (!state.running) {
+      browserStatus.textContent = current.service?.message || '等待本地连接准备完成…';
+      browserStatus.dataset.error = String(!state.preparing);
+      browserStatus.dataset.state = '';
+    } else if (state.browser.count) {
+      browserStatus.textContent = `${state.browser.label}。可以继续选择 AI。`;
+      browserStatus.dataset.error = 'false';
+      browserStatus.dataset.state = 'ok';
+    } else if (current.bridgeReady) {
+      const dot = make('span', 'waiting-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      browserStatus.append(dot, make('span', '', '等待浏览器连接…'));
+      browserStatus.dataset.error = 'false';
+      browserStatus.dataset.state = 'waiting';
+    } else {
+      browserStatus.textContent = '浏览器桥接尚未就绪，请重新打开应用或在「设置 → 浏览器授权」检查。';
+      browserStatus.dataset.error = 'true';
+      browserStatus.dataset.state = '';
+    }
     $('setup-pairing-help').hidden = !state.browser.error;
     const summary = $('finish-summary'); summary.replaceChildren();
     for (const [label, value, ok] of [['浏览器', state.browser.label, state.browser.ok], ['AI 回答（可选）', state.ai.label, state.ai.ok], ['笔记保存（可选）', state.notes.label, state.notes.verified]]) {
@@ -361,6 +395,13 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       || (state.browser.ok && (state.ai.ok || state.notes.confirmed));
     $('resume-setup').hidden = setupComplete;
     $('resume-setup').textContent = current.journey?.dismissed ? '继续首次准备' : '返回首次准备';
+    const coreReady = state.browser.ok && state.ai.ok && state.notes.confirmed;
+    if ($('home-resume-setup')) {
+      const showHomeResume = state.running && !state.browser.error && !coreReady && state.action.kind !== 'setup';
+      $('home-resume-setup').hidden = !showHomeResume;
+      const remaining = [!state.browser.ok, !state.ai.ok, !state.notes.confirmed].filter(Boolean).length;
+      $('home-resume-setup').textContent = `继续首次准备（剩余 ${remaining} 项）→`;
+    }
   }
   function renderPairings(rows, error = '') {
     const signature = JSON.stringify([rows, !!error]); if (signature === pairingSignature) return;
@@ -391,104 +432,190 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
   }
   const canTestAgent = row => (row.connectionTestSupported ?? row.safeSupport !== 'unsupported');
   async function chooseCandidate(kind, row) {
-    await configuration(); if (!settings?.cfg) throw new Error('请等待本地连接就绪，再选择。');
-    if (settings.saving || settings.modelWorking || settings.agentWorking) throw new Error('请先完成当前保存或测试，再切换工具。');
-    const field = (id, value, event = 'input') => { const el = settings.$(id); el.value = value; el.dispatchEvent(new win.Event(event, { bubbles: true })); return el; };
-    if (kind === 'localModels') {
-      field('s-exBackend', 'llm', 'change');
-      field('s-preset', row.id || '', 'change');
-      field('s-provider', 'openai', 'change');
-      field('s-baseUrl', row.baseUrl || '');
-      if (row.models?.[0]) field('s-model', row.models[0]);
-      cfg = await settings.persist({ silent: true });
-      if (typeof serviceAPI.testModel === 'function') {
-        notice(`已启用本地模型 ${row.label}${row.models?.[0] ? `（${row.models[0]}）` : ''}，正在后台验证连接…`, false, { persist: true });
-        void settings.testModel().then(result => {
-          if (disposed) return;
-          if (result?.ok) notice(`本地模型 ${row.label}${result.model ? `（${result.model}）` : ''} 已启用并验证通过。`);
-          else notice(`本地模型 ${row.label} 已保存，但连接验证未通过，请确认本地服务已启动。`, true);
-          if (current) renderDiscovery();
-        });
-      } else {
-        notice(`已启用本地模型 ${row.label}${row.models?.[0] ? `（${row.models[0]}）` : ''}，无需 API Key。`);
-      }
-      if (current) renderDiscovery();
-    } else if (kind === 'agents') {
-      settings.agents = current.discovery.agents.items; settings.wantAgent = row.id; settings.syncAgentSel();
-      field('s-exBackend', 'agent', 'change'); field('s-agent', row.id, 'change');
-      field('s-agentExecutable', '');
-      if (row.safeSupport !== 'unsupported') {
-        settings.$('s-profileSafe').checked = true;
-        settings.$('s-profileFull').checked = false;
-        settings.syncProfileUi();
-        cfg = await settings.persist({ silent: true });
-        const testing = canTestAgent(row) && typeof serviceAPI.testAgent === 'function';
-        if (testing) {
-          notice(`已启用 ${row.label}，正在后台验证连接…`, false, { persist: true });
-          if (current) renderDiscovery();
-          void settings.testAgent().then(() => {
-            if (disposed) return;
-            const result = settings.agentTests?.get(row.id);
-            if (result?.ok) notice(`${row.label} 已启用并验证通过，可直接回网页使用。`);
-            else if (result) notice(result.message || `${row.label} 已启用，但连接验证未通过，请在下方查看详情。`, true);
-            else { clearToastTimer(); $('toast').hidden = true; }
-            if (current) renderDiscovery();
-          });
-        } else {
-          notice(`已启用 ${row.label}。`);
-          if (current) renderDiscovery();
-        }
-      } else if (canTestAgent(row)) {
-        settings.$('s-testAgent').focus();
-        notice(`已选择 ${row.label}。请在高级能力中确认完整权限并测试连接后保存。`);
-      } else {
-        settings.$('s-agent').focus();
-        notice(row.id === 'dsh'
-          ? '连接测试需要 DeepSeek Harness 桌面版。请选择桌面版入口；若已安装桌面版，请更新 ContextFlow 后重新检测安装。'
-          : `${row.label} 暂不支持连接测试。请选择其他可测试的 Agent；已有配置尚未更改。`, true);
-      }
-    } else {
-      field('s-backend', row.backend || 'obsidian', 'change');
-      field(row.backend === 'markdown' ? 's-mdDir' : 's-vaultPath', row.path);
-      cfg = await settings.persist({ silent: true });
-      await journey({ notesConfirmed: true, expectedDestination: destinationIdentity(cfg) });
-      notice(`已启用笔记库「${row.name}」，网页侧栏同步将直接写入此位置。`);
+    if (current?.service?.state !== 'running') throw new Error('请等待本地连接就绪，再选择。');
+    if (settings?.saving || settings?.modelWorking || settings?.agentWorking || verifyingCandidates.size > 0) throw new Error('请先完成当前保存或测试，再切换工具。');
+    const key = kind === 'agents' ? `agents:${row.id}` : kind === 'localModels' ? `localModels:${normalizeUrl(row.baseUrl)}` : '';
+    const isOneClickAgent = kind === 'agents' && row.safeSupport !== 'unsupported';
+    const canVerifyNow = kind === 'localModels'
+      ? typeof serviceAPI.testModel === 'function'
+      : isOneClickAgent && canTestAgent(row) && typeof serviceAPI.testAgent === 'function';
+    if (canVerifyNow) {
+      verifyingCandidates.add(key);
       if (current) renderDiscovery();
     }
-    showDraft();
+    try {
+      await configuration();
+      if (!settings?.cfg) throw new Error('请等待本地连接就绪，再选择。');
+      if (settings.saving || settings.modelWorking || settings.agentWorking) throw new Error('请先完成当前保存或测试，再切换工具。');
+      const field = (id, value, event = 'input') => { const el = settings.$(id); el.value = value; el.dispatchEvent(new win.Event(event, { bubbles: true })); return el; };
+      if (kind === 'localModels') {
+        const baseKey = normalizeUrl(row.baseUrl);
+        const alreadyActive = cfg?.explain?.backend === 'llm' && normalizeUrl(cfg?.translate?.baseUrl) === baseKey && !settings.dirty;
+        if (!alreadyActive) {
+          field('s-exBackend', 'llm', 'change');
+          field('s-preset', row.id || '', 'change');
+          field('s-provider', 'openai', 'change');
+          field('s-baseUrl', row.baseUrl || '');
+          if (row.models?.[0]) field('s-model', row.models[0]);
+          suppressSaveNotice = true;
+          try { cfg = await settings.persist({ silent: true }); }
+          finally { suppressSaveNotice = false; }
+        }
+        localModelErrors.delete(baseKey);
+        if (canVerifyNow) {
+          if (current) renderDiscovery();
+          void settings.testModel().then(result => {
+            if (disposed) return;
+            if (result?.ok) {
+              localModelErrors.delete(baseKey);
+              notice(`已启用 ${row.label}${result.model ? `（${result.model}）` : ''}，网页里的「解释」将使用它。`, false, { durationMs: 4200 });
+            } else {
+              const reason = settings.$('s-modelStatus')?.textContent?.trim() || `本地模型 ${row.label} 验证未通过，请确认本地服务已启动后重试。`;
+              localModelErrors.set(baseKey, reason);
+              notice(reason, true);
+            }
+          }).finally(() => {
+            verifyingCandidates.delete(key);
+            if (!disposed) {
+              if (current) renderDiscovery();
+              requestRefresh();
+            }
+          });
+        } else {
+          notice(`已启用 ${row.label}${row.models?.[0] ? `（${row.models[0]}）` : ''}，网页里的「解释」将使用它。`, false, { durationMs: 4200 });
+          if (current) renderDiscovery();
+        }
+      } else if (kind === 'agents') {
+        settings.agents = current.discovery.agents.items; settings.wantAgent = row.id; settings.syncAgentSel();
+        if (isOneClickAgent) {
+          const alreadyActive = cfg?.explain?.backend === 'agent' && cfg?.agent?.id === row.id && !settings.dirty;
+          if (!alreadyActive) {
+            field('s-exBackend', 'agent', 'change'); field('s-agent', row.id, 'change');
+            field('s-agentExecutable', '');
+            settings.$('s-profileSafe').checked = true;
+            settings.$('s-profileFull').checked = false;
+            settings.syncProfileUi();
+            suppressSaveNotice = true;
+            try { cfg = await settings.persist({ silent: true }); }
+            finally { suppressSaveNotice = false; }
+          } else {
+            if (settings.$('s-exBackend').value !== 'agent') field('s-exBackend', 'agent', 'change');
+            if (settings.$('s-agent').value !== row.id) field('s-agent', row.id, 'change');
+          }
+          if (canVerifyNow) {
+            if (current) renderDiscovery();
+            void settings.testAgent().then(() => {
+              if (disposed) return;
+              const result = settings.agentTests?.get(row.id);
+              if (result?.ok) notice(`已启用 ${row.label}，网页里的「解释」将使用它。`, false, { durationMs: 4200 });
+              else if (result?.canceled) notice(`已取消 ${row.label} 的连接验证，可随时点击「验证」。`, false, { durationMs: 3600 });
+              else if (result) notice(result.message || `${row.label} 验证未通过，请查看原因后重试。`, true);
+            }).finally(() => {
+              verifyingCandidates.delete(key);
+              if (!disposed) {
+                if (current) renderDiscovery();
+                requestRefresh();
+              }
+            });
+          } else {
+            notice(`已启用 ${row.label}，网页里的「解释」将使用它。`, false, { durationMs: 4200 });
+            if (current) renderDiscovery();
+          }
+        } else {
+          field('s-exBackend', 'agent', 'change'); field('s-agent', row.id, 'change');
+          field('s-agentExecutable', '');
+          if (canTestAgent(row)) {
+            settings.$('s-testAgent').focus();
+            notice(`已选择 ${row.label}。请在高级能力中确认完整权限并测试连接后保存。`);
+          } else {
+            settings.$('s-agent').focus();
+            notice(row.id === 'dsh'
+              ? '连接测试需要 DeepSeek Harness 桌面版。请选择桌面版入口；若已安装桌面版，请更新 ContextFlow 后重新检测安装。'
+              : `${row.label} 暂不支持连接测试。请选择其他可测试的 Agent；已有配置尚未更改。`, true);
+          }
+        }
+      } else {
+        field('s-backend', row.backend || 'obsidian', 'change');
+        field(row.backend === 'markdown' ? 's-mdDir' : 's-vaultPath', row.path);
+        suppressSaveNotice = true;
+        try { cfg = await settings.persist({ silent: true }); }
+        finally { suppressSaveNotice = false; }
+        await journey({ notesConfirmed: true, expectedDestination: destinationIdentity(cfg) });
+        notice(`已选定笔记库「${row.name}」，新批注将持续写回同一份文件（读写权限分开确认）。`, false, { durationMs: 4200 });
+        if (current) renderDiscovery();
+      }
+      showDraft();
+    } catch (error) {
+      if (key) verifyingCandidates.delete(key);
+      if (current) renderDiscovery();
+      throw error;
+    }
   }
   const cleanVersion = version => (version && version !== '(取版本失败)' && !/^\(.+\)$/.test(version)) ? version : '';
   const normalizeUrl = value => String(value || '').trim().replace(/\/+$/, '');
   const normalizePath = value => String(value || '').trim().replace(/[\\/]+$/, '');
   function agentCandidateState(row) {
-    const active = cfg?.explain?.backend === 'agent' && cfg?.agent?.id === row.id;
+    const key = `agents:${row.id}`;
+    const verifying = verifyingCandidates.has(key) || (cfg?.explain?.backend === 'agent' && cfg?.agent?.id === row.id && !!settings?.agentWorking);
+    const active = (cfg?.explain?.backend === 'agent' && cfg?.agent?.id === row.id) || verifying;
     const localTest = settings?.agentTests?.get(row.id);
     const savedCheck = cfg?.connectionChecks?.agents?.[row.id];
-    const verifying = active && !!settings?.agentWorking;
-    const verified = localTest ? (localTest.ok ? 'ok' : 'bad') : savedCheck?.ok ? 'ok' : '';
-    return { active, verifying, verified };
+    let verified = '', errorMessage = '';
+    if (!verifying) {
+      if (localTest) {
+        if (localTest.ok) verified = 'ok';
+        else if (!localTest.canceled) { verified = 'bad'; errorMessage = localTest.message || ''; }
+      } else if (savedCheck?.ok === true) verified = 'ok';
+      else if (savedCheck?.ok === false) { verified = 'bad'; errorMessage = savedCheck.message || ''; }
+    }
+    return { active, verifying, verified, errorMessage };
   }
   function localModelCandidateState(server) {
-    const active = cfg?.explain?.backend === 'llm' && normalizeUrl(cfg?.translate?.baseUrl) === normalizeUrl(server.baseUrl);
-    const verifying = active && !!settings?.modelWorking;
-    const verified = active && settings?.modelTest ? (settings.modelTest.ok ? 'ok' : 'bad') : active && cfg?.connectionChecks?.model?.ok ? 'ok' : '';
-    return { active, verifying, verified };
+    const baseKey = normalizeUrl(server.baseUrl);
+    const key = `localModels:${baseKey}`;
+    const matched = cfg?.explain?.backend === 'llm' && normalizeUrl(cfg?.translate?.baseUrl) === baseKey;
+    const verifying = verifyingCandidates.has(key) || (matched && !!settings?.modelWorking);
+    const active = matched || verifying;
+    const localTest = matched ? settings?.modelTest : null;
+    const savedCheck = matched ? cfg?.connectionChecks?.model : null;
+    let verified = '', errorMessage = '';
+    if (!verifying) {
+      if (localTest) {
+        if (localTest.ok) verified = 'ok';
+        else if (!localTest.canceled) { verified = 'bad'; errorMessage = localTest.message || localModelErrors.get(baseKey) || ''; }
+      } else if (savedCheck?.ok === true) verified = 'ok';
+      else if (savedCheck?.ok === false) { verified = 'bad'; errorMessage = savedCheck.message || localModelErrors.get(baseKey) || ''; }
+    }
+    return { active, verifying, verified, errorMessage };
   }
   function noteCandidateState(row) {
     const backend = row.backend || 'obsidian';
     const currentPath = backend === 'markdown' ? cfg?.markdown?.dir : cfg?.obsidian?.vaultPath;
     const active = cfg?.sync?.backend === backend && !!row.path && normalizePath(currentPath) === normalizePath(row.path);
-    return { active, verified: active ? 'ok' : '' };
+    const notesVerified = active && productState(current, cfg).notes.verified;
+    return { active, verified: notesVerified ? 'ok' : '' };
+  }
+  function makeVerifyingButton() {
+    const button = make('button', 'verifying-button');
+    button.type = 'button';
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    const spinner = make('span', 'spinner');
+    spinner.setAttribute('aria-hidden', 'true');
+    button.append(spinner, make('span', '', '已启用 · 正在验证…'));
+    return button;
   }
   function renderDiscovery() {
     const activeSummary = {
       explain: cfg?.explain?.backend || '', agent: cfg?.agent?.id || '',
       baseUrl: cfg?.translate?.baseUrl || '', model: cfg?.translate?.model || '',
       sync: cfg?.sync?.backend || '', vault: cfg?.obsidian?.vaultPath || '', mdDir: cfg?.markdown?.dir || '',
+      notesVerified: productState(current, cfg).notes.verified,
       agentWorking: !!settings?.agentWorking, modelWorking: !!settings?.modelWorking,
+      verifying: [...verifyingCandidates].sort(),
       agentChecks: cfg?.connectionChecks?.agents || null, modelCheck: cfg?.connectionChecks?.model || null,
-      localAgentTests: settings?.agentTests ? [...settings.agentTests.entries()].map(([k, v]) => [k, !!v?.ok]) : null,
-      localModelTest: settings?.modelTest ? !!settings.modelTest.ok : null,
+      localAgentTests: settings?.agentTests ? [...settings.agentTests.entries()].map(([k, v]) => [k, !!v?.ok, !!v?.canceled, v?.message || '']) : null,
+      localModelTest: settings?.modelTest ? [!!settings.modelTest.ok, localModelErrors.get(normalizeUrl(cfg?.translate?.baseUrl)) || ''] : null,
     };
     const signature = JSON.stringify([current.discovery, current.service?.state, activeSummary]); if (signature === discoverySignature) return;
     discoverySignature = signature;
@@ -503,61 +630,143 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
         const oneClick = kind === 'agents' ? row.safeSupport !== 'unsupported' : true;
         const status = kind === 'agents' ? agentCandidateState(row) : noteCandidateState(row);
         const article = make('article', 'candidate-row'), copy = make('div', 'candidate-copy'), head = make('div', 'candidate-head');
+        const actions = make('div', 'candidate-actions');
         if (status.active) article.dataset.active = 'true';
-        if (status.verified) article.dataset.verified = status.verified;
+        if (status.verifying) article.dataset.state = 'verifying';
+        else if (status.active) article.dataset.verified = status.verified || (kind === 'agents' ? 'unverified' : 'confirmed');
         head.append(make('strong', '', kind === 'agents' ? row.label : row.name));
-        if (status.active) {
-          const pill = make('span', 'badge', status.verifying ? '验证中…' : status.verified === 'ok' ? '当前使用' : status.verified === 'bad' ? '验证未通过' : '当前启用');
-          if (status.verified === 'ok' && !status.verifying) pill.dataset.state = 'ok';
-          else if (status.verified === 'bad' && !status.verifying) pill.dataset.state = 'bad';
+        if (kind === 'agents' && status.active && !status.verifying && status.verified === 'bad') {
+          const pill = make('span', 'badge', '验证未通过');
+          pill.dataset.state = 'bad';
           head.append(pill);
         }
         copy.append(head);
         const ver = kind === 'agents' ? cleanVersion(row.version) : '';
         const detailText = kind === 'agents'
           ? status.active
-            ? status.verifying ? `已启用${ver ? ` · ${ver}` : ''} · 正在后台验证连接…`
-              : status.verified === 'ok' ? `已验证可用${ver ? ` · ${ver}` : ''} · 网页划词将使用此 Agent`
-              : status.verified === 'bad' ? `已启用${ver ? ` · ${ver}` : ''} · 连接验证未通过，可在下方查看详情或重新验证`
+            ? status.verifying ? `已设为当前回答工具${ver ? ` · ${ver}` : ''} · 正在后台验证连接…`
+              : status.verified === 'ok' ? `当前使用${ver ? ` · ${ver}` : ''} · 网页里的「解释」将使用它`
+              : status.verified === 'bad' ? `已启用${ver ? ` · ${ver}` : ''} · 需修复连接后才能在网页解释中使用`
               : `已启用${ver ? ` · ${ver}` : ''} · 尚未验证连接`
             : `已安装${ver ? ` · ${ver}` : ''} · ${canTestAgent(row) ? (oneClick ? '点击即保存并验证连接' : '需确认运行权限') : '暂不支持连接测试'}`
-          : `${row.path}${row.open ? ' · 当前打开' : ''}${status.active ? ' · 同步将写入此位置' : ''}`;
+          : `${row.path}${row.open ? ' · 当前打开' : ''}${status.active ? ' · 批注将持续写回同一份文件' : ''}`;
         copy.append(make('small', '', detailText));
-        let btnClass = oneClick ? 'primary' : '', btnText = kind === 'agents' ? (oneClick ? '一键启用' : '选择并配置') : '使用此笔记库', btnDisabled = !running;
-        if (status.active) {
-          if (status.verifying) { btnClass = ''; btnText = '验证中…'; btnDisabled = true; }
-          else if (status.verified === 'ok') { btnClass = 'active-pill'; btnText = '✓ 已启用'; btnDisabled = true; }
-          else if (kind === 'agents' && canTestAgent(row)) { btnClass = ''; btnText = status.verified === 'bad' ? '重新验证' : '验证连接'; btnDisabled = !running; }
+        if (kind === 'agents' && status.active && !status.verifying && status.verified === 'bad') {
+          const reason = make('p', 'candidate-reason', status.errorMessage || '连接验证未通过，请确认程序已安装并完成登录后重试。');
+          reason.setAttribute('role', 'alert');
+          copy.append(reason);
         }
-        const button = make('button', btnClass, btnText);
-        button.type = 'button'; button.disabled = btnDisabled;
-        button.setAttribute('aria-label', status.active && status.verified === 'ok' ? `${kind === 'agents' ? row.label : row.name} 已启用` : kind === 'agents' ? `启用 ${row.label}` : `使用笔记库 ${row.name}`);
-        button.onclick = () => perform(button, () => chooseCandidate(kind, row)); article.append(copy, button); list.append(article);
+        if (kind === 'agents') {
+          if (!status.active) {
+            const button = make('button', oneClick ? 'primary' : '', oneClick ? '一键启用' : '选择并配置');
+            button.type = 'button'; button.disabled = !running;
+            button.setAttribute('aria-label', `启用 ${row.label}`);
+            button.onclick = () => perform(button, () => chooseCandidate(kind, row));
+            actions.append(button);
+          } else if (status.verifying) {
+            const button = makeVerifyingButton();
+            button.setAttribute('aria-label', `${row.label} 已启用，正在验证连接`);
+            actions.append(button);
+          } else if (status.verified === 'ok') {
+            const okBadge = make('span', 'badge badge-check', '✓ 可用');
+            okBadge.dataset.state = 'ok';
+            actions.append(okBadge);
+            if (canTestAgent(row)) {
+              const retest = make('button', 'quiet candidate-retest', '重新测试');
+              retest.type = 'button'; retest.disabled = !running;
+              retest.setAttribute('aria-label', `重新测试 ${row.label}`);
+              retest.onclick = () => perform(retest, () => chooseCandidate(kind, row));
+              actions.append(retest);
+            }
+          } else if (status.verified === 'bad') {
+            if (canTestAgent(row)) {
+              const retry = make('button', '', '重试');
+              retry.type = 'button'; retry.disabled = !running;
+              retry.setAttribute('aria-label', `重试验证 ${row.label}`);
+              retry.onclick = () => perform(retry, () => chooseCandidate(kind, row));
+              actions.append(retry);
+            }
+          } else {
+            const unverifiedBadge = make('span', 'badge', '已启用 · 未验证');
+            unverifiedBadge.dataset.state = 'neutral';
+            actions.append(unverifiedBadge);
+            if (canTestAgent(row)) {
+              const verifyBtn = make('button', '', '验证');
+              verifyBtn.type = 'button'; verifyBtn.disabled = !running;
+              verifyBtn.setAttribute('aria-label', `验证 ${row.label} 连接`);
+              verifyBtn.onclick = () => perform(verifyBtn, () => chooseCandidate(kind, row));
+              actions.append(verifyBtn);
+            }
+          }
+        } else if (!status.active) {
+          const button = make('button', 'primary', '使用此笔记库');
+          button.type = 'button'; button.disabled = !running;
+          button.setAttribute('aria-label', `使用笔记库 ${row.name}`);
+          button.onclick = () => perform(button, () => chooseCandidate(kind, row));
+          actions.append(button);
+        } else {
+          const noteBadge = make('span', status.verified === 'ok' ? 'badge badge-check' : 'badge', status.verified === 'ok' ? '✓ 已验证写入' : '当前使用');
+          noteBadge.dataset.state = status.verified === 'ok' ? 'ok' : 'neutral';
+          actions.append(noteBadge);
+        }
+        article.append(copy, actions); list.append(article);
       }
       for (const server of localServers) {
         const status = localModelCandidateState(server);
         const article = make('article', 'candidate-row'), copy = make('div', 'candidate-copy'), head = make('div', 'candidate-head');
+        const actions = make('div', 'candidate-actions');
         if (status.active) article.dataset.active = 'true';
-        if (status.verified) article.dataset.verified = status.verified;
+        if (status.verifying) article.dataset.state = 'verifying';
+        else if (status.active) article.dataset.verified = status.verified || 'unverified';
         head.append(make('strong', '', `${server.label} · 本地模型`));
-        if (status.active) {
-          const pill = make('span', 'badge', status.verifying ? '验证中…' : status.verified === 'ok' ? '当前使用' : status.verified === 'bad' ? '验证未通过' : '当前启用');
-          if (status.verified === 'ok' && !status.verifying) pill.dataset.state = 'ok';
-          else if (status.verified === 'bad' && !status.verifying) pill.dataset.state = 'bad';
+        if (status.active && !status.verifying && status.verified === 'bad') {
+          const pill = make('span', 'badge', '验证未通过');
+          pill.dataset.state = 'bad';
           head.append(pill);
         }
         copy.append(head);
         copy.append(make('small', '', server.models?.length ? `免 API Key · 已发现 ${server.models.slice(0, 3).join('、')}` : '运行中 · 请先拉取本地模型'));
-        let btnClass = 'primary', btnText = '一键启用', btnDisabled = !running || !server.models?.length;
-        if (status.active) {
-          if (status.verifying) { btnClass = ''; btnText = '验证中…'; btnDisabled = true; }
-          else if (status.verified === 'ok') { btnClass = 'active-pill'; btnText = '✓ 已启用'; btnDisabled = true; }
-          else { btnClass = ''; btnText = '重新验证'; btnDisabled = !running; }
+        if (status.active && !status.verifying && status.verified === 'bad') {
+          const reason = make('p', 'candidate-reason', status.errorMessage || '连接验证未通过，请确认本地模型服务已启动后重试。');
+          reason.setAttribute('role', 'alert');
+          copy.append(reason);
         }
-        const button = make('button', btnClass, btnText);
-        button.type = 'button'; button.disabled = btnDisabled;
-        button.onclick = () => perform(button, () => chooseCandidate('localModels', server));
-        article.append(copy, button); list.append(article);
+        if (!status.active) {
+          const button = make('button', 'primary', '一键启用');
+          button.type = 'button'; button.disabled = !running || !server.models?.length;
+          button.setAttribute('aria-label', `启用 ${server.label}`);
+          button.onclick = () => perform(button, () => chooseCandidate('localModels', server));
+          actions.append(button);
+        } else if (status.verifying) {
+          const button = makeVerifyingButton();
+          button.setAttribute('aria-label', `${server.label} 已启用，正在验证连接`);
+          actions.append(button);
+        } else if (status.verified === 'ok') {
+          const okBadge = make('span', 'badge badge-check', '✓ 可用');
+          okBadge.dataset.state = 'ok';
+          actions.append(okBadge);
+          const retest = make('button', 'quiet candidate-retest', '重新测试');
+          retest.type = 'button'; retest.disabled = !running;
+          retest.setAttribute('aria-label', `重新测试 ${server.label}`);
+          retest.onclick = () => perform(retest, () => chooseCandidate('localModels', server));
+          actions.append(retest);
+        } else if (status.verified === 'bad') {
+          const retry = make('button', '', '重试');
+          retry.type = 'button'; retry.disabled = !running;
+          retry.setAttribute('aria-label', `重试验证 ${server.label}`);
+          retry.onclick = () => perform(retry, () => chooseCandidate('localModels', server));
+          actions.append(retry);
+        } else {
+          const unverifiedBadge = make('span', 'badge', '已启用 · 未验证');
+          unverifiedBadge.dataset.state = 'neutral';
+          actions.append(unverifiedBadge);
+          const verifyBtn = make('button', '', '验证');
+          verifyBtn.type = 'button'; verifyBtn.disabled = !running;
+          verifyBtn.setAttribute('aria-label', `验证 ${server.label} 连接`);
+          verifyBtn.onclick = () => perform(verifyBtn, () => chooseCandidate('localModels', server));
+          actions.append(verifyBtn);
+        }
+        article.append(copy, actions); list.append(article);
       }
     }
     for (const button of root.querySelectorAll('[data-discover]')) button.disabled = !running || ['agents', 'notes'].some(key => current.discovery?.[key]?.state === 'running');
@@ -631,7 +840,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
         if (current.service?.state === 'running') cfg = current.configuration || await serviceAPI.getConfig();
         const state = productState(current, cfg);
         $('version').textContent = `v${current.version}`;
-        if ($('settings-version')) $('settings-version').textContent = `v${current.version} · ${current.platform === 'win32' ? 'Windows' : 'macOS'} ${current.architecture}`;
+        if ($('settings-version')) $('settings-version').textContent = `ContextFlow 笺流 v${current.version} · ${current.platform === 'win32' ? 'Windows' : 'macOS'} ${current.architecture}`;
         $('sidebar-status').textContent = state.running ? '本地连接正常' : state.preparing ? '正在准备本地连接' : '本地连接需要处理'; $('sidebar-dot').classList.toggle('ready', state.running);
         badge('service-badge', state.running ? '运行中' : state.preparing ? '准备中' : current.service?.state === 'external' ? '检测到旧服务' : '需要处理', state.running ? 'ok' : state.preparing ? '' : 'bad');
         $('service-message').textContent = current.service?.message || '正在准备本地连接…';
@@ -643,10 +852,22 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
           ? ['obscured', 'offscreen'].includes(menuPlacement) ? '菜单栏图标可能被刘海或屏幕边界遮挡。可从 Dock 打开；若使用菜单栏管理工具，请将 ContextFlow 设为始终显示。'
             : '点击右上角的 ContextFlow 图标可查看服务与任务状态，或重新打开窗口。若菜单栏空间不足，可从 Dock 打开。'
           : '可从系统托盘查看状态或重新打开窗口。Windows 可能将图标放入任务栏的隐藏图标区域。';
-        $('bridge-status').textContent = current.pairingError ? '浏览器授权记录需要处理，连接与撤销已暂停。原文件未修改；桥接注册状态不代表授权记录可用。' : current.bridgeReady ? '浏览器桥接已注册（支持 Chrome / Edge / Arc / Brave / Tabbit 等）。每个浏览器配置需要独立发起连接并授权。' : '浏览器桥接注册未成功，请重新打开应用或导出诊断。';
+        $('bridge-status').textContent = current.pairingError ? '浏览器授权记录需要处理，连接与撤销已暂停。原文件未修改；桥接注册状态不代表授权记录可用。' : current.bridgeReady ? '支持 Chrome / Edge / Arc / Brave / Tabbit 等。请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。' : '浏览器桥接注册未成功，请重新打开应用或导出诊断。';
         for (const button of root.querySelectorAll('[data-action=browser]')) { button.disabled = !!current.pairingError; button.title = current.pairingError ? '请先查看授权记录处理指引' : ''; }
+        const waitingBrowser = state.action.kind === 'browser';
+        if ($('home-hero')) $('home-hero').dataset.mode = waitingBrowser ? 'waiting' : 'action';
+        if ($('home-eyebrow')) $('home-eyebrow').textContent = waitingBrowser ? '等待连接浏览器' : '下一步';
         $('home-title').textContent = state.action.title; $('home-detail').textContent = state.action.detail;
-        $('home-primary').textContent = state.action.label; $('home-primary').disabled = state.action.kind === 'none';
+        if ($('home-waiting-guide')) $('home-waiting-guide').hidden = !waitingBrowser;
+        if ($('home-waiting-status')) {
+          const statusText = $('home-waiting-status').querySelector('span:last-child');
+          if (statusText) statusText.textContent = current.bridgeReady === false ? '浏览器桥接尚未就绪，请重新打开应用或查看连接指引' : '等待浏览器连接…';
+        }
+        if ($('home-actions')) $('home-actions').hidden = waitingBrowser;
+        $('home-primary').hidden = waitingBrowser;
+        $('home-primary').classList.toggle('primary', !waitingBrowser);
+        $('home-primary').textContent = state.action.label; $('home-primary').disabled = waitingBrowser || state.action.kind === 'none';
+        if ($('browser-tile-action')) $('browser-tile-action').textContent = state.browser.error ? '查看处理指引' : state.browser.ok ? '管理已授权浏览器' : '查看连接与授权';
         badge('browser-badge', state.browser.label, state.browser.ok ? 'ok' : state.browser.error ? 'bad' : ''); $('browser-summary').textContent = state.browser.detail;
         badge('model-badge', state.ai.label, state.ai.ok ? 'ok' : state.ai.checked && state.running ? 'bad' : ''); $('model-summary').textContent = state.ai.detail;
         badge('notes-badge', state.notes.label, state.notes.verified ? 'ok' : ''); $('notes-summary').textContent = state.notes.detail;

@@ -94,6 +94,10 @@ export class App {
     this.online = false;
     this.pendingCount = 0;
     this.timer = null;
+    this.maxWaitTimer = null;
+    this.anchoredTexts = new Map();
+    this.lastObsidianSentAt = 0;
+    this._offlineWarned = false;
     // 批注编辑器与右侧栏共用的即时草稿。事件记录仍是唯一持久化事实源；
     // 这里仅覆盖 500ms 防抖窗口，避免一边输入时另一边显示旧值。
     this.commentDrafts = new Map();
@@ -178,7 +182,7 @@ export class App {
     if (this.panel.open) this.autoSummarize();   // 只恢复已有结果或生成入口，不发起 AI。
     // Local records are ready independently of a slow/offline companion. A
     // route switch must never wait for network reconciliation or asset upload.
-    this.sync().then(() => { if (this.isCurrentArticle() && this.panel.open) this.autoSummarize(); }).catch(error => console.warn('[ContextFlow] 连接状态暂未刷新：', error.message));
+    this.sync().then(() => { if (this.isCurrentArticle() && this.panel.open) this.autoSummarize(); }).catch(() => {});
     if (this.identityMigration?.ambiguous) this.panel.syncMsg('部分历史记录的文章归属无法确认，已原样保留在阅读库；不会自动合并或删除。');
     console.log('[ContextFlow] 就绪', { key: this.key, n: this.items.length, online: this.online });
   }
@@ -229,7 +233,8 @@ export class App {
 
   deactivate() {
     this.retired = true; this.suspended = true;
-    this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.autoSyncTimer); clearTimeout(this._jumpHoverTimer);
+    this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.maxWaitTimer); clearTimeout(this.autoSyncTimer); clearTimeout(this._jumpHoverTimer);
+    this.timer = null; this.maxWaitTimer = null;
     const cancelRaf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
     if (this._hoverRaf) cancelRaf(this._hoverRaf);
     if (this._scrollRaf) cancelRaf(this._scrollRaf);
@@ -386,6 +391,9 @@ export class App {
     this.stopped = true;
     this.observer?.disconnect();
     clearTimeout(this.timer);
+    clearTimeout(this.maxWaitTimer);
+    this.timer = null;
+    this.maxWaitTimer = null;
     clearTimeout(this.autoSyncTimer);
     clearTimeout(this._jumpHoverTimer);
     const cancelRaf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
@@ -413,6 +421,7 @@ export class App {
     // push 模式的面板给 <html> 挂过 margin-right 挤开正文 —— 面板要撤了，
     // 正文必须还回去，否则页面留着一条永远填不上的右白边。
     // 不走 panel.toggle(false)：那会把「面板展开」的记忆也改掉，停用不该动它。
+    this.panel?.restorePageAdjustments?.();
     if (this.panel?.rootMarginBefore != null) {
       const root = document.documentElement;
       root.style.marginRight = this.panel.rootMarginBefore;
@@ -452,6 +461,7 @@ export class App {
       this.serviceInfo = await api.health();
       this.online = true;
       this.connectionIssue = null;
+      this._offlineWarned = false;
       await api.flushAssets();
       const flushed = await api.flushOutbox();
       if (flushed) console.log(`[ContextFlow] 补发 ${flushed} 条积压`);
@@ -473,7 +483,10 @@ export class App {
     } catch (e) {
       this.online = false;
       this.connectionIssue = e.code || 'SERVICE_UNAVAILABLE';
-      console.warn('[ContextFlow] 本地服务不可达，离线模式：', e.message);
+      if (!this._offlineWarned && this.connectionIssue !== 'PAIRING_REQUIRED') {
+        this._offlineWarned = true;
+        console.debug?.('[ContextFlow] 离线模式：', e.message);
+      }
     }
     this.panel.render();
     if (!this.retired && this.identityMigration?.deferred) {
@@ -495,6 +508,7 @@ export class App {
    * 指纹会变，正文自然重传、对话重开。
    */
   async uploadArticle() {
+    if (!this.index && document.body) this.index = buildTextIndex(document.body);
     const text = this.index?.text;
     if (!text || text.length < 200) return;        // 太短的页面没有上下文价值
     if (this.articleHash === this.hashOf(text)) return;
@@ -558,13 +572,54 @@ export class App {
   }
 
   // ---------- 锚定 ----------
-  reanchor() {
+  hasAnchoredRecords() {
+    return this.items.some((it) => !it.deletedAt && it.anchor && (it.action === 'highlight' || MARKED.has(it.action)));
+  }
+
+  needsReanchorFromMutation() {
+    if (!this.hasAnchoredRecords()) return false;
+    if (this.stats.orphan > 0) return true;
+    for (const it of this.items) {
+      if (it.deletedAt || !it.anchor) continue;
+      const isHl = it.action === 'highlight';
+      if (!isHl && !MARKED.has(it.action)) continue;
+      const range = this.hl.items.get(it.id)?.range;
+      if (!range || range.collapsed) return true;
+      if (!range.startContainer?.isConnected || !range.endContainer?.isConnected) return true;
+      const current = String(range);
+      if (!current.trim()) return true;
+      const prev = this.anchoredTexts?.get(it.id);
+      if (prev != null && current !== prev) return true;
+    }
+    return false;
+  }
+
+  reanchor({ fromMutation = false } = {}) {
+    clearTimeout(this.timer); this.timer = null;
+    clearTimeout(this.maxWaitTimer); this.maxWaitTimer = null;
     if (!this.isCurrentArticle()) return;
+    // 零批注页面直接 O(1) 短路：不扫描 document.body，避免超长正文页无谓消耗 CPU。
+    if (!this.hasAnchoredRecords()) {
+      this.markDelete?.hide();
+      this.index = null;
+      this.stats = { position: 0, quote: 0, fuzzy: 0, orphan: 0 };
+      this.hl.items.clear();
+      this.pos.clear();
+      this.anchoredTexts?.clear();
+      this.hl.render();
+      this.panel?.render();
+      this.refreshMinimap();
+      return;
+    }
+    // 全部锚点均已连接且内容未变时，跳过与批注无关的高频 DOM 变动扫描。
+    if (fromMutation && !this.needsReanchorFromMutation()) return;
     this.markDelete?.hide();        // range 即将全部重建，旧坐标失效
     this.index = buildTextIndex(document.body);
     this.stats = { position: 0, quote: 0, fuzzy: 0, orphan: 0 };
     this.hl.items.clear();
     this.pos.clear();
+    this.anchoredTexts ??= new Map();
+    this.anchoredTexts.clear();
     for (const it of this.items) {
       if (it.deletedAt || !it.anchor) continue;
       const isHl = it.action === 'highlight';
@@ -577,6 +632,7 @@ export class App {
         // 还没拿到结果的画成 pending 样式（更浅），一眼能分出"在跑"与"已回来"
         this.hl.set(it.id, res.range,
           isHl ? (it.color || 'yellow') : (it.value ? it.action : 'pending'));
+        this.anchoredTexts.set(it.id, String(res.range));
         // 用解析出的真实位置排序，而不是存下来的旧偏移 —— 页面改版后旧偏移会乱序
         this.pos.set(it.id, charOffsetOf(this.index, res.range.startContainer, res.range.startOffset)
           ?? it.anchor.start ?? 0);
@@ -591,8 +647,13 @@ export class App {
   }
 
   scheduleReanchor() {
-    if (!this.isCurrentArticle()) return;
-    clearTimeout(this.timer); this.timer = setTimeout(() => this.reanchor(), 400);
+    if (!this.isCurrentArticle() || !this.hasAnchoredRecords()) return;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.reanchor({ fromMutation: true }), 400);
+    // 高频局部 DOM 刷新（例如每 150ms 更新的计数器）会反复重置防抖，设置 1200ms 最长等待上限避免饿死。
+    if (!this.maxWaitTimer) {
+      this.maxWaitTimer = setTimeout(() => this.reanchor({ fromMutation: true }), 1200);
+    }
   }
 
   scheduleAutoSync() {
@@ -616,6 +677,13 @@ export class App {
     this.commentPop = new CommentPopover({
       onInput: (id, v) => this.updateCommentDraft(id, v, 'popover'),
       onCommit: (id, v) => this.commitCommentDraft(id, v, 'popover'),
+      onDone: (id) => {
+        this.panel?.pulseBadge?.();
+        this.panel?.showToast?.(t('cf_toast_comment_saved', '已保存批注'), {
+          actionLabel: t('cf_toast_view_sidebar', '在侧栏查看'),
+          onAction: () => this.panel?.focusItem?.(id),
+        });
+      },
       onAsset: (file) => this.addAsset(file),
       resolveAsset: (id) => this.resolveAsset(id),
       onCopyDraft: (id, value) => this.copyCommentDraft(id, value),
@@ -863,13 +931,13 @@ export class App {
   // ---------- 划词工具条 ----------
   buildToolbar() {
     const sh = shadowHost('toolbar', TOOLBAR_CSS, 2147483647);
-    sh.innerHTML += `<div class="card r" id="tb" role="toolbar" aria-label="选中文本操作">
+    sh.innerHTML += `<div class="card r" id="tb" role="toolbar" aria-label="${t('cf_toolbar_aria', '选中文本操作')}">
       ${Object.keys(COLORS).map((c) =>
         `<button class="sw" data-c="${c}" title="${t('btn_highlight_title', '高亮')}" aria-label="${c} ${t('btn_highlight_title', '高亮')}"></button>`).join('')}
       <span class="sep" aria-hidden="true"></span>
-      <button class="txt" data-a="comment" title="高亮并写批注">${icon('comment')}<span>${t('btn_annotate', '批注')}</span></button>
-      <button class="txt" data-a="explain" title="就这段内容提问">${icon('explain')}<span>${t('btn_explain', '解释')}</span></button>
-      <button class="txt" data-a="translate" title="翻译选中文本">${icon('translate')}<span>${t('btn_translate', '翻译')}</span></button>
+      <button class="txt" data-a="comment" title="${t('cf_tb_comment_tip', '高亮并写批注')}">${icon('comment')}<span>${t('btn_annotate', '批注')}</span></button>
+      <button class="txt" data-a="explain" title="${t('cf_tb_explain_tip', '就这段内容提问')}">${icon('explain')}<span>${t('btn_explain', '解释')}</span></button>
+      <button class="txt" data-a="translate" title="${t('cf_tb_translate_tip', '翻译选中文本')}">${icon('translate')}<span>${t('btn_translate', '翻译')}</span></button>
       <span class="sep" aria-hidden="true"></span>
       <button class="txt off" data-a="disable" title="${t('btn_disable_site', '在此页面或站点停用 ContextFlow')}" aria-label="${t('btn_disable_site', '停用 ContextFlow')}">${icon('power')}</button>
     </div>`;
@@ -1014,13 +1082,14 @@ export class App {
         if (!this.hl.has(id) || !this.items.some((x) => x.id === id)) return;
         const rect = this.hl.endRectOf(id);
         if (!rect) return this.markDelete?.hide();
-        const label = act === 'highlight' ? '删除此高亮'
-          : act === 'translate' ? '删除此翻译记录' : '删除此解释记录';
+        const label = act === 'highlight' ? t('cf_del_hl', '删除此高亮')
+          : act === 'translate' ? t('cf_del_tr', '删除此翻译记录') : t('cf_del_ex', '删除此解释记录');
         this.markDelete?.show(id, rect, label);
       });
     });
 
     this.observer = new MutationObserver((muts) => {
+      if (!this.hasAnchoredRecords()) return;
       for (const m of muts) {
         const t = m.target, el = t.nodeType === 1 ? t : t.parentElement;
         if (el?.closest?.('[data-contextflow]')) continue;   // 忽略自己造成的变动
@@ -1071,6 +1140,7 @@ export class App {
     getSelection()?.removeAllRanges();
     this.hideTbSoon();
     this.reanchor();
+    this.panel?.pulseBadge?.();
     // 批注从原文旁开始写，不再强制展开右栏、打断阅读视线；右栏仍会实时拿到同一草稿。
     if (openComment) this.openCommentEditor(ev, commentRect);
   }
@@ -1164,7 +1234,9 @@ export class App {
         api.flushOutbox().catch(() => {});
       } else await Promise.all(events.map(e => api.deleteEvent(e)));
       entry.ready = true;
-      this.panel?.showUndo?.(`已删除${events.some(e => e.action === 'highlight') ? '批注' : '记录'} · 可撤销`);
+      this.panel?.showUndo?.(events.some(e => e.action === 'highlight')
+        ? t('cf_undo_del_comment', '已删除批注 · 可撤销')
+        : t('cf_undo_del_record', '已删除记录 · 可撤销'));
     } catch (error) {
       this.deletedRecords = this.deletedRecords.filter(e => e !== entry);
       this.items.push(...restore); this.reanchor();
@@ -1263,9 +1335,24 @@ export class App {
       ? new Popover({ name: 'tip-translate', title: t('btn_translate', '翻译'), showSource: false })
       : new Popover({
         name: 'tip-explain', title: t('btn_explain', '解释'), input: true,
-        placeholder: '想问什么？留空则直接解释这段（Enter 提交）',
-        submitLabel: '提问',
+        placeholder: t('cf_explain_placeholder', '想问什么？留空则直接解释这段（Enter 提交）'),
+        submitLabel: t('cf_popover_ask', '提问'),
         supplement: true,
+        quickPrompts: [
+          {
+            label: t('cf_chip_check_notes', '对照我的笔记'),
+            prompt: t('cf_prompt_check_notes', '请检查我授权的本地笔记库中是否记录过相关概念、结论或观点冲突，并注明来源笔记标题。'),
+            featured: true,
+          },
+          {
+            label: t('cf_chip_verify_external', '查证域外资料'),
+            prompt: t('cf_prompt_verify_external', '请结合域外公开资料查证这段观点的背景、依据与常见反例，并说明出处。'),
+          },
+          {
+            label: t('cf_chip_plain_explain', '通俗解释'),
+            prompt: t('cf_prompt_plain_explain', '请结合上下文用通俗直白的语言解释这段话的核心意思，并举一个具体例子。'),
+          },
+        ],
         onSubmit: (q) => this.runExplain(q),
         onRefresh: (q) => this.runExplain(q, true),
         onQuestionChange: () => this.syncExplainSubmit(),
@@ -1301,13 +1388,25 @@ export class App {
     return { anchor, offset };
   }
 
-  showUnpairedAiHint(pop) {
-    const title = t('unpaired_ai_title', '本地 AI 尚未连接');
-    const hint = t('unpaired_ai_hint', 'AI 解释与翻译通过可选的本地 ContextFlow 桌面端连接。高亮批注、发送到 Obsidian、分享卡片和 Markdown 导出无需连接即可直接使用。');
-    const canConnect = typeof this.openConnectionSettings === 'function';
-    const ctaLabel = canConnect ? t('unpaired_ai_cta', '前往连接桌面端 ↗') : '';
+  showUnpairedAiHint(pop, { kind = 'explain', range = null } = {}) {
+    const title = kind === 'translate'
+      ? t('cf_translate_need_desktop', '翻译需要连接桌面端')
+      : t('cf_explain_need_desktop', '解释需要连接桌面端');
+    const hint = t('cf_ai_need_desktop_body', '桌面端在本机调用你自己的模型或 Agent，选中的文字不会经过 ContextFlow 服务器。高亮、批注和导出现在就能用。');
+    const canConnect = typeof this.connectDesktopNative === 'function' || typeof this.openConnectionSettings === 'function';
+    const ctaLabel = canConnect ? t('cf_connect_desktop', '连接桌面端') : '';
+    const onCta = canConnect ? () => {
+      if (typeof this.panel?.connectFromSidebar === 'function') this.panel.connectFromSidebar();
+      else this.openConnectionSettings?.();
+    } : null;
+    const secondaryLabel = range ? t('cf_use_annotate_first', '先只用批注') : '';
+    const onSecondary = range ? () => {
+      pop?.close?.();
+      this.addHighlight(range, 'yellow', false);
+    } : null;
+    this.panel?.nudgeConnection?.();
     if (typeof pop?.notice === 'function') {
-      pop.notice(hint, { title, ctaLabel, onCta: canConnect ? () => this.openConnectionSettings?.() : null });
+      pop.notice(hint, { title, ctaLabel, onCta, secondaryLabel, onSecondary, hideInput: true });
     } else {
       pop?.body?.(hint);
     }
@@ -1317,14 +1416,14 @@ export class App {
     if (!this.isCurrentArticle()) return;
     this.hoverPeek?.hide();
     const text = String(range).trim();
-    const { anchor, offset } = this.snapshot(range);
     const pop = this.tipFor('translate');
     this.hideTbSoon();
     pop.open(range.getBoundingClientRect()).foot('');
     if (!this.online) {
-      this.showUnpairedAiHint(pop);
+      this.showUnpairedAiHint(pop, { kind: 'translate', range });
       return;
     }
+    const { anchor, offset } = this.snapshot(range);
     const subject = normalizeLookupPart(text);
     const existing = this.translationSubmissions.get(subject);
     if (existing) {
@@ -1372,8 +1471,9 @@ export class App {
     if (!this.isCurrentArticle()) return;
     this.hoverPeek?.hide();
     const text = String(range).trim();
+    const rect = range.getBoundingClientRect();
     // 锚点在这里就定下来，不留到提交时再算（那时 range 可能已失效）
-    this.explainCtx = { text, rect: range.getBoundingClientRect(), ...this.snapshot(range) };
+    this.explainCtx = { text, range, rect, ...this.snapshot(range) };
     this.hideTbSoon();
     const pop = this.tipFor('explain').open(this.explainCtx.rect, text)
       .body('').foot('').showRefresh(false);
@@ -1388,11 +1488,25 @@ export class App {
       || b.index - a.index)[0]?.e;
     const question = cleanQuestion(prev?.extra?.question);
     if (prev) pop.supplement?.(prev.id, prev.extra?.supplement || '');
-    if (prev?.value) pop.answer(prev.value).foot('本地已有回答 · 点击上方重新解释，或修改问题后提问').showRefresh(true);
-    else if (prev?.extra?.status === 'running') pop.body(prev.extra.progress || '这段正在解释中…', 'prog');
-    else if (prev?.extra?.status === 'deferred') pop.body('当前离线，记录已保留', 'bad');
-    else if (prev?.extra?.status === 'error') pop.body(`解释失败：${prev.extra.error || '未知错误'}`, 'bad');
-    else if (!this.online) this.showUnpairedAiHint(pop);
+    if (prev?.value) {
+      pop.setQuickPromptsVisible?.(this.online);
+      pop.answer(prev.value).foot('本地已有回答 · 点击上方重新解释，或修改问题后提问').showRefresh(true);
+    } else if (prev?.extra?.status === 'running') {
+      pop.setQuickPromptsVisible?.(this.online);
+      pop.body(prev.extra.progress || '这段正在解释中…', 'prog');
+    } else if (prev?.extra?.status === 'deferred') {
+      pop.setQuickPromptsVisible?.(this.online);
+      pop.body('当前离线，记录已保留', 'bad');
+    } else if (prev?.extra?.status === 'error') {
+      pop.setQuickPromptsVisible?.(this.online);
+      pop.body(`解释失败：${prev.extra.error || '未知错误'}`, 'bad');
+    } else if (!this.online) {
+      this.showUnpairedAiHint(pop, { kind: 'explain', range });
+      this.syncExplainSubmit(pop);
+      return;
+    } else {
+      pop.setQuickPromptsVisible?.(true);
+    }
     pop.focus(question);
     this.syncExplainSubmit(pop);
   }
@@ -1405,7 +1519,7 @@ export class App {
     const prev = this.items.find((e) => e.action === 'explain' && !e.deletedAt && lookupKey(e) === key);
     const busy = this.explainSubmissions.has(key) || this.lookupRuns.has(prev?.id);
     const failed = ['error', 'deferred'].includes(prev?.extra?.status);
-    pop.submitState(busy ? '处理中…' : prev?.value ? '重新解释' : failed ? '重试' : '提问', busy);
+    pop.submitState(busy ? t('cf_submitting', '处理中…') : prev?.value ? t('cf_popover_reexplain', '重新解释') : failed ? t('record_retry', '重试') : t('cf_popover_ask', '提问'), busy);
     pop.showRefresh(!busy && !!prev?.value);
   }
 
@@ -1419,7 +1533,7 @@ export class App {
       return;
     }
     if (!this.online && typeof this.openConnectionSettings === 'function') {
-      this.showUnpairedAiHint(pop);
+      this.showUnpairedAiHint(pop, { kind: 'explain', range: ctx.range || null });
       return;
     }
     question = cleanQuestion(question);
@@ -1626,13 +1740,25 @@ export class App {
     // 展开侧栏只是查看记录，不代表同意上传正文或调用付费模型。
     // 只有明确点击「生成速览 / 重新生成」才继续下面的网络路径。
     if (!fresh) {
+      if (!this.online) {
+        this.panel.renderBrief({
+          state: 'idle',
+          text: t('cf_brief_need_desktop', '连接桌面端后，可以一键生成文章要点。现在可直接划词批注或写下自己的笔记。'),
+          connectDesktop: true,
+        });
+        return;
+      }
       this.panel.renderBrief(this.serviceInfo?.explainConfigured === false
-        ? { state: 'idle', text: 'AI 尚未配置，可先写批注与自己的笔记。需要时再配置模型或 Agent。', configure: true }
-        : { state: 'idle', text: '按需生成文章要点。生成时会发送正文给你配置的模型或 Agent，可能产生费用。', retry: true, initial: true });
+        ? { state: 'idle', text: t('cf_brief_ai_unconfigured', 'AI 尚未配置，可先写批注与自己的笔记。需要时再配置模型或 Agent。'), configure: true }
+        : { state: 'idle', text: t('cf_brief_on_demand', '按需生成文章要点。生成时会发送正文给你配置的模型或 Agent，可能产生费用。'), retry: true, initial: true });
       return;
     }
-    if (this.openConnectionSettings && !this.online) {
-      this.panel.renderBrief({ state: 'idle', text: 'AI 速览需连接本地服务。你可以先写批注和自己的总结，随时复制或下载。' });
+    if (!this.online) {
+      this.panel.renderBrief({
+        state: 'idle',
+        text: t('cf_brief_need_desktop', '连接桌面端后，可以一键生成文章要点。现在可直接划词批注或写下自己的笔记。'),
+        connectDesktop: true,
+      });
       return;
     }
     if (this.serviceInfo?.explainConfigured === false) {
@@ -1650,6 +1776,8 @@ export class App {
       this.panel.renderBrief({ state: 'err', text: '离线，速览请求已保存；联网后可手动重试', retry: true });
       return;
     }
+    // 零批注页短路不会在启动时扫 DOM；这里按需建一次索引。
+    if (!this.index && document.body) this.index = buildTextIndex(document.body);
     // 正文太短的页面不值得总结（搜索结果页、仓库首页、列表页）
     const text = this.index?.text || '';
     if (text.length < 200) { this.panel.renderBrief({ state: 'idle', text: '页面正文太短或尚未加载，请等待内容加载后再生成。', retry: true, initial: true }); return; }
@@ -1760,7 +1888,7 @@ export class App {
     const text = await this.portableMarkdown();
     await this.copyText(text);
     this.recordExportMilestone?.();
-    return 'Markdown 已复制';
+    return t('cf_toast_md_copied', 'Markdown 已复制');
   }
 
   async copyText(text) {
@@ -1812,24 +1940,47 @@ export class App {
   }
 
   async downloadMarkdown() {
+    const filename = safeMarkdownFilename(this.articleTitle, this.key);
     const blob = new Blob([await this.portableMarkdown()], { type: 'text/markdown;charset=utf-8' });
     const href = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = href; a.download = safeMarkdownFilename(this.articleTitle, this.key);
+    a.href = href; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(href), 0);
     this.recordExportMilestone?.();
-    return 'Markdown 已下载';
+    const stem = filename.replace(/\.md$/i, '');
+    return t('cf_toast_downloaded', '已下载《$1》.md', stem);
   }
 
-  async sendToObsidian() {
+  async sendToObsidian({ force = false } = {}) {
+    const now = Date.now();
+    if (!force && this.lastObsidianSentAt && (now - this.lastObsidianSentAt) < 10 * 60 * 1000) {
+      return {
+        text: t('cf_obsidian_dup_confirm', '再次发送会在 Obsidian 新建一份副本。长期保持同步请用「同步」。'),
+        duration: 0,
+        actionLabel: t('cf_obsidian_send_anyway', '仍然发送'),
+        onAction: async () => {
+          const res = await this.sendToObsidian({ force: true });
+          this.panel?.notifyAction?.(res);
+        },
+      };
+    }
     const result = buildObsidianNewUri({ title: this.articleTitle, markdown: this.markdown() });
     if (result.mode === 'clipboard') await this.copyText(result.clipboardText);
     openObsidianUri(result.uri, this.panel?.sh);
+    this.lastObsidianSentAt = now;
     this.recordExportMilestone?.();
-    const imageHint = result.strippedImages ? '（图片已保留在阅读库）' : '';
-    return result.mode === 'clipboard'
-      ? `内容较长，已复制正文并唤起 Obsidian${imageHint}`
-      : `已唤起 Obsidian 新建笔记${imageHint}`;
+    const text = result.mode === 'clipboard'
+      ? t('cf_obsidian_sent_clipboard', '正文已复制并发送到 Obsidian。没有打开？请确认已安装 Obsidian')
+      : t('cf_obsidian_sent', '已发送到 Obsidian。没有打开？请确认已安装 Obsidian');
+    return {
+      text,
+      duration: 5000,
+      actionLabel: t('cf_fallback_download', '改为下载'),
+      onAction: async () => {
+        const res = await this.downloadMarkdown();
+        this.panel?.notifyAction?.(res);
+      },
+    };
   }
 
   openQuoteCard(id) {
@@ -1894,7 +2045,8 @@ export class App {
     // 默认界面只保留会影响用户判断/操作的信息；token、耗时、cache read、
     // 会话续接和 Agent 成本仍在服务端结果与日志里，不再把回答区做成调试控制台。
     if (cached === 'local') {
-      const when = ctx?.cachedAt ? new Date(ctx.cachedAt).toLocaleString('zh-CN', { hour12: false }) : '';
+      const locale = globalThis.navigator?.language || undefined;
+      const when = ctx?.cachedAt ? new Date(ctx.cachedAt).toLocaleString(locale, { hour12: false }) : '';
       return `本地已有答案${when ? ` · ${when}` : ''}`;
     }
     if (cached) return '缓存命中';
@@ -1908,21 +2060,30 @@ export class App {
     ].filter(Boolean).join(' · ');
   }
 
-  hintFor(e) {
-    if (e.code === 'PAIRING_REQUIRED') return '在侧栏点击「开启 AI / 同步」完成连接。批注、复制和下载无需连接。';
-    if (e.code === 'NO_FILE_TARGET') return '打开“配置”并选择 Obsidian Vault 或 Markdown 文件夹';
-    if (e.code === 'FS_PERMISSION') return '打开“配置”并点击重新授权';
-    if (e.code === 'FS_UNSUPPORTED') return '当前浏览器不支持文件夹写入，可使用底部“下载”';
-    if (e.code === 'LLM_BRIDGE_UNAVAILABLE') return '请在支持 AI 能力的 浏览器 userscript环境中运行';
-    if (e.code === 'LLM_BRIDGE_TIMEOUT') return '本次等待已结束；晚到结果不会写入，可稍后手动重试';
-    if (['LLM_BRIDGE_ERROR', 'LLM_BRIDGE_BAD_RESPONSE'].includes(e.code)) return '浏览器 AI 暂时不可用，请稍后手动重试';
-    if (e.code === 'NO_AGENT') return '在面板「配置」里选一个本地 agent 并点「检测」';
-    if (e.code === 'AGENT_SPAWN') return '选中的 agent 没装或不在 PATH 上';
-    if (e.code === 'AGENT_TIMEOUT') return 'agent 太久没返回；可在配置里调大超时或改用 LLM';
-    if (e.code === 'AGENT_AUTH') return '请在终端打开 Claude Code 并运行 /login，登录后点击上方重试';
-    if (['AGENT_EMPTY', 'AGENT_ERROR', 'AGENT_PARSE'].includes(e.code)) return 'agent 返回异常，看服务端日志';
-    if (['NO_API_KEY', 'NO_MODEL', 'NO_BASEURL'].includes(e.code)) return '在面板「配置」里补齐翻译后端设置';
-    return e.status ? `服务返回 ${e.status}` : '本地服务未启动？npm run server';
+  hintFor(e, { legacy = this.isLegacyService?.() === true } = {}) {
+    if (e.code === 'PAIRING_REQUIRED') return t('cf_hint_pairing', '在侧栏点击「连接桌面端」完成连接。批注、复制和下载无需连接。');
+    if (e.code === 'NO_FILE_TARGET') return t('cf_hint_no_target', '打开「配置」并选择 Obsidian Vault 或 Markdown 文件夹');
+    if (e.code === 'FS_PERMISSION') return t('cf_hint_fs_perm', '打开「配置」并点击重新授权');
+    if (e.code === 'FS_UNSUPPORTED') return t('cf_hint_fs_unsup', '当前浏览器不支持文件夹写入，可使用底部「下载」');
+    if (e.code === 'LLM_BRIDGE_UNAVAILABLE') return t('cf_hint_ai_unavail', 'AI 暂不可用');
+    if (e.code === 'LLM_BRIDGE_TIMEOUT') return t('cf_hint_ai_timeout', '本次等待已结束；晚到结果不会写入，可稍后手动重试');
+    if (['LLM_BRIDGE_ERROR', 'LLM_BRIDGE_BAD_RESPONSE'].includes(e.code)) return t('cf_hint_ai_retry', 'AI 暂时不可用，请稍后手动重试');
+    if (e.code === 'NO_AGENT') return legacy
+      ? '在面板「配置」里选一个本地 agent 并点「检测」'
+      : t('cf_hint_no_agent', '请在桌面端选择一个本地 Agent 并点「检查」');
+    if (e.code === 'AGENT_SPAWN') return legacy
+      ? '选中的 agent 没装或不在 PATH 上'
+      : t('cf_hint_agent_spawn', '找不到这个 Agent。请在桌面端重新检查已安装的工具');
+    if (e.code === 'AGENT_TIMEOUT') return t('cf_hint_agent_timeout', 'Agent 太久没返回；可在设置里调大超时或改用模型 API');
+    if (e.code === 'AGENT_AUTH') return t('cf_hint_agent_auth', '这个 Agent 需要先登录：在终端运行 claude 并运行 /login 按提示登录，完成后点「重试」');
+    if (['AGENT_EMPTY', 'AGENT_ERROR', 'AGENT_PARSE'].includes(e.code)) return legacy
+      ? 'agent 返回异常，看服务端日志'
+      : t('cf_hint_agent_err', 'Agent 没有返回可用结果。可在桌面端「数据与恢复 → 运行日志」查看详情');
+    if (['NO_API_KEY', 'NO_MODEL', 'NO_BASEURL'].includes(e.code)) return t('cf_hint_model_cfg', '在设置里补齐模型连接配置');
+    if (e.status) return t('cf_hint_http_status', '桌面端处理失败（错误 $1）。可在「帮助与诊断」复制报告反馈', e.status);
+    return legacy
+      ? '本地服务未启动？npm run server'
+      : t('cf_hint_desktop_down', '桌面端没有响应。请打开 ContextFlow 桌面端后重试');
   }
 
   /**

@@ -73,6 +73,26 @@ assert.equal((await send({type:'cf-open-settings',view:'https://outside.test/'})
 assert.equal(settingsTab.url,`chrome-extension://${id}/options.html#connect`,'page messages cannot choose an arbitrary navigation URL');
 assert.equal((await send({type:'cf-open-library'})).ok,true);
 assert.equal(settingsTab.url,`chrome-extension://${id}/options.html#library`);
+// 已有 options.html 标签打开时优先激活复用，不重复新开标签页
+let createdCount = 0;
+let updatedTab = null;
+let focusedWindow = null;
+const origCreate = chrome.tabs.create;
+chrome.tabs.create = async (options) => { createdCount++; settingsTab = options; };
+chrome.tabs.update = async (tabId, props) => { updatedTab = { tabId, props }; };
+chrome.windows = { update: async (windowId, props) => { focusedWindow = { windowId, props }; } };
+chrome.runtime.getContexts = async () => [{ tabId: 99, windowId: 7, documentUrl: `chrome-extension://${id}/options.html#start` }];
+assert.equal((await send({ type: 'cf-open-settings', view: 'connect' })).ok, true);
+assert.equal(createdCount, 0, '已存在 options.html 时不得重复新建标签页');
+assert.deepEqual(updatedTab, { tabId: 99, props: { active: true, url: `chrome-extension://${id}/options.html#connect` } });
+assert.deepEqual(focusedWindow, { windowId: 7, props: { focused: true } });
+assert.equal((await send({ type: 'cf-open-library' })).ok, true);
+assert.equal(createdCount, 0);
+assert.deepEqual(updatedTab, { tabId: 99, props: { active: true, url: `chrome-extension://${id}/options.html#library` } });
+delete chrome.runtime.getContexts;
+delete chrome.tabs.update;
+delete chrome.windows;
+chrome.tabs.create = origCreate;
 assert.equal((await send({type:'cf-flush-reading'})).ok,false,'阅读页不能触发全局保存或读取整个阅读库');
 assert.equal((await send({type:'cf-flush-reading'},settingsSender)).ok,true);
 const originalQuery=chrome.tabs.query,originalSend=chrome.tabs.sendMessage;

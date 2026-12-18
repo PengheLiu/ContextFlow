@@ -1,40 +1,130 @@
-name: 报告问题
-description: 安装、连接、阅读或同步遇到问题
+name: 报告问题 / Bug report
+description: 安装、阅读、批注、导出、桌面端连接、AI 或笔记同步出现异常
 title: "[Bug] "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: "请勿公开 API key、配对码、完整配置、原始日志、备份或私人笔记。先保留数据，不要通过卸载或删配置排障。"
-  - type: textarea
-    id: versions
+      value: |
+        谢谢你花时间反馈！先看看 [常见问题与排障](https://github.com/PengheLiu/ContextFlow/blob/main/docs/TROUBLESHOOTING.md)，很多问题一两分钟就能解决。
+        某个网站不能用？请改用「网站兼容问题」模板。
+        **Issue 是公开的**：请勿粘贴 API key、配对码、私人笔记、完整配置、原始日志或阅读备份 JSON。排障时请先保留数据，不要卸载扩展或删除配置。
+  - type: input
+    id: extension_version
     attributes:
-      label: 版本与环境
-      description: Chrome 扩展详情的版本、电脑系统与芯片；如使用桌面端，补充左下角版本及安装包来源。
-      placeholder: "扩展版本 / 商店或开发版；桌面版本；macOS 或 Windows 版本；ARM64 或 x64"
+      label: 扩展版本 / Extension version
+      description: 在 chrome://extensions 或扩展选项页「帮助与诊断」报告中查看。
+      placeholder: "例如 1.1.7"
     validations:
       required: true
+  - type: dropdown
+    id: install_source
+    attributes:
+      label: 扩展来源 / Install source
+      options:
+        - Chrome 网上应用店
+        - 加载已解压的开发版（GitHub Release zip 或源码构建）
+        - 不确定
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器与版本 / Browser
+      description: 在 chrome://version 第一行查看。
+      placeholder: "例如 Google Chrome 131.0.6778.86"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统 / OS
+      options:
+        - macOS（Apple Silicon）
+        - macOS（Intel）
+        - Windows（x64）
+        - Windows（ARM64）
+        - Linux
+        - 其他 / 不确定
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: 是否连接了桌面端 / Local connection
+      description: 只用高亮、批注和导出时选「未连接」。
+      options:
+        - 未连接（只使用扩展）
+        - 已连接桌面端
+        - 使用命令行服务（CLI，高级）
+        - 正在尝试连接，但没有成功
+    validations:
+      required: true
+  - type: input
+    id: desktop_version
+    attributes:
+      label: 桌面端版本（如使用）/ Desktop version
+      description: 桌面端左下角或「设置与帮助」中查看；未使用可留空。
+      placeholder: "例如 1.1.7"
+  - type: dropdown
+    id: area
+    attributes:
+      label: 问题出现在哪里 / Area
+      options:
+        - 侧栏或划词工具条不出现
+        - 高亮 / 批注（显示、定位、保存）
+        - 我的阅读库 / 备份与恢复
+        - 下载 Markdown / 发送到 Obsidian / 分享卡片
+        - 桌面端安装或连接
+        - AI 解释、翻译或速览
+        - 笔记同步（Markdown / Obsidian / 思源）
+        - 扩展或桌面端更新
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: page_url
+    attributes:
+      label: 示例网址（可选）/ Example URL
+      description: 只填可以公开访问的页面；不要提供内网、需要登录或含私人信息的网址。
+      placeholder: "https://"
   - type: textarea
     id: reproduction
     attributes:
-      label: 如何复现
-      description: 从哪一步开始、点了什么；只提供可公开的示例网址，不提供内网页面或私人文档。
+      label: 如何复现 / Steps to reproduce
+      description: 从哪一步开始、点了什么、看到了什么提示（可以直接复制界面上的提示文字）。
+      placeholder: |
+        1. 打开 …
+        2. 选中 … 点击 …
+        3. 出现提示「…」
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: 期望与实际结果
+      label: 期望与实际结果 / Expected vs actual
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 出现频率 / Frequency
+      options:
+        - 每次都出现
+        - 偶尔出现
+        - 只出现过一次
     validations:
       required: true
   - type: textarea
     id: diagnostics
     attributes:
-      label: 脱敏截图或诊断（可选）
-      description: 使用「帮助与诊断」的脱敏报告，粘贴前再次检查。不要上传原始日志或阅读备份。
+      label: 脱敏诊断报告（可选）/ Diagnostics
+      description: 扩展选项页「帮助与诊断」→「运行诊断」→「复制脱敏报告」。报告只含版本、连接状态与数量统计，粘贴前请再检查一遍。截图请遮挡私人内容。
+      render: json
   - type: checkboxes
     id: privacy
     attributes:
-      label: 隐私检查
+      label: 隐私检查 / Privacy
       options:
         - label: 我确认反馈不包含密钥、配对码、私人笔记或其他敏感信息。
           required: true

@@ -15,6 +15,7 @@ export const websiteFiles = [
   ['store/demo.html', 'demo.html'],
   ['store/try.html', 'try.html'],
   ['store/obsidian-web-highlighter.html', 'obsidian-web-highlighter.html'],
+  ['store/feedback.html', 'feedback.html'],
   ['store/updates.json', 'updates.json'],
   ['store/robots.txt', 'robots.txt'],
   ['store/sitemap.xml', 'sitemap.xml'],

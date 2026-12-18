@@ -86,7 +86,8 @@ await t('定位原文可通过键盘完成，保存与外部同步说明分开',
   assert.equal(source.tabIndex, 0);
   source.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   assert.deepEqual(located, ['keyboard']);
-  assert.match(p.sh.querySelector('.storage-note').textContent, /保存在浏览器.*笔记软件/);
+  assert.equal(p.sh.querySelector('.storage-note'), null, '页脚不再常驻多行说明条');
+  assert.match(p.sh.getElementById('stat-tip').textContent, /保存在浏览器.*笔记软件/);
 });
 
 await t('笔记同步防连点，结果持久展示后端及目标路径', async () => {
@@ -101,7 +102,8 @@ await t('笔记同步防连点，结果持久展示后端及目标路径', async
   resolve({ backend: 'obsidian', inserted: 1, articles: 1, files: ['/vault/阅读记录/article.md'] });
   await run;
   assert.equal(p.sh.getElementById('sync').disabled, false);
-  assert.match(p.sh.getElementById('syncmsg').textContent, /已同步到 Obsidian.*article.md/);
+  assert.equal(p.sh.getElementById('toast').hidden, false);
+  assert.match(p.sh.getElementById('toast').textContent, /已同步到 Obsidian.*article.md/);
 });
 
 await t('同步等待防抖输入与正在落盘的编辑；窄窗口不覆盖桌面布局偏好', async () => {
@@ -216,7 +218,8 @@ await t('锚点术语隐藏在 0/0 的悬浮说明里', () => {
     getItems: () => [{}, {}, {}, {}] });
   p.renderStatus();
   const stat = p.sh.getElementById('stat');
-  assert.match(stat.querySelector('.stat-main').textContent, /已定位 4\/4/);
+  assert.match(stat.querySelector('.stat-main').textContent, /4 条想法/);
+  assert.doesNotMatch(stat.querySelector('.stat-main').textContent, /已定位/);
   const tip = stat.querySelector('[role=tooltip]');
   assert.match(tip.textContent, /精确 2 · 文本匹配 1 · 模糊恢复 1/);
   assert.equal(tip.parentElement, stat);
@@ -252,13 +255,13 @@ await t('设置模式切换控制册副标题并暂时收起阅读底栏', () =>
 
   p.toggleSettings();
   assert.equal(wrap.classList.contains('settings-mode'), true);
-  assert.equal(sub.textContent, 'SETTINGS');
+  assert.equal(sub.textContent, '配置');
   assert.match(p.sh.querySelector('style').textContent, /\.wrap\.settings-mode > footer\{display:none\}/);
   assert.ok(footer);
 
   p.toggleSettings();
   assert.equal(wrap.classList.contains('settings-mode'), false);
-  assert.equal(sub.textContent, 'READING MARGIN');
+  assert.equal(sub.textContent, '');
 });
 
 await t('侧栏批注输入即时通知共享草稿，原位修改也能无重绘地镜像回来', () => {
@@ -600,14 +603,20 @@ await t('扩展未配对时保留阅读功能，并提供主动连接入口', as
     getConnectionIssue: () => 'PAIRING_REQUIRED', onOpenConnection: () => { opened++; } });
   p.renderStatus();
   assert.equal(p.$('connectionNote').hidden, false);
-  assert.equal(p.$('connectService').textContent, '开启 AI / 同步');
-  assert.match(p.$('stat').textContent, /本地保存/);
+  assert.equal(p.$('connectService').textContent, '连接桌面端');
+  assert.match(p.$('stat').textContent, /仅本地/);
   assert.doesNotMatch(p.$('stat').textContent, /待发送/);
   p.$('connectService').click();
+  assert.equal(opened, 1, '主连接按钮应引导连接桌面端');
   p.$('cfg').click();
+  assert.equal(p.settingsOpen, true, '齿轮应在侧栏内打开设置而非跳新标签页');
+  assert.equal(opened, 1);
+  p.toggleSettings();
   await p.doSync();
-  assert.equal(opened, 3, '连接、配置和同步都应能引导到配对，而不是请求失败');
-  assert.equal(p.settingsOpen, undefined);
+  assert.equal(p.$('syncPopover').hidden, false, '未连接点同步应弹内联气泡而不跳新标签页');
+  assert.equal(opened, 1);
+  p.$('syncPopConnect').click();
+  assert.equal(opened, 2);
   p.h.isOnline = () => true;
   p.renderStatus();
   assert.equal(p.$('connectionNote').hidden, true);
@@ -655,7 +664,7 @@ await t('扩展侧栏支持一键触发原生桌面连接，并在扩展重载�
     onOpenConnection: () => { opened++; },
   });
   p.renderStatus();
-  assert.equal(p.$('connectService').textContent, '开启 AI / 同步');
+  assert.equal(p.$('connectService').textContent, '连接桌面端');
   assert.equal(p.$('openConnectHelp').hidden, false);
   p.$('connectService').click();
   await new Promise(resolve => setTimeout(resolve, 0));

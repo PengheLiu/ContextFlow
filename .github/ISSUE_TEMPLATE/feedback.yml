@@ -1,0 +1,33 @@
+name: 一句话反馈 / Quick feedback
+description: 卸载原因、使用感受，或想成为种子用户——一句话也很有价值
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你愿意告诉我们！ContextFlow 不收集任何使用数据，你的反馈是我们了解真实体验的唯一方式。
+        一句话就够，其余都可以留空。**Issue 是公开的**，请不要包含私人信息。
+  - type: textarea
+    id: reason
+    attributes:
+      label: 你想告诉我们什么 / What happened
+      description: 例如：为什么卸载、哪里不顺手、哪里让你惊喜。
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 补充（可选）/ More details
+      description: 你原本想用它做什么？现在改用了什么方法或工具？
+  - type: input
+    id: extension_version
+    attributes:
+      label: 扩展版本（可选）/ Extension version
+      placeholder: "例如 1.1.7"
+  - type: checkboxes
+    id: followup
+    attributes:
+      label: 回访（可选）/ Follow-up
+      options:
+        - label: 我愿意在这里回答一两个追问。
+        - label: 我有兴趣成为种子用户，参与新版本试用和 20 分钟访谈。

@@ -24,3 +24,4 @@ desktop/ui/app.js
 desktop/ui/trayTemplate.png
 desktop/ui/trayTemplate@2x.png
 desktop/ui/icon.png
+test/compat/results/shots/

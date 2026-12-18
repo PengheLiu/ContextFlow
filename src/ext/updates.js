@@ -1,4 +1,5 @@
 import { createUpdateChecker } from '../core/updates.js';
+import { isEnglishLocale, t } from '../core/i18n.js';
 
 export const UPDATE_ALARM = 'contextflow:updates';
 const CACHE_KEY = 'publishedUpdateCache', STAGED_KEY = 'stagedExtensionUpdate';
@@ -128,6 +129,31 @@ export function createExtensionUpdates({ chrome, fetch = globalThis.fetch, stora
   };
 }
 
+function localizeUpdateMessage(state) {
+  if (!isEnglishLocale()) return state.message || t('upd_not_checked', '尚未检查更新');
+  if (state.stagedVersion) {
+    return t('upd_msg_staged', 'Chrome 已下载 v$1，点击「保存草稿并立即更新」即可一键升级；升级后刷新已打开的文章页即可。', state.stagedVersion);
+  }
+  let base;
+  if (state.state === 'available' && state.latestVersion) {
+    base = t('upd_msg_available', '发现新版本 v$1。Chrome 会自动分发更新；若已下载完成可一键应用更新。', state.latestVersion);
+  } else if (state.state === 'current') {
+    base = t('upd_msg_current', '当前已是最新公开版本。');
+  } else if (state.state === 'error') {
+    base = t('upd_msg_error', '暂时无法检查更新，请稍后再试。');
+  } else {
+    base = t('upd_not_checked', '尚未检查更新');
+  }
+  const suffix = state.development
+    ? ' ' + t('upd_msg_dev_suffix', '当前是开发版，Chrome 商店不会自动更新此副本。')
+    : state.browserStatus === 'throttled'
+      ? ' ' + t('upd_msg_throttled_suffix', 'Chrome 暂时限制了商店检查频率，请稍后再试。')
+      : state.browserStatus === 'unavailable'
+        ? ' ' + t('upd_msg_unavail_suffix', 'Chrome 商店检查暂不可用，可稍后重试。')
+        : '';
+  return base + suffix;
+}
+
 // A small DOM adapter keeps remote strings text-only, and never refreshes or
 // reloads an extension in response to a newer version being detected.
 export function setupUpdatePage({ root = document, request, version, runtime = globalThis.chrome?.runtime } = {}) {
@@ -135,46 +161,98 @@ export function setupUpdatePage({ root = document, request, version, runtime = g
   let working = false, applying = false, state;
   const render = value => {
     state = value || state || {};
+    const locale = globalThis.navigator?.language || undefined;
     $('update-current').textContent = `v${version}`;
-    $('update-latest').textContent = state.latestVersion ? `v${state.latestVersion}` : '尚未确认';
-    const message = state.message || '尚未检查更新';
-    $('update-message').textContent = state.checkError
-      ? state.available ? `${message} ${state.checkError}` : state.checkError
+    $('update-latest').textContent = state.latestVersion ? `v${state.latestVersion}` : t('opt_updates_unknown', '尚未确认');
+    const message = localizeUpdateMessage(state);
+    const checkErr = state.checkError
+      ? (isEnglishLocale() && /[\u4e00-\u9fff]/.test(state.checkError) ? t('upd_msg_error', '暂时无法检查更新，请稍后再试。') : state.checkError)
+      : '';
+    $('update-message').textContent = checkErr
+      ? state.available ? `${message} ${checkErr}` : checkErr
       : message;
     $('update-message').dataset.error = String(state.state === 'error' || !!state.checkError);
-    $('update-checked').textContent = state.checkedAt ? new Date(state.checkedAt).toLocaleString('zh-CN') : '尚未检查';
+    $('update-checked').textContent = state.checkedAt
+      ? new Date(state.checkedAt).toLocaleString(locale)
+      : t('opt_updates_never', '尚未检查');
     const highlightsEl = $('update-highlights');
     if (highlightsEl) {
       const items = Array.isArray(state.highlights) ? state.highlights.filter(Boolean) : [];
       highlightsEl.replaceChildren(...items.map(item => Object.assign(root.createElement('li'), { textContent: item })));
       highlightsEl.hidden = !items.length || !state.available;
     }
-    $('check-updates').disabled = working || applying || !!state.checking;
-    $('check-updates').textContent = working || state.checking ? '正在检查…' : '检查更新';
+    const busyChecking = working || !!state.checking;
+    $('check-updates').disabled = busyChecking || applying;
+    $('check-updates').textContent = busyChecking
+      ? t('upd_checking_btn', '正在检查…')
+      : t('opt_update_check_btn', '检查更新');
     $('update-indicator').hidden = !state.available;
-    $('update-indicator').title = state.available ? `有可用更新${state.latestVersion ? ` v${state.latestVersion}` : ''}` : '应用更新';
+    $('update-indicator').title = state.available
+      ? (state.latestVersion ? t('upd_indicator_ver', '有可用更新 v$1', state.latestVersion) : t('opt_update_available_title', '有可用更新'))
+      : t('opt_updates_title', '应用更新');
     const applyBtn = $('update-apply');
     if (applyBtn) {
       applyBtn.hidden = !state.stagedVersion;
       applyBtn.disabled = applying || working;
-      applyBtn.textContent = applying ? '正在保存草稿并重启…' : `保存草稿并立即更新至 v${state.stagedVersion || ''}`;
+      applyBtn.textContent = applying
+        ? t('upd_applying_btn', '正在保存草稿并重启…')
+        : t('upd_apply_ver_btn', '保存草稿并立即更新至 v$1', state.stagedVersion || '');
     }
     $('update-manage').hidden = !state.available || !!state.development;
     $('update-install-help').textContent = state.development
-      ? '当前副本以开发版方式加载；更新代码后在扩展管理中重新加载即可。'
+      ? t('upd_help_dev', '当前副本以开发版方式加载；更新代码后在扩展管理中重新加载即可。')
       : state.stagedVersion
-        ? '点击上方「保存草稿并立即更新」会自动保存已打开文章页的草稿并完成扩展重启；重启后刷新原页面即可。'
-        : 'Chrome 会在后台自动下载商店新版本；下载就绪后可在此一键应用更新，切勿卸载扩展以免清空本地阅读库。';
+        ? t('upd_help_staged', '点击上方「保存草稿并立即更新」会自动保存已打开文章页的草稿并完成扩展重启；重启后刷新原页面即可。')
+        : t('upd_help_store', 'Chrome 会在后台自动下载商店新版本；下载就绪后可在此一键应用更新，切勿卸载扩展以免清空本地阅读库。');
+
+    // 同步「帮助与反馈」顶部的紧凑版本与更新卡
+    const supVer = $('support-version');
+    if (supVer) supVer.textContent = `v${version}`;
+    const supState = $('support-update-state');
+    if (supState) {
+      supState.textContent = busyChecking
+        ? t('upd_checking_btn', '正在检查…')
+        : state.available
+          ? (state.latestVersion ? t('upd_indicator_ver', '有可用更新 v$1', state.latestVersion) : t('opt_update_available_title', '有可用更新'))
+          : state.state === 'current'
+            ? t('upd_short_current', '已是最新')
+            : state.state === 'error'
+              ? t('upd_short_error', '检查失败')
+              : t('opt_updates_never', '尚未检查');
+    }
+    const supCard = $('support-version-card');
+    if (supCard) {
+      supCard.style.borderColor = state.available ? 'var(--accent)' : '';
+      supCard.style.background = state.available ? 'var(--cf-accent-wash)' : '';
+    }
+    const supCheck = $('support-check-updates');
+    if (supCheck) {
+      supCheck.disabled = busyChecking || applying;
+      supCheck.textContent = busyChecking ? t('upd_checking_btn', '正在检查…') : t('opt_update_check_btn', '检查更新');
+    }
+    const supApply = $('support-apply-update');
+    if (supApply) {
+      supApply.hidden = !state.stagedVersion;
+      supApply.disabled = applying || working;
+      supApply.textContent = applying
+        ? t('upd_applying_btn', '正在保存草稿并重启…')
+        : t('upd_apply_ver_btn', '保存草稿并立即更新至 v$1', state.stagedVersion || '');
+    }
   };
   const refresh = async (force = false) => {
     if (working || applying) return;
     working = true; render();
     try { render(await request({ type: force ? 'cf-check-updates' : 'cf-update-status' })); }
-    catch { render({ ...state, state: state?.available ? state.state : 'error', checkError: '无法读取更新状态，请重新打开设置页后重试。' }); }
+    catch {
+      render({
+        ...state,
+        state: state?.available ? state.state : 'error',
+        checkError: t('upd_read_fail', '无法读取更新状态，请重新打开设置页后重试。'),
+      });
+    }
     finally { working = false; render(); }
   };
-  $('check-updates').onclick = () => { void refresh(true); };
-  if ($('update-apply')) $('update-apply').onclick = async () => {
+  const doApply = async () => {
     if (applying || working) return;
     applying = true; render();
     try {
@@ -182,13 +260,19 @@ export function setupUpdatePage({ root = document, request, version, runtime = g
     } catch (error) {
       applying = false;
       $('update-message').dataset.error = 'true';
-      $('update-message').textContent = error.message || '未能应用更新，请先保存阅读页未完成草稿后重试。';
+      $('update-message').textContent = (isEnglishLocale() && /[\u4e00-\u9fff]/.test(error?.message || ''))
+        ? t('upd_apply_fail', '未能应用更新，请先保存阅读页未完成草稿后重试。')
+        : (error.message || t('upd_apply_fail', '未能应用更新，请先保存阅读页未完成草稿后重试。'));
       render();
     }
   };
+  $('check-updates').onclick = () => { void refresh(true); };
+  if ($('support-check-updates')) $('support-check-updates').onclick = () => { void refresh(true); };
+  if ($('update-apply')) $('update-apply').onclick = doApply;
+  if ($('support-apply-update')) $('support-apply-update').onclick = doApply;
   for (const [id, operation] of [['update-manage', 'manage'], ['update-store', 'store']]) $(id).onclick = async () => {
     try { await request({ type: 'cf-open-update', operation }); }
-    catch { $('update-message').textContent = '暂时无法打开更新入口，请稍后重试。'; }
+    catch { $('update-message').textContent = t('upd_open_fail', '暂时无法打开更新入口，请稍后重试。'); }
   };
   const listener = message => { if (message?.type === 'cf-update-state') render(message.updates); };
   runtime?.onMessage?.addListener(listener);

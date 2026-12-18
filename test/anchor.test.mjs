@@ -101,6 +101,33 @@ t('第3层：大小写与空白改动 → fuzzy', () => {
   assert.equal(res.tier, 'fuzzy');
 });
 
+t('第3层：重复术语在大小写/空白改动下靠上下文消歧选中第二处', () => {
+  const text = 'Section one introduces   Multi  HEAD   Attention  in detail. Later, section two revisits  multi   head   attention  for synthesis.';
+  const second = text.indexOf('multi   head   attention');
+  const idx = fakeIndex(text);
+  const res = resolveAnchor({
+    exact: 'multi head attention',
+    prefix: 'Later, section two revisits ',
+    suffix: ' for synthesis.',
+    start: 0, end: 20, // 指向第一处附近的过期位置
+  }, idx);
+  assert.equal(res.tier, 'fuzzy');
+  assert.deepEqual(at(res), [second, second + 'multi   head   attention'.length], 'fuzzy 层应按上下文打分命中第二处而非第一处');
+});
+
+t('第3层：重复术语无上下文时按原偏移就近选中', () => {
+  const text = 'Alpha   Beta   Gamma middle text Alpha   Beta   Gamma tail';
+  const second = text.lastIndexOf('Alpha   Beta   Gamma');
+  const idx = fakeIndex(text);
+  const res = resolveAnchor({
+    exact: 'alpha beta gamma',
+    prefix: '', suffix: '',
+    start: second + 2, end: second + 22,
+  }, idx);
+  assert.equal(res.tier, 'fuzzy');
+  assert.deepEqual(at(res), [second, second + 'Alpha   Beta   Gamma'.length]);
+});
+
 t('标点改动 → 失锚返回 null（优雅降级，不抛异常）', () => {
   const idx = fakeIndex('Multi-head attention allows the model to attend.');
   const res = resolveAnchor({

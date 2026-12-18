@@ -191,13 +191,120 @@ test('selecting a discovered Safe Agent activates in one click and triggers back
     assert.equal(settings.$('s-agentExecutable').value, '', 'automatic discovery is not a custom executable override');
     assert.equal(f.calls.putConfig, 1); assert.equal(f.calls.testAgent, 1); assert.equal(f.calls.testModel, 0);
     assert.equal(settings.$('s-profileSafe').checked, true); assert.equal(settings.$('s-notesDir').value, '');
-    assert.match(f.$('toast-message').textContent, /验证通过/, '后台验证完成后顶部提示应自动更新，不再停留在“正在后台验证连接”');
+    assert.equal(f.$('toast').hidden, false);
+    assert.equal(f.$('toast').getAttribute('role'), 'status');
+    assert.match(f.$('toast-message').textContent, /已启用 Codex CLI，网页里的「解释」将使用它/);
     const row = f.$('agent-candidates').querySelector('.candidate-row');
     assert.equal(row.dataset.active, 'true');
     assert.equal(row.dataset.verified, 'ok');
-    assert.match(row.textContent, /当前使用/);
-    assert.equal(row.querySelector('button').textContent, '✓ 已启用');
-    assert.equal(row.querySelector('button').disabled, true);
+    assert.equal(row.querySelector('.primary'), null, 'verified Agent hides the primary activation button');
+    assert.equal(row.querySelector('.badge[data-state=ok]').textContent, '✓ 可用');
+    assert.equal(row.querySelector('button.candidate-retest').textContent, '重新测试');
+    assert.equal(row.querySelector('button.candidate-retest').disabled, false);
+  } finally { f.close(); }
+});
+
+test('one-click Agent transitions immediately to verifying state, exposes unverified/failed reasons, and recovers on retry', async () => {
+  const f = await fixture();
+  try {
+    let settleTest;
+    f.ui.settings.api.testAgent = async () => new Promise((resolve, reject) => { settleTest = { resolve, reject }; });
+    const activate = f.$('agent-candidates').querySelector('button.primary');
+    assert.equal(activate.textContent, '一键启用');
+    activate.click();
+    // Immediately after click (before test settles), row shows disabled verifying state with spinner.
+    let row = f.$('agent-candidates').querySelector('.candidate-row');
+    assert.equal(row.dataset.active, 'true');
+    assert.equal(row.dataset.state, 'verifying');
+    assert.equal(row.querySelector('.primary'), null);
+    const verifyingBtn = row.querySelector('button.verifying-button');
+    assert.ok(verifyingBtn);
+    assert.equal(verifyingBtn.disabled, true);
+    assert.equal(verifyingBtn.getAttribute('aria-busy'), 'true');
+    assert.equal(verifyingBtn.textContent, '已启用 · 正在验证…');
+    assert.ok(verifyingBtn.querySelector('.spinner'));
+    await tick();
+    assert.equal(typeof settleTest?.reject, 'function');
+
+    // Terminal state: failed -> bad badge + expanded failure reason + secondary retry button.
+    settleTest.reject(new Error('请先在终端完成登录后重试'));
+    await tick();
+    row = f.$('agent-candidates').querySelector('.candidate-row');
+    assert.equal(row.dataset.active, 'true');
+    assert.equal(row.dataset.verified, 'bad');
+    assert.equal(row.querySelector('.primary'), null);
+    assert.equal(row.querySelector('.badge[data-state=bad]').textContent, '验证未通过');
+    const reason = row.querySelector('.candidate-reason[role=alert]');
+    assert.ok(reason);
+    assert.match(reason.textContent, /请先在终端完成登录后重试/);
+    const retryBtn = row.querySelector('button');
+    assert.equal(retryBtn.textContent, '重试');
+    assert.equal(retryBtn.classList.contains('primary'), false);
+    assert.equal(f.$('toast').getAttribute('role'), 'alert');
+
+    // Retry re-enters verifying state without redundant putConfig, then reaches ok state.
+    f.ui.settings.api.testAgent = async id => new Promise(resolve => {
+      settleTest = { resolve: () => {
+        f.config.connectionChecks.agents = { [id]: { ok: true, checkedAt: 234567 } };
+        resolve({ ok: true, agent: id, checkedAt: 234567, scope: 'connection-only' });
+      } };
+    });
+    const putsBeforeRetry = f.calls.putConfig;
+    retryBtn.click();
+    row = f.$('agent-candidates').querySelector('.candidate-row');
+    assert.equal(row.dataset.state, 'verifying');
+    assert.equal(row.querySelector('button.verifying-button').textContent, '已启用 · 正在验证…');
+    await tick();
+    settleTest.resolve();
+    await tick();
+    assert.equal(f.calls.putConfig, putsBeforeRetry, 'retrying an active clean Agent does not rewrite config');
+    row = f.$('agent-candidates').querySelector('.candidate-row');
+    assert.equal(row.dataset.verified, 'ok');
+    assert.equal(row.querySelector('.badge[data-state=ok]').textContent, '✓ 可用');
+    assert.equal(row.querySelector('.candidate-reason'), null);
+    assert.equal(row.querySelector('.primary'), null);
+    assert.match(f.$('toast-message').textContent, /已启用 Codex CLI，网页里的「解释」将使用它/);
+  } finally { f.close(); }
+});
+
+test('an active but unverified Agent displays a neutral badge and secondary verify button', async () => {
+  const config = configFixture();
+  config.explain.backend = 'agent';
+  config.agent.id = 'codex';
+  const f = await fixture({ config });
+  try {
+    const row = f.$('agent-candidates').querySelector('.candidate-row');
+    assert.equal(row.dataset.active, 'true');
+    assert.equal(row.dataset.verified, 'unverified');
+    assert.equal(row.querySelector('.primary'), null);
+    assert.equal(row.querySelector('.badge[data-state=neutral]').textContent, '已启用 · 未验证');
+    const verifyBtn = row.querySelector('button');
+    assert.equal(verifyBtn.textContent, '验证');
+    assert.equal(verifyBtn.classList.contains('primary'), false);
+    verifyBtn.click(); await tick();
+    const after = f.$('agent-candidates').querySelector('.candidate-row');
+    assert.equal(after.dataset.verified, 'ok');
+    assert.equal(after.querySelector('.badge[data-state=ok]').textContent, '✓ 可用');
+  } finally { f.close(); }
+});
+
+test('Agent activation success toast auto-dismisses instead of lingering permanently', async () => {
+  const f = await fixture();
+  try {
+    const scheduled = [];
+    const origSetTimeout = f.dom.window.setTimeout;
+    f.dom.window.setTimeout = (fn, ms, ...args) => {
+      if (ms >= 3000) { scheduled.push({ fn, ms }); return 99999; }
+      return origSetTimeout.call(f.dom.window, fn, ms, ...args);
+    };
+    f.$('agent-candidates').querySelector('button.primary').click();
+    await tick();
+    assert.equal(f.$('toast').hidden, false);
+    assert.match(f.$('toast-message').textContent, /已启用 Codex CLI，网页里的「解释」将使用它/);
+    assert.equal(scheduled.length, 1, 'success toast must schedule auto-dismiss');
+    assert.ok(scheduled[0].ms >= 3000 && scheduled[0].ms <= 6000);
+    scheduled[0].fn();
+    assert.equal(f.$('toast').hidden, true, 'toast hides automatically after duration');
   } finally { f.close(); }
 });
 

@@ -11,6 +11,7 @@ import { blocklistEntries, unblockPageKey } from './blocklist.js';
 import { companionInfo } from '../core/companion-info.js';
 import { wireDisclosure } from '../core/disclosure.js';
 import { LLM_PRESETS, findPreset, inferPresetFromConfig } from '../core/llm-presets.js';
+import { isEnglishLocale, t } from '../core/i18n.js';
 
 export const SETTINGS_CSS = `
   .set{display:none;margin:0 -18px -28px}.set.on{display:block}
@@ -47,6 +48,15 @@ export const SETTINGS_CSS = `
   .settings-status.bad{color:${T.bad};border-left:3px solid ${T.bad}}
   .quick-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 12px 0;padding:11px 13px;border:1px solid ${T.line};border-radius:8px;background:${T.paperRaised}}
   .quick-copy{min-width:0}.quick-copy strong{display:block;font-size:12.5px;color:${T.ink}}.quick-copy span{display:block;margin-top:2px;font-size:11px;color:${T.quote};line-height:1.45}
+  .offline-banner{margin:12px 12px 0;padding:13px 14px;border:1px solid ${T.line};border-radius:11px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular}}
+  .offline-banner strong{display:block;font-size:13px;font-weight:640;color:${T.ink}}
+  .offline-banner p{margin:4px 0 10px;font-size:12px;line-height:1.55;color:${T.quote}}
+  .offline-banner-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .offline-banner button.primary{display:inline-flex;align-items:center;padding:6px 12px;min-height:32px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};font-size:12px;font-weight:600}
+  .offline-banner button.primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
+  .local-prefs{display:grid;gap:8px}
+  .local-pref-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid ${T.lineSoft};border-radius:8px;background:${T.paper}}
+  .local-pref-copy{min-width:0}.local-pref-copy strong{display:block;font-size:12.5px;color:${T.ink}}.local-pref-copy span{display:block;font-size:11.5px;color:${T.quote}}
   .chapter-intro{margin:0 0 17px;color:${T.inkSoft};font:12.5px/1.62 ${T.serif}}
 
   .field{display:block;margin:0 0 14px;min-width:0}
@@ -158,16 +168,27 @@ export const SETTINGS_CSS = `
     .scope-action .ico{grid-row:1/3;margin:2px 0 0}.scope-action span{grid-column:2}
     .save{padding-left:14px;padding-right:14px}
   }
+  .settings-help-footer{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:12px 18px 20px;border-top:1px solid ${T.lineSoft};font-size:11.5px;color:${T.quote}}
+  .settings-help-footer a{color:${T.quote};text-decoration:none;font-weight:540}
+  .settings-help-footer a:hover{color:${T.accent};text-decoration:underline;text-underline-offset:3px}
   @media(prefers-reduced-motion:reduce){.chapter-affordance .ico,.disclosure>summary::before{transition:none}}
 `;
 
-const FORM = `
+const renderSettingsForm = () => `
   <div class="folio">
-    <div class="folio-kicker">Settings</div>
+    <div class="folio-kicker">${t('panel_settings', '配置')}</div>
     <div id="s-quickHeader" class="quick-header" hidden>
-      <div class="quick-copy"><strong>快捷阅读设置</strong><span>完整模型、Agent 与笔记库管理可在设置中心完成。</span></div>
-      <button id="s-openFullSettings" class="quiet-action" type="button">打开完整设置 ↗</button>
+      <div class="quick-copy"><strong>${t('cf_settings_quick_title', '快捷阅读设置')}</strong><span>${t('cf_settings_quick_desc', '完整模型、Agent 与笔记库管理可在设置中心完成。')}</span></div>
+      <button id="s-openFullSettings" class="quiet-action" type="button">${t('cf_settings_open_full', '打开完整设置 ↗')}</button>
     </div>
+    <section id="s-offlineBanner" class="offline-banner" hidden>
+      <strong>${t('cf_connect_desktop', '连接桌面端')}</strong>
+      <p>${t('cf_settings_desktop_desc', '连接本地 ContextFlow 桌面端以启用 AI 解释、速览与笔记库同步。下方本机阅读与停用设置现在可用。')}</p>
+      <div class="offline-banner-actions">
+        <button id="s-connectDesktop" class="primary" type="button">${t('cf_connect_desktop', '连接桌面端')}</button>
+        <button id="s-openConnectGuide" class="quiet-action" type="button" hidden>${t('cf_connect_help', '下载桌面端与指南 ↗')}</button>
+      </div>
+    </section>
     <div id="s-serviceStatus" class="settings-status" role="status">修改后点击「保存更改」生效。</div>
     <div class="chapter-deck">
         <details class="chapter" id="s-chapter-translate" open>
@@ -262,19 +283,39 @@ const FORM = `
           </div>
         </details>
 
-        <details class="chapter" id="s-chapter-scope">
-          <summary class="chapter-head"><h3>网站与页面权限</h3><span class="chapter-summary" id="s-summary-scope">管理停用范围</span></summary>
-          <p class="chapter-intro">不是每个网页都需要阅读工具。把干扰挡在当前页面，或整个站点之外。</p>
-          <div class="scope-actions">
-            <button class="scope-action" id="s-blockPage" type="button">${icon('power')}<strong>仅停用此页面</strong><span>其他页面照常使用</span></button>
-            <button class="scope-action" id="s-blockSite" type="button">${icon('power')}<strong>停用整个站点</strong><span>同一来源下都不再启动</span></button>
+        <details class="chapter" id="s-chapter-local" hidden>
+          <summary class="chapter-head"><h3>${t('cf_settings_local_title', '阅读与导出')}</h3><span class="chapter-summary" id="s-summary-local">${t('cf_settings_local_summary', '布局方式与本地导出')}</span></summary>
+          <div class="local-prefs">
+            <div class="local-pref-row">
+              <div class="local-pref-copy"><strong>${t('cf_settings_layout_label', '侧栏布局')}</strong><span id="s-layoutValue">挤开正文</span></div>
+              <button id="s-toggleLayout" class="quiet-action" type="button">${t('cf_settings_layout_switch', '切换')}</button>
+            </div>
+            <div class="local-pref-row">
+              <div class="local-pref-copy"><strong>${t('cf_settings_export_label', '导出当前文章')}</strong><span>${t('cf_settings_export_desc', '无需桌面端，直接下载带来源的 Markdown')}</span></div>
+              <button id="s-localDownload" class="quiet-action" type="button">${t('btn_download_md', '下载')}</button>
+            </div>
           </div>
-          <span class="hint">名单只保存在本站点的浏览器本地，重新运行脚本或点击扩展图标可恢复。</span>
+        </details>
+
+        <details class="chapter" id="s-chapter-scope">
+          <summary class="chapter-head"><h3>${t('cf_scope_title', '网站与页面权限')}</h3><span class="chapter-summary" id="s-summary-scope">${t('cf_scope_summary', '管理停用范围')}</span></summary>
+          <p class="chapter-intro">${t('cf_scope_intro', '不是每个网页都需要阅读工具。把干扰挡在当前页面，或整个站点之外。')}</p>
+          <div class="scope-actions">
+            <button class="scope-action" id="s-blockPage" type="button">${icon('power')}<strong>${t('cf_scope_block_page', '仅停用此页面')}</strong><span>${t('cf_scope_block_page_sub', '其他页面照常使用')}</span></button>
+            <button class="scope-action" id="s-blockSite" type="button">${icon('power')}<strong>${t('cf_scope_block_site', '停用整个站点')}</strong><span>${t('cf_scope_block_site_sub', '同一来源下都不再启动')}</span></button>
+          </div>
+          <span class="hint">${t('cf_scope_hint', '名单只保存在本站点的浏览器本地，重新运行脚本或点击扩展图标可恢复。')}</span>
           <div class="block-list" id="s-blockList"></div>
         </details>
     </div>
-    <div class="save"><span class="msg" id="s-msg" role="status" aria-live="polite" aria-atomic="true"></span><button id="s-save" type="button">保存更改</button></div>
-    <div id="s-toast" class="settings-toast" hidden><span id="s-toastText"></span><button id="s-dismissToast" type="button" aria-label="关闭提示">×</button></div>
+    <div class="settings-help-footer">
+      <span>${t('cf_settings_help_prompt', '遇到问题？')}</span>
+      <a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noreferrer">${t('cf_settings_help_troubleshoot', '查看排障')}</a>
+      <span aria-hidden="true">·</span>
+      <a href="${isEnglishLocale() ? 'https://pengheliu.github.io/ContextFlow/feedback.html#in-english' : 'https://pengheliu.github.io/ContextFlow/feedback.html'}" target="_blank" rel="noreferrer">${t('cf_settings_help_feedback', '反馈')}</a>
+    </div>
+    <div class="save"><span class="msg" id="s-msg" role="status" aria-live="polite" aria-atomic="true"></span><button id="s-save" type="button">${t('cf_settings_save', '保存更改')}</button></div>
+    <div id="s-toast" class="settings-toast" hidden><span id="s-toastText"></span><button id="s-dismissToast" type="button" aria-label="${t('cf_dismiss_hint', '关闭提示')}">×</button></div>
   </div>
 `;
 
@@ -294,11 +335,16 @@ export class Settings {
     this.standalone = !!options.standalone;
     this.compact = !!options.compact;
     this.onOpenFullSettings = options.onOpenFullSettings;
+    this.isOnline = options.isOnline || null;
+    this.onConnectDesktop = options.onConnectDesktop || null;
+    this.getLayoutMode = options.getLayoutMode || null;
+    this.onToggleLayout = options.onToggleLayout || null;
+    this.onDownloadMarkdown = options.onDownloadMarkdown || null;
     this.persistentFeedback = !!options.desktop;
-    mount.innerHTML = FORM;
+    mount.innerHTML = renderSettingsForm();
     this.form = mount.querySelector('.folio');
     this.loadingNotice = document.createElement('p');
-    this.loadingNotice.textContent = '正在读取本地配置…';
+    this.loadingNotice.textContent = t('cf_settings_loading', '正在读取本地配置…');
     this.loadingNotice.setAttribute('role', 'status'); this.loadingNotice.hidden = true;
     mount.append(this.loadingNotice);
     this.$ = (id) => sh.getElementById(id);
@@ -307,16 +353,41 @@ export class Settings {
     if (this.compact && typeof this.onOpenFullSettings === 'function') {
       this.$('s-quickHeader').hidden = false;
       this.$('s-openFullSettings').onclick = this.guard(() => this.onOpenFullSettings());
+      this.$('s-openConnectGuide').hidden = false;
+      this.$('s-openConnectGuide').onclick = this.guard(() => this.onOpenFullSettings());
     }
-    const chapterIcons = {translate:'translate',explain:'explain',archive:'folder',scope:'power'};
+    this.$('s-connectDesktop').onclick = this.guard(() => (this.onConnectDesktop || this.onOpenFullSettings)?.());
+    if (this.compact && (this.onToggleLayout || this.onDownloadMarkdown)) {
+      this.$('s-chapter-local').hidden = false;
+      this.$('s-toggleLayout').onclick = this.guard(() => {
+        this.onToggleLayout?.();
+        this.syncLocalPrefs();
+      });
+      this.$('s-localDownload').onclick = this.guard(() => this.onDownloadMarkdown?.());
+    } else {
+      this.$('s-chapter-local')?.remove();
+    }
+    const chapterIcons = {translate:'translate',explain:'explain',archive:'folder',local:'dock',scope:'power'};
     for (const chapter of mount.querySelectorAll('.chapter')) {
       const name=chapter.id.replace('s-chapter-',''), summary=[...chapter.children].find(child=>child.tagName==='SUMMARY');
       const copy=document.createElement('span'); copy.className='chapter-copy'; copy.append(...summary.childNodes);
       summary.innerHTML=`<span class="chapter-icon">${icon(chapterIcons[name])}</span>`;
       summary.append(copy);
       const meta=document.createElement('span');meta.className='chapter-meta';
-      meta.innerHTML=`<span class="chapter-state" id="s-state-${name}">待配置</span><span class="chapter-affordance"><span data-disclosure-label>展开</span>${icon('chevron-right')}</span>`;
+      meta.innerHTML=`<span class="chapter-state" id="s-state-${name}">${t('cf_state_pending', '待配置')}</span><span class="chapter-affordance"><span data-disclosure-label>${t('cf_expand', '展开')}</span>${icon('chevron-right')}</span>`;
       summary.append(meta);wireDisclosure(chapter,{bodyClass:'chapter-body'});
+      const syncChapterLabel = () => {
+        if (!isEnglishLocale()) return;
+        const lbl = summary.querySelector('[data-disclosure-label]');
+        if (lbl) lbl.textContent = chapter.dataset.expanded === 'true' ? t('cf_collapse', '收起') : t('cf_expand', '展开');
+      };
+      syncChapterLabel();
+      summary.addEventListener('click', () => queueMicrotask(syncChapterLabel));
+      chapter.addEventListener('toggle', syncChapterLabel);
+      if (chapter.disclosure) {
+        const origSync = chapter.disclosure.sync;
+        chapter.disclosure.sync = () => { origSync(); syncChapterLabel(); };
+      }
     }
     for(const disclosure of mount.querySelectorAll('.disclosure')) wireDisclosure(disclosure);
     if (options.standalone) this.$('s-chapter-scope').hidden = true;
@@ -529,7 +600,7 @@ export class Settings {
     const archive = `${backendName}${destination ? ` · ${destination}` : ' · 尚未选择位置'}${autoSyncTag}`;
 
     const pageCount = blocklistEntries().pages.length;
-    const scope = pageCount ? `当前可用 · 本站另有 ${pageCount} 个页面停用` : '当前页面可用';
+    const scope = pageCount ? t('cf_scope_active_with_disabled', '当前可用 · 本站另有 $1 个页面停用', pageCount) : t('cf_scope_page_active', '当前页面可用');
     const values = { translate, explain, archive, scope };
     for (const [name, value] of Object.entries(values)) {
       this.$(`s-summary-${name}`).textContent = value;
@@ -546,7 +617,7 @@ export class Settings {
         isAgent && result ? result.ok ? 'ok' : 'bad' : '');
     }
     this.chapterState('archive', destination ? '已选择位置' : '待配置');
-    this.chapterState('scope', pageCount ? `${pageCount} 个已停用` : '当前可用');
+    this.chapterState('scope', pageCount ? t('cf_scope_disabled_count', '$1 个已停用', pageCount) : t('cf_scope_active_short', '当前可用'));
     const dest = this.$('s-destination');
     dest.querySelector('strong').textContent = backendName;
     dest.querySelector('span').textContent = destination || '尚未选择位置';
@@ -717,9 +788,9 @@ export class Settings {
       this.refreshSummaries?.();
       return;
     }
-    box.innerHTML = `本站点已停用的页面：` + pages.map((p) => `<div class="blk">
+    box.innerHTML = `${t('cf_scope_disabled_list', '本站点已停用的页面：')}` + pages.map((p) => `<div class="blk">
       <code title="${esc(p.key)}">${esc(p.key.replace(/^https?:\/\/[^/]+/, '') || '/')}</code>
-      <button type="button" data-k="${esc(p.key)}">恢复</button>
+      <button type="button" data-k="${esc(p.key)}">${t('cf_restore', '恢复')}</button>
     </div>`).join('');
     for (const b of box.querySelectorAll('button[data-k]')) {
       b.onclick = this.guard(() => { unblockPageKey(b.dataset.k); this.syncBlocklist(); });
@@ -843,7 +914,41 @@ export class Settings {
     }
   }
 
+  syncLocalPrefs() {
+    const mode = this.getLayoutMode?.() || 'push';
+    const label = this.$('s-layoutValue');
+    if (label) label.textContent = mode === 'push' ? t('cf_layout_push', '挤开正文') : t('cf_layout_float', '浮在正文上');
+    const state = this.$('s-state-local');
+    if (state) state.textContent = t('cf_state_local_ready', '已就绪');
+  }
+
   async load() {
+    if (typeof this.isOnline === 'function' && !this.isOnline()) {
+      this.form.hidden = false; this.loadingNotice.hidden = true;
+      this.$('s-offlineBanner').hidden = false;
+      this.$('s-quickHeader').hidden = true;
+      this.$('s-serviceStatus').hidden = true;
+      for (const id of ['s-chapter-translate', 's-chapter-explain', 's-chapter-archive']) this.$(id).hidden = true;
+      const saveBar = this.form.querySelector('.save');
+      if (saveBar) saveBar.hidden = true;
+      const localChapter = this.$('s-chapter-local');
+      if (localChapter) {
+        localChapter.hidden = !(this.onToggleLayout || this.onDownloadMarkdown);
+        localChapter.open = true;
+      }
+      this.$('s-chapter-scope').open = true;
+      this.syncLocalPrefs();
+      this.syncBlocklist();
+      for (const el of this.sh.querySelectorAll('.chapter,.disclosure')) el.disclosure?.sync();
+      return;
+    }
+    this.$('s-offlineBanner').hidden = true;
+    this.$('s-serviceStatus').hidden = false;
+    if (this.compact && typeof this.onOpenFullSettings === 'function') this.$('s-quickHeader').hidden = false;
+    for (const id of ['s-chapter-translate', 's-chapter-explain', 's-chapter-archive']) this.$(id).hidden = false;
+    const saveBar = this.form.querySelector('.save');
+    if (saveBar) saveBar.hidden = false;
+    this.syncLocalPrefs();
     if (this.dirty) return; // 收起再打开设置不丢弃尚未保存的内容。
     if (this.loading) return this.loading;
     this.form.hidden = true; this.loadingNotice.hidden = false;
@@ -1125,7 +1230,7 @@ export class Settings {
         this.syncProfileUi();
       }
       const message=changed ? '刚才的 Agent 草稿测试通过，但当前选择已变化，请重新测试后保存。'
-        : `${selected?.label || result.label || id} 连接测试通过 · ${new Date(result.checkedAt || Date.now()).toLocaleTimeString('zh-CN',{hour12:false})}。认证与模型回应正常，可以保存更改；不代表笔记或工具权限已授权。`;
+        : `${selected?.label || result.label || id} 连接测试通过 · ${new Date(result.checkedAt || Date.now()).toLocaleTimeString(globalThis.navigator?.language || undefined,{hour12:false})}。认证与模型回应正常，可以保存更改；不代表笔记或工具权限已授权。`;
       this.agentTests.set(id,{ok:true,checkedAt:result.checkedAt || Date.now(),path,version,identity,fingerprint:changed ? this.agentFingerprint({id,...draft,path,version,identity}) : this.agentFingerprint(),message}); this.msg(message,false,{footer:false});
     } catch(error) {
       if(controller.signal.aborted || error.code==='ABORTED') return;

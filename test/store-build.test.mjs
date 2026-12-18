@@ -55,8 +55,12 @@ try {
   const listing=readFileSync('store/LISTING.zh-CN.md','utf8');
   const enListing=readFileSync('store/LISTING.en.md','utf8');
   const release=JSON.parse(readFileSync('product/release.json','utf8'));
+  const listingName=extractSectionSummary(listing,'名称');
+  const enListingName=extractSectionSummary(enListing,'Name');
   const listingSummary=extractListingSummary(listing);
   const enListingSummary=extractSectionSummary(enListing,'Summary');
+  assert.equal(listingName,zhMessages.extName.message,'中文商店名称与 _locales/zh_CN 一致');
+  assert.equal(enListingName,enMessages.extName.message,'英文商店名称与 _locales/en 一致');
   assert.equal(listingSummary,zhMessages.extDescription.message,'中文商店简介与 _locales/zh_CN 一致');
   assert.equal(enListingSummary,enMessages.extDescription.message,'英文商店简介与 _locales/en 一致');
   for(const newline of ['\n','\r\n']) {

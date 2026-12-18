@@ -201,6 +201,30 @@ async function connectNativeDesktop({ consent = true } = {}) {
   return { paired: true, baseUrl };
 }
 
+async function openOrFocusOptions(hash = '') {
+  const baseUrl = chrome.runtime.getURL('options.html');
+  const targetUrl = hash ? `${baseUrl}#${hash}` : baseUrl;
+  if (typeof chrome.runtime.getContexts === 'function' && typeof chrome.tabs?.update === 'function') {
+    try {
+      const documentUrls = [
+        baseUrl,
+        ...['start', 'connect', 'library', 'support', 'updates', 'reading-help'].map((v) => `${baseUrl}#${v}`),
+      ];
+      const contexts = await chrome.runtime.getContexts({ contextTypes: ['TAB'], documentUrls });
+      const existing = contexts?.find((ctx) => Number.isInteger(ctx.tabId) && ctx.tabId >= 0);
+      if (existing) {
+        await chrome.tabs.update(existing.tabId, { active: true, url: targetUrl });
+        if (Number.isInteger(existing.windowId) && existing.windowId >= 0 && typeof chrome.windows?.update === 'function') {
+          try { await chrome.windows.update(existing.windowId, { focused: true }); } catch { /* optional window focus */ }
+        }
+        return true;
+      }
+    } catch { /* fall back to creating a tab on older Chrome versions */ }
+  }
+  await chrome.tabs.create({ url: targetUrl });
+  return true;
+}
+
 async function handleMessage(message, sender, kind) {
   await storageReady;
   if (['cf-update-status', 'cf-check-updates', 'cf-open-update', 'cf-apply-update'].includes(message.type)) {
@@ -237,13 +261,11 @@ async function handleMessage(message, sender, kind) {
   if (message.type === 'cf-open-settings') {
     if (kind !== 'page') throw new Error('仅网页扩展界面可打开连接设置');
     const view = message.view === 'support' ? 'support' : message.view === 'updates' ? 'updates' : 'connect';
-    await chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#${view}`) });
-    return true;
+    return openOrFocusOptions(view);
   }
   if (message.type === 'cf-open-library') {
     if (kind !== 'page') throw new Error('仅阅读界面可打开阅读库');
-    await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#library') });
-    return true;
+    return openOrFocusOptions('library');
   }
   if (message.type === 'cf-connect-native') {
     if (kind !== 'settings' && kind !== 'page') throw new Error('不可信的桌面连接来源');
@@ -343,6 +365,6 @@ chrome.action.onClicked.addListener(async (tab) => {
         return;
       } catch { /* Restricted web store or browser page; fall back to reading-help. */ }
     }
-    await chrome.tabs.create({ url: chrome.runtime.getURL('options.html#reading-help') });
+    await openOrFocusOptions('reading-help');
   }
 });

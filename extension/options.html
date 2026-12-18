@@ -3,45 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>欢迎使用 ContextFlow · 从第一条批注开始</title>
+  <title data-i18n="opt_title_start">欢迎使用 ContextFlow · 从第一条批注开始</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <main>
-    <header><img src="toolbar-48.png" alt=""><span>ContextFlow <small data-i18n="opt_tagline">你的阅读，留下自己的理解</small></span><span class="installed-badge"><span aria-hidden="true">✓</span> <span data-i18n="opt_installed">扩展已安装</span></span><a id="update-indicator" class="update-indicator" href="#updates" title="有可用更新" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg><span>可更新</span></a><a href="https://pengheliu.github.io/ContextFlow/" target="_blank" rel="noreferrer" data-i18n="opt_website_link">官网与指南 ↗</a></header>
-    <nav class="page-nav" aria-label="ContextFlow 导航"><a href="#start" data-view="start" data-i18n="opt_nav_start">开始使用</a><a href="#connect" data-view="connect" data-i18n="opt_nav_connect">连接与设置</a><a href="#library" data-view="library" data-i18n="opt_nav_library">我的阅读库</a><a href="#support" data-view="support" data-i18n="opt_nav_support">帮助与诊断</a></nav>
+    <header><img src="toolbar-48.png" alt=""><span>ContextFlow <small data-i18n="opt_tagline">你的阅读，留下自己的理解</small></span><span class="installed-badge" id="installed-badge"><span aria-hidden="true">✓</span> <span data-i18n="opt_installed">扩展已安装</span></span><a id="update-indicator" class="update-indicator" href="#updates" title="有可用更新" data-i18n-title="opt_update_available_title" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg><span data-i18n="opt_update_badge">可更新</span></a><a href="https://pengheliu.github.io/ContextFlow/" target="_blank" rel="noreferrer" data-i18n="opt_website_link">官网与指南 ↗</a></header>
+    <nav class="page-nav" aria-label="ContextFlow 导航" data-i18n-aria-label="opt_nav_aria"><a href="#start" data-view="start" data-i18n="opt_nav_start">开始使用</a><a href="#connect" data-view="connect" data-i18n="opt_nav_connect">连接与设置</a><a href="#library" data-view="library" data-i18n="opt_nav_library">我的阅读库</a><a href="#support" data-view="support" data-i18n="opt_nav_support">帮助与反馈</a></nav>
     <section id="support" class="support" hidden aria-labelledby="support-title">
-      <p class="eyebrow">HELP & SUPPORT</p><h1 id="support-title">让问题有迹可循</h1>
-      <p>先检查连接与存储，再按提示处理。不运行模型或 Agent，不修改配置，也不会上传诊断信息。</p>
-      <div class="actions"><button id="support-check" type="button">运行诊断</button><button id="support-copy" class="secondary" type="button" disabled>复制脱敏报告</button></div>
-      <p id="support-status" role="status" aria-live="polite">点击后仅检查本地服务健康状态与扩展存储计数。</p>
-      <details><summary>报告里包含什么？</summary><p>扩展、Chromium 与服务版本，连接状态、支持能力及记录 / 图片 / 待发送操作的数量。不包含网址、文章、笔记、密钥、配对码、模型地址、文件路径或完整日志。下方可预览全部报告内容。</p></details>
-      <pre id="support-report" tabindex="0" aria-label="脱敏诊断报告"></pre>
-      <p><a href="#updates">检查应用更新 →</a></p>
-      <h2>下一步怎么做？</h2><ul><li>文章里打不开插件：先备份未保存内容再刷新原页面，或查看<a href="#reading-help">阅读帮助</a>。</li><li>模型或 Agent 不能回答：前往<a href="#connect">连接与设置</a>单独测试。测试会使用你自己的额度，诊断不会自动测试。</li><li>待发送操作一直不减少：启动本地服务、打开对应文章；保存成功不等于已同步到笔记软件。</li><li>需要帮助：在 <a href="https://github.com/PengheLiu/ContextFlow/issues/new" target="_blank" rel="noreferrer">GitHub 反馈问题 ↗</a>，附上脱敏报告、复现步骤和不含私人内容的截图。</li></ul>
+      <h1 id="support-title" data-i18n="opt_support_title">帮助与反馈</h1>
+      <article class="update-card" id="support-version-card">
+        <div class="section-head"><h2 id="support-version-heading">ContextFlow <span id="support-version"></span></h2><span class="small" id="support-update-state" data-i18n="opt_update_checking_short">正在检查更新状态…</span></div>
+        <div class="actions"><button id="support-check-updates" class="secondary" type="button" data-i18n="opt_update_check_btn">检查更新</button><button id="support-apply-update" type="button" hidden data-i18n="opt_update_apply_btn">保存草稿并立即更新</button><a class="text-link" href="#updates" data-i18n="opt_update_details_link">查看更新详情 →</a></div>
+      </article>
+      <p data-i18n="opt_support_intro">先检查连接与存储，再按提示处理。不运行模型或 Agent，不修改配置，也不会上传诊断信息。</p>
+      <div class="actions"><button id="support-check" type="button" data-i18n="opt_support_run_btn">运行诊断</button><button id="support-copy" class="secondary" type="button" disabled data-i18n="opt_support_copy_btn">复制脱敏报告</button></div>
+      <p id="support-status" role="status" aria-live="polite" data-i18n="opt_support_status_idle">点击后仅检查本地服务健康状态与扩展存储计数。</p>
+      <details><summary data-i18n="opt_support_what_summary">报告里包含什么？</summary><p data-i18n="opt_support_what_body">扩展、Chromium 与服务版本，连接状态、支持能力及记录 / 图片 / 待发送操作的数量。不包含网址、文章、笔记、密钥、配对码、模型地址、文件路径或完整日志。下方可预览全部报告内容。</p></details>
+      <pre id="support-report" tabindex="0" aria-label="脱敏诊断报告" data-i18n-aria-label="opt_support_report_aria"></pre>
+      <div class="actions" id="support-feedback-actions">
+        <a id="support-troubleshooting" class="button secondary" href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noreferrer" data-i18n="opt_support_troubleshoot">排障指南 ↗</a>
+        <a id="support-report-issue" class="button" href="https://github.com/PengheLiu/ContextFlow/issues/new?template=bug_report.yml" target="_blank" rel="noreferrer" data-i18n="opt_support_report_bug">带上诊断去报告问题 ↗</a>
+        <a id="support-other-feedback" class="button secondary" href="https://pengheliu.github.io/ContextFlow/feedback.html" target="_blank" rel="noreferrer" data-i18n="opt_support_other_feedback">其他反馈 ↗</a>
+      </div>
+      <h2 data-i18n="opt_support_next_title">下一步怎么做？</h2>
+      <ul>
+        <li><span data-i18n="opt_support_tip_1_a">文章里打不开插件：先备份未保存内容再刷新原页面，或查看</span><a href="#reading-help" data-i18n="opt_support_tip_1_link">阅读帮助</a><span data-i18n="opt_support_tip_1_b">。</span></li>
+        <li><span data-i18n="opt_support_tip_2_a">模型或 Agent 不能回答：前往</span><a href="#connect" data-i18n="opt_nav_connect">连接与设置</a><span data-i18n="opt_support_tip_2_b">单独测试。测试会使用你自己的额度，诊断不会自动测试。</span></li>
+        <li data-i18n="opt_support_tip_3">待发送操作一直不减少：启动本地服务、打开对应文章；保存成功不等于已同步到笔记软件。</li>
+        <li><span data-i18n="opt_support_tip_4_a">需要帮助：点击上方「带上诊断去报告问题」或前往 </span><a href="https://pengheliu.github.io/ContextFlow/feedback.html" target="_blank" rel="noreferrer" data-i18n="opt_support_tip_4_link">反馈入口 ↗</a><span data-i18n="opt_support_tip_4_b">，附上脱敏报告、复现步骤和不含私人内容的截图。</span></li>
+      </ul>
     </section>
     <section id="updates" class="update-center" hidden aria-labelledby="updates-title">
-      <p class="eyebrow">APPLICATION UPDATES</p><h1 id="updates-title">保持阅读体验常新</h1>
-      <p>扩展从 Chrome 商店更新，桌面端从官网下载。两者分别检查，不影响你的阅读记录与已保存配置。</p>
-      <article class="update-card"><div class="section-head"><h2>Chrome 扩展</h2><span class="small">自动检查公开发行版本</span></div>
-        <dl class="update-versions"><div><dt>当前版本</dt><dd id="update-current"></dd></div><div><dt>最新公开版本</dt><dd id="update-latest">尚未确认</dd></div><div><dt>上次检查</dt><dd id="update-checked">尚未检查</dd></div></dl>
-        <p id="update-message" role="status" aria-live="polite">正在读取更新状态…</p>
+      <h1 id="updates-title" data-i18n="opt_updates_title">应用更新</h1>
+      <p data-i18n="opt_updates_intro">扩展从 Chrome 商店更新，桌面端从官网下载。两者分别检查，不影响你的阅读记录与已保存配置。</p>
+      <article class="update-card"><div class="section-head"><h2 data-i18n="opt_updates_ext_title">Chrome 扩展</h2><span class="small" data-i18n="opt_updates_ext_sub">自动检查公开发行版本</span></div>
+        <dl class="update-versions"><div><dt data-i18n="opt_updates_current_label">当前版本</dt><dd id="update-current"></dd></div><div><dt data-i18n="opt_updates_latest_label">最新公开版本</dt><dd id="update-latest" data-i18n="opt_updates_unknown">尚未确认</dd></div><div><dt data-i18n="opt_updates_checked_label">上次检查</dt><dd id="update-checked" data-i18n="opt_updates_never">尚未检查</dd></div></dl>
+        <p id="update-message" role="status" aria-live="polite" data-i18n="opt_updates_loading">正在读取更新状态…</p>
         <ul id="update-highlights" class="update-highlights" hidden></ul>
-        <div class="actions"><button id="check-updates" type="button">检查更新</button><button id="update-apply" type="button" hidden>保存草稿并立即更新</button><button id="update-manage" type="button" class="secondary" hidden>打开扩展管理 ↗</button><button id="update-store" type="button" class="secondary">Chrome 商店 ↗</button></div>
-        <p id="update-install-help" class="small">Chrome 会自动下载商店更新，下载就绪后可在此一键应用更新。</p>
+        <div class="actions"><button id="check-updates" type="button" data-i18n="opt_update_check_btn">检查更新</button><button id="update-apply" type="button" hidden data-i18n="opt_update_apply_btn">保存草稿并立即更新</button><button id="update-manage" type="button" class="secondary" hidden data-i18n="opt_update_manage_btn">打开扩展管理 ↗</button><button id="update-store" type="button" class="secondary" data-i18n="opt_update_store_btn">Chrome 商店 ↗</button></div>
+        <p id="update-install-help" class="small" data-i18n="opt_updates_install_help">Chrome 会自动下载商店更新，下载就绪后可在此一键应用更新。</p>
       </article>
-      <article class="update-card"><h2>桌面客户端</h2><p>在桌面端左下角或「设置与帮助」查看版本，支持端内下载校验并一键打开安装器。</p><a href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer">查看桌面端下载与更新说明 ↗</a></article>
-      <p class="small">版本检查仅请求公开版本清单，不发送文章、笔记、模型配置或浏览器授权信息。</p>
+      <article class="update-card"><h2 data-i18n="opt_updates_desktop_title">桌面客户端</h2><p data-i18n="opt_updates_desktop_body">在桌面端左下角或「设置与帮助」查看版本，支持端内下载校验并一键打开安装器。</p><a href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer" data-i18n="opt_updates_desktop_link">查看桌面端下载与更新说明 ↗</a></article>
+      <p class="small" data-i18n="opt_updates_privacy">版本检查仅请求公开版本清单，不发送文章、笔记、模型配置或浏览器授权信息。</p>
     </section>
     <div id="reading-library" hidden></div>
     <section id="reading-help" class="first-note" hidden aria-labelledby="reading-help-title">
-      <div class="section-head"><span class="eyebrow">回到阅读</span><h2 id="reading-help-title">当前页面暂不支持打开阅读侧栏</h2></div>
-      <p>普通网页点击扩展图标即可直接开启批注与导出，无需连接 AI。</p>
+      <div class="section-head"><span class="eyebrow" data-i18n="opt_rhelp_eyebrow">回到阅读</span><h2 id="reading-help-title" data-i18n="opt_rhelp_title">当前页面暂不支持打开阅读侧栏</h2></div>
+      <p data-i18n="opt_rhelp_lead">普通网页点击扩展图标即可直接开启批注与导出，无需连接 AI。</p>
       <ol class="steps">
-        <li><span class="step-number">01</span><div><h3>确认是普通 HTTP / HTTPS 网页</h3><p>浏览器内部页面（<code>chrome://</code>）、扩展商店、内置 PDF 阅读器和本地文件暂不支持注入侧栏。</p></div></li>
-        <li><span class="step-number">02</span><div><h3>检查站点访问权限</h3><p>若普通文章页仍无法展开，可在浏览器扩展管理中确认 ContextFlow 的网站访问权限未被限制。</p></div></li>
+        <li><span class="step-number">01</span><div><h3 data-i18n="opt_rhelp_s1_title">确认是普通 HTTP / HTTPS 网页</h3><p><span data-i18n="opt_rhelp_s1_a">浏览器内部页面（</span><code>chrome://</code><span data-i18n="opt_rhelp_s1_b">）、扩展商店、内置 PDF 阅读器和本地文件暂不支持注入侧栏。</span></p></div></li>
+        <li><span class="step-number">02</span><div><h3 data-i18n="opt_rhelp_s2_title">检查站点访问权限</h3><p data-i18n="opt_rhelp_s2_body">若普通文章页仍无法展开，可在浏览器扩展管理中确认 ContextFlow 的网站访问权限未被限制。</p></div></li>
       </ol>
-      <a class="button" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer">打开练习文章即刻体验 →</a>
+      <a class="button" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer" data-i18n="opt_rhelp_cta">打开练习文章即刻体验 →</a>
     </section>
     <section class="welcome" aria-labelledby="welcome-title">
       <div class="welcome-copy"><p class="eyebrow" data-i18n="opt_welcome_eyebrow">一切从阅读开始</p>
@@ -49,7 +63,7 @@
       <p class="lead" data-i18n="opt_welcome_lead">选中原文，就地批注。把值得留下的想法，变成真正属于你的阅读笔记。</p>
       <div class="actions"><a class="button" id="start-reading" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer" data-i18n="opt_practice_cta">打开练习文章 →</a><a class="text-link" href="#connect" data-i18n="opt_connect_cta">我想开启 AI 或笔记同步 ↓</a></div>
       <p class="small" data-i18n="opt_welcome_meta">免费开源，无需注册或配置 AI。已打开的网页点击右上角图标即可立即启用。</p></div>
-      <aside class="welcome-preview" aria-label="就地批注示意"><div class="preview-top"><span class="preview-dot"></span><span>阅读，在自己的上下文里</span><span class="preview-swatches" aria-hidden="true"><i class="sw-y on"></i><i class="sw-g"></i><i class="sw-b"></i><i class="sw-p"></i></span></div><p class="preview-article">好的阅读，不止是记住原文，<br>更是<mark>形成自己的理解。</mark></p><svg class="preview-tether" viewBox="0 0 110 34" fill="none" aria-hidden="true"><path class="tether-glow" d="M 8 6 C 42 6, 52 28, 102 28"/><path class="tether-line" d="M 8 6 C 42 6, 52 28, 102 28"/><circle class="tether-dot" cx="8" cy="6" r="3.2"/><circle class="tether-dot" cx="102" cy="28" r="3.2"/></svg><div class="preview-note"><div class="preview-note-head"><span class="preview-note-label">我的批注</span><span class="preview-live-pill">在读</span></div><p>这段让我想到正在研究的问题。<br>先记下来，稍后回到笔记里继续。</p><span class="preview-saved">✓ 自动保存在此浏览器</span></div><p class="preview-caption">原文悬停即窥，展开侧栏自动虚线相连。</p></aside>
+      <aside class="welcome-preview" aria-label="就地批注示意" data-i18n-aria-label="opt_preview_aria"><div class="preview-top"><span class="preview-dot"></span><span data-i18n="opt_preview_top">阅读，在自己的上下文里</span><span class="preview-swatches" aria-hidden="true"><i class="sw-y on"></i><i class="sw-g"></i><i class="sw-b"></i><i class="sw-p"></i></span></div><p class="preview-article"><span data-i18n="opt_preview_article_a">好的阅读，不止是记住原文，</span><br><span data-i18n="opt_preview_article_b">更是</span><mark data-i18n="opt_preview_article_mark">形成自己的理解。</mark></p><svg class="preview-tether" viewBox="0 0 110 34" fill="none" aria-hidden="true"><path class="tether-glow" d="M 8 6 C 42 6, 52 28, 102 28"/><path class="tether-line" d="M 8 6 C 42 6, 52 28, 102 28"/><circle class="tether-dot" cx="8" cy="6" r="3.2"/><circle class="tether-dot" cx="102" cy="28" r="3.2"/></svg><div class="preview-note"><div class="preview-note-head"><span class="preview-note-label" data-i18n="opt_preview_note_label">我的批注</span><span class="preview-live-pill" data-i18n="record_in_view">在读</span></div><p><span data-i18n="opt_preview_note_a">这段让我想到正在研究的问题。</span><br><span data-i18n="opt_preview_note_b">先记下来，稍后回到笔记里继续。</span></p><span class="preview-saved" data-i18n="opt_preview_saved">✓ 自动保存在此浏览器</span></div><p class="preview-caption" data-i18n="opt_preview_caption">原文悬停即窥，展开侧栏自动虚线相连。</p></aside>
     </section>
     <section class="first-note" aria-labelledby="first-note-title">
       <div class="section-head"><span class="eyebrow" data-i18n="opt_first_note_eyebrow">第一次使用</span><h2 id="first-note-title" data-i18n="opt_first_note_title">用一条批注，走完一次阅读</h2></div>
@@ -61,85 +75,85 @@
       <p class="tip" data-i18n="opt_pin_tip">小提示：点击浏览器右上角拼图图标，将 ContextFlow 固定到工具栏，随时一键开关侧栏。</p>
     </section>
     <details class="connection" id="connect">
-      <summary><span><span class="eyebrow" id="connection-label" data-i18n="opt_conn_optional">按需开启</span><strong data-i18n="opt_conn_title">连接你的 AI 与笔记</strong><small id="connection-summary" data-i18n="opt_conn_summary">扩展已经就绪，桌面端让本地 Agent 与笔记库接入阅读</small></span><span class="summary-mark"><span data-disclosure-label>展开</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></summary>
+      <summary><span><span class="eyebrow" id="connection-label" data-i18n="opt_conn_optional">按需开启</span><strong data-i18n="opt_conn_title">连接你的 AI 与笔记</strong><small id="connection-summary" data-i18n="opt_conn_summary">扩展已经就绪，桌面端让本地 Agent 与笔记库接入阅读</small></span><span class="summary-mark"><span data-disclosure-label data-i18n="cf_expand">展开</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></summary>
       <div class="connection-body">
-        <p class="connection-intro">浏览器负责沉浸阅读，ContextFlow 桌面端连接本机 8 款本地 Agent、主流/本地模型与 Obsidian 笔记库。</p>
-        <div class="connection-status"><span class="state-dot" aria-hidden="true"></span><div><p class="connection-state" id="connection-state" role="status" aria-live="polite">正在读取连接状态…</p><p class="small" id="connection-next">基础批注不受影响，你可以随时返回阅读。</p></div><button id="check-connection" class="secondary" type="button" hidden>检查本地服务连接</button></div>
+        <p class="connection-intro" data-i18n="opt_conn_intro">浏览器负责沉浸阅读，ContextFlow 桌面端连接本机本地 Agent、主流/本地模型与 Obsidian 笔记库。</p>
+        <div class="connection-status"><span class="state-dot" aria-hidden="true"></span><div><p class="connection-state" id="connection-state" role="status" aria-live="polite" data-i18n="opt_conn_reading">正在读取连接状态…</p><p class="small" id="connection-next" data-i18n="opt_conn_next_default">基础批注不受影响，你可以随时返回阅读。</p></div><button id="check-connection" class="secondary" type="button" hidden data-i18n="opt_conn_check_btn">检查本地服务连接</button></div>
         <section class="setup-step" id="desktop-connect">
-          <div class="section-head"><div><p class="eyebrow">从扩展，到你的本地工作台</p><h2>连接 ContextFlow 桌面端</h2></div><div class="connection-shortcuts"><span class="small">无需 Node.js 或粘贴配对码</span><button id="jump-connect" class="text-action" type="button">已安装，直接连接 ↓</button></div></div>
-          <ol class="desktop-journey" aria-label="桌面端连接步骤">
-            <li id="journey-download"><span class="journey-number">1</span><div><h3>下载并打开桌面端</h3><p>下载安装并打开 ContextFlow 桌面端，自动发现本机 Agent 与 Obsidian 笔记库。</p><a id="download-desktop" class="button secondary" href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer">前往官网下载 ↗</a><p class="small" id="download-progress">已安装桌面端可直接进行下一步。</p></div></li>
-            <li id="journey-connect"><span class="journey-number">2</span><div><h3>一键发起连接</h3><p>点击下方按钮，在弹出的桌面端窗口中确认「允许连接」即完成配对。</p><button id="connect-desktop" type="button">连接桌面端</button><p class="small" id="desktop-consent-help">仅在主动使用 AI 时发送选区与上下文。</p></div></li>
+          <div class="section-head"><div><p class="eyebrow" data-i18n="opt_desk_eyebrow">从扩展，到你的本地工作台</p><h2 data-i18n="opt_desk_title">连接 ContextFlow 桌面端</h2></div><div class="connection-shortcuts"><span class="small" data-i18n="opt_desk_no_node">无需 Node.js 或粘贴配对码</span><button id="jump-connect" class="text-action" type="button" data-i18n="opt_desk_jump">已安装，直接连接 ↓</button></div></div>
+          <ol class="desktop-journey" aria-label="桌面端连接步骤" data-i18n-aria-label="opt_desk_steps_aria">
+            <li id="journey-download"><span class="journey-number">1</span><div><h3 data-i18n="opt_desk_s1_title">下载并打开桌面端</h3><p data-i18n="opt_desk_s1_body">下载安装并打开 ContextFlow 桌面端，自动发现本机 Agent 与 Obsidian 笔记库。</p><a id="download-desktop" class="button secondary" href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer" data-i18n="opt_desk_download_btn">前往官网下载 ↗</a><p class="small" id="download-progress" data-i18n="opt_desk_s1_hint">已安装桌面端可直接进行下一步。</p></div></li>
+            <li id="journey-connect"><span class="journey-number">2</span><div><h3 data-i18n="opt_desk_s2_title">一键发起连接</h3><p data-i18n="opt_desk_s2_body">点击下方按钮，在弹出的桌面端窗口中确认「允许连接」即完成配对。</p><button id="connect-desktop" type="button" data-i18n="cf_connect_desktop">连接桌面端</button><p class="small" id="desktop-consent-help" data-i18n="opt_desk_s2_hint">仅在主动使用 AI 时发送选区与上下文。</p></div></li>
           </ol>
           <p id="desktop-status" class="desktop-feedback" role="status" aria-live="polite"></p>
         </section>
         <section class="setup-step" id="update-help" hidden>
-          <h3>更新本地连接，不需要重新配对</h3>
-          <p>当前运行：<strong id="service-version"></strong>。扩展自动更新不会更新电脑上的服务。</p>
-          <p><a href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer">前往官网下载页 ↗</a>，更新桌面端后重新打开并检查连接。请保留原有配置与数据。</p>
-          <p class="small">使用旧命令行服务？请展开下方「高级与兼容方式」查看匹配服务包与升级说明。</p>
+          <h3 data-i18n="opt_uhelp_title">更新本地连接，不需要重新配对</h3>
+          <p><span data-i18n="opt_uhelp_running">当前运行：</span><strong id="service-version"></strong><span data-i18n="opt_uhelp_note">。扩展自动更新不会更新电脑上的服务。</span></p>
+          <p><a href="https://pengheliu.github.io/ContextFlow/download.html" target="_blank" rel="noreferrer" data-i18n="opt_uhelp_link">前往官网下载页 ↗</a><span data-i18n="opt_uhelp_after">，更新桌面端后重新打开并检查连接。请保留原有配置与数据。</span></p>
+          <p class="small" data-i18n="opt_uhelp_legacy">使用旧命令行服务？请展开下方「高级与兼容方式」查看匹配服务包与升级说明。</p>
         </section>
         <section class="setup-step next-step" id="next-step" hidden>
-          <div class="connected-heading"><span class="connected-check" aria-hidden="true">✓</span><div><p class="eyebrow">连接已准备好</p><h2>现在，把它用在阅读里。</h2></div></div>
-          <p>桌面端、这里和文章侧栏共用同一份配置。可以在桌面端完成发现与设置，也可以在下方继续。</p>
+          <div class="connected-heading"><span class="connected-check" aria-hidden="true">✓</span><div><p class="eyebrow" data-i18n="opt_next_eyebrow">连接已准备好</p><h2 data-i18n="opt_next_title">现在，把它用在阅读里。</h2></div></div>
+          <p data-i18n="opt_next_body">桌面端、这里和文章侧栏共用同一份配置。可以在桌面端完成发现与设置，也可以在下方继续。</p>
           <p id="setup-progress" role="status" aria-live="polite"></p>
-          <div class="next-actions"><p><strong>笔记同步</strong><span>确认保存位置后，回文章侧栏点击「同步」，核对第一篇笔记。</span></p><p><strong>AI 与 Agent</strong><span>先主动测试，再保存更改。连接成功不代表模型已经测试，也不提供免费额度。</span></p></div>
-          <a class="button" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer">回到练习文章 →</a>
+          <div class="next-actions"><p><strong data-i18n="opt_next_sync_title">笔记同步</strong><span data-i18n="opt_next_sync_body">确认保存位置后，回文章侧栏点击「同步」，核对第一篇笔记。</span></p><p><strong data-i18n="opt_next_ai_title">AI 与 Agent</strong><span data-i18n="opt_next_ai_body">先主动测试，再保存更改。连接成功不代表模型已经测试，也不提供免费额度。</span></p></div>
+          <a class="button" href="https://pengheliu.github.io/ContextFlow/demo.html" target="_blank" rel="noreferrer" data-i18n="opt_next_demo_cta">回到练习文章 →</a>
           <div id="configuration"></div>
         </section>
-        <div class="connection-tools" id="connection-tools" hidden><button id="disconnect" type="button" class="secondary">断开本扩展连接</button><p class="small">只清除本扩展的连接凭据，不删除笔记或模型配置。需要撤销桌面端授权时，在桌面端「设置与帮助 → 浏览器授权」操作。</p></div>
-        <details class="compatibility" id="advanced-connection"><summary><span>高级与兼容方式</span><small>旧命令行服务、手动配对及迁移</small></summary><div class="compatibility-body">
-        <p class="small">已在使用旧服务的用户可以继续使用，不必为了配对重新安装。普通用户优先使用上方桌面端流程；桌面端接管后，不要同时启动另一份命令行服务。</p>
-        <p class="small"><a id="update-companion" href="https://github.com/PengheLiu/ContextFlow/releases/latest">下载匹配版本的配套服务包</a> · <a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md#日常运行与升级" target="_blank" rel="noreferrer">旧服务升级说明 ↗</a>。保留原配置和数据，停止旧进程后再启动更新后的服务，日常升级无需重新配对。</p>
+        <div class="connection-tools" id="connection-tools" hidden><button id="disconnect" type="button" class="secondary" data-i18n="opt_disconnect_btn">断开本扩展连接</button><p class="small" data-i18n="opt_disconnect_note">只清除本扩展的连接凭据，不删除笔记或模型配置。需要撤销桌面端授权时，在桌面端「设置与帮助 → 浏览器授权」操作。</p></div>
+        <details class="compatibility" id="advanced-connection"><summary><span data-i18n="opt_adv_title">高级与兼容方式</span><small data-i18n="opt_adv_sub">旧命令行服务、手动配对及迁移</small></summary><div class="compatibility-body">
+        <p class="small" data-i18n="opt_adv_intro">已在使用旧服务的用户可以继续使用，不必为了配对重新安装。普通用户优先使用上方桌面端流程；桌面端接管后，不要同时启动另一份命令行服务。</p>
+        <p class="small"><a id="update-companion" href="https://github.com/PengheLiu/ContextFlow/releases/latest" data-i18n="opt_adv_download_pkg">下载匹配版本的配套服务包</a> · <a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md#日常运行与升级" target="_blank" rel="noreferrer" data-i18n="opt_adv_upgrade_link">旧服务升级说明 ↗</a><span data-i18n="opt_adv_upgrade_note">。保留原配置和数据，停止旧进程后再启动更新后的服务，日常升级无需重新配对。</span></p>
         <div id="first-setup">
         <section class="setup-step">
-          <h3><span>1</span> 下载并解压服务包</h3>
-          <p>Chrome 扩展不会自动在电脑上安装服务。先安装 <a href="https://nodejs.org/en/download" target="_blank" rel="noreferrer">Node.js（22.13 或更高版本）</a>，再<a id="download-companion" href="https://github.com/PengheLiu/ContextFlow/releases/latest">下载 ContextFlow 本地服务包</a>，解压到以后不会随意移动的文件夹。</p>
-          <p class="small">请选择 companion 服务包，不是 Chrome 扩展包或 Source code。解压后的服务文件夹内应能看到 <code>package.json</code>、<code>server</code> 和 <code>tools</code>。</p>
+          <h3><span>1</span> <span data-i18n="opt_cli_s1_title">下载并解压服务包</span></h3>
+          <p><span data-i18n="opt_cli_s1_a">Chrome 扩展不会自动在电脑上安装服务。先安装 </span><a href="https://nodejs.org/en/download" target="_blank" rel="noreferrer" data-i18n="opt_cli_node_link">Node.js（22.13 或更高版本）</a><span data-i18n="opt_cli_s1_b">，再</span><a id="download-companion" href="https://github.com/PengheLiu/ContextFlow/releases/latest" data-i18n="opt_cli_pkg_link">下载 ContextFlow 本地服务包</a><span data-i18n="opt_cli_s1_c">，解压到以后不会随意移动的文件夹。</span></p>
+          <p class="small"><span data-i18n="opt_cli_s1_note_a">请选择 companion 服务包，不是 Chrome 扩展包或 Source code。解压后的服务文件夹内应能看到 </span><code>package.json</code><span data-i18n="opt_cli_s1_note_b">、</span><code>server</code><span data-i18n="opt_cli_s1_note_c"> 和 </span><code>tools</code><span data-i18n="opt_cli_s1_note_d">。</span></p>
         </section>
         <section class="setup-step">
-          <h3><span>2</span> 先进入服务文件夹，确认目录</h3>
+          <h3><span>2</span> <span data-i18n="opt_cli_s2_title">先进入服务文件夹，确认目录</span></h3>
           <ol class="directory-instructions">
-            <li><strong>macOS：</strong>打开「终端」，输入 <code>cd</code> 后敲一个空格，把刚解压的服务文件夹拖进终端，再按回车。只打开终端不会自动进入该目录。</li>
-            <li><strong>Windows：</strong>在文件资源管理器中打开服务文件夹，在地址栏输入 <code>cmd</code> 并回车。以下命令使用命令提示符，不使用旧版 PowerShell。</li>
-            <li><strong>Linux：</strong>在服务文件夹右键选择「在终端中打开」，或先用 <code>cd</code> 进入该目录。</li>
+            <li><strong>macOS：</strong><span data-i18n="opt_cli_s2_mac_a">打开「终端」，输入 </span><code>cd</code><span data-i18n="opt_cli_s2_mac_b"> 后敲一个空格，把刚解压的服务文件夹拖进终端，再按回车。只打开终端不会自动进入该目录。</span></li>
+            <li><strong>Windows：</strong><span data-i18n="opt_cli_s2_win_a">在文件资源管理器中打开服务文件夹，在地址栏输入 </span><code>cmd</code><span data-i18n="opt_cli_s2_win_b"> 并回车。以下命令使用命令提示符，不使用旧版 PowerShell。</span></li>
+            <li><strong>Linux：</strong><span data-i18n="opt_cli_s2_linux_a">在服务文件夹右键选择「在终端中打开」，或先用 </span><code>cd</code><span data-i18n="opt_cli_s2_linux_b"> 进入该目录。</span></li>
           </ol>
-          <p class="setup-warning">不要在用户主目录（提示符常显示 <code>~</code>）直接运行 <code>npm ci</code>。它会安装当前目录里其他项目的依赖，而不是 ContextFlow。</p>
-          <p>复制下方命令到终端检查。看到「目录确认：ContextFlow」后，再进行第 3 步；否则先返回本步重新进入文件夹。</p>
-          <div class="command"><pre id="directory-command"></pre><button type="button" data-copy="directory-command" aria-label="复制目录检查命令">复制</button></div>
+          <p class="setup-warning"><span data-i18n="opt_cli_s2_warn_a">不要在用户主目录（提示符常显示 </span><code>~</code><span data-i18n="opt_cli_s2_warn_b">）直接运行 </span><code>npm ci</code><span data-i18n="opt_cli_s2_warn_c">。它会安装当前目录里其他项目的依赖，而不是 ContextFlow。</span></p>
+          <p data-i18n="opt_cli_s2_check">复制下方命令到终端检查。看到「目录确认：ContextFlow」后，再进行第 3 步；否则先返回本步重新进入文件夹。</p>
+          <div class="command"><pre id="directory-command"></pre><button type="button" data-copy="directory-command" aria-label="复制目录检查命令" data-i18n="btn_copy_md" data-i18n-aria-label="opt_copy_dir_aria">复制</button></div>
         </section>
         <section class="setup-step">
-          <h3><span>3</span> 安装、生成配对码并启动</h3>
-          <p>在刚才确认过目录的终端运行下方完整命令。它先校验目录与 Node.js 版本，再安装依赖、生成配对码并启动服务；某步失败不会继续下一步。</p>
-          <div class="command"><pre id="install-command"></pre><button type="button" data-copy="install-command" aria-label="复制启动服务命令">复制</button></div>
-          <p class="small">看到配对码和 <code>127.0.0.1:7317</code> 后，保持终端打开，直接回本页完成第 4 步。不需要再开第二个终端。<a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md#开启-ai-和笔记同步" target="_blank" rel="noreferrer">查看完整分步指南 ↗</a></p>
+          <h3><span>3</span> <span data-i18n="opt_cli_s3_title">安装、生成配对码并启动</span></h3>
+          <p data-i18n="opt_cli_s3_body">在刚才确认过目录的终端运行下方完整命令。它先校验目录与 Node.js 版本，再安装依赖、生成配对码并启动服务；某步失败不会继续下一步。</p>
+          <div class="command"><pre id="install-command"></pre><button type="button" data-copy="install-command" aria-label="复制启动服务命令" data-i18n="btn_copy_md" data-i18n-aria-label="opt_copy_start_aria">复制</button></div>
+          <p class="small"><span data-i18n="opt_cli_s3_note_a">看到配对码和 </span><code>127.0.0.1:7317</code><span data-i18n="opt_cli_s3_note_b"> 后，保持终端打开，直接回本页完成第 4 步。不需要再开第二个终端。</span><a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md#开启-ai-和笔记同步" target="_blank" rel="noreferrer" data-i18n="opt_cli_s3_guide">查看完整分步指南 ↗</a></p>
         </section>
         </div>
         <section class="setup-step" id="pair-section">
-          <h3><span>4</span> 粘贴终端里的配对码</h3>
-          <p>复制第 3 步终端里单独一行的 43 位配对码，不是整段终端输出，也不是模型 API key。</p>
+          <h3><span>4</span> <span data-i18n="opt_cli_s4_title">粘贴终端里的配对码</span></h3>
+          <p data-i18n="opt_cli_s4_body">复制第 3 步终端里单独一行的 43 位配对码，不是整段终端输出，也不是模型 API key。</p>
           <form id="pair-form">
-            <label for="pair-token">粘贴配对码</label>
-            <input id="pair-token" type="password" autocomplete="off" spellcheck="false" required minlength="43" maxlength="256" pattern="[A-Za-z0-9_-]{43}" title="请只复制终端中单独一行的 43 位配对码" placeholder="从终端复制的 43 位配对码" aria-describedby="pair-help">
-            <p id="pair-help" class="small">配对码保存在扩展私有存储，不会发给 ContextFlow 维护者。</p>
-            <label class="consent"><input id="consent" type="checkbox" required><span>我了解：启用 AI 时，网页正文、问题及授权读取的笔记可能发送到我配置的模型或 agent 服务。完整 agent 权限需另外确认。</span></label>
-            <button type="submit">验证并连接</button>
+            <label for="pair-token" data-i18n="opt_pair_label">粘贴配对码</label>
+            <input id="pair-token" type="password" autocomplete="off" spellcheck="false" required minlength="43" maxlength="256" pattern="[A-Za-z0-9_-]{43}" title="请只复制终端中单独一行的 43 位配对码" data-i18n-title="opt_pair_title" placeholder="从终端复制的 43 位配对码" data-i18n-placeholder="opt_pair_placeholder" aria-describedby="pair-help">
+            <p id="pair-help" class="small" data-i18n="opt_pair_help">配对码保存在扩展私有存储，不会发给 ContextFlow 维护者。</p>
+            <label class="consent"><input id="consent" type="checkbox" required><span data-i18n="opt_pair_consent">我了解：启用 AI 时，网页正文、问题及授权读取的笔记可能发送到我配置的模型或 agent 服务。完整 agent 权限需另外确认。</span></label>
+            <button type="submit" data-i18n="opt_pair_submit">验证并连接</button>
           </form>
           <p id="status" role="status" aria-live="polite"></p>
         </section>
         <section class="setup-step" id="restart-help" hidden>
-          <h3>配对信息已保存，只需重新启动服务</h3>
-          <p>先进入之前解压的服务文件夹，再运行下方命令。无需重新安装或生成配对码；看到服务地址后点击「检查本地服务连接」。</p>
-          <div class="command"><pre id="restart-command"></pre><button type="button" data-copy="restart-command" aria-label="复制重新启动命令">复制</button></div>
+          <h3 data-i18n="opt_restart_title">配对信息已保存，只需重新启动服务</h3>
+          <p data-i18n="opt_restart_body">先进入之前解压的服务文件夹，再运行下方命令。无需重新安装或生成配对码；看到服务地址后点击「检查本地服务连接」。</p>
+          <div class="command"><pre id="restart-command"></pre><button type="button" data-copy="restart-command" aria-label="复制重新启动命令" data-i18n="btn_copy_md" data-i18n-aria-label="opt_copy_restart_aria">复制</button></div>
         </section>
-        <details class="troubleshooting" id="repair-pairing"><summary>已有服务，或需要重新生成配对码？</summary><p>在服务文件夹另开终端运行。只有首次配对、配对失效或切换扩展时才需要；重新生成会让旧码失效，日常启动不要重复执行。</p><div class="command"><pre id="pair-command"></pre><button type="button" data-copy="pair-command" aria-label="复制配对命令">复制</button></div></details>
-        <details class="troubleshooting"><summary>连接不上？先检查这几件事</summary><ul><li>「npm 不是内部命令」或「command not found」：安装 Node.js 后重新打开终端。</li><li>「目录不对」或无法找到 package.json：回到第 2 步，进入解压后的服务文件夹。</li><li>安装时出现陌生包名或 npm E404：先核对当前目录，可能运行了其他项目的安装；不要急着换源或删文件。</li><li>服务未连接：保持运行服务的终端打开，再点「检查本地服务连接」。</li><li>配对失效：重新复制上方命令生成配对码，旧码会同时失效。</li></ul><p><a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md#遇到问题" target="_blank" rel="noreferrer">查看完整排查指南 ↗</a></p></details>
-        <details class="troubleshooting"><summary>旧服务的停止、常驻运行与撤销授权</summary><p>临时停止命令行服务：在运行服务的终端按 Ctrl+C。关闭终端后 AI / 同步会断开，但配对信息和批注保留。下次使用上方的重新启动命令，不用重新配对。</p><p>macOS：先用 Ctrl+C 停止前台服务，再在同一个服务文件夹运行下方命令，设置登录后自动启动。Windows / Linux 的旧服务保持前台终端运行。</p><div class="command"><pre id="service-command"></pre><button type="button" data-copy="service-command" aria-label="复制 macOS 常驻服务命令">复制</button></div><p>如需立即撤销旧命令行服务的授权，在服务文件夹运行：</p><pre id="revoke-command"></pre><p class="small">清除配对码不会删除笔记，也不等于撤销服务端授权。桌面端管理的授权请在桌面端撤销，不要并行启动旧服务。</p></details>
+        <details class="troubleshooting" id="repair-pairing"><summary data-i18n="opt_repair_summary">已有服务，或需要重新生成配对码？</summary><p data-i18n="opt_repair_body">在服务文件夹另开终端运行。只有首次配对、配对失效或切换扩展时才需要；重新生成会让旧码失效，日常启动不要重复执行。</p><div class="command"><pre id="pair-command"></pre><button type="button" data-copy="pair-command" aria-label="复制配对命令" data-i18n="btn_copy_md" data-i18n-aria-label="opt_copy_pair_aria">复制</button></div></details>
+        <details class="troubleshooting"><summary data-i18n="opt_trouble_summary">连接不上？先检查这几件事</summary><ul><li data-i18n="opt_trouble_1">「npm 不是内部命令」或「command not found」：安装 Node.js 后重新打开终端。</li><li data-i18n="opt_trouble_2">「目录不对」或无法找到 package.json：回到第 2 步，进入解压后的服务文件夹。</li><li data-i18n="opt_trouble_3">安装时出现陌生包名或 npm E404：先核对当前目录，可能运行了其他项目的安装；不要急着换源或删文件。</li><li data-i18n="opt_trouble_4">服务未连接：保持运行服务的终端打开，再点「检查本地服务连接」。</li><li data-i18n="opt_trouble_5">配对失效：重新复制上方命令生成配对码，旧码会同时失效。</li></ul><p><a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md#遇到问题" target="_blank" rel="noreferrer" data-i18n="opt_trouble_guide">查看完整排查指南 ↗</a></p></details>
+        <details class="troubleshooting"><summary data-i18n="opt_daemon_summary">旧服务的停止、常驻运行与撤销授权</summary><p data-i18n="opt_daemon_p1">临时停止命令行服务：在运行服务的终端按 Ctrl+C。关闭终端后 AI / 同步会断开，但配对信息和批注保留。下次使用上方的重新启动命令，不用重新配对。</p><p data-i18n="opt_daemon_p2">macOS：先用 Ctrl+C 停止前台服务，再在同一个服务文件夹运行下方命令，设置登录后自动启动。Windows / Linux 的旧服务保持前台终端运行。</p><div class="command"><pre id="service-command"></pre><button type="button" data-copy="service-command" aria-label="复制 macOS 常驻服务命令" data-i18n="btn_copy_md" data-i18n-aria-label="opt_copy_service_aria">复制</button></div><p data-i18n="opt_daemon_p3">如需立即撤销旧命令行服务的授权，在服务文件夹运行：</p><pre id="revoke-command"></pre><p class="small" data-i18n="opt_daemon_p4">清除配对码不会删除笔记，也不等于撤销服务端授权。桌面端管理的授权请在桌面端撤销，不要并行启动旧服务。</p></details>
         </div></details>
       </div>
     </details>
     <p id="copy-status" class="small" role="status" aria-live="polite"></p>
-    <footer><p>阅读记录保存在本机扩展私有存储，建议定期导出或同步备份；卸载扩展会清除浏览器内记录，已导出文件与本地笔记不受影响。</p><a href="privacy.html" target="_blank" rel="noreferrer">隐私政策</a><span> · </span><a href="https://github.com/PengheLiu/ContextFlow/issues" target="_blank" rel="noreferrer">反馈问题</a></footer>
+    <footer><p data-i18n="opt_footer_note">阅读记录保存在本机扩展私有存储，建议定期导出或同步备份；卸载扩展会清除浏览器内记录，已导出文件与本地笔记不受影响。</p><a href="privacy.html" target="_blank" rel="noreferrer" data-i18n="opt_footer_privacy">隐私政策</a><span> · </span><a id="footer-feedback" href="https://pengheliu.github.io/ContextFlow/feedback.html" target="_blank" rel="noreferrer" data-i18n="opt_footer_feedback">反馈问题</a></footer>
   </main>
   <script src="options.js"></script>
 </body>

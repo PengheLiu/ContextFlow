@@ -44,8 +44,8 @@ export const RECORD_CSS = `
   }
   .record-stepper button:hover:not(:disabled){color:${T.accent};border-color:${T.lineStrong};background:${T.sunkHover}}
 
-  /* 空间记录卡：单层卡片、两段式编辑排版（上下文引文 + 记录主体）、渐进显隐操作 */
-  .record-groups{display:grid;gap:10px;padding-top:12px}
+  /* 空间记录卡：极简编辑排版（引文 + 想法 + 常显 ⋯ 菜单） */
+  .record-groups{display:grid;gap:8px;padding-top:12px}
   .source-group{
     --group-accent:${T.accent};
     position:relative;padding:12px 14px;scroll-margin-top:134px;
@@ -54,36 +54,30 @@ export const RECORD_CSS = `
     transition:border-color .18s ${T.easeOut},box-shadow .2s ${T.easeOut};
   }
   .source-group:hover{border-color:${T.line}}
-  .source-group.in-view{border-color:${T.line}}
+  .source-group.in-view{
+    border-color:${T.line};
+    box-shadow:inset 2px 0 0 var(--group-accent,${T.accent}),inset 0 1px 0 ${T.specular},0 1px 2px rgba(20,20,19,.03);
+  }
   .source-group.linked-hover{
     border-color:var(--group-accent,${T.accent});
-    box-shadow:0 6px 20px -10px rgba(20,20,19,.18),inset 0 1px 0 ${T.specular};
+    box-shadow:inset 2px 0 0 var(--group-accent,${T.accent}),0 6px 20px -10px rgba(20,20,19,.18),inset 0 1px 0 ${T.specular};
   }
 
-  /* 区域 A：轻盈元信息 + 同色细标尺引文 */
-  .source-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-  .source-id-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}
-  .source-num{
-    font:600 10.5px/1.2 ${T.mono};font-variant-numeric:tabular-nums;letter-spacing:.04em;
-    color:${T.placeholder};
-  }
-  .in-view-pill{
-    display:none;align-items:center;gap:4px;padding:0;
-    color:${T.accent};opacity:.78;
-    font:540 10px/1.2 ${T.sans};letter-spacing:.01em;
-  }
-  .in-view-pill::before{content:'·';font:700 11px/1 ${T.mono};opacity:.7}
-  .source-group.in-view .in-view-pill{display:inline-flex}
+  /* 区域 A：顶部右缘时间与悬停浮现的「原文 ↗」+ 同色细标尺引文 */
+  .source-head{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:4px;min-height:18px}
+  .source-time{font:500 11px/1.2 ${T.sans};color:${T.placeholder};font-variant-numeric:tabular-nums;margin-right:auto}
   .source-head button{
-    font:500 11px/1.2 ${T.sans};color:${T.quote};padding:2px 5px;margin:-2px -5px -2px 0;border-radius:5px;
-    opacity:.48;transition:color .16s ${T.easeOut},background .16s ${T.easeOut},opacity .16s ${T.easeOut};
+    font:500 11px/1.2 ${T.sans};color:${T.quote};padding:2px 6px;margin:-2px -6px -2px 0;border-radius:5px;
+    opacity:0;transition:color .16s ${T.easeOut},background .16s ${T.easeOut},opacity .16s ${T.easeOut};
   }
-  .source-group:hover .source-head button:not(:disabled),.source-group.linked-hover .source-head button:not(:disabled){opacity:1;color:${T.inkSoft}}
+  .source-group:hover .source-head button:not(:disabled),
+  .source-group:focus-within .source-head button:not(:disabled),
+  .source-group.linked-hover .source-head button:not(:disabled){opacity:1;color:${T.inkSoft}}
   .source-head button:hover:not(:disabled){opacity:1;color:${T.accent};background:${T.accentWash}}
 
   .source-group>.src{
     margin:0;padding:1px 0 1px 10px;border-left:2px solid var(--group-accent,${T.line});
-    white-space:pre-wrap;font:12px/1.56 ${T.sans};color:${T.quote};
+    white-space:pre-wrap;font:13px/1.6 ${T.sans};color:${T.quote};
     transition:border-color .18s ${T.easeOut},color .16s ${T.easeOut};
   }
   .source-group>.src::before{content:none}
@@ -94,69 +88,98 @@ export const RECORD_CSS = `
   }
   .quote-toggle{font-size:11px;font-weight:540;color:${T.accent};padding:3px 0 0;margin:0}
 
-  /* 区域 B：条目内容区 —— 首条不加多余横线，仅同引文多条记录之间轻分隔 */
-  .group-items{margin-top:9px}
+  /* 区域 B：条目内容区 */
+  .group-items{margin-top:8px}
   .source-group .item{
-    padding:0;border:0;background:transparent;
+    position:relative;padding:0;border:0;background:transparent;
   }
   .source-group .item + .item{
-    margin-top:11px;padding-top:11px;border-top:1px solid ${T.lineSoft};
+    margin-top:10px;padding-top:10px;border-top:1px solid ${T.lineSoft};
   }
   .source-group .item::before{display:none}
   .source-group .item.hit{background:${T.accentWash};border-radius:8px;box-shadow:none;padding:8px}
   .source-group .item.editing{background:transparent;box-shadow:none}
   .source-group .item.linked-hover{background:transparent}
 
-  /* 单行操作栏：常态清净，悬停/聚焦/运行态即时浮现 */
+  /* 条目顶行：仅解释/翻译保留小标签；常显 24×24「⋯」菜单按钮（键盘可达） */
   .item-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
-    min-height:22px;
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    min-height:24px;
   }
   .source-group .item-head{
     display:inline-flex;align-items:center;gap:6px;margin:0;
     font-size:11px;font-weight:600;letter-spacing:0;color:${T.quote};
   }
-  .source-group .kind{display:inline-flex;align-items:center;gap:5px}
-  .kind-dot{width:5.5px;height:5.5px;border-radius:50%;background:var(--mark,${T.accent});flex:none}
-  .item.k-explain .kind-dot{background:${T.accent}}
-  .item.k-translate .kind-dot{background:${T.blue}}
-  .source-group .item-head .seq{font:500 10.5px/1.2 ${T.mono};color:${T.quote}}
+  .kind-pill{
+    display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:5px;
+    background:${T.sunk};border:1px solid ${T.lineSoft};
+    font-size:10.5px;font-weight:600;line-height:1.4;color:${T.quote};
+  }
+  .item.k-explain .kind-pill{color:${T.accent};background:${T.accentWash};border-color:${T.accentSoft}}
+  .item.k-translate .kind-pill{color:${T.blue};background:${T.blueSoft};border-color:transparent}
+  .source-group .item-head .seq{font:500 11px/1.2 ${T.sans};color:${T.quote}}
   .source-group .item-head .seq:empty{display:none}
   .source-group .item.editing .item-head .seq{color:${T.accent}}
 
   .record-actions{
-    display:inline-flex;align-items:center;gap:1px;margin:0 -4px 0 auto;
-    opacity:0;transition:opacity .15s ${T.easeOut};
+    position:relative;display:inline-flex;align-items:center;gap:4px;margin:0 -4px 0 auto;
   }
-  .source-group:hover .record-actions,
-  .source-group:focus-within .record-actions,
-  .source-group.linked-hover .record-actions,
-  .source-group .item.is-running .record-actions{opacity:1}
-  .record-actions button{
-    padding:2px 6px;min-height:22px;font-size:11px;font-weight:520;color:${T.quote};
-    border:0;border-radius:5px;background:transparent;
-    display:inline-flex;align-items:center;gap:3px;
+  .quick-cancel{
+    padding:2px 7px;min-height:24px;font-size:11px;font-weight:560;color:${T.bad};
+    border:1px solid ${T.badSoft};border-radius:6px;background:${T.badSoft};
+  }
+  .more-btn{
+    width:24px;height:24px;min-width:24px;min-height:24px;padding:0;
+    display:inline-grid;place-items:center;border-radius:6px;
+    font:700 14px/1 ${T.sans};letter-spacing:.04em;color:${T.quote};
     transition:color .14s ${T.easeOut},background .14s ${T.easeOut};
   }
-  .record-actions .ico{width:12.5px;height:12.5px}
-  .record-actions button:hover{color:${T.ink};background:${T.hover}}
-  .record-actions button[data-act=cancel]{color:${T.bad}}
-  .record-actions button[data-act=cancel]:hover{background:${T.badSoft};color:${T.bad}}
-  .record-actions button[data-act=del]{padding:2px 4px;opacity:.72}
-  .record-actions button[data-act=del]:hover{opacity:1;color:${T.bad};background:${T.badSoft}}
+  .more-btn:hover,.more-btn[aria-expanded=true]{color:${T.ink};background:${T.hover}}
+  .more-menu{
+    position:absolute;right:0;top:calc(100% + 4px);z-index:12;min-width:168px;
+    padding:5px;border:1px solid ${T.line};border-radius:10px;
+    background:${T.paperRaised};box-shadow:${T.shadowFloat};
+    display:grid;gap:2px;
+  }
+  .more-menu[hidden]{display:none}
+  .more-menu button[role=menuitem]{
+    width:100%;display:flex;align-items:center;gap:7px;padding:6px 9px;min-height:30px;
+    border-radius:7px;font-size:12px;font-weight:520;color:${T.inkSoft};text-align:left;
+  }
+  .more-menu button[role=menuitem]:hover,.more-menu button[role=menuitem]:focus-visible{
+    background:${T.hover};color:${T.ink};
+  }
+  .more-menu button[data-act=del]{color:${T.bad}}
+  .more-menu button[data-act=del]:hover{background:${T.badSoft};color:${T.bad}}
+  .more-menu button[data-act=cancel]{color:${T.bad}}
+  .more-menu button[data-act=cancel]:hover{background:${T.badSoft};color:${T.bad}}
+  .more-menu .ico{width:13px;height:13px}
+  .menu-sep{height:1px;background:${T.lineSoft};margin:3px 4px}
 
-  /* 卡片内紧凑 4 色点 */
-  .color-dots{display:inline-flex;align-items:center;gap:6px;margin-right:4px}
+  /* 菜单内 4 色块：24×24 触控区，视觉 12px 居中圆点 */
+  .color-dots{display:flex;align-items:center;justify-content:space-around;gap:2px;padding:3px 4px}
   .color-dots[hidden]{display:none}
   .color-dots .cdot{
-    width:10px;height:10px;min-height:10px;padding:0;border-radius:50%;
-    border:1.5px solid rgba(20,20,19,.18);box-shadow:none;
+    position:relative;width:24px;height:24px;min-width:24px;min-height:24px;padding:0;
+    border-radius:7px;display:grid;place-items:center;background:transparent;
+  }
+  .color-dots .cdot::after{
+    content:'';width:12px;height:12px;border-radius:50%;
+    border:1.5px solid rgba(20,20,19,.18);background:var(--dot-bg);
     transition:transform .24s ${T.spring},box-shadow .16s ${T.easeOut};
   }
-  .color-dots .cdot:hover{transform:scale(1.22);background:var(--dot-bg)}
-  .color-dots .cdot[aria-pressed=true]{box-shadow:0 0 0 1.2px ${T.paperRaised},0 0 0 2.3px ${T.ink};transform:scale(1.04)}
-${Object.entries(COLORS).map(([name, color]) => `  .color-dots .cdot[data-c="${name}"]{--dot-bg:${color};background:${color}}`).join('\n')}
-${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark]) .color-dots .cdot[data-c="${name}"]{--dot-bg:${color};background:${color};border-color:rgba(255,255,255,.22)}`).join('\n')}
+  .color-dots .cdot:hover{background:${T.hover}}
+  .color-dots .cdot:hover::after{transform:scale(1.18)}
+  .color-dots .cdot[aria-pressed=true]::after{box-shadow:0 0 0 1.5px ${T.paperRaised},0 0 0 3px ${T.ink};transform:scale(1.04)}
+${Object.entries(COLORS).map(([name, color]) => `  .color-dots .cdot[data-c="${name}"]{--dot-bg:${color}}`).join('\n')}
+${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark]) .color-dots .cdot[data-c="${name}"]{--dot-bg:${color}}
+  :host([data-theme=dark]) .color-dots .cdot[data-c="${name}"]::after{border-color:rgba(255,255,255,.22)}`).join('\n')}
+
+  .add-thought-btn{
+    display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 7px;margin-left:-7px;
+    border-radius:6px;font-size:12px;font-weight:500;color:${T.quote};background:transparent;
+  }
+  .add-thought-btn:hover{color:${T.accent};background:${T.accentWash}}
 
   /* 提问与运行态：克制黑墨与沉静状态条 */
   .source-group .q2{
@@ -164,9 +187,9 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
     font:600 13px/1.52 ${T.sans};color:${T.ink};overflow-wrap:anywhere;
   }
   .source-group .q2::before{
-    content:'问';flex:none;padding:0 4.5px;border-radius:4px;
+    content:attr(data-q-badge);flex:none;padding:0 4.5px;border-radius:4px;
     background:${T.sunk};border:1px solid ${T.lineSoft};
-    font:600 10px/1.5 ${T.mono};color:${T.quote};
+    font:600 11px/1.45 ${T.mono};color:${T.quote};
   }
   .source-group .st{
     display:flex;align-items:center;gap:7px;margin-top:8px;
@@ -187,9 +210,9 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
   .answer-details[open] summary{position:sticky;top:118px;background:${T.paperRaised};z-index:1}
   .answer-history{margin-top:8px;padding-top:6px;border-top:1px solid ${T.lineSoft}}
   .answer-history .revision{padding:7px 0;color:${T.quote};font-size:12px}
-  .answer-history .revision time{display:block;margin-bottom:4px;font-family:${T.mono};font-size:10.5px}
+  .answer-history .revision time{display:block;margin-bottom:4px;font-family:${T.mono};font-size:11px}
 
-  /* 区域 C：原生边注式编辑区 —— 批注如印刷正文直接落纸，解释补充空态单行轻提示，聚焦才显操作 */
+  /* 区域 C：原生边注式编辑区 */
   .source-group .supplement{
     margin:6px -6px -2px;padding:4px 6px;border:1px solid transparent;border-radius:8px;
     background:transparent;
@@ -206,13 +229,13 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
   }
   .source-group .supplement-label{
     display:none;margin-bottom:3px;color:${T.quote};
-    font:600 10px/1.2 ${T.mono};letter-spacing:.05em;
+    font:600 11px/1.2 ${T.sans};
   }
   .source-group .item.k-explain .supplement.has-value .supplement-label,
   .source-group .item.k-explain .supplement:focus-within .supplement-label{display:block}
   .source-group .cmt{margin-top:0}
-  .source-group .rc-text{font-size:13px;line-height:1.62;min-height:20px;padding:0}
-  .source-group .item.k-explain .supplement:not(.has-value):not(:focus-within) .rc-text{font-size:12px}
+  .source-group .rc-text{font-size:14px;line-height:1.65;color:${T.ink};min-height:22px;padding:0}
+  .source-group .item.k-explain .supplement:not(.has-value):not(:focus-within) .rc-text{font-size:12px;color:${T.quote}}
   .source-group .rc-hint{display:none;margin-top:5px;font-size:11px}
   .source-group .rc:focus-within .rc-hint,.source-group .rc.drag .rc-hint,.source-group .rc.busy .rc-hint{display:flex}
 
@@ -230,11 +253,11 @@ ${Object.entries(DARK_COLORS).map(([name, color]) => `  :host([data-theme=dark])
   }
   .empty-steps li{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.52;color:${T.inkSoft}}
   .empty-steps .step-num{
-    flex:none;font:650 10px/1.6 ${T.mono};letter-spacing:.04em;
+    flex:none;font:650 11px/1.5 ${T.mono};letter-spacing:.04em;
     padding:0 5px;border-radius:5px;background:${T.accentWash};color:${T.accent};border:1px solid ${T.accentSoft};
   }
-  @media(hover:none){.record-actions,.source-head button{opacity:1}}
-  @media(prefers-reduced-motion:reduce){.pane.on,.st .dot2,.st.run::before,.brief.run .dot2,.badge.busy::after,.source-group,.color-dots .cdot{animation:none!important;transition:none!important}}
+  @media(hover:none){.source-head button{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.pane.on,.st .dot2,.st.run::before,.brief.run .dot2,.badge.busy::after,.source-group,.color-dots .cdot::after{animation:none!important;transition:none!important}}
 `;
 
 const labels = () => ({
@@ -242,9 +265,30 @@ const labels = () => ({
   explain: t('record_filter_explain', '解释'),
   translate: t('record_filter_translate', '翻译'),
 });
+const colorNames = () => ({
+  yellow: t('cf_color_yellow', '黄色'),
+  green: t('cf_color_green', '绿色'),
+  blue: t('cf_color_blue', '蓝色'),
+  pink: t('cf_color_pink', '粉色'),
+});
 const filterLabel = (key, fallback) => t(`record_filter_${key}`, fallback);
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const time = value => new Date(value || Date.now()).toLocaleString('zh-CN', { hour12: false });
+const userLocale = () => (typeof globalThis.navigator?.language === 'string' && globalThis.navigator.language) || undefined;
+const time = value => new Date(value || Date.now()).toLocaleString(userLocale(), { hour12: false });
+
+export function formatRelativeTime(timestamp, now = Date.now()) {
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return '';
+  const diffSec = Math.max(0, Math.floor((now - timestamp) / 1000));
+  if (diffSec < 60) return t('cf_time_just_now', '刚刚');
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return t('cf_time_minutes_ago', '$1 分钟前', diffMin);
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return t('cf_time_hours_ago', '$1 小时前', diffHour);
+  const diffDay = Math.floor(diffHour / 24);
+  if (diffDay < 30) return t('cf_time_days_ago', '$1 天前', diffDay);
+  try { return new Date(timestamp).toLocaleDateString(userLocale()); }
+  catch { return new Date(timestamp).toISOString().slice(0, 10); }
+}
 
 function renderHighlightedQuote(el, text, query) {
   const raw = String(text ?? '');
@@ -298,7 +342,8 @@ export class RecordList {
     this.p = panel; this.h = panel.h; this.mount = mount;
     this.filter = 'all'; this.query = ''; this.groups = new Map(); this.views = new Map();
     this.inViewIds = new Set(); this.hoveredId = null; this.groupIds = new Map();
-    mount.innerHTML = `<div class="record-controls"><input class="record-search" type="search" aria-label="搜索当前文章的阅读记录" placeholder="${t('record_search_placeholder', '搜索原文、回答或自己的想法…')}"><div class="record-filters" role="group" aria-label="筛选记录类型">${RECORD_FILTERS.map(([key, label]) => `<button type="button" data-filter="${key}" aria-pressed="${key === 'all'}">${filterLabel(key, label)} <span></span></button>`).join('')}</div><div class="record-meta"><p class="record-count" role="status" aria-live="polite"></p><div class="record-stepper" hidden><button type="button" data-step="-1" title="上一条批注 (Alt+[)" aria-label="上一条批注">↑</button><button type="button" data-step="1" title="下一条批注 (Alt+])" aria-label="下一条批注">↓</button></div></div></div><div class="record-groups"></div><div class="empty"><span class="empty-icon">${icon('comment')}</span><strong></strong><ol class="empty-steps" aria-label="快速开始"><li><span class="step-num">01</span><span>${t('onboarding_step_1', '拖选左侧任意句子 → 点击「批注」或四色高亮')}</span></li><li><span class="step-num">02</span><span>${t('onboarding_step_2', '悬停高亮即刻换色；点击卡片体验 1px 空间虚线')}</span></li><li><span class="step-num">03</span><span>${t('onboarding_step_3', '点击底部「Obsidian」或「下载」立刻带走笔记（免桌面端）')}</span></li></ol><span class="empty-hint"></span></div>`;
+    this.openMenuView = null;
+    mount.innerHTML = `<div class="record-controls"><input class="record-search" type="search" aria-label="${t('cf_record_search_aria', '搜索当前文章的阅读记录')}" placeholder="${t('record_search_placeholder', '搜索原文、回答或自己的想法…')}"><div class="record-filters" role="group" aria-label="${t('cf_record_filter_aria', '筛选记录类型')}">${RECORD_FILTERS.map(([key, label]) => `<button type="button" data-filter="${key}" aria-pressed="${key === 'all'}">${filterLabel(key, label)} <span></span></button>`).join('')}</div><div class="record-meta"><p class="record-count" role="status" aria-live="polite"></p><div class="record-stepper" hidden><button type="button" data-step="-1" title="${t('cf_step_prev_title', '上一条批注 (Alt+[)')}" aria-label="${t('cf_step_prev_aria', '上一条批注')}">↑</button><button type="button" data-step="1" title="${t('cf_step_next_title', '下一条批注 (Alt+])')}" aria-label="${t('cf_step_next_aria', '下一条批注')}">↓</button></div></div></div><div class="record-groups"></div><div class="empty"><span class="empty-icon">${icon('comment')}</span><strong></strong><ol class="empty-steps" aria-label="${t('cf_quick_start_aria', '快速开始')}"><li><span class="step-num">01</span><span>${t('cf_empty_step_1', '拖选网页里的任意句子，点「批注」或选一种颜色高亮')}</span></li><li><span class="step-num">02</span><span>${t('cf_empty_step_2', '写下的想法会按原文顺序出现在这里，随时可以回看')}</span></li><li><span class="step-num">03</span><span>${t('cf_empty_step_3', '点底部「Obsidian」或「下载」，立刻带走 Markdown 笔记')}</span></li></ol><span class="empty-hint"></span></div>`;
     this.list = mount.querySelector('.record-groups');
     this.empty = mount.querySelector('.empty');
     this.search = mount.querySelector('input');
@@ -308,6 +353,67 @@ export class RecordList {
     for (const button of mount.querySelectorAll('[data-step]')) {
       button.onclick = () => this.h.onStepRecord?.(Number(button.dataset.step));
     }
+    this.p.sh.addEventListener('click', (e) => {
+      if (this.openMenuView && !this.openMenuView.el.querySelector('.record-actions')?.contains(e.target)) {
+        this.closeMenu();
+      }
+    });
+  }
+  closeMenu(restoreFocus = false) {
+    if (!this.openMenuView) return;
+    const { menu, moreBtn } = this.openMenuView;
+    if (menu) menu.hidden = true;
+    if (moreBtn) {
+      moreBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) moreBtn.focus({ preventScroll: true });
+    }
+    this.openMenuView = null;
+  }
+  toggleMenu(view) {
+    if (this.openMenuView === view) { this.closeMenu(); return; }
+    this.closeMenu();
+    view.menu.hidden = false;
+    view.moreBtn.setAttribute('aria-expanded', 'true');
+    this.openMenuView = view;
+  }
+  openComposer(id) {
+    const view = this.views.get(id);
+    if (!view || view.kind !== 'comments') return null;
+    if (!view.composer) this.mountCommentComposer(view, view.item, this.h.commentOf?.(id) || '');
+    return view.composer;
+  }
+  syncCommentDraft(id, value) {
+    const view = this.views.get(id);
+    if (!view || view.kind !== 'comments') return;
+    const text = String(value ?? '');
+    if (!view.composer && text.trim()) this.mountCommentComposer(view, view.item, text);
+    else view.composer?.setValue(text);
+  }
+  mountCommentComposer(view, item, initialValue = '') {
+    if (view.composer) return view.composer;
+    const suppBox = view.el.querySelector('.supplement');
+    const ghost = view.el.querySelector('.add-thought-btn');
+    if (ghost) ghost.hidden = true;
+    suppBox.hidden = false;
+    const syncSuppState = (v) => suppBox.classList.toggle('has-value', !!String(v || '').trim());
+    syncSuppState(initialValue);
+    const composer = new RichComposer(view.el.querySelector('.cmt'), {
+      value: initialValue,
+      placeholder: t('comment_placeholder', '写下你的想法…'),
+      onInput: value => {
+        syncSuppState(value);
+        return this.h.onCommentInput?.(item.id, value);
+      },
+      onCommit: value => {
+        syncSuppState(value);
+        return this.h.onCommentChange?.(item.id, value);
+      },
+      onAsset: file => this.h.onAsset?.(file),
+      resolveAsset: id => this.h.resolveAsset?.(id),
+    });
+    view.composer = composer;
+    this.p.composers.set(item.id, composer);
+    return composer;
   }
   select(filter = 'all') { this.filter = filter; this.render(); }
   reveal(id) {
@@ -358,10 +464,10 @@ export class RecordList {
       let shell = this.groups.get(group.key);
       if (!shell) {
         shell = document.createElement('section'); shell.className = 'source-group';
-        shell.innerHTML = `<div class="source-head"><span class="source-id-wrap"><span class="source-num"></span><span class="in-view-pill">${t('record_in_view', '在读')}</span></span><button type="button"></button></div><div class="src clamped" tabindex="0" role="button" aria-label="回到这条记录的原文位置"></div><button class="quote-toggle" type="button" hidden>展开引文</button><div class="group-items"></div>`;
+        shell.innerHTML = `<div class="source-head"><time class="source-time"></time><button type="button"></button></div><div class="src clamped" tabindex="0" role="button" aria-label="${t('cf_jump_source_aria', '回到这条记录的原文位置')}"></div><button class="quote-toggle" type="button" hidden>${t('cf_expand_quote', '展开引文')}</button><div class="group-items"></div>`;
         this.groups.set(group.key, shell);
         const quote = shell.querySelector('.src'), toggle = shell.querySelector('.quote-toggle');
-        toggle.onclick = () => { const collapsed = quote.classList.toggle('clamped'); toggle.textContent = collapsed ? '展开引文' : '收起引文'; toggle.setAttribute('aria-expanded', String(!collapsed)); };
+        toggle.onclick = () => { const collapsed = quote.classList.toggle('clamped'); toggle.textContent = collapsed ? t('cf_expand_quote', '展开引文') : t('cf_collapse_quote', '收起引文'); toggle.setAttribute('aria-expanded', String(!collapsed)); };
         shell.addEventListener('mouseenter', () => {
           const anchorId = shell.dataset.anchorId;
           if (anchorId) this.h.onRecordHover?.(anchorId, true);
@@ -371,7 +477,13 @@ export class RecordList {
         });
       }
       if (cursor !== shell) this.list.insertBefore(shell, cursor); else cursor = cursor.nextElementSibling;
-      shell.querySelector('.source-num').textContent = `#${String(index + 1).padStart(2, '0')}`;
+      shell.setAttribute('aria-label', t('cf_record_card_aria', '第 $1 条记录', index + 1));
+      const latestAt = Math.max(0, ...group.items.map(it => it.updatedAt || it.createdAt || 0));
+      const timeEl = shell.querySelector('.source-time');
+      if (timeEl) {
+        timeEl.textContent = latestAt ? formatRelativeTime(latestAt) : '';
+        timeEl.title = latestAt ? time(latestAt) : '';
+      }
       const located = group.items.find(item => !this.h.isOrphan(item.id));
       shell.dataset.anchorId = located ? located.id : '';
       this.groupIds.set(group.key, group.items.map(item => item.id));
@@ -411,13 +523,15 @@ export class RecordList {
       button.setAttribute('aria-pressed', String(button.dataset.filter === this.filter));
       button.querySelector('span').textContent = items.filter(it => matchesRecord(it, button.dataset.filter, this.query, this.h.commentOf?.(it.id))).length;
     }
-    const count = `${visible} 条记录${this.query || this.filter !== 'all' ? ` / 共 ${items.length} 条` : ' · 按原文顺序'}`;
+    const count = this.query || this.filter !== 'all'
+      ? t('cf_record_count_filtered', '$1 条记录 / 共 $2 条', visible, items.length)
+      : t('cf_record_count', '$1 条记录 · 按原文顺序', visible);
     const counter = this.mount.querySelector('.record-count'); if (counter.textContent !== count) counter.textContent = count;
     if (this.stepper) this.stepper.hidden = locatedTotal < 2 || !this.h.onStepRecord;
     this.empty.hidden = visible > 0;
     this.empty.querySelector('strong').textContent = items.length
       ? t('onboarding_no_match_title', '没有匹配的记录')
-      : t('onboarding_empty_title', '把阅读变成自己的积累');
+      : t('cf_empty_title', '选中左侧任意一句话，点「批注」写下想法');
     const stepsEl = this.empty.querySelector('.empty-steps');
     const hintEl = this.empty.querySelector('.empty-hint');
     if (stepsEl) stepsEl.hidden = items.length > 0;
@@ -429,58 +543,100 @@ export class RecordList {
   create(item) {
     const kind = recordKind(item), el = document.createElement('article');
     el.className = `item ${kind === 'comments' ? 'comment' : `k-${kind}`}`; el.dataset.id = item.id;
+    const cNames = colorNames();
     const colorDots = kind === 'comments'
-      ? `<span class="color-dots" role="group" aria-label="切换高亮颜色">${Object.keys(COLORS).map(c => `<button class="cdot" type="button" data-c="${c}" title="切换为 ${c} 高亮" aria-label="切换为 ${c} 高亮" aria-pressed="false"></button>`).join('')}</span>`
+      ? `<div class="color-dots" role="group" aria-label="${t('cf_switch_color', '切换高亮颜色')}">${Object.keys(COLORS).map(c => `<button class="cdot" type="button" data-c="${c}" title="${t('cf_color_option', '切换为$1高亮', cNames[c] || c)}" aria-label="${t('cf_color_option', '切换为$1高亮', cNames[c] || c)}" aria-pressed="false"></button>`).join('')}</div><div class="menu-sep" data-color-sep></div>`
       : '';
     const kindLabels = labels();
-    const askBtn = kind === 'comments' ? `<button data-act="ask" type="button" hidden>${t('btn_explain', '解释')}</button>` : '';
-    el.innerHTML = `<div class="item-bar"><div class="item-head"><span class="kind"><span class="kind-dot" aria-hidden="true"></span>${kindLabels[kind]}</span><span class="seq"></span></div><div class="record-actions">${colorDots}<button data-act="open" type="button">${kind === 'comments' ? t('record_open_inline', '原位') : kind === 'translate' ? t('record_open_inline', '原位') : t('record_follow_up', '追问')}</button>${askBtn}<button data-act="card" type="button" title="${t('btn_quote_card_title', '生成分享卡片')}" aria-label="${t('btn_quote_card_title', '分享卡片')}" hidden>${t('btn_quote_card', '卡片')}</button><button data-act="copy" type="button" title="复制回答">${t('record_copy_answer', '复制')}</button><button data-act="retry" type="button" title="重新生成">${t('record_retry', '重试')}</button><button data-act="cancel" type="button" hidden>${t('record_cancel', '取消')}</button><button data-act="del" type="button" aria-label="${t('record_delete', '删除')}">${icon('trash')}</button></div></div><div class="q2" hidden></div><div class="st" hidden><span class="status-text"></span></div><div class="answer-preview" hidden></div><details class="answer-details"><summary aria-label="展开或收起回答">展开完整回答</summary><div class="ans"></div></details><details class="answer-history" hidden><summary>之前的答案</summary><div></div></details><div class="supplement"><div class="supplement-label">${kind === 'comments' ? t('qc_note_kicker', '我的批注') : '我的补充'}</div><div class="cmt supp-editor"></div></div>`;
-    const view = { el, kind, item, value: Symbol('initial') };
+    const kindBadge = kind === 'comments' ? '' : `<span class="kind-pill">${kindLabels[kind]}</span>`;
+    const askBtn = kind === 'comments' ? `<button role="menuitem" data-act="ask" type="button" hidden>${t('cf_menu_explain', '解释这段')}</button>` : '';
+    const openLabel = kind === 'comments'
+      ? t('cf_menu_edit_inline', '在原文中编辑')
+      : kind === 'explain' ? t('cf_menu_open_explain', '在原文中查看并追问') : t('cf_menu_open_inline', '在原文中查看');
+    el.innerHTML = `<div class="item-bar"><div class="item-head">${kindBadge}<span class="seq"></span></div><div class="record-actions"><button class="quick-cancel" data-act="quick-cancel" type="button" hidden>${t('record_cancel', '取消')}</button><button class="more-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="${t('cf_more_actions', '更多操作')}" title="${t('cf_more_actions', '更多操作')}">⋯</button><div class="more-menu" role="menu" hidden>${colorDots}<button role="menuitem" data-act="open" type="button">${openLabel}</button>${askBtn}<button role="menuitem" data-act="card" type="button" hidden>${t('btn_quote_card_title', '生成分享卡片')}</button><button role="menuitem" data-act="copy" type="button" hidden>${t('cf_menu_copy_answer', '复制回答')}</button><button role="menuitem" data-act="retry" type="button" hidden>${t('record_retry', '重试')}</button><button role="menuitem" data-act="cancel" type="button" hidden>${t('record_cancel', '取消')}</button><div class="menu-sep"></div><button role="menuitem" data-act="del" type="button">${icon('trash')}<span>${t('record_delete', '删除')}</span></button></div></div></div><div class="q2" data-q-badge="${t('cf_question_badge', '问')}" hidden></div><div class="st" hidden><span class="status-text"></span></div><div class="answer-preview" hidden></div><details class="answer-details"><summary aria-label="${t('cf_toggle_answer_aria', '展开或收起回答')}">${t('cf_expand_answer', '展开完整回答')}</summary><div class="ans"></div></details><details class="answer-history" hidden><summary>${t('cf_prev_answers', '之前的答案')}</summary><div></div></details>${kind === 'comments' ? `<button type="button" class="add-thought-btn" hidden>${t('cf_add_thought', '+ 写下想法')}</button>` : ''}<div class="supplement"><div class="supplement-label">${kind === 'comments' ? t('qc_note_kicker', '我的批注') : t('cf_popover_supplement', '我的补充')}</div><div class="cmt supp-editor"></div></div>`;
+    const moreBtn = el.querySelector('.more-btn');
+    const menu = el.querySelector('.more-menu');
+    const view = { el, kind, item, value: Symbol('initial'), moreBtn, menu };
+    moreBtn.onclick = (e) => { e.stopPropagation(); this.toggleMenu(view); };
+    moreBtn.onkeydown = (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (menu.hidden) this.toggleMenu(view);
+        const focusables = [...menu.querySelectorAll('button:not([hidden]):not(:disabled)')];
+        focusables[0]?.focus();
+      }
+    };
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.closeMenu(true); return; }
+      if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const focusables = [...menu.querySelectorAll('button:not([hidden]):not(:disabled)')];
+      if (!focusables.length) return;
+      e.preventDefault();
+      const idx = focusables.indexOf(this.p.sh.activeElement);
+      const next = e.key === 'ArrowDown' ? (idx + 1) % focusables.length : (idx - 1 + focusables.length) % focusables.length;
+      focusables[next]?.focus();
+    });
     const details = el.querySelector('.answer-details');
-    details.ontoggle = () => { el.querySelector('.answer-preview').hidden = !view.long || details.open; details.querySelector('summary').textContent = details.open ? '收起回答' : '展开完整回答'; };
+    details.ontoggle = () => { el.querySelector('.answer-preview').hidden = !view.long || details.open; details.querySelector('summary').textContent = details.open ? t('cf_collapse_answer', '收起回答') : t('cf_expand_answer', '展开完整回答'); };
     const act = (name, callback) => {
       const btn = el.querySelector(`[data-act=${name}]`);
-      if (btn) btn.onclick = this.p.guard(() => callback(view.item));
+      if (btn) btn.onclick = this.p.guard(() => { this.closeMenu(); return callback(view.item); });
     };
     const open = el.querySelector('[data-act=open]');
-    open.setAttribute('aria-label', kind === 'comments' ? '原位编辑' : kind === 'explain' ? '原位查看并追问' : '原位查看');
-    open.title = open.getAttribute('aria-label');
-    const copy = el.querySelector('[data-act=copy]'); copy.setAttribute('aria-label', '复制回答');
-    const remove = el.querySelector('[data-act=del]'); remove.title = '删除记录，可撤销';
+    open.setAttribute('aria-label', openLabel);
+    open.title = openLabel;
+    const copy = el.querySelector('[data-act=copy]'); copy.setAttribute('aria-label', t('cf_menu_copy_answer', '复制回答'));
+    const remove = el.querySelector('[data-act=del]'); remove.title = t('cf_delete_undoable', '删除记录，可撤销');
     act('open', it => this.h.onOpenRecord?.(it.id));
     act('ask', it => this.h.onAskHighlight?.(it.id));
     act('card', it => this.h.onShareCard?.(it.id));
-    act('copy', async it => { await this.h.onCopyAnswer?.(it.value || ''); this.p.syncMsg('回答已复制', 'ok'); });
+    act('copy', async it => { await this.h.onCopyAnswer?.(it.value || ''); this.p.showToast?.(t('cf_toast_answer_copied', '回答已复制')) || this.p.syncMsg('回答已复制', 'ok'); });
     act('retry', it => this.h.onRetryLookup?.(it.id));
     act('cancel', it => this.h.onCancelLookup?.(it.id));
+    act('quick-cancel', it => this.h.onCancelLookup?.(it.id));
     act('del', it => kind === 'comments' ? this.h.onDelete(it.id) : this.h.onDeleteLookup(it.id));
     for (const dot of el.querySelectorAll('.cdot')) {
-      dot.onclick = this.p.guard(() => this.h.onRecolorHighlight?.(view.item.id, dot.dataset.c));
+      dot.onclick = this.p.guard(() => { this.closeMenu(); return this.h.onRecolorHighlight?.(view.item.id, dot.dataset.c); });
     }
     el.addEventListener('mouseenter', () => {
       if (!this.h.isOrphan(view.item.id)) this.h.onRecordHover?.(view.item.id, true);
     });
     const suppBox = el.querySelector('.supplement');
-    if (kind !== 'translate') {
+    if (kind === 'comments') {
+      const initVal = this.h.commentOf?.(item.id) || '';
+      const ghost = el.querySelector('.add-thought-btn');
+      ghost.onclick = () => {
+        const composer = this.mountCommentComposer(view, view.item, this.h.commentOf?.(view.item.id) || '');
+        composer.focus();
+      };
+      if (String(initVal).trim()) {
+        this.mountCommentComposer(view, item, initVal);
+      } else {
+        suppBox.hidden = true;
+        ghost.hidden = false;
+      }
+    } else if (kind === 'explain') {
       const syncSuppState = (v) => suppBox.classList.toggle('has-value', !!String(v || '').trim());
-      const initVal = kind === 'comments' ? this.h.commentOf(item.id) : this.h.getLookupSupplement?.(item.id);
+      const initVal = this.h.getLookupSupplement?.(item.id) || '';
       syncSuppState(initVal);
       const composer = new RichComposer(el.querySelector('.cmt'), {
         value: initVal,
-        placeholder: kind === 'comments' ? '写下你的想法…' : '补充想法…',
+        placeholder: t('cf_supplement_placeholder', '补充想法…'),
         onInput: value => {
           syncSuppState(value);
-          return kind === 'comments' ? this.h.onCommentInput?.(item.id, value) : this.h.onLookupSupplementInput?.(item.id, value);
+          return this.h.onLookupSupplementInput?.(item.id, value);
         },
         onCommit: value => {
           syncSuppState(value);
-          return kind === 'comments' ? this.h.onCommentChange?.(item.id, value) : this.h.onLookupSupplementChange?.(item.id, value);
+          return this.h.onLookupSupplementChange?.(item.id, value);
         },
         onAsset: file => this.h.onAsset?.(file), resolveAsset: id => this.h.resolveAsset?.(id),
       });
       view.composer = composer;
-      (kind === 'comments' ? this.p.composers : this.p.lookupComposers).set(item.id, composer);
-    } else suppBox.hidden = true;
+      this.p.lookupComposers.set(item.id, composer);
+    } else {
+      suppBox.hidden = true;
+    }
     return view;
   }
   update(view, item) {
@@ -492,8 +648,10 @@ export class RecordList {
     el.classList.toggle('linked-hover', !!this.hoveredId && this.hoveredId === item.id);
     if (kind === 'comments') {
       const dots = el.querySelector('.color-dots');
+      const colorSep = el.querySelector('[data-color-sep]');
       if (dots) {
         dots.hidden = !this.h.onRecolorHighlight;
+        if (colorSep) colorSep.hidden = dots.hidden;
         const activeColor = item.color || 'yellow';
         for (const dot of dots.querySelectorAll('.cdot')) {
           dot.setAttribute('aria-pressed', String(dot.dataset.c === activeColor));
@@ -501,10 +659,14 @@ export class RecordList {
       }
       const ask = el.querySelector('[data-act=ask]');
       if (ask) ask.hidden = orphan || !this.h.onAskHighlight;
+      const curComment = this.h.commentOf?.(item.id) || '';
+      if (!view.composer && String(curComment).trim()) {
+        this.mountCommentComposer(view, item, curComment);
+      }
     }
     const cardBtn = el.querySelector('[data-act=card]');
     if (cardBtn) cardBtn.hidden = !this.h.onShareCard;
-    const state = el.querySelector('.seq'); state.textContent = editing ? '编辑中' : orphan ? '未定位' : '';
+    const state = el.querySelector('.seq'); state.textContent = editing ? t('cf_editing_state', '编辑中') : orphan ? t('record_unlocated', '未定位') : '';
     const question = el.querySelector('.q2'); question.hidden = !item.extra?.question; question.textContent = item.extra?.question || '';
     const running = item.extra?.status === 'running';
     const error = ['error', 'deferred'].includes(item.extra?.status);
@@ -512,8 +674,14 @@ export class RecordList {
     el.classList.toggle('is-running', running);
     const status = el.querySelector('.st'); status.hidden = !(running || error || canceled);
     status.className = `st${running ? ' run' : error ? ' err' : ''}`;
-    const msg = running ? (item.extra?.progress || '正在生成…') : canceled ? '已取消，可重新生成' : (item.extra?.error || '暂时无法生成，请重试');
+    const msg = running
+      ? (item.extra?.progress || t('cf_generating', '正在生成…'))
+      : canceled
+        ? t('cf_canceled_retry', '已取消，可重新生成')
+        : (item.extra?.error || t('cf_generate_failed_retry', '暂时无法生成，请重试'));
     if (status.firstElementChild.textContent !== msg) status.firstElementChild.textContent = msg;
+    const quickCancel = el.querySelector('[data-act=quick-cancel]');
+    if (quickCancel) quickCancel.hidden = !(running && kind === 'explain');
     for (const action of ['copy', 'retry', 'cancel']) {
       const button = el.querySelector(`[data-act=${action}]`);
       button.hidden = kind === 'comments' || (action === 'cancel' ? !running || kind !== 'explain' : action === 'copy' ? !item.value : running);

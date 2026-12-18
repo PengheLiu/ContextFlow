@@ -118,7 +118,7 @@ try {
   await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve));
   const landing = await context.newPage();
   await landing.goto(`http://127.0.0.1:${fixture.address().port}/welcome-site`);
-  await landing.getByRole('link', { name: '从 Chrome 商店安装', exact: true }).waitFor();
+  await landing.getByRole('link', { name: '从 Chrome 商店安装 · 免费', exact: true }).waitFor();
   await landing.screenshot({ path: join(screenshots, 'getting-started-site-1280x800.png'), fullPage: true });
   await landing.setViewportSize({ width: 390, height: 844 });
   assert.equal(await landing.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -144,7 +144,7 @@ try {
   await article.getByRole('button', { name: '完成', exact: true }).click();
   await article.getByRole('button', { name: '展开 ContextFlow', exact: true }).click();
   await article.waitForFunction(() => document.querySelector('[data-contextflow="panel"]')?.shadowRoot?.textContent.includes('阅读的价值'));
-  await article.getByRole('button', { name: '开启 AI / 同步', exact: true }).waitFor();
+  await article.getByRole('button', { name: '连接桌面端', exact: true }).waitFor();
   await article.waitForFunction(() => {
     const rect = document.querySelector('[data-contextflow="panel"]')?.shadowRoot?.getElementById('wrap').getBoundingClientRect();
     return rect && Math.abs(rect.right - innerWidth) < 1;

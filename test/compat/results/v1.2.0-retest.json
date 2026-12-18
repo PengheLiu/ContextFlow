@@ -1,0 +1,297 @@
+{
+  "generatedAt": "2026-12-18T13:09:03.614Z",
+  "browser": "153.0.8010.12",
+  "extensionVersion": "1.1.7",
+  "locale": "zh-CN",
+  "results": [
+    {
+      "id": "arxiv-html",
+      "name": "arXiv HTML 全文",
+      "category": "论文",
+      "url": "https://arxiv.org/html/2405.04434",
+      "checks": {
+        "inject": true,
+        "realSelection": true,
+        "highlight": true,
+        "highlightVisible": true,
+        "panelOpen": true,
+        "panelOnTop": true,
+        "panelListsRecord": true,
+        "layout": true,
+        "restore": true
+      },
+      "notes": [
+        "被侧栏覆盖的固定/吸顶元素：header sticky 0-1280"
+      ],
+      "consoleErrors": [],
+      "pageErrors": 0,
+      "readyLogged": true,
+      "http": 200,
+      "finalUrl": "https://arxiv.org/html/2405.04434",
+      "title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+      "cspHeader": null,
+      "perf": {
+        "injectMs": 2822,
+        "dclMs": 2386,
+        "loadMs": 4348
+      },
+      "cspViolations": [],
+      "content": {
+        "root": "article.ltx_document",
+        "rootChars": 90017,
+        "blocks": 214,
+        "bodyChars": 111600
+      },
+      "targets": [
+        "present DeepSeek-V2, a strong Mixture-of-Experts",
+        "addition, we evaluate the Chinese open-ended",
+        "are given a Python function and an assertion"
+      ],
+      "create": [
+        {
+          "ok": true,
+          "dragOk": true,
+          "toolbar": true,
+          "latencyMs": 159,
+          "visible": true,
+          "pixel": {
+            "changed": 0.8588191699604744,
+            "yellowGain": 0.7897727272727273
+          },
+          "selected": "present DeepSeek-V2, a strong Mixture-of-Experts"
+        },
+        {
+          "ok": true,
+          "toolbar": true,
+          "latencyMs": 204
+        },
+        {
+          "ok": true,
+          "toolbar": true,
+          "latencyMs": 165
+        }
+      ],
+      "layout": {
+        "before": {
+          "hOverflow": 0,
+          "content": {
+            "left": 283,
+            "right": 1083,
+            "width": 800
+          }
+        },
+        "after": {
+          "vw": 1366,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "hOverflow": 0,
+          "marginRight": "360px",
+          "content": {
+            "left": 240,
+            "right": 1006,
+            "width": 766
+          },
+          "panel": {
+            "left": 1006,
+            "right": 1366,
+            "width": 360,
+            "height": 860,
+            "visible": true
+          },
+          "overlap": 0,
+          "onTop": true,
+          "fixedCovered": [
+            "header sticky 0-1280"
+          ],
+          "hosts": [
+            "styles",
+            "toolbar",
+            "mark-delete",
+            "block-menu",
+            "panel",
+            "tether",
+            "hover-peek",
+            "minimap"
+          ]
+        }
+      },
+      "saved": 3,
+      "urlKey": "arxiv:2405.04434",
+      "restore": {
+        "expected": 3,
+        "rendered": 3,
+        "matched": 3,
+        "sawCollapsedDuringHydration": false,
+        "restoreMs": 1827,
+        "firstMs": 1827,
+        "dclMs": 1329
+      },
+      "status": "pass",
+      "durationMs": 12092
+    },
+    {
+      "id": "sspai",
+      "name": "少数派",
+      "category": "中文平台",
+      "url": "https://sspai.com/post/99910",
+      "checks": {
+        "inject": true,
+        "realSelection": true,
+        "highlight": true,
+        "highlightVisible": true,
+        "panelOpen": true,
+        "panelOnTop": true,
+        "panelListsRecord": true,
+        "layout": true,
+        "restore": true
+      },
+      "notes": [
+        "被侧栏覆盖的固定/吸顶元素：header#app-head fixed 0-1366; div fixed 0-1366; div fixed 0-1366"
+      ],
+      "consoleErrors": [],
+      "pageErrors": 0,
+      "readyLogged": true,
+      "http": 200,
+      "finalUrl": "https://sspai.com/post/99910",
+      "title": "你的隐私你做主，所有人都应该知道的 iPhone 隐私保护技巧 - 少数派",
+      "cspHeader": null,
+      "perf": {
+        "injectMs": 1519,
+        "dclMs": 1441,
+        "loadMs": 1493
+      },
+      "cspViolations": [],
+      "content": {
+        "root": "div.article-body",
+        "rootChars": 6471,
+        "blocks": 59,
+        "bodyChars": 9821
+      },
+      "targets": [
+        "年将至，相信不少人已经开始挑选节日礼",
+        "我们对互联网的愈发依赖，如何管理自己",
+        "丢一台手机的成本远高于手机本身的价值"
+      ],
+      "create": [
+        {
+          "ok": true,
+          "dragOk": true,
+          "toolbar": true,
+          "latencyMs": 48,
+          "visible": true,
+          "pixel": {
+            "changed": 0.8146424693655964,
+            "yellowGain": 0.7051341709322165
+          },
+          "selected": "年将至，相信不少人已经开始挑选节日礼"
+        },
+        {
+          "ok": true,
+          "toolbar": true,
+          "latencyMs": 37
+        },
+        {
+          "ok": true,
+          "toolbar": true,
+          "latencyMs": 36
+        }
+      ],
+      "layout": {
+        "before": {
+          "hOverflow": 0,
+          "content": {
+            "left": 0,
+            "right": 1366,
+            "width": 1366
+          }
+        },
+        "after": {
+          "vw": 1366,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "hOverflow": 0,
+          "marginRight": "360px",
+          "content": {
+            "left": 0,
+            "right": 1006,
+            "width": 1006
+          },
+          "panel": {
+            "left": 1006,
+            "right": 1366,
+            "width": 360,
+            "height": 860,
+            "visible": true
+          },
+          "overlap": 0,
+          "onTop": true,
+          "fixedCovered": [
+            "header#app-head fixed 0-1366",
+            "div fixed 0-1366",
+            "div fixed 0-1366",
+            "div fixed 0-1366",
+            "div fixed 0-1366",
+            "div fixed 0-1366"
+          ],
+          "hosts": [
+            "styles",
+            "toolbar",
+            "mark-delete",
+            "block-menu",
+            "panel",
+            "tether",
+            "hover-peek",
+            "minimap"
+          ]
+        }
+      },
+      "saved": 3,
+      "urlKey": "https://sspai.com/post/99910",
+      "restore": {
+        "expected": 3,
+        "rendered": 3,
+        "matched": 3,
+        "sawCollapsedDuringHydration": false,
+        "restoreMs": 1346,
+        "firstMs": 1346,
+        "dclMs": 1301
+      },
+      "status": "pass",
+      "durationMs": 7586
+    }
+  ],
+  "targeted": {
+    "/ticker-calm": {
+      "created": true,
+      "restoredWithin6s": 1
+    },
+    "/ticker": {
+      "created": true,
+      "restoredWithin6s": 1
+    },
+    "/shadow": {
+      "dragSelected": "Shadow paragraph: modern documentation s",
+      "toolbar": false,
+      "created": false,
+      "reason": "划词工具条未出现"
+    },
+    "/long-calm": {
+      "scriptMs": 19,
+      "taskMs": 33,
+      "window": "10s",
+      "longTasks": 0,
+      "longTaskMs": 0,
+      "maxMs": 0,
+      "bodyChars": 413394
+    },
+    "/long-ticker": {
+      "scriptMs": 21,
+      "taskMs": 76,
+      "window": "10s",
+      "longTasks": 0,
+      "longTaskMs": 0,
+      "maxMs": 0,
+      "bodyChars": 413395
+    }
+  }
+}

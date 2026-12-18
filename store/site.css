@@ -27,6 +27,7 @@ button,a,summary{-webkit-tap-highlight-color:transparent}
 .nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:680;letter-spacing:-.035em;white-space:nowrap}
 .brand img{flex:none}
+.brand-zh{font-size:.86em;font-weight:620;letter-spacing:.01em;color:var(--cf-ink-soft);margin-left:4px;padding-left:7px;border-left:1px solid var(--cf-line)}
 .nav-links{display:flex;gap:26px;margin-left:auto;font-size:13px;font-weight:500;color:var(--cf-ink-soft)}
 .nav-links a:hover{color:var(--ink)}
 .github-link{padding-left:22px;border-left:1px solid var(--cf-line)}
@@ -90,9 +91,12 @@ button,a,summary{-webkit-tap-highlight-color:transparent}
   width:6px;height:6px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 0 3px var(--cf-accent-soft);flex:none;
 }
-h1{font:500 clamp(42px,4.8vw,64px)/1.18 var(--serif);letter-spacing:-.044em;margin-top:16px;color:var(--ink)}
-.ink{position:relative;display:inline-block;isolation:isolate}
-.ink:after{content:"";position:absolute;bottom:4px;left:-3px;right:-3px;height:11px;border-radius:4px;background:var(--cf-accent-soft);z-index:-1}
+h1{font:500 clamp(38px,4.5vw,58px)/1.22 var(--serif);letter-spacing:-.038em;margin-top:16px;color:var(--ink);text-wrap:balance}
+.ink{
+  display:inline;padding:0 4px;border-radius:4px;
+  background:linear-gradient(to top,var(--cf-accent-soft) 0%,var(--cf-accent-soft) 30%,transparent 30%);
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
 .hero-copy{max-width:680px;margin:16px auto 0}
 .lead{font-size:16.5px;line-height:1.82;margin-bottom:22px;color:var(--cf-ink-soft)}
 .hero-copy .actions{justify-content:center;gap:12px 16px}
@@ -558,10 +562,41 @@ html[lang="en"] .hero h1{font-size:clamp(36px,4.3vw,58px);line-height:1.2}
 .workflow-steps li>span{display:inline-flex;padding:4px 8px;border-radius:999px;background:var(--cf-accent-wash);border:1px solid var(--cf-accent-soft);font:600 11px/1 var(--cf-font-mono);color:var(--accent)}
 .workflow-steps h3{font-size:15.5px;font-weight:620;margin:14px 0 8px;color:var(--ink)}
 .workflow-steps p{font-size:13px;line-height:1.82;color:var(--muted)}
+/* Two-tier product architecture strip below Hero */
+.two-tiers{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+  border-bottom:1px solid var(--cf-line-soft);padding:34px 0 44px;
+}
+.tier-card{
+  padding:20px 22px;border:1px solid var(--cf-line-soft);border-radius:14px;background:var(--card);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 1px 2px rgba(20,20,19,.04);
+}
+.tier-card.tier-desktop{
+  border-color:var(--line);
+  background:radial-gradient(ellipse 70% 75% at 100% 0%,var(--cf-accent-wash),transparent 68%),var(--card);
+}
+.tier-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.tier-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
+  font:600 10.5px/1.3 var(--cf-font-mono);letter-spacing:.04em;
+  background:var(--soft);border:1px solid var(--line);color:var(--cf-ink-soft);
+}
+.tier-desktop .tier-badge{background:var(--cf-accent-wash);border-color:var(--cf-accent-soft);color:var(--accent)}
+.tier-card h2{font:600 16px/1.4 var(--sans);letter-spacing:-.015em;color:var(--ink);margin:0 0 6px}
+.tier-card p{font-size:13px;line-height:1.78;color:var(--muted)}
+.tier-link{font:580 12px/1.2 var(--sans);color:var(--accent);white-space:nowrap}
+.tier-link:hover{text-decoration:underline}
+
 @media(max-width:760px){
   html[lang="en"] .hero h1{font-size:clamp(30px,8.5vw,40px)}
+  .two-tiers{grid-template-columns:1fr;gap:12px;padding:24px 0 32px}
+  .tier-card{padding:17px 18px}
   .compare-hero{padding-top:26px;padding-bottom:38px;background-image:none}
   .compare-hero h1{font-size:32px}
   .compare-section{padding-top:34px;padding-bottom:46px}
   .fit-grid,.workflow-steps{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .ink{background:none;padding:0;color:var(--accent)}
+  .brand-zh{display:none}
 }

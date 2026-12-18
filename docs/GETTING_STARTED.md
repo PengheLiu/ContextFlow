@@ -1,8 +1,8 @@
-# 从第一条批注开始
+# ContextFlow 笺流：从第一条批注开始
 
-[产品官网](https://pengheliu.github.io/ContextFlow/) · [桌面端下载与状态](https://pengheliu.github.io/ContextFlow/download.html) · [GitHub 首页](../README.md) · [Chrome 商店安装](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) · [练习文章](https://pengheliu.github.io/ContextFlow/demo.html)
+[产品官网](https://pengheliu.github.io/ContextFlow/) · [桌面端下载与状态](https://pengheliu.github.io/ContextFlow/download.html) · [版本更新](./UPDATES.md) · [常见问题与排障](./TROUBLESHOOTING.md) · [GitHub 首页](../README.md) · [Chrome 商店安装](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) · [练习文章](https://pengheliu.github.io/ContextFlow/demo.html)
 
-先安装 Chrome 扩展，完成「选中原文 → 写批注 → 下载 Markdown」。需要 AI 或笔记同步时，再从官网下载桌面端，回扩展确认连接。
+ContextFlow 笺流（英文：ContextFlow）是面向本地知识库与本地 Agent 用户的浏览器深度阅读工作台。先安装 Chrome 扩展，30 秒零配置完成「选中原文 → 原位批注 → 下载 Markdown」；需要调用本地 Agent 对照历史笔记或自动同步本地笔记库时，再从官网下载桌面端，回扩展一键确认连接。
 
 ## 安装扩展
 
@@ -41,20 +41,31 @@
 
 ## 开启 AI 和笔记同步
 
-### 1. 从官网选择 Mac Apple Silicon 安装包
+### 1. 从官网选择对应平台安装包
 
-打开 [ContextFlow 桌面端下载页](https://pengheliu.github.io/ContextFlow/download.html)。当前提供 **macOS Apple Silicon（M 系列芯片）1.1.5 DMG** 与对应 SHA-256 校验文件，要求 macOS 13.5+。先在「关于本机」核对芯片，不凭浏览器名称猜测；Mac Intel 和 Windows 尚未开放安装包，不使用其他架构代替。
+打开 [ContextFlow 桌面端下载页](https://pengheliu.github.io/ContextFlow/download.html)。当前开放 **`v1.1.7` 四平台独立未签名安装包**及对应 SHA-256 校验文件（最新开放状态以官网下载页为准）：
+
+- **macOS Apple Silicon（ARM64，M 系列芯片）**：`ContextFlow-1.1.7-mac-arm64.dmg`（要求 macOS 13.5+）
+- **macOS Intel（x64）**：`ContextFlow-1.1.7-mac-x64.dmg`（要求 macOS 13.5+）
+- **Windows x64（Intel / AMD）**：`ContextFlow-1.1.7-win-x64.exe`（Windows 10 / 11）
+- **Windows ARM64**：`ContextFlow-1.1.7-win-arm64.exe`（Windows 11 ARM）
+
+请先核对本机系统与芯片架构，不凭浏览器名称猜测，也不使用其他架构代替：Mac 在左上角 Apple 菜单 →「关于本机」查看芯片；Windows 在「设置 → 系统 → 系统信息」查看系统类型。Linux 暂未开放桌面安装包。
 
 桌面一键连接需要 **ContextFlow Chrome 扩展 1.1.0 或更高版本**。下载前请在扩展「连接与设置」确认有「连接桌面端」入口；商店可安装版本以实际页面为准。没有入口时，可先继续高亮、批注与 Markdown 导出，不要卸载扩展。
 
-当前 Mac 包**没有 Developer ID 签名，也未经过 Apple 公证**。SHA-256 用于核对文件字节，不代表 Apple 已验证它。遇到系统拦截时，核对官方来源并阅读 [Apple 安全说明](https://support.apple.com/zh-cn/102445)，不要关闭 Gatekeeper 或执行批量移除隔离标记的命令。若提示「已损坏」或「将损坏电脑」，停止并反馈，不一律当作普通未签名提示。
+当前四平台桌面包均为**独立未签名分发**：macOS 包未使用 Developer ID 签名、未经过 Apple 公证；Windows 安装包未做商业代码签名。SHA-256 仅用于核对文件字节完整性，不代表 Apple 或 Microsoft 已安全认证。遇到系统拦截时，先核对官方来源与校验值：
 
-`contextflow-companion-<版本>.zip` 是命令行服务，不是桌面安装器；GitHub 的 Source code 也不能直接作为应用安装。其他环境仍可使用基础批注 / 导出，或主动选择文末的高级 CLI 路径。
+- **macOS**：按 [Apple 安全说明](https://support.apple.com/zh-cn/102445) 在「系统设置 → 隐私与安全性」点击「仍要打开」，不要关闭 Gatekeeper 或执行批量移除隔离标记的命令。若提示「已损坏」或「将损坏电脑」，停止并反馈，不一律当作普通未签名提示。
+- **Windows**：若出现 SmartScreen「Windows 已保护你的电脑」提示，核对 SHA-256 无误后点击「更多信息 → 仍要运行」即可按向导安装（仅写入当前用户目录，不需要管理员权限）。
+
+`contextflow-companion-<版本>.zip` 是命令行服务，不是桌面安装器；GitHub 的 Source code 也不能直接作为应用安装。其他环境（如 Linux）仍可使用基础批注 / 导出，或主动选择文末的高级 CLI 路径。
 
 ### 2. 安装打开，自动准备本地连接
 
-- Mac Apple Silicon：打开 DMG，将 ContextFlow 放入「应用程序」，再从该位置打开，不要一直从 DMG 挂载目录运行。当前仅此架构开放下载。
-- Mac Intel / Windows：暂未开放安装包下载；保留已安装扩展，基础阅读可继续。高级 CLI 路径是可选替代，不需要为了批注安装 WSL。
+- **macOS（Apple Silicon / Intel）**：打开与本机芯片匹配的 DMG，将 ContextFlow 拖入「应用程序」，再从「应用程序」打开，不要一直从 DMG 挂载目录运行。
+- **Windows（x64 / ARM64）**：运行与本机架构匹配的 EXE 安装向导并启动；不需要管理员权限，也不需要为了批注安装 WSL。
+- **Linux**：暂未开放桌面安装包；保留已安装扩展即可继续基础阅读与导出，需要 AI 或笔记同步时可选用文末的高级 CLI 路径。
 - 安装包内置运行环境，不需要最终用户安装 Node.js、Git 或运行 npm。
 
 桌面端启动后自动准备服务与浏览器桥接，并行检查支持的 Agent 入口和 Obsidian 已登记的库，展示候选供确认。没有 Obsidian 也可以稍后选一个普通 Markdown 目录；目前不宣称能自动发现所有笔记软件或任意知识库。发现过程不会全盘扫描、读取笔记正文、替你登录 Agent，或因为发现某个目录就自动授权。
@@ -186,7 +197,7 @@ node -e "const[v,m]=process.versions.node.split('.').map(Number);if(v<22||(v===2
 
 再次打开应保留配对，不需重装。登录启动由你主动开启；它不等于扩展已经连接或模型已验证。不要同时恢复旧 CLI 自启。
 
-扩展和桌面端分别更新。桌面端采用官网下载后手动覆盖安装，不承诺应用内自动下载 / 安装：先保存工作并备份，等待任务结束，正常退出旧版，再从官网下载实际开放的对应系统 / 架构版本，核对其签名说明与校验文件，覆盖应用而不卸载或删除数据。当前公开的是未签名、未公证的 Mac Apple Silicon 包，不要将它理解为已完成 Apple 安全验证。重新打开后核对版本、连接和目的地；已保存的桌面连接无需日常重配。
+扩展和桌面端分别更新（详见[版本更新](./UPDATES.md)）。从 1.1.3 起，客户端左下角「应用更新」与菜单栏「检查更新」会检查官方公开版本清单并提示可用新版；**桌面端采用手动覆盖安装，不在后台自动下载、覆盖应用或重启服务**（并非“一键全自动升级”）：先保存未保存内容并完成或取消运行中的任务，从应用菜单正常退出旧版，再前往官网下载与本机系统 / 架构匹配的安装包（当前 `v1.1.7` 公开的 macOS ARM64 / Intel 与 Windows x64 / ARM64 均为独立未签名分发包，核对其签名说明与 SHA-256 校验文件），覆盖安装而不卸载或删除数据。配置、阅读数据和浏览器授权保留；重新打开后核对版本、连接和笔记目的地，已保存的桌面连接无需日常重配。
 
 本机恢复点只保护当前电脑原账号的服务数据库及必要日志、附件、配置与密钥；不包含浏览器尚未同步记录、外部笔记文件或浏览器授权。手动创建需要本地服务健康且任务空闲；服务因配置或密钥异常无法启动时，不清空原文件，可在「设置与帮助」选择已有有效恢复点。恢复前会校验并保留单独的故障保护副本，失败时回滚原状；副本不自动导入，可能含原始配置或敏感信息，不要公开分享。使用阅读库的完整备份保护浏览器记录；[恢复范围与本机验证](./DESKTOP_LOCAL_VALIDATION.md#9-可选深入验收)另有说明。回退旧 CLI 需要测试前备份，不能直接重启旧 LaunchAgent。
 
@@ -215,7 +226,7 @@ macOS 希望登录后自动启动时，先 Ctrl+C 停止前台服务，再在同
 | 端口被占用 | 桌面端先到「设置与帮助」核对旧服务；手动 CLI 在原终端停止，仅在明确归属且空闲时接管已识别服务，不盲目结束其他应用 |
 | 桌面端未连接 | 先打开已安装的应用，检查浏览器是否有待批准连接；不要去终端再启动第二份服务 |
 | 找不到「连接桌面端」入口 | 核对扩展为 1.1.0 或更高版本，商店可安装版本以实际页面为准；先继续基础阅读，不卸载扩展、不清空数据 |
-| Mac 无法打开下载的应用 | 先核对官方来源和架构，按 Apple 安全说明区分提示；不关闭系统防护，遇到损坏或恶意软件提示停止并反馈 |
+| macOS / Windows 无法打开或拦截下载的应用 | 先核对官方来源、系统架构与 SHA-256；macOS 按 Apple 安全说明在「隐私与安全性」点击「仍要打开」（不关闭 Gatekeeper，遇到损坏提示停止并反馈）；Windows SmartScreen 点击「更多信息 → 仍要运行」；详见[常见问题与排障](./TROUBLESHOOTING.md) |
 | 更新后扩展被 Chrome 暂停 | 查看扩展管理页的新权限提示，理解后决定是否启用；不要卸载来“修复” |
 | 桌面端显示发现 Agent / 笔记 | 这是候选，不等于登录、授权、回答或同步成功；分别确认并完成真实使用 |
 | CLI 服务未连接 | 保持服务终端打开，先重新启动服务，再检查连接，无需立即重配 |

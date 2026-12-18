@@ -290,3 +290,87 @@ test('A failed core retains the support and existing recovery actions without mo
     assert.equal(f.calls.length, 0, 'failed startup cannot silently save a default configuration');
   } finally { f.close(); }
 });
+
+test('unpaired home shows waiting-state guidance with no primary fake button, unified copy, and preserves browser revocation once paired', async () => {
+  const state = initialStatus();
+  state.journey.dismissed = true;
+  const f = await fixture({ state });
+  try {
+    const home = f.dom.window.document.querySelector('[data-view=home]');
+    assert.equal(home.hidden, false);
+    assert.equal(f.$('home-hero').dataset.mode, 'waiting');
+    assert.equal(f.$('home-waiting-guide').hidden, false);
+    assert.equal(f.$('home-primary').hidden, true);
+    assert.equal(home.querySelector('.primary'), null, 'unpaired home must not render a misleading primary CTA');
+    assert.equal(f.$('home-title').textContent, '在浏览器里点「连接桌面端」');
+    assert.equal(f.$('home-waiting-guide').querySelectorAll('.waiting-steps li').length, 3);
+    assert.match(f.$('home-waiting-status').textContent, /等待浏览器连接/);
+    const helpBtn = f.$('home-waiting-guide').querySelector('[data-action=browser]');
+    assert.ok(helpBtn && helpBtn.classList.contains('text-button'));
+    helpBtn.click(); await tick();
+    assert.match(f.$('toast-message').textContent, /请在你平时阅读的 Chrome 窗口里点「连接桌面端」/);
+    assert.doesNotMatch(f.$('toast-message').textContent, /目标用户配置/);
+
+    // Pairing exits waiting mode and retains browser management / revocation.
+    f.state.pairings = [{ id: 'a'.repeat(32), instanceId: 'inst-12345678', label: 'Chrome · 阅读', updatedAt: Date.now() }];
+    await f.ui.refresh();
+    assert.equal(f.$('home-hero').dataset.mode, 'action');
+    assert.equal(f.$('home-waiting-guide').hidden, true);
+    assert.equal(f.$('home-primary').hidden, false);
+    assert.equal(f.$('home-primary').classList.contains('primary'), true);
+    assert.equal(f.$('browser-tile-action').textContent, '管理已授权浏览器');
+    f.$('browser-tile-action').click(); await tick();
+    assert.equal(f.dom.window.document.querySelector('[data-settings-pane=browser]').hidden, false);
+    const revokeBtn = f.$('pairings').querySelector('button');
+    assert.equal(revokeBtn.textContent, '撤销');
+    revokeBtn.click(); await tick();
+    assert.equal(f.$('browser-badge').textContent, '尚未授权');
+
+    // Regression guard: unified terminology across all desktop UI source files.
+    for (const file of ['index.html', 'product-state.js', 'renderer.js']) {
+      const content = readFileSync(new URL(`../desktop/ui/${file}`, import.meta.url), 'utf8');
+      assert.doesNotMatch(content, /开启 AI \/ 同步|连接浏览器扩展|前往连接桌面端|目标用户配置/, file);
+    }
+  } finally { f.close(); }
+});
+
+test('first-run setup entry lives first in General settings, home resume chip auto-collapses when ready, and VNOS/brand copy stays clear', async () => {
+  const state = initialStatus(), config = initialConfig();
+  state.journey.dismissed = true;
+  const f = await fixture({ state, config });
+  try {
+    const doc = f.dom.window.document;
+    // Brand & zero decorative English kickers.
+    assert.match(doc.title, /ContextFlow 笺流/);
+    assert.match(doc.querySelector('.brand').textContent, /ContextFlow 笺流/);
+    assert.doesNotMatch(html, /READING MARGIN|APPLICATION UPDATES|HELP & SUPPORT|PRACTICE FOLIO/);
+
+    // Setup entry is first row of General settings, not in Data & Recovery.
+    const generalRows = doc.querySelectorAll('[data-settings-pane=general] .setting-row');
+    assert.ok(generalRows[0].contains(f.$('reopen-setup')), 'reopen-setup must be the first row in General settings');
+    assert.equal(doc.querySelector('[data-settings-pane=data] #reopen-setup'), null, 'reopen-setup must no longer be inside Data settings');
+
+    // VNOS core guidance in onboarding and notes settings.
+    for (const container of [f.$('setup-notes'), doc.querySelector('[data-view=notes]')]) {
+      assert.match(container.textContent, /Obsidian \/ Markdown/);
+      assert.match(container.textContent, /检索你的历史笔记/);
+      assert.match(container.textContent, /持续写回同一份文件/);
+      assert.match(container.textContent, /读写权限分开确认/);
+    }
+
+    // Home resume chip is visible while any core prerequisite (browser / AI / notes) is missing.
+    assert.equal(f.$('home-resume-setup').hidden, false);
+    assert.match(f.$('home-resume-setup').textContent, /继续首次准备/);
+    f.$('home-resume-setup').click(); await tick();
+    assert.equal(doc.querySelector('[data-view=setup]').hidden, false);
+    assert.equal(f.state.journey.step, 'connect');
+
+    // Once browser, AI, and notes are all complete, home resume entry collapses automatically.
+    f.state.pairings = [{ id: 'a'.repeat(32), instanceId: 'inst-1', label: 'Chrome', updatedAt: Date.now() }];
+    f.config.connectionChecks.model = { ok: true, checkedAt: Date.now() };
+    f.state.journey = { ...f.state.journey, step: 'finish', dismissed: true, notesConfirmed: true };
+    await f.ui.refresh();
+    await f.ui.page('home');
+    assert.equal(f.$('home-resume-setup').hidden, true, 'completed prerequisites collapse home resume entry');
+  } finally { f.close(); }
+});

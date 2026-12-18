@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "ContextFlow: Web Highlighter, Local AI & Obsidian Sync",
+    "message": "ContextFlow: Annotate Web Pages with Your Local Notes & AI Agent",
     "description": "Extension name shown in Chrome Web Store and Chrome Extensions."
   },
   "extDescription": {
-    "message": "Highlight web pages, write inline margin notes, query local AI agents, and export clean Markdown to Obsidian & SiYuan.",
+    "message": "Local-first web reading workbench: inline margin notes & Markdown export, plus optional local AI agent with your own notes.",
     "description": "Short summary shown in Chrome Web Store search and extension details."
   },
   "actionTitle": {
@@ -318,7 +318,7 @@
     "message": "Reading Library"
   },
   "opt_nav_support": {
-    "message": "Help & Diagnostics"
+    "message": "Help & Feedback"
   },
   "opt_welcome_eyebrow": {
     "message": "START FROM READING"
@@ -373,5 +373,1658 @@
   },
   "opt_conn_summary": {
     "message": "Core highlighting and exports work immediately; connect the Desktop Companion anytime for local AI and vault sync."
+  },
+  "diag_guide_connected": {
+    "message": "Local connection is healthy. Test your model or agent individually in Connect & Settings—this check never calls AI."
+  },
+  "diag_guide_unpaired": {
+    "message": "Not paired yet. Highlights, Reading Library, and export work offline. Pair in Connect & Settings whenever you want AI or vault sync."
+  },
+  "diag_guide_unavailable": {
+    "message": "Local service is not responding. Start ContextFlow Desktop and check again—no need to re-pair."
+  },
+  "diag_guide_unauthorized": {
+    "message": "Pairing authorization expired or was revoked. Reconnect in Connect & Settings—your reading notes stay safe."
+  },
+  "diag_guide_update_required": {
+    "message": "Your local desktop service needs an update. Download the matching version, keep your data, and restart—no need to re-pair."
+  },
+  "diag_guide_incompatible": {
+    "message": "The service on the local port is incompatible. Make sure ContextFlow Desktop or its companion service is running."
+  },
+  "diag_guide_error": {
+    "message": "Unable to verify connection status right now. Check the local app and retry—no need to delete settings or notes."
+  },
+  "cf_add_thought": {
+    "message": "+ Add a thought"
+  },
+  "cf_ai_need_desktop_body": {
+    "message": "The desktop app calls your own local model or agent—selected text never passes through ContextFlow servers. Highlights, notes, and export work right now."
+  },
+  "cf_back_records": {
+    "message": "Back to reading notes"
+  },
+  "cf_backend_notes": {
+    "message": "Notes"
+  },
+  "cf_backend_siyuan": {
+    "message": "SiYuan"
+  },
+  "cf_block_page_desc": {
+    "message": "Hide the toolbar, sidebar, and highlights on this page only"
+  },
+  "cf_block_page_title": {
+    "message": "Disable on this page"
+  },
+  "cf_block_site_desc": {
+    "message": "Do not run on any page under $1 (www and apex domains are separate)"
+  },
+  "cf_block_site_title": {
+    "message": "Disable on this entire site"
+  },
+  "cf_blocked_desc": {
+    "message": "Toolbar, sidebar, and marks are off here. Click the extension icon anytime to restore."
+  },
+  "cf_blocked_page_title": {
+    "message": "ContextFlow is disabled on this page"
+  },
+  "cf_blocked_site_title": {
+    "message": "ContextFlow is disabled on $1"
+  },
+  "cf_brief_ai_unconfigured": {
+    "message": "AI is not configured yet. Highlight and write your own notes now, or configure a model or agent anytime."
+  },
+  "cf_brief_cancel": {
+    "message": "Cancel"
+  },
+  "cf_brief_configure": {
+    "message": "Configure AI"
+  },
+  "cf_brief_generate": {
+    "message": "Generate Brief"
+  },
+  "cf_brief_label": {
+    "message": "AI Brief"
+  },
+  "cf_brief_need_desktop": {
+    "message": "Connect the desktop app to generate a one-click article brief. You can highlight and write your own notes right away."
+  },
+  "cf_brief_on_demand": {
+    "message": "Generate key takeaways on demand. Sends article text to your configured model or agent (provider usage may apply)."
+  },
+  "cf_brief_regenerate": {
+    "message": "Regenerate"
+  },
+  "cf_canceled_retry": {
+    "message": "Canceled — click Retry to run again"
+  },
+  "cf_cfg_tip": {
+    "message": "Configure layout, AI, and note sync"
+  },
+  "cf_chip_check_notes": {
+    "message": "Compare with my notes"
+  },
+  "cf_chip_plain_explain": {
+    "message": "Plain explanation"
+  },
+  "cf_chip_verify_external": {
+    "message": "Verify with outside sources"
+  },
+  "cf_collapse": {
+    "message": "Collapse"
+  },
+  "cf_collapse_answer": {
+    "message": "Collapse answer"
+  },
+  "cf_collapse_quote": {
+    "message": "Collapse quote"
+  },
+  "cf_color_blue": {
+    "message": "Blue"
+  },
+  "cf_color_green": {
+    "message": "Green"
+  },
+  "cf_color_option": {
+    "message": "Switch to $1 highlight"
+  },
+  "cf_color_pink": {
+    "message": "Pink"
+  },
+  "cf_color_yellow": {
+    "message": "Yellow"
+  },
+  "cf_comment_close_aria": {
+    "message": "Close annotation editor"
+  },
+  "cf_comment_editor_aria": {
+    "message": "Inline annotation editor"
+  },
+  "cf_conn_hint_disconnected": {
+    "message": "Desktop app isn't connected right now. Your notes stay saved locally and can be copied or downloaded."
+  },
+  "cf_conn_hint_unpaired": {
+    "message": "Connect the local ContextFlow desktop app to enable AI and note sync. Local highlights and notes work without it."
+  },
+  "cf_connect_desktop": {
+    "message": "Connect Desktop"
+  },
+  "cf_connect_help": {
+    "message": "Download Desktop & Guide ↗"
+  },
+  "cf_copy_note": {
+    "message": "Copy note"
+  },
+  "cf_del_ex": {
+    "message": "Delete this explanation"
+  },
+  "cf_del_hl": {
+    "message": "Delete this highlight"
+  },
+  "cf_del_record": {
+    "message": "Delete this record"
+  },
+  "cf_del_tr": {
+    "message": "Delete this translation"
+  },
+  "cf_delete_undoable": {
+    "message": "Delete (can be undone)"
+  },
+  "cf_disable_menu_aria": {
+    "message": "Disable ContextFlow"
+  },
+  "cf_dismiss_hint": {
+    "message": "Dismiss"
+  },
+  "cf_download_draft": {
+    "message": "Download draft"
+  },
+  "cf_draft_memory_warn": {
+    "message": "This draft only exists in page memory right now. Back it up before refreshing the page."
+  },
+  "cf_draft_recovery_aria": {
+    "message": "Back up unsaved note"
+  },
+  "cf_editing_inline": {
+    "message": "Editing inline"
+  },
+  "cf_editing_state": {
+    "message": "Editing"
+  },
+  "cf_empty_step_1": {
+    "message": "Select any sentence on the page and click Annotate or pick a highlight color"
+  },
+  "cf_empty_step_2": {
+    "message": "Your thoughts appear here in reading order so you can revisit them anytime"
+  },
+  "cf_empty_step_3": {
+    "message": "Click Obsidian or Download below to export clean Markdown right away"
+  },
+  "cf_empty_title": {
+    "message": "Select any sentence on the page and click Annotate to capture a thought"
+  },
+  "cf_expand": {
+    "message": "Expand"
+  },
+  "cf_expand_answer": {
+    "message": "Show full answer"
+  },
+  "cf_expand_quote": {
+    "message": "Expand quote"
+  },
+  "cf_explain_need_desktop": {
+    "message": "Explain requires the Desktop app"
+  },
+  "cf_explain_placeholder": {
+    "message": "Ask a question, or leave blank to explain this passage (Enter to submit)"
+  },
+  "cf_fallback_download": {
+    "message": "Download instead"
+  },
+  "cf_fallback_download_md": {
+    "message": "Download Markdown instead"
+  },
+  "cf_generate_failed_retry": {
+    "message": "Could not generate a response — click Retry"
+  },
+  "cf_generating": {
+    "message": "Generating…"
+  },
+  "cf_grab_aria": {
+    "message": "Resize sidebar"
+  },
+  "cf_grab_title": {
+    "message": "Drag or use Left/Right arrows to resize; Home for narrowest, End for widest, Enter to reset"
+  },
+  "cf_hint_agent_auth": {
+    "message": "Sign in to this agent first in your terminal, complete /login, then click Retry."
+  },
+  "cf_hint_agent_err": {
+    "message": "The agent did not return a usable response. Check Data & Recovery → Logs in the desktop app for details."
+  },
+  "cf_hint_agent_spawn": {
+    "message": "Could not find this agent. Recheck installed tools in the desktop app."
+  },
+  "cf_hint_agent_timeout": {
+    "message": "The agent took too long to respond. Increase the timeout in Settings or switch to a model API."
+  },
+  "cf_hint_ai_retry": {
+    "message": "AI is temporarily unavailable. Please retry manually in a moment."
+  },
+  "cf_hint_ai_timeout": {
+    "message": "Request timed out. Late responses won't overwrite your note—retry manually when ready."
+  },
+  "cf_hint_ai_unavail": {
+    "message": "AI is currently unavailable"
+  },
+  "cf_hint_desktop_down": {
+    "message": "Desktop app isn't responding. Open ContextFlow Desktop and try again."
+  },
+  "cf_hint_desktop_unreachable": {
+    "message": "Desktop app isn't responding. Open ContextFlow Desktop and try again."
+  },
+  "cf_hint_fs_perm": {
+    "message": "Open Settings and click Re-authorize folder access"
+  },
+  "cf_hint_fs_unsup": {
+    "message": "This browser doesn't support folder writing. Use Download below instead."
+  },
+  "cf_hint_http_status": {
+    "message": "Desktop request failed (error $1). Copy a diagnostic report under Help & Feedback to report it."
+  },
+  "cf_hint_model_cfg": {
+    "message": "Complete your model connection settings in Settings"
+  },
+  "cf_hint_no_agent": {
+    "message": "Choose a local agent in the desktop app and click Check"
+  },
+  "cf_hint_no_target": {
+    "message": "Open Settings and select an Obsidian vault or Markdown folder"
+  },
+  "cf_hint_outdated_desktop": {
+    "message": "Your desktop app is outdated. Download the latest update from the website (your data is kept)."
+  },
+  "cf_hint_pairing": {
+    "message": "Click Connect Desktop in the sidebar to connect. Notes, copy, and download work without it."
+  },
+  "cf_hint_path_escape": {
+    "message": "Subfolder path in Settings cannot contain ../. Please update it and try again."
+  },
+  "cf_hint_siyuan_down": {
+    "message": "SiYuan isn't running. Launch SiYuan and try again."
+  },
+  "cf_hint_siyuan_token": {
+    "message": "Double-check your SiYuan API token in Settings"
+  },
+  "cf_hint_unconfigured": {
+    "message": "Open Settings above to configure your target folder or credentials"
+  },
+  "cf_jump_source_aria": {
+    "message": "Jump to this passage in the article"
+  },
+  "cf_rc_caption_aria": {
+    "message": "Image caption"
+  },
+  "cf_rc_caption_placeholder": {
+    "message": "Add a caption"
+  },
+  "cf_rc_edit_aria": {
+    "message": "Edit my thought"
+  },
+  "cf_rc_img_alt": {
+    "message": "Image"
+  },
+  "cf_rc_img_load_fail": {
+    "message": "Failed to load image"
+  },
+  "cf_rc_img_unavail": {
+    "message": "Image unavailable"
+  },
+  "cf_rc_paste_hint": {
+    "message": "Paste a screenshot or image"
+  },
+  "cf_rc_remove_img": {
+    "message": "Remove image"
+  },
+  "cf_rc_saving_img": {
+    "message": "Saving image…"
+  },
+  "cf_kind_ai_explain": {
+    "message": "AI Explain"
+  },
+  "cf_kind_record": {
+    "message": "Note"
+  },
+  "cf_layout_float": {
+    "message": "Float"
+  },
+  "cf_layout_push": {
+    "message": "Push"
+  },
+  "cf_library_tip": {
+    "message": "Search, revisit, and back up across articles"
+  },
+  "cf_menu_copy_answer": {
+    "message": "Copy answer"
+  },
+  "cf_menu_edit_inline": {
+    "message": "Edit in page"
+  },
+  "cf_menu_explain": {
+    "message": "Explain passage"
+  },
+  "cf_menu_open_explain": {
+    "message": "View in page & follow up"
+  },
+  "cf_menu_open_inline": {
+    "message": "View in page"
+  },
+  "cf_minimap_aria": {
+    "message": "Article annotation minimap"
+  },
+  "cf_minimap_jump_aria": {
+    "message": "Jump to $2 #$1: $3"
+  },
+  "cf_mode_hint_float": {
+    "message": "Floating over page — click to push page aside"
+  },
+  "cf_mode_hint_narrow": {
+    "message": "Narrow viewport uses float automatically without changing your desktop preference"
+  },
+  "cf_mode_hint_push": {
+    "message": "Pushing page aside — click to float over page"
+  },
+  "cf_mode_tip": {
+    "message": "Toggle sidebar layout"
+  },
+  "cf_more_actions": {
+    "message": "More actions"
+  },
+  "cf_obsidian_dup_confirm": {
+    "message": "Sending again creates another copy in Obsidian. Use Sync to keep one note updated."
+  },
+  "cf_obsidian_send_anyway": {
+    "message": "Send anyway"
+  },
+  "cf_obsidian_sent": {
+    "message": "Sent to Obsidian. Didn't open? Make sure Obsidian is installed."
+  },
+  "cf_obsidian_sent_clipboard": {
+    "message": "Copied note and sent to Obsidian. Didn't open? Make sure Obsidian is installed."
+  },
+  "cf_peek_aria": {
+    "message": "Annotation preview"
+  },
+  "cf_peek_click_full": {
+    "message": "Click to view full content…"
+  },
+  "cf_peek_view": {
+    "message": "View"
+  },
+  "cf_peek_view_ask": {
+    "message": "View / Ask"
+  },
+  "cf_popover_answer_placeholder": {
+    "message": "Answer will appear here"
+  },
+  "cf_popover_ask": {
+    "message": "Ask"
+  },
+  "cf_popover_collapse_src": {
+    "message": "Collapse quote"
+  },
+  "cf_popover_expand_src": {
+    "message": "Expand quote"
+  },
+  "cf_popover_move_aria": {
+    "message": "Move panel: arrow keys to move, Shift for faster"
+  },
+  "cf_popover_move_title": {
+    "message": "Drag or focus and use arrow keys to move"
+  },
+  "cf_popover_read_more": {
+    "message": "Read more"
+  },
+  "cf_popover_reexplain": {
+    "message": "Re-explain"
+  },
+  "cf_popover_resize_aria": {
+    "message": "Resize panel: arrow keys to resize, Enter to reset"
+  },
+  "cf_popover_resize_title": {
+    "message": "Drag or use arrow keys to resize; Enter to reset"
+  },
+  "cf_popover_result": {
+    "message": "$1 result"
+  },
+  "cf_popover_supp_placeholder": {
+    "message": "Add follow-up notes or paste screenshots here…"
+  },
+  "cf_popover_supplement": {
+    "message": "My follow-up note"
+  },
+  "cf_prev_answers": {
+    "message": "Previous answers"
+  },
+  "cf_prompt_check_notes": {
+    "message": "Check my authorized local notes for related concepts, conclusions, or conflicting viewpoints, and cite the source note titles."
+  },
+  "cf_prompt_plain_explain": {
+    "message": "Explain the core meaning of this passage in plain language using the surrounding context, and give one concrete example."
+  },
+  "cf_prompt_verify_external": {
+    "message": "Verify the background, evidence, and common counterexamples for this claim using public sources, and cite where they come from."
+  },
+  "cf_question_badge": {
+    "message": "Q"
+  },
+  "cf_quick_prompts_aria": {
+    "message": "Quick prompts"
+  },
+  "cf_quick_start_aria": {
+    "message": "Quick start"
+  },
+  "cf_record_card_aria": {
+    "message": "Note $1"
+  },
+  "cf_record_count": {
+    "message": "$1 items · In reading order"
+  },
+  "cf_record_count_filtered": {
+    "message": "$1 of $2 items"
+  },
+  "cf_record_filter_aria": {
+    "message": "Filter records"
+  },
+  "cf_record_search_aria": {
+    "message": "Search notes in this article"
+  },
+  "cf_reload_page": {
+    "message": "Reload page to recover"
+  },
+  "cf_restore": {
+    "message": "Restore"
+  },
+  "cf_retry_save": {
+    "message": "Retry save"
+  },
+  "cf_running_count": {
+    "message": "$1 running"
+  },
+  "cf_saved_browser": {
+    "message": "Saved in browser"
+  },
+  "cf_saved_reading_record": {
+    "message": "Saved reading note"
+  },
+  "cf_saving_browser": {
+    "message": "Saving to browser…"
+  },
+  "cf_scope_active_short": {
+    "message": "Active"
+  },
+  "cf_scope_active_with_disabled": {
+    "message": "Active here · $1 disabled pages on this site"
+  },
+  "cf_scope_block_page": {
+    "message": "Disable on this page"
+  },
+  "cf_scope_block_page_sub": {
+    "message": "Other pages remain active"
+  },
+  "cf_scope_block_site": {
+    "message": "Disable on this site"
+  },
+  "cf_scope_block_site_sub": {
+    "message": "Stay off across this origin"
+  },
+  "cf_scope_disabled_count": {
+    "message": "$1 disabled"
+  },
+  "cf_scope_disabled_list": {
+    "message": "Disabled pages on this site:"
+  },
+  "cf_scope_hint": {
+    "message": "Stored locally in your browser for this site. Click the extension icon anytime to restore."
+  },
+  "cf_scope_intro": {
+    "message": "Not every webpage needs a reading sidebar. Turn ContextFlow off on this page or site."
+  },
+  "cf_scope_page_active": {
+    "message": "Active on this page"
+  },
+  "cf_scope_summary": {
+    "message": "Manage disabled pages & sites"
+  },
+  "cf_scope_title": {
+    "message": "Site & Page Controls"
+  },
+  "cf_settings_desktop_desc": {
+    "message": "Connect ContextFlow Desktop to unlock AI explanations, briefs, and vault sync. Local reading and site controls below work right now."
+  },
+  "cf_settings_export_desc": {
+    "message": "Download Markdown with source link—no desktop app needed"
+  },
+  "cf_settings_export_label": {
+    "message": "Export this article"
+  },
+  "cf_settings_help_feedback": {
+    "message": "Feedback"
+  },
+  "cf_settings_help_prompt": {
+    "message": "Need help?"
+  },
+  "cf_settings_help_troubleshoot": {
+    "message": "Troubleshooting"
+  },
+  "cf_settings_layout_label": {
+    "message": "Sidebar layout"
+  },
+  "cf_settings_layout_switch": {
+    "message": "Switch"
+  },
+  "cf_settings_loading": {
+    "message": "Loading local settings…"
+  },
+  "cf_settings_local_summary": {
+    "message": "Layout & local export"
+  },
+  "cf_settings_local_title": {
+    "message": "Reading & Export"
+  },
+  "cf_settings_open_full": {
+    "message": "Open full settings ↗"
+  },
+  "cf_settings_quick_desc": {
+    "message": "Manage models, local agents, and vaults in full settings."
+  },
+  "cf_settings_quick_title": {
+    "message": "Quick Settings"
+  },
+  "cf_settings_save": {
+    "message": "Save changes"
+  },
+  "cf_source_pos": {
+    "message": "Source position"
+  },
+  "cf_startup_body": {
+    "message": "Extension storage connection is unavailable, so annotations are paused on this page. Existing data was not cleared—keep any text you are editing."
+  },
+  "cf_startup_help": {
+    "message": "Open Help & Feedback"
+  },
+  "cf_startup_help_fail": {
+    "message": "Could not open Help. Open ContextFlow Extension Options → Help & Feedback from Chrome. Do not uninstall or clear data."
+  },
+  "cf_startup_help_ok": {
+    "message": "Opening Help & Feedback where you can run read-only diagnostics."
+  },
+  "cf_startup_retry": {
+    "message": "Retry initialization"
+  },
+  "cf_startup_retrying": {
+    "message": "Reconnecting to extension storage without reloading the page…"
+  },
+  "cf_startup_title": {
+    "message": "ContextFlow could not prepare reading notes"
+  },
+  "cf_stat_count": {
+    "message": "$1 notes"
+  },
+  "cf_stat_empty": {
+    "message": "No notes yet"
+  },
+  "cf_stat_local_count": {
+    "message": "$1 notes · Saved locally"
+  },
+  "cf_stat_local_only": {
+    "message": "Local only"
+  },
+  "cf_stat_pending": {
+    "message": "$1 pending"
+  },
+  "cf_stat_reanchor_action": {
+    "message": "Click to re-locate"
+  },
+  "cf_stat_reanchor_tip": {
+    "message": "Click to re-locate annotations in page"
+  },
+  "cf_stat_tiers": {
+    "message": "Exact $1 · Quote $2 · Fuzzy $3"
+  },
+  "cf_stat_tip_ai_ready": {
+    "message": "AI channel available"
+  },
+  "cf_stat_tip_connected": {
+    "message": "Desktop connected"
+  },
+  "cf_stat_tip_local": {
+    "message": "Notes saved locally; connect Desktop for AI & vault sync"
+  },
+  "cf_stat_tip_offline": {
+    "message": "Offline"
+  },
+  "cf_stat_unlocated": {
+    "message": "$1 unlocated"
+  },
+  "cf_state_local_ready": {
+    "message": "Ready"
+  },
+  "cf_state_pending": {
+    "message": "Setup"
+  },
+  "cf_step_next_aria": {
+    "message": "Next note"
+  },
+  "cf_step_next_title": {
+    "message": "Next note (Alt+])"
+  },
+  "cf_step_prev_aria": {
+    "message": "Previous note"
+  },
+  "cf_step_prev_title": {
+    "message": "Previous note (Alt+[)"
+  },
+  "cf_submitting": {
+    "message": "Working…"
+  },
+  "cf_supplement_placeholder": {
+    "message": "Add a follow-up thought…"
+  },
+  "cf_switch_color": {
+    "message": "Change highlight color"
+  },
+  "cf_sync_err": {
+    "message": "Sync failed: $1"
+  },
+  "cf_sync_failed": {
+    "message": "Sync failed"
+  },
+  "cf_sync_need_desktop": {
+    "message": "Vault sync requires the Desktop app"
+  },
+  "cf_sync_need_desktop_desc": {
+    "message": "The desktop app continuously updates the same Obsidian or local Markdown file."
+  },
+  "cf_synced": {
+    "message": "Synced"
+  },
+  "cf_synced_sidebar_edit": {
+    "message": "Synced edit from sidebar"
+  },
+  "cf_syncing": {
+    "message": "Syncing…"
+  },
+  "cf_tb_comment_tip": {
+    "message": "Highlight and add a margin note"
+  },
+  "cf_tb_explain_tip": {
+    "message": "Explain or ask about this passage"
+  },
+  "cf_tb_translate_tip": {
+    "message": "Translate selected text"
+  },
+  "cf_time_days_ago": {
+    "message": "$1d ago"
+  },
+  "cf_time_hours_ago": {
+    "message": "$1h ago"
+  },
+  "cf_time_just_now": {
+    "message": "Just now"
+  },
+  "cf_time_minutes_ago": {
+    "message": "$1m ago"
+  },
+  "cf_tip_copy_md": {
+    "message": "Copy this article’s summary, highlights, notes, and Q&A as Markdown—works offline."
+  },
+  "cf_tip_download_md": {
+    "message": "Download all local records for this article as Markdown—works offline."
+  },
+  "cf_tip_obsidian": {
+    "message": "Send straight to Obsidian as a new note—works offline with no desktop app."
+  },
+  "cf_tip_sync": {
+    "message": "Sync to your configured Obsidian vault or Markdown folder."
+  },
+  "cf_toast_answer_copied": {
+    "message": "Answer copied"
+  },
+  "cf_toast_auto_synced": {
+    "message": "Auto-synced to $1 · $2 article(s) → $3"
+  },
+  "cf_toast_comment_saved": {
+    "message": "Note saved"
+  },
+  "cf_toast_desktop_connected": {
+    "message": "Desktop app connected. AI and vault sync are ready."
+  },
+  "cf_toast_downloaded": {
+    "message": "Downloaded \"$1.md\""
+  },
+  "cf_toast_md_copied": {
+    "message": "Markdown copied"
+  },
+  "cf_toast_sync_noop": {
+    "message": "$1 is already up to date."
+  },
+  "cf_toast_synced": {
+    "message": "Synced to $1 · $2 article(s) → $3"
+  },
+  "cf_toast_view_sidebar": {
+    "message": "View in sidebar"
+  },
+  "cf_toggle_answer_aria": {
+    "message": "Toggle full answer"
+  },
+  "cf_toolbar_aria": {
+    "message": "Text selection actions"
+  },
+  "cf_translate_need_desktop": {
+    "message": "Translate requires the Desktop app"
+  },
+  "cf_undo_del_comment": {
+    "message": "Note deleted · Undo"
+  },
+  "cf_undo_del_record": {
+    "message": "Record deleted · Undo"
+  },
+  "cf_up_to_date": {
+    "message": "Up to date"
+  },
+  "cf_update_available_short": {
+    "message": "View available update"
+  },
+  "cf_update_available_ver": {
+    "message": "Update available: v$1"
+  },
+  "cf_use_annotate_first": {
+    "message": "Highlight only for now"
+  },
+  "cf_waiting_desktop": {
+    "message": "Waiting for desktop approval…"
+  },
+  "cf_waiting_desktop_hint": {
+    "message": "Approve the connection prompt in the ContextFlow Desktop window."
+  },
+  "cf_width_px": {
+    "message": "$1 px"
+  },
+  "lib_action_failed": {
+    "message": "Action failed. Existing records were preserved—please retry."
+  },
+  "lib_backup_desc": {
+    "message": "Uninstalling the extension clears browser storage. Keep a backup to restore on a new browser or reinstall."
+  },
+  "lib_backup_done": {
+    "message": "Full reading backup generated: $1 records · $2 images · $3 MB. Confirm the download completed; settings and keys are never exported."
+  },
+  "lib_backup_privacy": {
+    "message": "Includes active records, saved answers, and referenced images (no keys, pairing codes, or full cached pages). Max 32 MB, unencrypted—store safely."
+  },
+  "lib_backup_waiting": {
+    "message": "Saving open drafts and verifying backup images…"
+  },
+  "lib_empty_first_body": {
+    "message": "Write your first thought on any webpage and it will appear here automatically."
+  },
+  "lib_empty_first_title": {
+    "message": "Your first note will appear here"
+  },
+  "lib_empty_nomatch_body": {
+    "message": "Try a shorter keyword or switch back to All types."
+  },
+  "lib_empty_nomatch_title": {
+    "message": "No matching articles"
+  },
+  "lib_err_clipboard": {
+    "message": "Could not write to clipboard. Use Download Markdown instead."
+  },
+  "lib_err_img_unavail": {
+    "message": "Some images are unavailable. Reopen the original article and retry—no incomplete file was downloaded."
+  },
+  "lib_err_no_records": {
+    "message": "This article no longer has active records. Refresh the list."
+  },
+  "lib_err_too_large": {
+    "message": "Backup file cannot exceed 32 MB. Existing records were not changed."
+  },
+  "lib_img_attachment": {
+    "message": "Image attachment"
+  },
+  "lib_img_error": {
+    "message": "Image unavailable right now; your note is preserved."
+  },
+  "lib_img_missing": {
+    "message": "Image is not cached in this browser yet. Open the source article and retry."
+  },
+  "lib_img_screenshot": {
+    "message": "Screenshot"
+  },
+  "lib_img_token": {
+    "message": "[Image: $1]"
+  },
+  "lib_kind_all": {
+    "message": "All types"
+  },
+  "lib_kind_comments": {
+    "message": "Highlights & Notes"
+  },
+  "lib_kind_label": {
+    "message": "Type"
+  },
+  "lib_kind_summary": {
+    "message": "Summary"
+  },
+  "lib_loading_stats": {
+    "message": "Loading saved records…"
+  },
+  "lib_match_count": {
+    "message": "Match $1 of $2"
+  },
+  "lib_md_downloaded": {
+    "message": "Markdown file generated. Confirm your browser completed the download."
+  },
+  "lib_md_source": {
+    "message": "Source:"
+  },
+  "lib_next_match": {
+    "message": "Next match"
+  },
+  "lib_next_page": {
+    "message": "Next"
+  },
+  "lib_obsidian_clipboard_sent": {
+    "message": "Copied long note to clipboard and opened Obsidian$1"
+  },
+  "lib_obsidian_direct_sent": {
+    "message": "Sent to Obsidian to create a new note$1"
+  },
+  "lib_obsidian_img_hint": {
+    "message": " ($1 image(s) kept in Reading Library—use Download Markdown or Desktop Sync to export images)."
+  },
+  "lib_pager_label": {
+    "message": "Page $1 of $2"
+  },
+  "lib_prev_match": {
+    "message": "Previous match"
+  },
+  "lib_prev_page": {
+    "message": "Previous"
+  },
+  "lib_preview_empty": {
+    "message": "Select an article to review its notes here"
+  },
+  "lib_preview_pick": {
+    "message": "Select an article on the left"
+  },
+  "lib_preview_truncated": {
+    "message": "Preview shows the first 200k characters; download includes the full note."
+  },
+  "lib_restore_cancel": {
+    "message": "Cancel restore"
+  },
+  "lib_restore_canceled": {
+    "message": "Restore canceled. No records were changed."
+  },
+  "lib_restore_confirm": {
+    "message": "Confirm additive restore"
+  },
+  "lib_restore_desc": {
+    "message": "Adds missing records only—never overwrites existing or deleted items, and never triggers AI or vault sync."
+  },
+  "lib_restore_done": {
+    "message": "Restore complete: added $1, kept $2 existing. Refresh open articles to see restored highlights."
+  },
+  "lib_restore_info": {
+    "message": "$1 · $2 articles · $3 records · $4 images. Estimated $5 new and $6 existing (rechecked on confirm). Exported: $7."
+  },
+  "lib_restore_ready": {
+    "message": "Backup verified. Review the summary and confirm to restore."
+  },
+  "lib_restore_title": {
+    "message": "Confirm Restore"
+  },
+  "lib_restore_validating": {
+    "message": "Validating records and images (large backups may take a moment). Nothing written yet…"
+  },
+  "lib_results_count": {
+    "message": "Showing $1 of $2 articles"
+  },
+  "lib_row_meta": {
+    "message": "$1 · $2 records"
+  },
+  "lib_saved_record": {
+    "message": "Saved reading note"
+  },
+  "lib_sentence_end": {
+    "message": "."
+  },
+  "lib_sort_label": {
+    "message": "Sort"
+  },
+  "lib_sort_oldest": {
+    "message": "Oldest updated"
+  },
+  "lib_sort_recent": {
+    "message": "Recently updated"
+  },
+  "lib_sort_title": {
+    "message": "Title"
+  },
+  "lib_stats_summary": {
+    "message": "$1 articles · $2 saved records"
+  },
+  "lib_time_unknown": {
+    "message": "Unknown time"
+  },
+  "lib_url_unavail": {
+    "message": "Source URL unavailable"
+  },
+  "opt_adv_download_pkg": {
+    "message": "Download matching companion package"
+  },
+  "opt_adv_intro": {
+    "message": "Existing CLI service users can keep using it without reinstalling. New users should use the Desktop app above—do not run both at the same time."
+  },
+  "opt_adv_sub": {
+    "message": "Legacy CLI service, manual pairing & migration"
+  },
+  "opt_adv_title": {
+    "message": "Advanced & Legacy CLI"
+  },
+  "opt_adv_upgrade_link": {
+    "message": "Legacy upgrade guide ↗"
+  },
+  "opt_adv_upgrade_note": {
+    "message": ". Keep your config and data, stop the old process, and start the updated service—no re-pairing needed."
+  },
+  "opt_btn_copied": {
+    "message": "Copied"
+  },
+  "opt_btn_copy_manual": {
+    "message": "Copy manually"
+  },
+  "opt_channel_unavail": {
+    "message": "Extension channel unavailable. Reopen this page and try again."
+  },
+  "opt_checking_service": {
+    "message": "Checking local service…"
+  },
+  "opt_cli_node_link": {
+    "message": "Node.js (22.13 or later)"
+  },
+  "opt_cli_pkg_link": {
+    "message": "download the ContextFlow companion package"
+  },
+  "opt_cli_s1_a": {
+    "message": "The Chrome extension does not auto-install local services. Install "
+  },
+  "opt_cli_s1_b": {
+    "message": ", then "
+  },
+  "opt_cli_s1_c": {
+    "message": " and extract it to a permanent folder."
+  },
+  "opt_cli_s1_note_a": {
+    "message": "Choose the companion zip (not the extension zip or source archive). The extracted folder should contain "
+  },
+  "opt_cli_s1_note_b": {
+    "message": ", "
+  },
+  "opt_cli_s1_note_c": {
+    "message": ", and "
+  },
+  "opt_cli_s1_note_d": {
+    "message": "."
+  },
+  "opt_cli_s1_title": {
+    "message": "Download and extract the companion package"
+  },
+  "opt_cli_s2_check": {
+    "message": "Run the command below to verify your directory before continuing to Step 3."
+  },
+  "opt_cli_s2_linux_a": {
+    "message": "Right-click the folder and open a terminal, or run "
+  },
+  "opt_cli_s2_linux_b": {
+    "message": " to enter it."
+  },
+  "opt_cli_s2_mac_a": {
+    "message": "Open Terminal, type "
+  },
+  "opt_cli_s2_mac_b": {
+    "message": " followed by a space, drag the extracted folder into Terminal, and press Enter."
+  },
+  "opt_cli_s2_title": {
+    "message": "Enter the service folder and verify directory"
+  },
+  "opt_cli_s2_warn_a": {
+    "message": "Do not run "
+  },
+  "opt_cli_s2_warn_b": {
+    "message": " directly in your home folder ("
+  },
+  "opt_cli_s2_warn_c": {
+    "message": "). Verify you are inside the extracted ContextFlow folder first."
+  },
+  "opt_cli_s2_win_a": {
+    "message": "Open the folder in File Explorer, type "
+  },
+  "opt_cli_s2_win_b": {
+    "message": " in the address bar, and press Enter (use Command Prompt, not legacy PowerShell)."
+  },
+  "opt_cli_s3_body": {
+    "message": "Run this command in that terminal to check Node.js, install dependencies, generate a pairing code, and start the service."
+  },
+  "opt_cli_s3_guide": {
+    "message": "Full step-by-step guide ↗"
+  },
+  "opt_cli_s3_note_a": {
+    "message": "Once you see the pairing code and "
+  },
+  "opt_cli_s3_note_b": {
+    "message": ", keep the terminal open and complete Step 4 below. "
+  },
+  "opt_cli_s3_title": {
+    "message": "Install, pair, and start the service"
+  },
+  "opt_cli_s4_body": {
+    "message": "Paste the single 43-character pairing code from Step 3 (not the full log or a model API key)."
+  },
+  "opt_cli_s4_title": {
+    "message": "Paste the pairing code from your terminal"
+  },
+  "opt_cmd_copied_hint": {
+    "message": "Command copied. Enter the extracted service folder first before pasting."
+  },
+  "opt_cmd_copy_fail": {
+    "message": "Clipboard access was blocked. Select and copy the command manually."
+  },
+  "opt_conn_check_btn": {
+    "message": "Check Local Connection"
+  },
+  "opt_conn_intro": {
+    "message": "Read cleanly in Chrome while the optional ContextFlow Desktop app connects your local AI agents, models, and Obsidian vault."
+  },
+  "opt_conn_label_action": {
+    "message": "Action Needed"
+  },
+  "opt_conn_label_connected": {
+    "message": "Connected"
+  },
+  "opt_conn_next_default": {
+    "message": "Highlighting and local export keep working regardless of connection status."
+  },
+  "opt_conn_reading": {
+    "message": "Checking connection status…"
+  },
+  "opt_conn_summary_connected": {
+    "message": "Models, agents, and vault sync are configured separately—expand to inspect"
+  },
+  "opt_copy_dir_aria": {
+    "message": "Copy directory check command"
+  },
+  "opt_copy_pair_aria": {
+    "message": "Copy pairing command"
+  },
+  "opt_copy_restart_aria": {
+    "message": "Copy restart command"
+  },
+  "opt_copy_service_aria": {
+    "message": "Copy macOS background service command"
+  },
+  "opt_copy_start_aria": {
+    "message": "Copy start service command"
+  },
+  "opt_daemon_p1": {
+    "message": "Stop temporarily with Ctrl+C in the terminal. Pairing and notes stay saved—use the restart command next time."
+  },
+  "opt_daemon_p2": {
+    "message": "macOS: Stop the foreground server with Ctrl+C, then run the command below to start automatically on login."
+  },
+  "opt_daemon_p3": {
+    "message": "To immediately revoke legacy CLI authorization, run in the service folder:"
+  },
+  "opt_daemon_p4": {
+    "message": "Clearing a token never deletes notes. Revoke desktop-managed authorizations inside ContextFlow Desktop."
+  },
+  "opt_daemon_summary": {
+    "message": "Stopping, background startup, and revoking legacy CLI"
+  },
+  "opt_desk_download_btn": {
+    "message": "Download from Website ↗"
+  },
+  "opt_desk_eyebrow": {
+    "message": "From Browser to Local Workbench"
+  },
+  "opt_desk_jump": {
+    "message": "Already installed? Connect ↓"
+  },
+  "opt_desk_no_node": {
+    "message": "No Node.js or manual pairing code needed"
+  },
+  "opt_desk_s1_body": {
+    "message": "Download and open ContextFlow Desktop to discover your local agents and Obsidian vaults automatically."
+  },
+  "opt_desk_s1_hint": {
+    "message": "Already installed? Go straight to Step 2."
+  },
+  "opt_desk_s1_title": {
+    "message": "Download & open Desktop"
+  },
+  "opt_desk_s2_body": {
+    "message": "Click below and approve the connection prompt in ContextFlow Desktop."
+  },
+  "opt_desk_s2_hint": {
+    "message": "Passages and context are only sent when you actively invoke AI."
+  },
+  "opt_desk_s2_title": {
+    "message": "Connect in one click"
+  },
+  "opt_desk_steps_aria": {
+    "message": "Desktop connection steps"
+  },
+  "opt_desk_title": {
+    "message": "Connect ContextFlow Desktop"
+  },
+  "opt_desktop_approve_hint": {
+    "message": "Switch to ContextFlow Desktop and click Allow Connection."
+  },
+  "opt_desktop_connected": {
+    "message": "Desktop connected. Settings and connection checks stay synced across extension and desktop."
+  },
+  "opt_desktop_saved_wait": {
+    "message": "Authorization saved, but the local service is not ready yet. Check Desktop and retry."
+  },
+  "opt_disconnect_btn": {
+    "message": "Disconnect This Extension"
+  },
+  "opt_disconnect_note": {
+    "message": "Removes only this extension’s pairing token—never deletes notes or model settings. Revoke authorization inside Desktop under Settings & Help → Browser Access."
+  },
+  "opt_disconnected_msg": {
+    "message": "Disconnected. Notes and model settings were kept. You can also revoke browser access inside Desktop."
+  },
+  "opt_download_companion_ver": {
+    "message": "Download companion package v$1"
+  },
+  "opt_download_reopen_btn": {
+    "message": "Open Download Page Again ↗"
+  },
+  "opt_download_visited_hint": {
+    "message": "Download page opened. Launch ContextFlow Desktop, then click Connect Desktop below."
+  },
+  "opt_err_no_response": {
+    "message": "Local service did not respond"
+  },
+  "opt_footer_feedback": {
+    "message": "Send Feedback"
+  },
+  "opt_footer_note": {
+    "message": "Reading notes live in private extension storage on this device. Back up or export regularly—uninstalling clears browser storage, while exported files and local vaults remain untouched."
+  },
+  "opt_footer_privacy": {
+    "message": "Privacy Policy"
+  },
+  "opt_nav_aria": {
+    "message": "ContextFlow Navigation"
+  },
+  "opt_next_ai_body": {
+    "message": "Test your model or agent before saving. Pairing does not auto-test AI or include free credits."
+  },
+  "opt_next_ai_title": {
+    "message": "AI & Local Agent"
+  },
+  "opt_next_body": {
+    "message": "Desktop, this page, and the reading sidebar share one local configuration. Finish setup in Desktop or below."
+  },
+  "opt_next_connected": {
+    "message": "Configure models, agents, and vault sync separately, then jump back into your article."
+  },
+  "opt_next_demo_cta": {
+    "message": "Back to Practice Article →"
+  },
+  "opt_next_eyebrow": {
+    "message": "Connection Ready"
+  },
+  "opt_next_incompatible": {
+    "message": "Update ContextFlow Desktop and check again, or see Legacy CLI below."
+  },
+  "opt_next_sync_body": {
+    "message": "Confirm your note destination, then click Sync in any article sidebar to verify your first note."
+  },
+  "opt_next_sync_title": {
+    "message": "Vault Sync"
+  },
+  "opt_next_title": {
+    "message": "Now put it to work while reading."
+  },
+  "opt_next_unauth_desktop": {
+    "message": "Existing highlights and notes are preserved. Re-authorizing never calls AI automatically."
+  },
+  "opt_next_unauth_legacy": {
+    "message": "Your previous pairing code is no longer valid. Legacy CLI steps are expanded below, or reconnect with Desktop above."
+  },
+  "opt_next_unavail_desktop": {
+    "message": "Open ContextFlow Desktop, wait for it to start, then click Check Local Connection."
+  },
+  "opt_next_unavail_legacy": {
+    "message": "Restart your legacy CLI service using the steps below, or switch to ContextFlow Desktop."
+  },
+  "opt_next_unknown": {
+    "message": "Local highlighting still works. Retry later or open Help & Feedback."
+  },
+  "opt_next_unpaired": {
+    "message": "Download and open ContextFlow Desktop first, then connect here. Highlights and Markdown export already work."
+  },
+  "opt_next_update_req": {
+    "message": "Your pairing and data are kept. Update the desktop app before testing models or saving settings."
+  },
+  "opt_pair_connecting": {
+    "message": "Connecting to local service…"
+  },
+  "opt_pair_consent": {
+    "message": "I understand that invoking AI sends selected text, questions, and authorized notes to my configured model or agent. Full agent permissions require separate confirmation."
+  },
+  "opt_pair_help": {
+    "message": "Stored only in private extension storage; never sent to the extension author."
+  },
+  "opt_pair_label": {
+    "message": "Paste pairing code"
+  },
+  "opt_pair_placeholder": {
+    "message": "43-character pairing code from terminal"
+  },
+  "opt_pair_submit": {
+    "message": "Verify & Connect"
+  },
+  "opt_pair_success": {
+    "message": "Connected! Pairing token saved securely."
+  },
+  "opt_pair_title": {
+    "message": "Paste only the 43-character pairing code from your terminal"
+  },
+  "opt_preview_aria": {
+    "message": "Inline annotation preview"
+  },
+  "opt_preview_article_a": {
+    "message": "Good reading is more than remembering quotes—"
+  },
+  "opt_preview_article_b": {
+    "message": "it is "
+  },
+  "opt_preview_article_mark": {
+    "message": "forming your own understanding."
+  },
+  "opt_preview_caption": {
+    "message": "Hover highlights to preview; open the sidebar to stay anchored."
+  },
+  "opt_preview_note_a": {
+    "message": "This connects directly to what I’m researching."
+  },
+  "opt_preview_note_b": {
+    "message": "Capture it now and revisit in my notes later."
+  },
+  "opt_preview_note_label": {
+    "message": "My Note"
+  },
+  "opt_preview_saved": {
+    "message": "✓ Auto-saved in this browser"
+  },
+  "opt_preview_top": {
+    "message": "Read in your own context"
+  },
+  "opt_prog_model_fail": {
+    "message": "Model saved, last connection test failed"
+  },
+  "opt_prog_model_ok": {
+    "message": "Model saved and connection test passed"
+  },
+  "opt_prog_model_untested": {
+    "message": "Model saved (not tested yet)"
+  },
+  "opt_prog_no_model": {
+    "message": "Connected. No model configured yet—skip AI and set up Vault Sync if you only want note sync."
+  },
+  "opt_prog_ready": {
+    "message": "$1; check Vault Sync for your note destination."
+  },
+  "opt_repair_body": {
+    "message": "Run in the service folder only when pairing for the first time or after revocation—regenerating invalidates the previous code."
+  },
+  "opt_repair_summary": {
+    "message": "Already running CLI or need a new pairing code?"
+  },
+  "opt_restart_body": {
+    "message": "Enter your extracted service folder and run the command below—no reinstall or new pairing needed. Then click Check Local Connection."
+  },
+  "opt_restart_title": {
+    "message": "Pairing is saved—just restart the service"
+  },
+  "opt_rhelp_cta": {
+    "message": "Try the Practice Article →"
+  },
+  "opt_rhelp_eyebrow": {
+    "message": "Back to Reading"
+  },
+  "opt_rhelp_lead": {
+    "message": "Click the extension icon on any standard web page to start highlighting and exporting—no AI setup needed."
+  },
+  "opt_rhelp_s1_a": {
+    "message": "Browser internal pages ("
+  },
+  "opt_rhelp_s1_b": {
+    "message": "), Chrome Web Store pages, built-in PDF viewers, and local files are not supported."
+  },
+  "opt_rhelp_s1_title": {
+    "message": "Make sure you are on an HTTP / HTTPS webpage"
+  },
+  "opt_rhelp_s2_body": {
+    "message": "If a regular article still won’t open the sidebar, check ContextFlow’s site access permissions in Chrome Extensions."
+  },
+  "opt_rhelp_s2_title": {
+    "message": "Check site access permissions"
+  },
+  "opt_rhelp_title": {
+    "message": "The reading sidebar cannot open on this page"
+  },
+  "opt_state_connected": {
+    "message": "Local service connected. You can now configure models, agents, and vault sync."
+  },
+  "opt_state_incompatible": {
+    "message": "Incompatible local service response. Check that Desktop and Extension versions match."
+  },
+  "opt_state_unauth_desktop": {
+    "message": "Browser authorization expired or was revoked. Reconnect and approve the prompt in Desktop."
+  },
+  "opt_state_unauth_legacy": {
+    "message": "Pairing code expired or was revoked. Re-pair under Advanced & Legacy CLI below."
+  },
+  "opt_state_unavailable": {
+    "message": "Pairing is saved, but the local service isn’t responding. No need to reinstall or re-pair."
+  },
+  "opt_state_unknown": {
+    "message": "Could not verify connection right now. Check the desktop app and retry."
+  },
+  "opt_state_unpaired": {
+    "message": "Not connected · Highlights, notes, and exports already work."
+  },
+  "opt_state_update_req": {
+    "message": "Connected, but your local service needs an update. Update and restart—your pairing and notes stay intact."
+  },
+  "opt_support_copy_btn": {
+    "message": "Copy Sanitized Report"
+  },
+  "opt_support_intro": {
+    "message": "Inspect connection and local storage status first. Read-only: never invokes AI, modifies settings, or uploads data."
+  },
+  "opt_support_next_title": {
+    "message": "Common Next Steps"
+  },
+  "opt_support_other_feedback": {
+    "message": "Other Feedback ↗"
+  },
+  "opt_support_report_aria": {
+    "message": "Sanitized diagnostic report"
+  },
+  "opt_support_report_bug": {
+    "message": "Report an Issue with Diagnostics ↗"
+  },
+  "opt_support_run_btn": {
+    "message": "Run Diagnostics"
+  },
+  "opt_support_status_idle": {
+    "message": "Click to check local service health and private extension storage counts only."
+  },
+  "opt_support_tip_1_a": {
+    "message": "Sidebar won’t open on an article: save any unsaved draft, refresh the tab, or view "
+  },
+  "opt_support_tip_1_b": {
+    "message": "."
+  },
+  "opt_support_tip_1_link": {
+    "message": "Reading Help"
+  },
+  "opt_support_tip_2_a": {
+    "message": "Model or agent isn’t replying: open "
+  },
+  "opt_support_tip_2_b": {
+    "message": " to test it directly (uses your own provider credits; diagnostics never call AI)."
+  },
+  "opt_support_tip_3": {
+    "message": "Pending operations not decreasing: start ContextFlow Desktop and open the article; local save is separate from vault sync."
+  },
+  "opt_support_tip_4_a": {
+    "message": "Need more help? Click Report an Issue with Diagnostics above or visit the "
+  },
+  "opt_support_tip_4_b": {
+    "message": " with your sanitized report and reproduction steps."
+  },
+  "opt_support_tip_4_link": {
+    "message": "Feedback Page ↗"
+  },
+  "opt_support_title": {
+    "message": "Help & Feedback"
+  },
+  "opt_support_troubleshoot": {
+    "message": "Troubleshooting Guide ↗"
+  },
+  "opt_support_what_body": {
+    "message": "Includes extension, Chromium, and service versions, connection state, capabilities, and item/image/pending counts. Never includes URLs, articles, notes, keys, tokens, endpoints, file paths, or raw logs."
+  },
+  "opt_support_what_summary": {
+    "message": "What is included in the report?"
+  },
+  "opt_title_connect": {
+    "message": "Connect & Settings · ContextFlow"
+  },
+  "opt_title_library": {
+    "message": "Reading Library · ContextFlow"
+  },
+  "opt_title_start": {
+    "message": "Welcome to ContextFlow · Start Annotating"
+  },
+  "opt_title_support": {
+    "message": "Help & Feedback · ContextFlow"
+  },
+  "opt_title_updates": {
+    "message": "Updates · ContextFlow"
+  },
+  "opt_trouble_1": {
+    "message": "\"npm not found\": install Node.js and open a new terminal window."
+  },
+  "opt_trouble_2": {
+    "message": "Missing package.json: return to Step 2 and enter the extracted service folder."
+  },
+  "opt_trouble_3": {
+    "message": "Unexpected packages or npm E404: verify your working directory—you may be inside another project."
+  },
+  "opt_trouble_4": {
+    "message": "Service unavailable: keep the terminal running the server open, then click Check Local Connection."
+  },
+  "opt_trouble_5": {
+    "message": "Pairing expired: regenerate a pairing code with the command above (invalidates the old code)."
+  },
+  "opt_trouble_guide": {
+    "message": "Full troubleshooting guide ↗"
+  },
+  "opt_trouble_summary": {
+    "message": "Can't connect? Check these first"
+  },
+  "opt_uhelp_after": {
+    "message": ", update Desktop, reopen it, and recheck the connection while keeping your data."
+  },
+  "opt_uhelp_legacy": {
+    "message": "Using the legacy CLI service? Expand Advanced & Legacy CLI below for upgrade instructions."
+  },
+  "opt_uhelp_link": {
+    "message": "Open Download Page ↗"
+  },
+  "opt_uhelp_note": {
+    "message": ". Extension updates do not automatically update the local desktop app."
+  },
+  "opt_uhelp_running": {
+    "message": "Currently running: "
+  },
+  "opt_uhelp_title": {
+    "message": "Update your local app without re-pairing"
+  },
+  "opt_update_apply_btn": {
+    "message": "Save Drafts & Update Now"
+  },
+  "opt_update_available_title": {
+    "message": "Update available"
+  },
+  "opt_update_badge": {
+    "message": "Update"
+  },
+  "opt_update_check_btn": {
+    "message": "Check for Updates"
+  },
+  "opt_update_checking_short": {
+    "message": "Checking update status…"
+  },
+  "opt_update_details_link": {
+    "message": "Update details →"
+  },
+  "opt_update_manage_btn": {
+    "message": "Open Chrome Extensions ↗"
+  },
+  "opt_update_store_btn": {
+    "message": "Chrome Web Store ↗"
+  },
+  "opt_updates_checked_label": {
+    "message": "Last Checked"
+  },
+  "opt_updates_current_label": {
+    "message": "Installed Version"
+  },
+  "opt_updates_desktop_body": {
+    "message": "Check your Desktop version in Settings & Help inside the desktop app, with verified installer downloads."
+  },
+  "opt_updates_desktop_link": {
+    "message": "Desktop downloads & update guide ↗"
+  },
+  "opt_updates_desktop_title": {
+    "message": "Desktop Companion"
+  },
+  "opt_updates_ext_sub": {
+    "message": "Checks public releases automatically"
+  },
+  "opt_updates_ext_title": {
+    "message": "Chrome Extension"
+  },
+  "opt_updates_install_help": {
+    "message": "Chrome downloads store updates automatically; once ready, apply the update here in one click."
+  },
+  "opt_updates_intro": {
+    "message": "The extension updates via the Chrome Web Store; the Desktop app updates from our website. Your notes and settings stay safe."
+  },
+  "opt_updates_latest_label": {
+    "message": "Latest Release"
+  },
+  "opt_updates_loading": {
+    "message": "Loading update status…"
+  },
+  "opt_updates_never": {
+    "message": "Never checked"
+  },
+  "opt_updates_privacy": {
+    "message": "Update checks fetch only the public static manifest—never articles, notes, model settings, or tokens."
+  },
+  "opt_updates_title": {
+    "message": "Updates"
+  },
+  "opt_updates_unknown": {
+    "message": "Unknown"
+  },
+  "opt_version_unknown": {
+    "message": "Unknown version"
+  },
+  "qc_download_failed": {
+    "message": "Failed to download PNG. Please try again."
+  },
+  "qc_theme_aria": {
+    "message": "Choose card theme"
+  },
+  "review_aria": {
+    "message": "Chrome Web Store review invitation"
+  },
+  "support_checking": {
+    "message": "Checking local connection and private storage (never invokes AI)…"
+  },
+  "support_copied": {
+    "message": "Sanitized report copied. Paste it into your GitHub issue along with reproduction steps—never include keys or private notes."
+  },
+  "support_copy_fail": {
+    "message": "Clipboard access was blocked. Select and copy the report below manually."
+  },
+  "support_pending_ops": {
+    "message": " Pending local sync queue: $1 operation(s) (not vault write progress)."
+  },
+  "support_storage_fail": {
+    "message": " Private storage check failed. Back up readable notes first and do not uninstall the extension."
+  },
+  "upd_apply_fail": {
+    "message": "Could not apply the update. Save open drafts on reading tabs and try again."
+  },
+  "upd_apply_ver_btn": {
+    "message": "Save Drafts & Update to v$1"
+  },
+  "upd_applying_btn": {
+    "message": "Saving drafts & reloading…"
+  },
+  "upd_checking_btn": {
+    "message": "Checking…"
+  },
+  "upd_help_dev": {
+    "message": "Loaded as an unpacked development build. Reload it in Chrome Extensions after updating code."
+  },
+  "upd_help_staged": {
+    "message": "Clicking Save Drafts & Update Now saves open reading drafts and reloads the extension; refresh open articles afterward."
+  },
+  "upd_help_store": {
+    "message": "Chrome downloads store updates automatically. Apply updates here once ready—never uninstall, which clears local browser notes."
+  },
+  "upd_indicator_ver": {
+    "message": "Update available: v$1"
+  },
+  "upd_msg_available": {
+    "message": "Version v$1 is available. Chrome rolls out store updates automatically; apply here once downloaded."
+  },
+  "upd_msg_current": {
+    "message": "You are on the latest public version."
+  },
+  "upd_msg_dev_suffix": {
+    "message": "Running a development build; Chrome Web Store auto-updates do not apply."
+  },
+  "upd_msg_error": {
+    "message": "Unable to check for updates right now. Please try again later."
+  },
+  "upd_msg_staged": {
+    "message": "Chrome has downloaded v$1. Click Save Drafts & Update Now to apply it, then refresh open reading tabs."
+  },
+  "upd_msg_throttled_suffix": {
+    "message": "Chrome temporarily throttled store update checks—try again later."
+  },
+  "upd_msg_unavail_suffix": {
+    "message": "Chrome Web Store update check is temporarily unavailable."
+  },
+  "upd_not_checked": {
+    "message": "Not checked yet"
+  },
+  "upd_open_fail": {
+    "message": "Could not open update page right now. Please try again later."
+  },
+  "upd_read_fail": {
+    "message": "Could not read update status. Reopen this page and retry."
+  },
+  "upd_short_current": {
+    "message": "Up to date"
+  },
+  "upd_short_error": {
+    "message": "Check failed"
   }
 }

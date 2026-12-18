@@ -1,0 +1,73 @@
+name: 网站兼容问题 / Site compatibility
+description: 某个网站上工具条、侧栏、高亮或定位不正常
+title: "[Site] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢！网站兼容问题最依赖一个**可以公开打开的网址**，我们会用它复现。
+        先确认不是以下情况：浏览器内部页、Chrome 网上应用店、内置 PDF 阅读器、本地文件，或你曾在该网站「停用」过 ContextFlow。详见 [排障 · 某个网站上高亮不显示](https://github.com/PengheLiu/ContextFlow/blob/main/docs/TROUBLESHOOTING.md#某个网站上高亮不显示)。
+        请不要提供内网、需要登录或含私人信息的页面。
+  - type: input
+    id: site_url
+    attributes:
+      label: 网址 / URL
+      description: 一个能复现问题的公开页面。
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: checkboxes
+    id: symptoms
+    attributes:
+      label: 现象 / Symptoms（可多选）
+      options:
+        - label: 选中文字后不出现工具条
+        - label: 点击工具栏图标也打不开侧栏
+        - label: 高亮不显示，或显示的位置不对
+        - label: 刷新后记录在侧栏，但标为「未定位」
+        - label: 侧栏或浮层遮挡、错位，影响阅读
+        - label: 网站自身功能被干扰（例如无法点击、滚动异常）
+        - label: 其他（请在下方说明）
+  - type: textarea
+    id: details
+    attributes:
+      label: 具体情况 / Details
+      description: 在页面的哪个位置、做了什么、看到了什么。如能看到侧栏底部的定位统计（例如「精确 3 · 文本匹配 1 · 未定位 1」），请一并填写。
+    validations:
+      required: true
+  - type: dropdown
+    id: login_required
+    attributes:
+      label: 页面是否需要登录 / Login required
+      options:
+        - 不需要登录
+        - 需要登录（仅描述现象，不提供账号或私人内容）
+    validations:
+      required: true
+  - type: input
+    id: extension_version
+    attributes:
+      label: 扩展版本 / Extension version
+      placeholder: "例如 1.1.7"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器与版本 / Browser
+      placeholder: "例如 Google Chrome 131.0.6778.86"
+    validations:
+      required: true
+  - type: textarea
+    id: other_extensions
+    attributes:
+      label: 其他可能相关的扩展（可选）/ Other extensions
+      description: 例如其他划词、翻译、阅读模式或广告拦截扩展。可以先在无痕窗口或关闭其他扩展后再试一次。
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私检查 / Privacy
+      options:
+        - label: 我确认提供的网址和截图不包含私人信息。
+          required: true

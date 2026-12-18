@@ -9,6 +9,8 @@
  * Usage:
  *   node tools/growth-snapshot.mjs              # dry-run scoreboard
  *   node tools/growth-snapshot.mjs --write      # update docs/growth/metrics-log.json
+ *   node tools/growth-snapshot.mjs --weekly     # print Markdown Monday review draft
+ *   node tools/growth-snapshot.mjs --weekly --offline  # render from latest logged snapshot
  *   node tools/growth-snapshot.mjs --json       # print snapshot JSON to stdout
  *   node tools/growth-snapshot.mjs --file PATH  # custom metrics log path
  */
@@ -414,6 +416,27 @@ export function findPreviousSnapshot(log, currentDate) {
   return earlier.length > 0 ? earlier[earlier.length - 1] : null;
 }
 
+/** Pick the prior snapshot closest to N days ago (default 7d) for WoW comparison. */
+export function findWeeklyComparisonSnapshot(log, currentDate, windowDays = 7) {
+  const earlier = (log?.snapshots || [])
+    .filter((entry) => entry?.date && entry.date < currentDate)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (earlier.length === 0) return null;
+  const currentMs = Date.parse(`${currentDate}T00:00:00Z`);
+  if (!Number.isFinite(currentMs)) return earlier[earlier.length - 1];
+  const targetMs = currentMs - windowDays * 24 * 60 * 60 * 1000;
+  let best = earlier[0];
+  let bestDiff = Math.abs(Date.parse(`${best.date}T00:00:00Z`) - targetMs);
+  for (const entry of earlier.slice(1)) {
+    const diff = Math.abs(Date.parse(`${entry.date}T00:00:00Z`) - targetMs);
+    if (diff <= bestDiff) {
+      best = entry;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
+
 export function mergeSnapshot(log, snapshot) {
   const rest = (log?.snapshots || []).filter((entry) => entry?.date !== snapshot.date);
   const snapshots = [...rest, snapshot].sort((a, b) => a.date.localeCompare(b.date));
@@ -562,12 +585,82 @@ export function formatScoreboard(snapshot, previous = null) {
   return lines.join('\n');
 }
 
+/** Format a Monday Weekly Review Markdown draft aligned with docs/product/METRICS.md. */
+export function formatWeeklyReport(snapshot, previous = null) {
+  const cws = snapshot.chromeWebStore || {};
+  const prevCws = previous?.chromeWebStore || {};
+  const gh = snapshot.github || {};
+  const prevGh = previous?.github || {};
+  const tr = snapshot.traffic14d || {};
+  const prevTr = previous?.traffic14d || {};
+  const rel = snapshot.releases || {};
+  const prevRel = previous?.releases || {};
+  const latestRel = rel.items?.[0];
+  const prevLatestRel = (prevRel.items || []).find((item) => item.tag === latestRel?.tag);
+
+  const compareTitle = previous ? `对比基线：${previous.date}` : '对比基线：Day-0 基线（暂无前序周快照）';
+  const ratingDisplay = cws.available
+    ? (cws.ratingCount > 0 ? `${cws.ratingCount} 条 (${cws.rating}★)` : '0 条 (0/5)')
+    : 'n/a';
+  const langsDisplay = Array.isArray(cws.languages) && cws.languages.length > 0 ? cws.languages.join(', ') : 'n/a';
+  const viewsDisplay = tr.available && tr.views ? `${tr.views.uniques} 独立 / ${tr.views.count} 总计` : 'n/a';
+  const clonesDisplay = tr.available && tr.clones ? `${tr.clones.uniques} 独立 / ${tr.clones.count} 总计` : 'n/a';
+  const referrersDisplay = tr.available && Array.isArray(tr.referrers) && tr.referrers.length > 0
+    ? tr.referrers.slice(0, 5).map((r) => `\`${r.referrer}\` (${r.uniques} uniq / ${r.count})`).join('、')
+    : '（暂无外部来源）';
+
+  const lines = [
+    `# ContextFlow 每周一指标与反馈复盘（${snapshot.date}）`,
+    '',
+    `> 自动生成自 \`tools/growth-snapshot.mjs --weekly\` · ${compareTitle} · 商店版本 \`${cws.version ?? 'n/a'}\` · 商店语言 \`${langsDisplay}\``,
+    '',
+    '## 1. 核心指标快照与环比（WoW）',
+    '',
+    '| 层级 | 指标 | 本周数值 | 环比变化 | 来源 |',
+    '| --- | --- | --- | --- | --- |',
+    `| 北极星（代理） | Chrome 商店周活跃安装数 | ${cws.available ? (cws.usersDisplay ?? cws.users) : 'n/a'} | ${formatDelta(cws.users, prevCws.users)} | 自动（CWS 公开页） |`,
+    `| 口碑 | Chrome 商店评分数 / 星级 | ${ratingDisplay} | ${formatDelta(cws.ratingCount, prevCws.ratingCount)} 条 | 自动（CWS 公开页） |`,
+    `| 口碑 | GitHub Stars / Forks / Open Issues | ${gh.available ? `${gh.stars} / ${gh.forks} / ${gh.openIssues}` : 'n/a'} | Stars ${formatDelta(gh.stars, prevGh.stars)} · Forks ${formatDelta(gh.forks, prevGh.forks)} | 自动（GitHub API） |`,
+    `| 获客 | GitHub 14 天独立访问 | ${viewsDisplay} | ${formatDelta(tr.views?.uniques, prevTr.views?.uniques)} uniq | 自动（GitHub Traffic） |`,
+    `| 获客（辅助） | GitHub 14 天 Clone（含 CI/镜像） | ${clonesDisplay} | ${formatDelta(tr.clones?.uniques, prevTr.clones?.uniques)} uniq | 自动（GitHub Traffic） |`,
+    `| 进阶激活 | 最近 3 版安装包/ZIP 下载量（不含 sha256） | ${rel.available ? rel.latest3BinaryDownloads : 'n/a'} | ${formatDelta(rel.latest3BinaryDownloads, prevRel.latest3BinaryDownloads)} | 自动（GitHub Releases） |`,
+    `| 进阶激活 | 最新版 (${latestRel?.tag ?? 'n/a'}) 安装包下载量 | ${latestRel ? `${latestRel.binaryDownloads} pkg / ${latestRel.totalDownloads} all` : 'n/a'} | ${formatDelta(latestRel?.binaryDownloads, prevLatestRel?.binaryDownloads)} pkg | 自动（GitHub Releases） |`,
+    '| 获客（补录） | Chrome 商店 7 日展示次数（Impressions） | _待从 CWS 后台填入_ | — | 手工（CWS Dashboard CSV） |',
+    '| 激活（补录） | Chrome 商店 7 日安装 / 卸载（净增） | _待从 CWS 后台填入_ | — | 手工（CWS Dashboard CSV） |',
+    '| 留存（补录） | 7 日卸载率 / W4 留存代理 / 种子激活率 | _待填入_ | — | 手工（CWS + 种子群 + 卸载页） |',
+    '',
+    `- **GitHub 14 天 Top Referrers**：${referrersDisplay}`,
+    '- **GA4 分渠道 UTM 归因（Top 5）**：_待从 CWS 托管 GA4 填入（source / medium / campaign → page_view → install 转化率）_',
+    '',
+    '## 2. 本周实验与结论',
+    '',
+    '| 实验编号 | 改动/动作 | 观察指标与本周数据 | 结论（继续 / 达标 / 调整 / 停止） |',
+    '| --- | --- | --- | --- |',
+    '| EXP-A? | _填写本周在测实验_ | _填写核心指标与样本量_ | _填写判断_ |',
+    '',
+    '## 3. 用户与卸载反馈要点',
+    '',
+    '- **卸载反馈 Top 原因**：_待社区角色填入_',
+    '- **新 Issue / 种子访谈要点**：_待社区角色填入_',
+    '- **热门站点兼容性 / 质量缺陷（P0/P1）**：_待质量角色填入_',
+    '',
+    '## 4. 下周重点与待决策事项',
+    '',
+    '- **产品 / 工程（P0）**：_由产品负责人根据本周激活与留存断点排序_',
+    '- **增长 / 渠道（小流量验证）**：_仅在激活与兼容性无 P0 阻塞时放量_',
+    '- **待创始人拍板 / 登录操作**：_列出需创始人审批或登录后台完成的事项_',
+  ];
+  return lines.join('\n');
+}
+
 function parseCliArgs(argv) {
-  const opts = { write: false, json: false, help: false, file: DEFAULT_LOG_PATH };
+  const opts = { write: false, json: false, weekly: false, offline: false, help: false, file: DEFAULT_LOG_PATH };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--write') opts.write = true;
     else if (arg === '--json') opts.json = true;
+    else if (arg === '--weekly') opts.weekly = true;
+    else if (arg === '--offline') opts.offline = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--file') {
       const next = argv[i + 1];
@@ -577,6 +670,9 @@ function parseCliArgs(argv) {
     } else {
       throw new Error(`Unknown flag: ${arg}`);
     }
+  }
+  if (opts.offline && opts.write) {
+    throw new Error('--offline cannot be combined with --write');
   }
   return opts;
 }
@@ -590,6 +686,8 @@ async function main() {
         '',
         'Options:',
         '  --write        Append or update today in docs/growth/metrics-log.json',
+        '  --weekly       Print Markdown Monday weekly review draft (WoW comparison)',
+        '  --offline      Render from the latest recorded snapshot without network calls',
         '  --json         Print the collected snapshot as JSON',
         '  --file <path>  Override target metrics-log.json path',
         '  -h, --help     Show this help message',
@@ -599,8 +697,17 @@ async function main() {
   }
 
   const existingLog = readMetricsLog(opts.file);
-  const snapshot = await collectSnapshot();
-  const previous = findPreviousSnapshot(existingLog, snapshot.date);
+  let snapshot;
+  if (opts.offline) {
+    const sorted = [...existingLog.snapshots].sort((a, b) => a.date.localeCompare(b.date));
+    if (sorted.length === 0) throw new Error('No recorded snapshots found for --offline mode');
+    snapshot = sorted[sorted.length - 1];
+  } else {
+    snapshot = await collectSnapshot();
+  }
+  const previous = opts.weekly
+    ? findWeeklyComparisonSnapshot(existingLog, snapshot.date, 7)
+    : findPreviousSnapshot(existingLog, snapshot.date);
 
   let updatedLog = existingLog;
   if (opts.write) {
@@ -613,10 +720,18 @@ async function main() {
     return;
   }
 
+  if (opts.weekly) {
+    console.log(formatWeeklyReport(snapshot, previous));
+    if (opts.write) {
+      console.error(`Saved snapshot for ${snapshot.date} (${updatedLog.snapshots.length} total recorded day(s)).`);
+    }
+    return;
+  }
+
   console.log(formatScoreboard(snapshot, previous));
   if (opts.write) {
     console.log(`Saved snapshot for ${snapshot.date} (${updatedLog.snapshots.length} total recorded day(s)).`);
-  } else {
+  } else if (!opts.offline) {
     console.log('Dry run only. Pass --write to save to docs/growth/metrics-log.json.');
   }
 }

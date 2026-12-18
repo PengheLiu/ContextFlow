@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f5">
-  <meta name="description" content="Local-first Chrome web highlighter &amp; Chat2Agent workbench: annotate beside any page, tap 8 local AI agents (Claude Code, Codex, Pi), and sync to Obsidian.">
+  <meta name="description" content="ContextFlow is a local-first web reading workbench for local knowledge vaults and local agents: annotate beside any passage, query Claude Code or Codex with your vault context, and sync evolving notes to Obsidian or SiYuan.">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/">
   <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/">
   <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/">
@@ -16,17 +16,17 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:site_name" content="ContextFlow">
-  <meta property="og:title" content="ContextFlow — Local-First Chrome Web Highlighter, Local AI Agents &amp; Obsidian Sync">
-  <meta property="og:description" content="From Chat2HTML to Chat2Agent: annotate beside the text, invoke 8 local AI agents with web search and personal vault context, and sync seamlessly back to Obsidian &amp; Markdown. Free, open source, local-first.">
+  <meta property="og:title" content="ContextFlow — Read the Web with Your Notes and Local AI Beside Every Passage">
+  <meta property="og:description" content="A local-first web reading workbench designed to complement Obsidian Web Clipper: inline annotations, 8 local coding agents grounded in your vault, and continuous single-file sync to Obsidian &amp; SiYuan.">
   <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/">
   <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg">
   <meta property="og:image:alt" content="ContextFlow reading workspace: inline web annotations, 1px hairline spatial tether, and right-hand margin workbench">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ContextFlow — Local-First Chrome Web Highlighter, Local AI Agents &amp; Obsidian Sync">
-  <meta name="twitter:description" content="From Chat2HTML to Chat2Agent: zero-DOM web highlights, 8 local AI agents, and seamless Obsidian / Markdown sync.">
+  <meta name="twitter:title" content="ContextFlow — Web Reading Workbench for Local Knowledge &amp; Local Agents">
+  <meta name="twitter:description" content="Free, open-source, local-first: install the extension for inline web annotations &amp; Markdown export; pair Desktop to unlock 8 local agents and continuous Obsidian sync.">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg">
   <meta name="twitter:image:alt" content="ContextFlow reading workspace: inline web annotations, 1px hairline spatial tether, and right-hand margin workbench">
-  <title>ContextFlow — Local-First Chrome Web Highlighter, Local AI Agents &amp; Obsidian Sync</title>
+  <title>ContextFlow — Web Reading Workbench for Local Knowledge &amp; Local Agents</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,7 +34,7 @@
       {
         "@type": "SoftwareApplication",
         "name": "ContextFlow",
-        "alternateName": "ContextFlow Local-First Web Highlighter & Chat2Agent Workbench",
+        "alternateName": "ContextFlow Web Reading Workbench for Local Knowledge & Local Agents",
         "applicationCategory": "BrowserApplication",
         "applicationSubCategory": "ProductivityApplication",
         "operatingSystem": "Chrome, Chromium, Edge, Arc, Brave, macOS 13.5+, Windows 10, Windows 11",
@@ -61,18 +61,18 @@
           "url": "https://github.com/PengheLiu"
         },
         "featureList": [
-          "Zero-DOM web highlights powered by the CSS Custom Highlight API",
-          "1px glyph-avoiding spatial hairline tether, hover peek recolor card, and edge annotation minimap",
-          "Chat2Agent integration with 8 local AI agents (Codex, Claude Code, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi)",
-          "One-click seamless sync to Obsidian, local Markdown folders, and SiYuan",
+          "Zero-DOM web highlights powered by the CSS Custom Highlight API, built to work alongside Obsidian Web Clipper",
+          "1px spatial hairline tether, hover peek recolor card, and right-edge minimap",
+          "Optional local desktop companion connecting 8 local coding agents (Codex, Claude Code, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi) with authorized vault retrieval",
+          "Continuous single-file sync to Obsidian, local Markdown folders, and SiYuan",
           "Offline cross-article reading library with 32 MB full JSON backup"
         ],
-        "description": "ContextFlow upgrades web reading from Chat2HTML to Chat2Agent: highlight and annotate beside the text, connect 8 local AI agents with web search and local vault retrieval, and sync seamlessly to Obsidian & Markdown."
+        "description": "ContextFlow is a local-first web reading workbench for local knowledge vaults and local agents: annotate beside any passage, call local agents with your own notes and external sources, and sync evolving notes back to Obsidian or SiYuan."
       },
       {
         "@type": "VideoObject",
-        "name": "ContextFlow Product Film: From Chat2HTML to Chat2Agent",
-        "description": "1:29 walkthrough of the live reading workspace: zero-DOM inline annotations, 1px hairline spatial tethers, 8 local AI agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and seamless Obsidian sync.",
+        "name": "ContextFlow Product Demo: Read the Web with Your Notes and Local AI",
+        "description": "1:29 walkthrough of the live reading workspace: zero-DOM inline annotations, 1px hairline spatial tethers, 8 local agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and continuous Obsidian sync.",
         "thumbnailUrl": "https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg",
         "contentUrl": "https://pengheliu.github.io/ContextFlow/assets/promo.mp4",
         "embedUrl": "https://pengheliu.github.io/ContextFlow/en/#promo-video",
@@ -152,16 +152,15 @@
   <main id="main">
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-masthead">
-        <p class="eyebrow hero-pill"><span class="live-dot" aria-hidden="true"></span>From Chat2HTML to Chat2Agent · Free &amp; Open Source · Local-First</p>
-        <h1 id="hero-title">Highlight the web.<br><span class="ink">Think with local AI. Sync to Obsidian.</span></h1>
+        <p class="eyebrow hero-pill"><span class="live-dot" aria-hidden="true"></span>Open Source · Local-First · Built for Local Knowledge &amp; Agents</p>
+        <h1 id="hero-title">Read the web with <span class="ink">your notes and local AI</span> beside every passage.</h1>
         <div class="hero-copy">
-          <p class="lead">Zero-DOM highlights and 1px spatial margin notes on any page. Query 8 local coding agents with your own vault context, then sync clean Markdown back to Obsidian — free, open-source, local-first.</p>
+          <p class="lead">Annotate beside any passage, call local agents like Claude Code or Codex to cross-check your vault and external sources, and sync evolving notes back to Obsidian or SiYuan.<br class="desktop-break">Free and open source—install the extension to start annotating right away.</p>
           <div class="actions">
-            <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+            <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
             <a class="button button-secondary" href="try.html">Try Interactive Sandbox <span aria-hidden="true">→</span></a>
-            <a class="text-link" href="download.html">Download Desktop App <span aria-hidden="true">→</span></a>
           </div>
-          <p class="micro release-notice" data-desktop-version="1.1.7" data-published-version="1.1.7">No account required · Zero-config highlights &amp; Markdown export · Desktop v1.1.7 connects 8 local agents and Obsidian sync.<a href="download.html">Download →</a></p>
+          <p class="micro release-notice" data-desktop-version="1.1.7" data-published-version="1.1.7">No account required · Start annotating &amp; exporting Markdown with the extension alone · Optionally connect Desktop v1.1.7 for local agents &amp; continuous sync.<a href="download.html">Explore Desktop →</a></p>
         </div>
       </div>
 
@@ -169,7 +168,7 @@
         <div class="cinema-bezel">
           <div class="cinema-frame">
             <div class="video-shell">
-              <video class="product-video" autoplay muted loop playsinline controls preload="metadata" poster="../assets/promo-poster.jpg" width="1920" height="1080" aria-label="ContextFlow product film: from Chat2HTML to Chat2Agent, showing zero-DOM inline annotations, 1px hairline tether, 8 local agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and seamless Obsidian sync">
+              <video class="product-video" autoplay muted loop playsinline controls preload="metadata" poster="../assets/promo-poster.jpg" width="1920" height="1080" aria-label="ContextFlow product film: inline annotations beside the text, 1px hairline tether, 8 local agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and continuous Obsidian sync">
                 <source src="../assets/promo.mp4" type="video/mp4">
                 <img class="product-shot" src="../assets/inline-annotation.png" alt="Live reading workspace: select web text to annotate inline beside the passage with synchronized margin records" width="1440" height="920">
               </video>
@@ -177,22 +176,36 @@
           </div>
         </div>
         <figcaption>
-          <span><span class="status-dot" aria-hidden="true"></span>Live Reading Workspace · 1:29 Narrated Product Film (Chinese Voiceover + Subtitles · 8 Local Agents)</span>
+          <span><span class="status-dot" aria-hidden="true"></span>Live Reading Workspace · 1:29 Product Walkthrough (Chinese Voiceover + Subtitles · Inline Notes &amp; Local Agents)</span>
           <span>Muted autoplay · Unmute in player controls · <a href="../assets/promo.mp4">Open MP4 ↗</a></span>
         </figcaption>
       </figure>
 
-      <div class="destinations">
-        <p>Built for your local agents &amp; Markdown ecosystem</p>
-        <div><span>Codex</span><span>Claude Code</span><span>Antigravity</span><span>DeepSeek Harness</span><span>OpenCode</span><span>Kimi Code</span><span>ZCode</span><span>Pi</span><span>Obsidian</span><span>Markdown</span></div>
+      <div class="two-tiers" aria-label="Two progressive tiers">
+        <article class="tier-card">
+          <div class="tier-head">
+            <span class="tier-badge">01 · Extension Only · Zero Setup</span>
+            <a class="tier-link" href="try.html">Try Sandbox →</a>
+          </div>
+          <h2>Zero-DOM inline annotations &amp; Markdown export</h2>
+          <p>Install the Chrome extension to highlight without breaking layouts, write inline margin notes, paste screenshots, search your offline library, and export source-linked Markdown—no account or local service needed.</p>
+        </article>
+        <article class="tier-card tier-desktop">
+          <div class="tier-head">
+            <span class="tier-badge">02 · + Optional Desktop · On Demand</span>
+            <a class="tier-link" href="download.html">Desktop Downloads →</a>
+          </div>
+          <h2>Query 8 local agents against your vault + continuous sync</h2>
+          <p>Connect Desktop v1.1.7 to call Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, or Pi beside any passage to cross-check past notes and external sources, then update one living Obsidian / SiYuan file.</p>
+        </article>
       </div>
     </section>
 
     <section class="experience container section-space" id="experience" aria-labelledby="experience-title">
       <div class="section-heading">
-        <p class="eyebrow">CORE WORKBENCH</p>
+        <p class="eyebrow">WEB READING WORKBENCH</p>
         <h2 id="experience-title">Keep the passage—and what<br>it meant to you.</h2>
-        <p class="section-intro">From a sentence that makes you pause to a durable note you can build on.<br>Four cohesive steps that keep thinking right beside the text.</p>
+        <p class="section-intro">Not “yet another web clipper”—built to work alongside Obsidian Web Clipper.<br>Clippers archive full pages; ContextFlow brings your vault and local agents beside the prose.</p>
       </div>
 
       <div class="bento-grid">
@@ -217,7 +230,7 @@
               </svg>
               <div class="margin-note">
                 <div class="note-heading">
-                  <span class="note-num">#01 <span class="live-inline">· Active</span></span>
+                  <span class="note-num">Just now</span>
                   <span class="note-jump" aria-hidden="true">Passage ↗</span>
                 </div>
                 <p>Which question does this resolve? Where does it challenge my prior notes, and what still needs verification?</p>
@@ -255,14 +268,14 @@
           </div>
         </article>
 
-        <!-- Tile 3: Obsidian Dark AI Context & Chat2Agent -->
+        <!-- Tile 3: Local AI Agents & Vault Context -->
         <article class="bento-card bento-narrow bento-obsidian">
           <div class="bento-head">
-            <span class="feature-index">03 / CHAT2AGENT <span class="optional dark">Optional</span></span>
-            <h3>Move past Chat2HTML silos into Chat2Agent.</h3>
-            <p>Stop trapping AI inside a single page's HTML. Invoke your installed local agent right beside the text to search external sources and cross-reference your authorized local vault.</p>
+            <span class="feature-index">03 / LOCAL AGENTS &amp; VAULT <span class="optional dark">Desktop Optional</span></span>
+            <h3>Ask with your past notes, not just this single page.</h3>
+            <p>Ordinary browser sidebars trap AI inside one webpage. Connect Desktop to invoke your local coding agent right beside the text—combining external research with your authorized local vault.</p>
           </div>
-          <div class="context-panel" aria-label="Illustration of Chat2Agent combining current article, external web search, and authorized notes">
+          <div class="context-panel" aria-label="Illustration of local agent combining current article, external web search, and authorized notes">
             <p class="question-example">“How does this claim compare with recent papers and my own notes from last quarter?”</p>
             <div class="context-sources"><span>Current Page</span><span aria-hidden="true">+</span><span>Web Search</span><span aria-hidden="true">+</span><span>Authorized Vault</span></div>
             <div class="context-bottom"><span>8 Local Agents / BYOK Models</span><a class="context-link" href="download.html">Connect Desktop ↗</a></div>
@@ -408,10 +421,10 @@
   <footer class="site-footer">
     <div class="container footer-main">
       <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
-      <p>Highlight the web. Think with local AI. Sync to Obsidian.</p>
-      <nav aria-label="Footer navigation"><a href="try.html">Sandbox</a><a href="download.html">Desktop</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="../" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md">Docs</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow/issues">Issues</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Footer navigation"><a href="try.html">Sandbox</a><a href="download.html">Desktop</a><a href="obsidian-web-highlighter.html">Obsidian Comparison</a><a href="../feedback.html#in-english">Feedback</a><a href="../" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md">Docs</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
     </div>
-    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Built for thoughtful reading.</span></div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Web Reading Workbench for Local Knowledge &amp; Local Agents</span></div>
   </footer>
 </body>
 </html>

@@ -19,6 +19,7 @@ import { icon } from './icons.js';
 import { EventScope } from './event-scope.js';
 
 import { browserStorage } from '../core/browser-storage.js';
+import { t } from '../core/i18n.js';
 
 const KEY = 'contextflow:blocklist';
 
@@ -124,11 +125,11 @@ export function showUnblockChip(scope = blockedScope() || 'page') {
   const sh = shadowHost(CHIP_HOST, CHIP_CSS, 2147483647);
   sh.innerHTML += `<div class="chip card" role="status">
     <div class="txt">
-      <b>ContextFlow ${scope === 'site' ? `已在 ${siteLabel()} 整站停用` : '已在此页面停用'}</b>
-      <span>划词工具条、面板与标记已关闭；重新运行脚本或点扩展图标可再打开本提示</span>
+      <b>${scope === 'site' ? t('cf_blocked_site_title', 'ContextFlow 已在 $1 整站停用', siteLabel()) : t('cf_blocked_page_title', 'ContextFlow 已在此页面停用')}</b>
+      <span>${t('cf_blocked_desc', '划词工具条、面板与标记已关闭；重新运行脚本或点扩展图标可再打开本提示')}</span>
     </div>
-    <button class="restore with-icon" type="button">${icon('retry')}<span>恢复</span></button>
-    <button class="close icon-btn" type="button" aria-label="关闭提示">${icon('close')}</button>
+    <button class="restore with-icon" type="button">${icon('retry')}<span>${t('cf_restore', '恢复')}</span></button>
+    <button class="close icon-btn" type="button" aria-label="${t('cf_dismiss_hint', '关闭提示')}">${icon('close')}</button>
   </div>`;
 
   const host = sh.host;
@@ -168,12 +169,12 @@ export class BlockControl {
   constructor(onBlock) {
     this.events = new EventScope();
     const sh = shadowHost('block-menu', MENU_CSS, 2147483647);
-    sh.innerHTML += `<div class="menu card" id="m" role="menu" aria-label="停用 ContextFlow">
+    sh.innerHTML += `<div class="menu card" id="m" role="menu" aria-label="${t('cf_disable_menu_aria', '停用 ContextFlow')}">
       <button type="button" role="menuitem" data-scope="page">
-        <b>仅在此页面停用</b><span>本页关闭工具条、面板与标记；其他页面不受影响</span></button>
+        <b>${t('cf_block_page_title', '仅在此页面停用')}</b><span>${t('cf_block_page_desc', '本页关闭工具条、面板与标记；其他页面不受影响')}</span></button>
       <div class="rule" aria-hidden="true"></div>
       <button type="button" role="menuitem" data-scope="site">
-        <b>在整个站点停用</b><span>${siteLabel()} 下的页面都不再启动（www 与裸域各算一站）</span></button>
+        <b>${t('cf_block_site_title', '在整个站点停用')}</b><span>${t('cf_block_site_desc', '$1 下的页面都不再启动（www 与裸域各算一站）', siteLabel())}</span></button>
     </div>`;
     this.sh = sh; this.el = sh.getElementById('m');
     this.openedAt = 0;

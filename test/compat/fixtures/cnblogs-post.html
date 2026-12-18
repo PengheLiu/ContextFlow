@@ -1,0 +1,910 @@
+<!-- source: https://www.cnblogs.com/netcasewqs/p/24006591 captured: 2026-12-18 -->
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />            
+    <meta http-equiv="Cache-Control" content="no-transform" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="referrer" content="origin-when-cross-origin" />
+    <title>Remoting 死了，WCF 封印了：二十年后我把第三个「像本地调用一样」做完了 - 风云 - 博客园</title>
+    <meta name="keywords" content=".NET,架构,RPC,gRPC,JSON-RPC,分布式,Vane 新一代轮子" />
+    <meta name="description" content="Remoting 用透明代理把远程伪装成本地，WCF 用契约把位置藏起来，两代都停在了 .NET Framework 的岸边。二十年后我做了第三个：九种介质共用一条扁平帧、HTTP 端点开一个 JSON-RPC 2.0 网关（curl 一行就能调）、正文序列化器可插拔、治理全放客户端、现有 C# 接" />    
+    <meta property="og:description" content="Remoting 用透明代理把远程伪装成本地，WCF 用契约把位置藏起来，两代都停在了 .NET Framework 的岸边。二十年后我做了第三个：九种介质共用一条扁平帧、HTTP 端点开一个 JSON-RPC 2.0 网关（curl 一行就能调）、正文序列化器可插拔、治理全放客户端、现有 C# 接" />
+    <meta property="og:image" content="https://img2024.cnblogs.com/blog/10072/202612/10072-20261217222434699-1433200550.jpg" />
+    <meta property="bytedance:published_time" content="2026-12-17T23:21:03+08:00" />
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+        
+    
+    
+        
+    
+</head>
+<body class="skin-darkgreentrip has-navbar">
+    <a name="top"></a>
+    <div id="top_nav" class="navbar forpc">
+        <nav id="nav_main" class="navbar-main">
+            <ul id="nav_left" class="navbar-list navbar-left">
+                <li class="navbar-branding">
+                    <a href="https://www.cnblogs.com/" title="开发者的网上家园" role="banner">
+                        <img src="//assets.cnblogs.com/logo.svg" alt="博客园logo" />
+                    </a>
+                </li>
+                <li><a href="https://cnblogs.vip/">会员</a></li>
+                <li><a href="https://cnblogs.vip/store">周边</a></li>
+                <li><a href="https://news.cnblogs.com/">新闻</a></li>
+                <li><a href="https://q.cnblogs.com/">博问</a></li>
+                <li><a href="https://ing.cnblogs.com/">闪存</a></li>                
+                <li><a href="https://www.cnblogs.com/cmt/p/19316348">赞助商</a></li>
+                <li><a href="https://chat2db-ai.com/" target="_blank">Chat2DB</a></li>
+            </ul>
+            <ul id="nav_right" class="navbar-list navbar-right">
+                <li>
+                    <form id="zzk_search" class="navbar-search dropdown" action="https://zzk.cnblogs.com/s" method="get" role="search">
+                        <input name="w" id="zzk_search_input" placeholder="代码改变世界" type="search" tabindex="3" autocomplete="off" />
+                        <button id="zzk_search_button">
+                            <img id="search_icon" class="focus-hidden" src="//assets.cnblogs.com/icons/search.svg" alt="搜索" />
+                            <img class="hidden focus-visible" src="//assets.cnblogs.com/icons/enter.svg" alt="搜索" />
+                        </button>
+                        <ul id="navbar_search_options" class="dropdown-menu quick-search-menu">
+                            <li tabindex="0" class="active">
+                                <div class="keyword-wrapper">
+                                    <img src="//assets.cnblogs.com/icons/search.svg" alt="搜索" />
+                                    <div class="keyword"></div>
+                                </div>
+                                <span class="search-area">所有博客</span>
+                            </li>
+                                    <li tabindex="1">
+                                        <div class="keyword-wrapper">
+                                            <img src="//assets.cnblogs.com/icons/search.svg" alt="搜索" />
+                                            <div class="keyword"></div>
+                                        </div>
+                                        <span class="search-area">当前博客</span>
+                                    </li>
+                        </ul>
+                    </form>
+                </li>
+                <li id="navbar_login_status" class="navbar-list">
+                    <a class="navbar-user-info navbar-blog" href="https://i.cnblogs.com/EditPosts.aspx?opt=1" alt="写随笔" title="写随笔">
+                        <img id="new_post_icon" class="navbar-icon" src="//assets.cnblogs.com/icons/newpost.svg" alt="写随笔" />
+                    </a>
+                    <a id="navblog-myblog-icon" class="navbar-user-info navbar-blog" href="https://www.cnblogs.com/my" alt="我的博客" title="我的博客">
+                        <img id="myblog_icon" class="navbar-icon" src="//assets.cnblogs.com/icons/myblog.svg" alt="我的博客" />
+                    </a>
+                    <a class="navbar-user-info navbar-message navbar-icon-wrapper" href="https://msg.cnblogs.com/" alt="短消息" title="短消息">
+                        <img id="msg_icon" class="navbar-icon" src="//assets.cnblogs.com/icons/message.svg" alt="短消息" />
+                        <span id="msg_count" style="display: none"></span>
+                    </a>
+                    <a id="navbar_lite_mode_indicator" data-current-page="blog" style="display: none" href="javascript:void(0)" alt="简洁模式" title="简洁模式启用，您在访问他人博客时会使用简洁款皮肤展示">
+                        <img class="navbar-icon" src="//assets.cnblogs.com/icons/lite-mode-on.svg" alt="简洁模式" />
+                    </a>
+                    <div id="user_info" class="navbar-user-info dropdown">
+                        <a class="dropdown-button" href="https://home.cnblogs.com/">
+                            <img id="user_icon" class="navbar-avatar" src="//assets.cnblogs.com/icons/avatar-default.svg" alt="用户头像" />
+                        </a>
+                        <div class="dropdown-menu">
+                            <a id="navblog-myblog-text" href="https://www.cnblogs.com/my">我的博客</a>
+                            <a href="https://home.cnblogs.com/">我的园子</a>
+                            <a href="https://account.cnblogs.com/settings/account">账号设置</a>
+                            <a href="https://vip.cnblogs.com/my">会员中心</a>
+                            <a href="javascript:void(0)" id="navbar_lite_mode_toggle" title="简洁模式会使用简洁款皮肤显示所有博客">
+    简洁模式 <span id="navbar_lite_mode_spinner" class="hide">...</span>
+</a>
+
+                            <a href="javascript:void(0)">退出登录</a>
+                        </div>
+                    </div>
+                    <a class="navbar-anonymous" href="https://account.cnblogs.com/signup">注册</a>
+                    <a class="navbar-anonymous" href="javascript:void(0);">登录</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <div id="page_begin_html">
+        
+    </div>
+
+    <div id="home">
+<div id="header">
+	<div id="blogTitle">
+        <a id="lnkBlogLogo" href="https://www.cnblogs.com/netcasewqs/"><img id="blogLogo" src="/skins/custom/images/logo.gif" alt="返回主页" /></a>		
+		
+
+<h1><a id="Header1_HeaderTitle" class="headermaintitle HeaderMainTitle" href="https://www.cnblogs.com/netcasewqs">风云</a>
+</h1>
+<h2></h2>
+
+
+
+
+		
+	</div>
+	<div id="navigator">
+		
+<ul id="navList">
+<li><a id="blog_nav_sitehome" class="menu" href="https://www.cnblogs.com/">
+博客园</a>
+</li>
+<li>
+<a id="blog_nav_myhome" class="menu" href="https://www.cnblogs.com/netcasewqs/">
+首页</a>
+</li>
+<li>
+
+<a id="blog_nav_newpost" class="menu" href="https://i.cnblogs.com/EditPosts.aspx?opt=1">
+新随笔</a>
+</li>
+<li>
+<a id="blog_nav_contact" class="menu" href="https://msg.cnblogs.com/send/%E9%A3%8E%E4%BA%91">
+联系</a></li>
+<li>
+
+</li>
+<li>
+<a id="blog_nav_admin" class="menu" href="https://i.cnblogs.com/">
+管理</a>
+</li>
+</ul>
+
+
+		<div class="blogStats">
+			<div id="blog_stats_place_holder"></div>
+		</div>
+	</div>
+</div>
+<div id="main">
+	<div id="mainContent">
+	<div class="forFlow">
+		<div id="post_detail">
+    
+    <div id="topics">
+        <div class="post">
+            <h1 class = "postTitle">
+                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/netcasewqs/p/24006591" title="发布于 2026-12-17 23:21">
+    
+
+    <span role="heading" aria-level="2">Remoting 死了，WCF 封印了：二十年后我把第三个「像本地调用一样」做完了</span>
+    
+
+</a>
+
+            </h1>
+            <div class="clear"></div>
+            <div class="postBody">
+                    <div id="cnblogs_post_description" style="display: none">
+        
+        Remoting 用透明代理把远程伪装成本地，WCF 用契约把位置藏起来，两代都停在了 .NET Framework 的岸边。二十年后我做了第三个：九种介质共用一条扁平帧、HTTP 端点开一个 JSON-RPC 2.0 网关（curl 一行就能调）、正文序列化器可插拔、治理全放客户端、现有 C# 接口直接跨进程。它站在一条自研的栈上——传输、分发、序列化、装配、映射、观测各管一件事。这篇讲这套栈怎么分工、每处裂缝补在哪、每次调用 1.6 KB 买到了什么，以及什么时候我劝你别用它。
+    </div>
+<div id="cnblogs_post_body" class="blogpost-body cnblogs-markdown">
+<blockquote>
+<p><strong>摘要</strong>：Remoting 用透明代理把远程伪装成本地，WCF 用契约把位置藏起来，两代都停在了 .NET Framework 的岸边。二十年后我做了第三个：九种介质共用一条扁平帧、HTTP 端点开一个 JSON-RPC 2.0 网关（curl 一行就能调）、正文序列化器可插拔、治理全放客户端、现有 C# 接口直接跨进程。它站在一条自研的栈上——传输、分发、序列化、装配、映射、观测各管一件事。这篇讲这套栈怎么分工、每处裂缝补在哪、每次调用 1.6 KB 买到了什么，以及什么时候我劝你别用它。</p>
+</blockquote>
+<p>关键词：.NET、RPC、Remoting、WCF、gRPC、JSON-RPC、分布式、架构、序列化、性能优化、线协议、AOT</p>
+<p><img src="https://img2024.cnblogs.com/blog/10072/202612/10072-20261217222434699-1433200550.jpg" alt="Vane.Rpc 1.0：九条介质汇入一条扁平帧" loading="lazy"></p>
+<h2 id="一第一次new-一下方法在另一台机器上跑">一、第一次：<code>new</code> 一下，方法在另一台机器上跑</h2>
+<p>二十年前，我第一次跑通 .NET Remoting。</p>
+<p><code>new</code> 出来一个对象，方法在另一台机器上执行，调用方的代码一个字没改。配置里写两行通道，<code>Activator.GetObject</code> 拿到代理，剩下的和本地对象一模一样。那天我觉得这就是未来——<strong>分布式系统的终极形态，是让你看不见分布式。</strong></p>
+<p>两年后我发现，代价全在看不见的地方：</p>
+<ul>
+<li><strong>租约</strong>。<code>MarshalByRefObject</code> 在服务端有生命周期，默认 5 分钟租约，到期就回收。客户端拿着的代理还活着，调用却开始抛「对象已断开」。你得学会 <code>InitializeLifetimeService</code>、学会续租、学会 <code>ISponsor</code>——为了一个「像本地对象」的东西，先学一套它自己的生命周期。</li>
+<li><strong>配置</strong>。通道、端口、格式化器（<code>BinaryFormatter</code> / <code>SoapFormatter</code>）、<code>TypeFilterLevel</code>，全在配置文件里。哪一项和服务端不一致，报错永远是「连接被意外关闭」。</li>
+<li><strong>版本</strong>。程序集强名称、版本号、GAC，任何一边升了级，另一边就在反序列化时炸。</li>
+<li><strong>只有 .NET</strong>。对端必须是 .NET，还得是同一个大版本。</li>
+</ul>
+<p>最要命的是那个「透明」：它把「这次调用要跨网络」这件事藏了起来，于是<strong>所有网络失败都变成了业务异常</strong>。超时、半开连接、对端进程重启，在代码里长得和「参数为空」一模一样。你写 try/catch 的时候根本不知道自己 catch 的是什么。</p>
+<p>2016 年，.NET Core 发布，Remoting 没有跟过来。这门手艺就这样没了。</p>
+<h2 id="二第二次wcf-把契约摆上台面但没救回位置">二、第二次：WCF 把契约摆上台面，但没救回「位置」</h2>
+<p>WCF 是微软的第二次尝试，也是我认为设计上更成熟的一代。</p>
+<p>它做对了三件事：</p>
+<ol>
+<li><strong>契约优先</strong>。<code>[ServiceContract]</code> / <code>[OperationContract]</code> 把「能远程调什么」写在接口上，而不是靠运行时反射猜。</li>
+<li><strong>契约、绑定、地址三分离</strong>。同一份契约，可以跑在 TCP、HTTP、命名管道、MSMQ 上，换个 <code>Binding</code> 就行。</li>
+<li><strong>错误模型独立</strong>。<code>FaultContract</code> 让业务错误能跨进程保真，而不是把异常对象序列化过去。</li>
+</ol>
+<p>但它同样没能解决「位置」这件事，甚至把问题放大了：一套 <code>Binding</code> 配置能写两百行，<code>maxReceivedMessageSize</code>、<code>receiveTimeout</code>、<code>sendTimeout</code>、<code>readerQuotas</code> 各有各的默认值，谁改错一个，线上就是「请求超时」四个字。</p>
+<p>更根本的是<strong>早年社区里那场关于「位置透明」的争论</strong>。反对方的论点很硬：1994 年 Peter Deutsch 就列过八条分布式计算谬误——网络可靠、延迟为零、带宽无限、拓扑不变、只有一个管理员、传输免费、网络同构、安全边界清晰。透明代理等于在语言层面鼓励你把这八条全忘掉。</p>
+<p>我当年不完全同意，现在回头看，他们说对了一半：<strong>透明本身没错，错的是把账单藏起来。</strong> 调用跨了网络，这件事必须在类型系统或者配置里留下痕迹，否则它一定会在凌晨三点以最难看的方式提醒你。</p>
+<p>WCF 的结局大家都知道了：服务端没有进 .NET Core，只剩客户端库和一个社区移植的 CoreWCF，主战场永远留在了 .NET Framework 里。</p>
+<table>
+<thead>
+<tr>
+<th>代</th>
+<th>起点</th>
+<th>承诺</th>
+<th>实现方式</th>
+<th>结局</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remoting</td>
+<td>2002</td>
+<td>远程对象像本地对象</td>
+<td><code>MarshalByRefObject</code> + 透明代理 + 通道</td>
+<td>.NET Core 不再提供</td>
+</tr>
+<tr>
+<td>WCF</td>
+<td>2006</td>
+<td>契约优先、位置无关</td>
+<td><code>ServiceContract</code> + 绑定 + 代理</td>
+<td>服务端停在 .NET Framework</td>
+</tr>
+<tr>
+<td>gRPC</td>
+<td>2015</td>
+<td>跨语言、强契约</td>
+<td><code>.proto</code> + HTTP/2 + 代码生成</td>
+<td>生态最强，但要 IDL 与 HTTP/2 栈</td>
+</tr>
+<tr>
+<td>我的第三次</td>
+<td>2011 → 2026</td>
+<td>现有 C# 接口直接跨进程</td>
+<td><code>IDispatchEngine</code> 同面 + 扁平帧</td>
+<td>1.0，九种介质</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三2026-年不是第一次做是第十五年">三、2026 年：不是第一次做，是第十五年</h2>
+<p>有人读到这里会问：Remoting 2002、WCF 2006，中间空了二十年，你 2026 年才动手？</p>
+<p>不是。<strong>我 2011 年就动手了</strong>，而且当时以为两年就能收工。</p>
+<p>2011 年 12 月，我写了一篇《松耦合服务调用利器-服务分发器》。那个东西同年 4 月就以 <strong>NDF</strong>（NLite Domain Framework）的名字挂在开源中国上，介绍里写着：轻量级服务分发器，支持嵌入式与分布式部署，支持服务别名、方法别名、方法重载、参数的自动绑定、校验和 Filter。<strong>除了「分布式」那半句当时全靠 HTTP 撑着，其余和今天这套东西一模一样。</strong></p>
+<p>那篇文章里，分发器只被定义成一个接口：</p>
+<pre><code class="language-csharp">[Contract]
+public interface IServiceDispatcher
+{
+    IServiceResponse Dispatch(IServiceRequest req);
+}
+
+public interface IServiceRequest
+{
+    string ServiceName { get; }                        // 服务名 / 别名
+    string OperationName { get; }                      // 方法名 / 别名
+    IDictionary&lt;string, object&gt; Arguments { get; }     // 具名参数
+}
+</code></pre>
+<p>调用就一行，三元组是「路由、操作、匿名参数对象」：</p>
+<pre><code class="language-csharp">// 2011，NDF
+ServiceDispatcher.Dispatch&lt;int&gt;("calculate", "add", new { a = 2, b = 3 });
+
+// 2026，Vane.Dispatch 1.0.0
+engine.Dispatch&lt;int&gt;("math", "Add", new { a = 2, b = 3 });
+</code></pre>
+<p>十五年，三元组没变，连泛型返回值的位置都没变。变的只是 2011 年那行调用结束在同一个进程里，2026 年这一行可以结束在另一台机器上——中间隔着一条自己定的帧。</p>
+<p>2013 年那篇《让我们的领域逻辑彻底裸奔吧》里，同一套东西搬到了 HTTP 上：</p>
+<pre><code class="language-csharp">// 业务类：没有基类、没有特性、没有一行 Web 代码
+public class CalculateService
+{
+    public int Add(int a, int b) =&gt; a + b;
+}
+
+// 请求  http://localhost:9620/api/calculate/add?a=2&amp;b=3
+// 链路  NLite.WebApi → NDF → CalculateService.Add(2, 3)
+// 返回  {"code":1,"data":5}
+</code></pre>
+<p>那篇文章的结尾是这么写的：</p>
+<blockquote>
+<p>我们的领域逻辑组件 CalculateService，非常干净，没有被任何 Asp.Net Web 组件污染，也没有被任何分布框架的 Api 污染，仅仅需要简单的领域组件注册即可自动的发布成 WebApi 组件。</p>
+</blockquote>
+<p>而把它挂到宿主上，也只需要一行：</p>
+<pre><code class="language-csharp">// 2013，NLite.WebApi
+cfg.MapRequestRoute(new ServiceRouteOption { Url = "api/{controller}/{action}/{id}" });
+
+// 2026，Vane.Rpc
+builder.MapRpc(new HttpEndPoint(7009));
+</code></pre>
+<p>十四年过去，动作还是同一个：<strong>把一条路由模板挂到宿主上</strong>。区别只在挂上去的东西——2013 年是一条 HTTP 路由，2026 年是一个帧端点。</p>
+<p>路由、绑定、过滤器、统一错误模型——十五年前那套骨架，就是今天 <code>Vane.Dispatch</code> 的骨架。所以这一章真正该回答的不是「为什么现在才做」，而是：<strong>做了十五年，为什么到 2026 年才敢发 1.0？</strong></p>
+<p>因为一直缺一半。</p>
+<p>分发器解决的是「调用怎么落到方法」，它从来没解决「字节怎么过线」。那些年传输层是 IIS、是 ASP.NET，HTTP 是宿主白送的：我不用自己定帧，不用管半开连接，不用决定超时算谁的，不用想序列化失败该在哪儿报错。<strong>一离开 HTTP，另外那半边全是空的。</strong></p>
+<p>这十几年也不是空白：</p>
+<table>
+<thead>
+<tr>
+<th>年份</th>
+<th>交付物</th>
+<th>补上了哪一半</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2011</td>
+<td>NDF 服务分发器</td>
+<td>调用 → 方法（HTTP 承载）</td>
+</tr>
+<tr>
+<td>2012–2013</td>
+<td>NLite.Web / NLite.WebApi</td>
+<td>领域逻辑裸奔，Web 宿主零侵入</td>
+</tr>
+<tr>
+<td>2026-09</td>
+<td><strong>Vane.Dispatch 1.0.0</strong></td>
+<td>同一套分发内核：容器无关、传输无关、AOT</td>
+</tr>
+<tr>
+<td>2026-11</td>
+<td><strong>Vane.NET 1.0.0-preview.1</strong></td>
+<td>字节 → 帧：八种介质的收发内核</td>
+</tr>
+<tr>
+<td>2026-12</td>
+<td><strong>Vane.Rpc 1.0.0</strong></td>
+<td>两半接上：接口 → 帧 → 方法</td>
+</tr>
+</tbody>
+</table>
+<p>所以「第三次」这个词得分开说。</p>
+<ul>
+<li>对行业：Remoting、WCF 之后，这是第三次有人认真回答「像本地调用一样」。</li>
+<li>对我自己：这是 2011 年那个服务分发器的第三次重写。第一次（Ndf）我把调用从页面里拿出来，第二次（Vane.Dispatch）我把它从 HTTP 里拿出来，这一次（Vane.Rpc）我把它从进程里拿出来。</li>
+</ul>
+<p>顺便说清今天的三个选择——gRPC、HTTP/JSON、消息队列——三个都很好，三个都不是「把现有接口搬过进程边界」的最短路径：</p>
+<ul>
+<li><strong>gRPC</strong> 要写 <code>.proto</code>、要跑代码生成、要引 HTTP/2 栈。它的契约是「另一门语言」，不是你的 C# 接口。这在跨团队、跨语言时是优点，在「我这两个进程都是我自己写的」时是纯成本。</li>
+<li><strong>HTTP/JSON</strong> 语义最通用，但你要自己定义「哪个字段表示业务错误」「超时算 500 还是 504」「重试会不会重复下单」。这些决定每个团队都做一遍，做完还不一样。</li>
+<li><strong>消息队列</strong> 是异步模型，解决的是解耦与削峰，不是「我想同步拿一个返回值」。</li>
+</ul>
+<p>Remoting 和 WCF 留下的那个位置——<strong>同一个 C# 接口，本地和远程可以互换，不改业务代码</strong>——在 .NET Core 之后就没有官方答案了。这十五年我只学会一件事：官方不给，就只能自己给。</p>
+<p>所以 <code>Vane.Rpc</code> 的定位从一开始就不是「更好的 gRPC」。它是那个位置的第三个填法，也是我这个服务分发器的第三代：</p>
+<pre><code class="language-csharp">// 服务端：一个分发引擎 + 一个端点（端口 0 = 让系统分配）
+HostBuilder builder = HostBuilder.CreateDefault();
+builder.UseRpc(services =&gt; services.Register&lt;RpcTodoController&gt;());
+builder.MapRpc(new IPEndPoint(IPAddress.Loopback, 0));
+await using Host host = builder.Build();
+await host.StartAsync();
+IPEndPoint bound = (IPEndPoint)host.Rpc().EndPoints[0];
+
+// 客户端：唯一入口，按端点类型自动选传输
+await using RpcClient client = await Rpc.Setup()
+    .Endpoint("main", bound)
+    .OpenAsync();
+
+ITodoService todo = client.Proxy.CreateProxy&lt;ITodoService&gt;();
+long id = todo.Create("写个 RPC 压压惊");
+</code></pre>
+<p>把 <code>bound</code> 换成命名管道、UDS、WebSocket、QUIC、UDP，甚至进程内端点，客户端这段一个字不用改。<strong>同一份业务代码，本地和远程可替换</strong>——这是整个库唯一的价值主张，其余都是为它服务的。</p>
+<p>注意我用的是「可替换」，不是「无差别」。这两个词的区别，就是这篇文章后面所有工程细节的来源。</p>
+<p>这就是 12 月 17 日发布的 <code>Vane.Rpc</code> 1.0.0：<code>net10.0</code> / <code>net11.0</code> 双目标，单程序集，零第三方运行时依赖，MIT。下面所有数字都来自仓内可复现的结果文件，不是发布会口径。</p>
+<h2 id="四一条栈各管一件事">四、一条栈，各管一件事</h2>
+<p>写到这儿得交代一件事：这个 RPC 不是凭空捏出来的，它下面站着六个我自己写的库。</p>
+<p>有人会说这是「把私货全塞进来」。这个指责我认一半：它们确实是同一个人写的；但依赖关系是真的——你 <code>dotnet add package Vane.Rpc</code>，只会多拿到两个包（<code>Vane.NET</code> + <code>Vane.Dispatch</code>），不会被迫吞下一个容器、一个日志框架和一套序列化器。</p>
+<p><img src="https://img2024.cnblogs.com/blog/10072/202612/10072-20261217222506450-2109775638.jpg" alt="Vane 平台：L1 通信与分发 + L0 基座，以及一次调用的七步" loading="lazy"></p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>库</th>
+<th>管什么</th>
+<th>对 RPC 意味着什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td><strong>Vane.NET</strong></td>
+<td>8 种介质的收发、帧边界、TLS、背压、准入</td>
+<td>RPC 只决定「帧里放什么」，不碰「字节怎么出去」</td>
+</tr>
+<tr>
+<td>L1</td>
+<td><strong>Vane.Dispatch</strong></td>
+<td>特性路由 → 方法、模型绑定、过滤器、接口代理</td>
+<td>本地与远程共用一个引擎形状，「同面替换」才成立</td>
+</tr>
+<tr>
+<td>L0</td>
+<td><strong>Vane.Container</strong></td>
+<td>生命周期、keyed、作用域、AOP、装饰器</td>
+<td>控制器与过滤器按构造注入，两条路径共用一份装配</td>
+</tr>
+<tr>
+<td>L0</td>
+<td><strong>Vane.Pack</strong></td>
+<td>schema 二进制：无 tag、字段有序、无键名开销</td>
+<td>正文可以不带键名，一条下单请求压到 9~13 B</td>
+</tr>
+<tr>
+<td>L0</td>
+<td><strong>Vane.Logging</strong></td>
+<td>结构体日志条目、零分配渲染、源生成</td>
+<td>观测不会反过来拖慢被观测的路径</td>
+</tr>
+<tr>
+<td>L0</td>
+<td><strong>Vane.Mapper</strong></td>
+<td>领域模型 ↔ 线上契约，表达式树 + 生成器双路径</td>
+<td>控制器里不再出现一行行逐字段赋值</td>
+</tr>
+</tbody>
+</table>
+<p><strong>依赖图里只有两条实线</strong>：<code>Vane.Rpc → Vane.NET</code>、<code>Vane.Rpc → Vane.Dispatch</code>，都是 csproj 里查得到的 <code>PackageReference</code>。L0 那四个是「按需组合」，不是运行时依赖。这条边界我守得很紧，因为它决定了两件事：包有多小，以及你不想用某个件时能不能干脆不装。</p>
+<p>这六个库还共享两条纪律：<strong>核心只吃 BCL</strong>（整个栈的 <code>PackageReference</code> 一只手数得过来，全是自家包或可选的适配层），<strong>热路径尽量不碰反射</strong>（分发器用表达式编译调用器，Pack / Logging / Mapper / Container 各有一个源生成器）。这不是洁癖，是让「升级 .NET 大版本」这件事不至于变成一场赌博。</p>
+<p>仓里的 R12 示例把五件套串成一条完整 TCP 链路：客户端代理 → Pack 编码下单请求 → 帧 → 服务端 Pack 解码 → Container 解析控制器（注入仓储与映射器）→ Mapper 把领域实体映射成线上 DTO → Pack 编码回程。示例文件开头那行注释我照抄一遍：</p>
+<blockquote>
+<p>五个库各管一件事，谁都不越界。</p>
+</blockquote>
+<p>这不是口号，是架构测试在守：客户端命名空间不许引用服务端类型，服务端不许反向依赖客户端；<code>Vane.Rpc</code> 的 92 个源文件按 <code>Client / Shared / Server / Contracts / Diagnostics</code> 五个分区放置，方向错了构建就红。1,006 例测试在 <code>net10.0</code> / <code>net11.0</code> 双目标全绿，公开面还有逐行快照门禁——改一个公开签名就会红。</p>
+<p>顺便说清楚「九种介质」这个说法怎么来的：<code>Vane.NET</code> 的内核口径是 <strong>8 种</strong>（TCP、UDS、命名管道、进程内、HTTP、WebSocket、QUIC、UDP）；TLS 是 TCP 之上的升级档，RPC 这一层把它单独算一档，所以对外说九种。数字差一个不是笔误，是两层各自的口径。</p>
+<h2 id="五裂缝补在五处">五、裂缝补在五处</h2>
+<p>Remoting 的死因不是「透明」，是<strong>透明得不彻底，又把不彻底藏起来</strong>。第三个版本的做法是：能透明的地方透明到看不出，不能透明的地方提前告诉你。</p>
+<h3 id="51-调用面不另造模型">5.1 调用面：不另造模型</h3>
+<p>服务端挂的是一个 <code>IDispatchEngine</code>——就是进程内那个分发器；客户端背后是一个实现同一接口的远程引擎，对外收成四个门面：<code>Proxy</code>（类型化代理）、<code>Calls</code>（强类型裸调用）、<code>Raw</code>（原始字节）、<code>Dispatch</code>（原始请求/响应结构）。</p>
+<pre><code>业务代码
+  │  只看见 ITodoService / IDispatchEngine
+  ├── 本地：DispatchEngine（进程内，零序列化）
+  └── 远程：RpcClient --&gt; 扁平帧 --&gt; Host --&gt; DispatchEngine
+                    ↑
+          超时 / 重试 / 对冲 / 熔断 / 限流（全在客户端）
+</code></pre>
+<pre><code class="language-csharp">// 进程内：引擎直接跑在进程里
+long a = engine.Dispatch&lt;long&gt;("todo", "Create", new { title = "本地" });
+
+// 跨进程：同一个路由形状，换成远程引擎
+long b = await client.Calls.CallAsync&lt;long&gt;("todo/Create", new { title = "远程" });
+</code></pre>
+<p>于是「本地改远程」不是一次架构升级，只是换了个引擎实例。<strong>没有 IDL，没有 stub，没有代码生成步骤</strong>——代理由源生成器在编译期产出，拿不到时回落 <code>DispatchProxy</code>。</p>
+<h3 id="52-线格式一条帧九种介质">5.2 线格式：一条帧，九种介质</h3>
+<p>这是最容易被骂「重复造轮子」的一处，所以我把理由摆出来。</p>
+<pre><code>偏移 0       4B 长度前缀（大端；UDP 数据报不加）
+偏移 4       20B 帧头：VR | ver | flags | requestId | metaLen | bodyLen
+偏移 24      meta 段：22 个可选键，存在位掩码 + 定宽/varint，默认紧凑二进制
+偏移 24+m    body 段：原始字节，不 base64、不转义，解释权归 contentType
+</code></pre>
+<p>三个吵得最多的点，我一次说清：</p>
+<table>
+<thead>
+<tr>
+<th>争议</th>
+<th>我的选择</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>长度前缀要不要按介质去掉</td>
+<td><strong>只有 UDP 去掉</strong></td>
+<td>TCP / 管道 / QUIC 是字节流，没前缀切不开；WebSocket 一条消息里可以装多帧、HTTP body 沿用同一套编码，两者都留前缀；UDP 单报 1200 B 上限，4 B 是纯开销，整块即一帧</td>
+</tr>
+<tr>
+<td>20B 帧头要不要按介质差分</td>
+<td><strong>不分</strong></td>
+<td>逐字段数过：magic/version/flags/requestId/metaLen/bodyLen 没有一项是「只为某种介质」存在的</td>
+</tr>
+<tr>
+<td>要不要给 HTTP 单独一套语义</td>
+<td><strong>要，但只做边缘翻译</strong></td>
+<td>HTTP 端点额外提供 JSON-RPC 2.0 网关，真实 method/path/status，curl 可直接调；进服务端后仍编码成同一条扁平帧、交给同一个引擎</td>
+</tr>
+</tbody>
+</table>
+<p>第三点是这套设计里最值钱的一处妥协。最初 HTTP 被当成纯隧道：<code>POST</code> 任意路径、恒 <code>200</code>、状态码塞在帧里。结果是 curl 看不懂、网关看不见、APM 抓不到。改成公开标准网关（RFC 9110 媒体类型 + RFC 7807 <code>ProblemDetails</code>）之后，<strong>HTTP 完全不懂 Vane 协议也能把服务调通</strong>，而帧体逐字节不变。</p>
+<p>帧头还有个白拿的开关：多路复用模式（<code>VR</code>）带 8 字节 <code>requestId</code> 做请求/响应配对，头 20B；有序模式（<code>VO</code>）去掉它，头 12B，代价是一条连接上不能并发在途。</p>
+<h3 id="53-正文序列化器是插件不是信仰">5.3 正文：序列化器是插件，不是信仰</h3>
+<p>帧管「边界和元数据」，正文管「对象怎么变字节」。这两件事在别的方案里常常被焊死在一起——一焊死，换序列化器就等于换协议，客户端得全体重发版。</p>
+<p>这里没焊死。帧头的 <code>contentType</code> / <code>accept</code> 就是协商入口，默认是 JSON 家族（<code>application/json</code>、<code>application/problem+json</code>、<code>text/json</code>、<code>*+json</code>）：入站按 <code>Content-Type</code> 选，全不命中是 415；出站按 <code>Accept</code> 的 q 值选，全不命中是 406；两个头都没带时按注册顺序回落——这条保证了进程内调用零回归。</p>
+<p>要换，就实现一个接口：</p>
+<pre><code class="language-csharp">public sealed class PackRpcSerializer : IRpcSerializer
+{
+    public const string MediaTypeName = "application/x-pack";
+
+    public string MediaType =&gt; MediaTypeName;
+    public IReadOnlyList&lt;string&gt; SupportedMediaTypes { get; } = [MediaTypeName];
+
+    public object? Read(ReadOnlySequence&lt;byte&gt; data, Type type) =&gt;
+        PackSerializer.Deserialize(type, data, PackSerializerOptions.Ordered);
+
+    public void Write(IBufferWriter&lt;byte&gt; writer, object? value, Type type) =&gt;
+        PackSerializer.Serialize(type, writer, value, PackSerializerOptions.Ordered);
+}
+</code></pre>
+<p>四个成员，两条铁律：写侧是 <code>IBufferWriter&lt;byte&gt;</code>，不许返回终态 <code>byte[]</code>（热路径不能为了接口好看多一次物化）；序列化器只碰业务正文，<strong>帧元数据恒由 MetaCodec 编解码，永远不过这条接口</strong>。</p>
+<p>挂上去两边各一行：</p>
+<pre><code class="language-csharp">// 服务端：追加一对 formatter；默认 JSON 仍在，两套按 Content-Type / Accept 共存
+builder.UseRpc(engine, options =&gt; options.AddFormatter(
+    new PackOutputFormatter(pack), new PackInputFormatter(pack)));
+
+// 客户端：替换默认那对——同一个概念，客户端只认一种正文编码
+await using RpcClient client = await Rpc.Setup()
+    .Endpoint("main", bound)
+    .UseSerializer(pack)
+    .OpenAsync();
+</code></pre>
+<p><code>AddFormatter</code> 是<strong>追加</strong>（多格式共存），<code>UseFormatters</code> 是<strong>替换默认对</strong>（顺带改帧头默认 <code>ContentType</code>）。注册点只有一处：<code>Host.UseRpc</code> 会把整组注入分发器，不在两边各注册一遍。</p>
+<p>所以「Vane.Rpc 不是序列化框架」是字面意思：它只规定帧，正文谁写都行。同一个控制器，SDK 发 <code>application/x-pack</code>、curl 发 <code>application/json</code>，两边都能进——差别只在协商结果。</p>
+<p>代价也写清楚：<strong>两端必须是同一种正文编码</strong>。帧不会错（帧格式与序列化器无关），错的是正文——对端会拿到一堆像乱码的字节，或者一个解析异常。AOT 下 <code>Read</code> / <code>Write</code> 挂着 <code>RequiresUnreferencedCode</code> / <code>RequiresDynamicCode</code>，要真无反射就得走源生成上下文；Pack 的 <code>[Ordered]</code> 是编译期产物，<strong>改字段顺序就是破线格式</strong>。</p>
+<p>在 R12 里这条路走到了头：同一份下单请求，控制器的 <code>[FromBody]</code> 参数由 Pack 直写正文解出，正文只有 <strong>9~13 B</strong>——没有键名、没有 tag、没有 base64。这是换序列化器能拿到的钱，而线格式、多路复用、超时重试，一行都没动。</p>
+<h3 id="54-治理全放客户端因为服务端管不了你的耐心">5.4 治理：全放客户端，因为服务端管不了你的耐心</h3>
+<p>超时、重试、backup 对冲、熔断、自适应限流，五件事全在客户端一侧收敛，逐项 opt-in，默认关。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>配置位</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调用超时</td>
+<td><code>CallTimeout</code>（默认 30s）</td>
+<td>与 deadline 叠加取小；超时移除 pending，防泄漏与错位匹配</td>
+</tr>
+<tr>
+<td>在途上限</td>
+<td><code>MaxPendingCalls</code>（默认 1024）</td>
+<td>超限快速失败，不把队列堆到 OOM</td>
+</tr>
+<tr>
+<td>重试</td>
+<td>重试策略</td>
+<td>按错误类别与退避曲线重试，可用 backup 端点接替</td>
+</tr>
+<tr>
+<td>对冲</td>
+<td>backup</td>
+<td>先到赢家返回，落败副本挂后台收尾，不阻塞赢家</td>
+</tr>
+<tr>
+<td>熔断</td>
+<td>阈值</td>
+<td>连续失败打开，半开探测恢复</td>
+</tr>
+<tr>
+<td>自适应限流</td>
+<td>排队上界</td>
+<td>过载按 <code>429</code>/<code>503</code> 回压</td>
+</tr>
+</tbody>
+</table>
+<p>为什么不在服务端做？因为<strong>服务端不知道客户端愿意等多久</strong>。deadline 必须由调用方给，中间每一跳只准往下传、不准往上加；服务端只能根据它决定「还值不值得算」。把超时放在服务端，等于让被调用方替调用方决定耐心——这是很多 RPC 事故排查三天三夜的起点。</p>
+<p>这里有个旧伤值得记一笔：早年我干过「每层都加密一次」的蠢事——传输层 TLS、消息层又加一层，结果 TLS 握手三次，抓包看到三段 <code>ClientHello</code> 才反应过来。现在铁律是：<strong>TLS 归传输层，消息层绝不碰 <code>SslStream</code></strong>。</p>
+<h3 id="55-对外开放curl-能调浏览器也能调">5.5 对外开放：curl 能调，浏览器也能调</h3>
+<p>前面四条都在讲「.NET 调 .NET」。但分布式系统里总有一半的调用方不是你的 SDK：脚本、网关、运维面板、Postman、浏览器。</p>
+<p>先给一个最小可跑的，二十行以内：</p>
+<pre><code class="language-csharp">// 一个最普通的控制器，和 SDK 路径用的是同一个
+[Route("calc")]
+[NoAutoBind]
+public sealed class CalcController
+{
+    public long Add(long a, long b) =&gt; a + b;
+}
+
+HostBuilder builder = HostBuilder.CreateDefault();
+builder.UseRpc(
+    services =&gt; services.Register&lt;CalcController&gt;(),
+    options =&gt; options.ServeJsonRpcConsole = true);   // 默认关，调试时才开
+builder.MapRpc(new HttpEndPoint(7009));
+await using Host host = builder.Build();
+await host.StartAsync();
+</code></pre>
+<p>同一个端口因此挂两条路，互不干扰：</p>
+<ul>
+<li><strong>SDK 帧路径</strong>：<code>POST</code> body = <code>4B 长度前缀 + 帧</code>，<code>Content-Type: application/octet-stream</code>；</li>
+<li><strong>语义网关</strong>：JSON-RPC 2.0 over HTTP，真实 <code>method</code> / <code>path</code> / <code>status</code> / <code>header</code>。</li>
+</ul>
+<p>分流判据只有一句：<strong>声明了 JSON 类 <code>Content-Type</code>、又没显式要帧，就走网关。</strong> SDK 用 <code>ByteArrayContent</code>（不带 Content-Type）天然落回帧路径；要强制走帧，发一个 <code>X-Vane-Frame: 1</code> 就行。</p>
+<pre><code class="language-bash"># ① JSON-RPC 2.0 信封：method 就是 SDK 里那条路由（calc/Add）
+curl -X POST http://localhost:7009/rpc \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"calc/Add","params":{"a":3,"b":4},"id":1}'
+# → {"jsonrpc":"2.0","result":7,"id":1}
+
+# ② 路径寻址：路由写在 URL 上，正文就是具名参数（没有 id，回 null）
+curl -X POST http://localhost:7009/calc/Add \
+  -H 'Content-Type: application/json' -d '{"a":3,"b":4}'
+# → {"jsonrpc":"2.0","result":7,"id":null}
+
+# ③ 路由不存在：HTTP 404，错误码是分发层的状态码
+curl -i -X POST http://localhost:7009/rpc \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","method":"calc/Div","params":{"a":3,"b":0},"id":3}'
+# HTTP/1.1 404
+# {"jsonrpc":"2.0","error":{"code":404,"message":"未找到路由：calc/Div。"},"id":3}
+</code></pre>
+<p>错误码分两层，这是这套网关最容易被误解的地方：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>场景</th>
+<th><code>error.code</code></th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信封</td>
+<td>正文不是合法 JSON</td>
+<td><code>-32700</code></td>
+<td>400</td>
+</tr>
+<tr>
+<td>信封</td>
+<td>缺 <code>method</code> / 不是 JSON 对象</td>
+<td><code>-32600</code></td>
+<td>400</td>
+</tr>
+<tr>
+<td>信封</td>
+<td><code>params</code> 不是具名对象</td>
+<td><code>-32602</code></td>
+<td>400</td>
+</tr>
+<tr>
+<td>信封</td>
+<td>既没 <code>method</code>，URL 也没路径</td>
+<td><code>-32601</code></td>
+<td>400</td>
+</tr>
+<tr>
+<td>分发</td>
+<td>路由不存在 / 业务失败 / 协商失败</td>
+<td><strong>状态码本体</strong>（404 / 400 / 406 / 500）</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<p>一句话：<strong>协议自己的错用 JSON-RPC 保留码，业务与分发的错直接用 HTTP 状态码。</strong> 严格按规范，「方法不存在」该是 <code>-32601</code>、服务端错误该落在 <code>-32000~-32099</code>；我把分发状态码原样当 <code>error.code</code>，换来一个数字同时能当协议码和 HTTP 码用，网关、APM、日志不用做两套映射。代价是与 JSON-RPC 客户端库的默认分类不完全对齐——这条我写在文档里，不藏在注释里。</p>
+<p>代码里那个开关打开后，<code>GET</code> 会返回一个内建控制台页，浏览器点几下就能打请求（关着时 <code>GET</code> 回 405，并提示「请用 POST application/json」）。</p>
+<p><strong>但它没有假装自己是完整的 JSON-RPC 实现。</strong> 目前只做单请求：批量（batch）的正文是 JSON 数组，会被判 <code>-32600</code>；通知（notification）也没做——不带 <code>id</code> 的请求照样会收到一个 <code>id</code> 为 <code>null</code> 的响应。这两条我宁可写在这里，也不想让读者上线后才发现。</p>
+<p>网关的价值不在「多一种协议」，在于<strong>它和帧路径共享同一个引擎、同一套错误模型、同一批控制器</strong>。你给 SDK 写的那个 <code>calc/Add</code>，curl 现在能直接打；两者的鉴权、超时、状态码是同一套逻辑，不存在「HTTP 走一套、内部走另一套」的分裂。</p>
+<h2 id="六幻觉的单价16-kb125-微秒">六、幻觉的单价：1.6 KB，125 微秒</h2>
+<p>透明是要花钱的。钱花在帧、元数据、序列化和治理上，最后折算成两个数：每次调用分配多少字节、p50 多少微秒。这一章只做一件事——把这两个数和 gRPC 摆在同一张桌上，别的选型不进这张表。</p>
+<p>口径（不立口径，下面的数字没有意义）：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>机器</td>
+<td>Windows 本机回环 127.0.0.1，客户端/服务端分进程</td>
+</tr>
+<tr>
+<td>运行时</td>
+<td>net10.0，工作站 GC + 并发 GC，<code>DOTNET_TieredCompilation=0</code></td>
+</tr>
+<tr>
+<td>并发</td>
+<td>8 worker，两侧连接数铺平到 8 条 socket</td>
+</tr>
+<tr>
+<td>判定</td>
+<td>3 轮中位；<code>MAD/中位 ≤ 0.2</code> 才采信，异常会话整轮作废</td>
+</tr>
+<tr>
+<td>稳态窗口</td>
+<td>按档设定（4 万~30 万请求，每轮 ≥2.5 s），避免测到线程池爬坡</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th style="text-align: right">Vane rps / p50</th>
+<th style="text-align: right">gRPC rps / p50</th>
+<th style="text-align: right">吞吐</th>
+<th style="text-align: right">每次调用分配（Vane / gRPC）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空载荷</td>
+<td style="text-align: right"><strong>53,418 / 125 µs</strong></td>
+<td style="text-align: right">31,315 / 187 µs</td>
+<td style="text-align: right">1.7×</td>
+<td style="text-align: right"><strong>1,649 / 6,384 B</strong></td>
+</tr>
+<tr>
+<td>4 KiB 填充</td>
+<td style="text-align: right"><strong>50,672 / 142 µs</strong></td>
+<td style="text-align: right">28,560 / 323 µs</td>
+<td style="text-align: right">1.8×</td>
+<td style="text-align: right">5,724 / 10,545 B</td>
+</tr>
+<tr>
+<td>64 KiB 填充</td>
+<td style="text-align: right"><strong>15,347 / 330 µs</strong></td>
+<td style="text-align: right">4,061 / 574 µs</td>
+<td style="text-align: right">3.8×</td>
+<td style="text-align: right">67,191 / 73,268 B</td>
+</tr>
+<tr>
+<td>嵌套 DTO（1.8 KB 正文）</td>
+<td style="text-align: right"><strong>39,378 / 224 µs</strong></td>
+<td style="text-align: right">25,358 / 313 µs</td>
+<td style="text-align: right">1.6×</td>
+<td style="text-align: right">8,416 / 27,953 B</td>
+</tr>
+<tr>
+<td>高并发 16 worker</td>
+<td style="text-align: right"><strong>100,579 / 137 µs</strong></td>
+<td style="text-align: right">66,207 / 285 µs</td>
+<td style="text-align: right">1.5×</td>
+<td style="text-align: right"><strong>1,476 / 6,391 B</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>DTO 档的 Vane 臂开的是投影直读（<code>--dto-proj</code>）；物化臂读数更低，表中只报实际投产的那条路径。</p>
+</blockquote>
+<p>两个结论，一个好看，一个难看：</p>
+<ul>
+<li><strong>吞吐</strong>：1.5~3.8 倍，p50 每一档都更低。</li>
+<li><strong>内存</strong>：只有小包和高并发档是它的四分之一（26% / 23%）；4 KiB 档升到 54%，64 KiB 档是 92%。正文越大，两边都被正文本身吃掉，框架那点开销显得越小。所以分配优势是<strong>小包与元数据</strong>的胜利，不是「我的 GC 更好」——这条比一个「平均省 70%」的漂亮数字有用。</li>
+</ul>
+<p><strong>别把这组数字理解成「我的协议更先进」。</strong> 它测的是同一件事的两种价钱：你把 IDL、HTTP/2 栈、跨语言生态剥掉，能省下多少。需要那三样的时候，你也该去用带那三样的方案。</p>
+<p>分配为什么能压到 26%（小包档）？因为出站编码是 <strong>0 B/call</strong>：meta 复用、池化缓冲、参数直挂，帧组装全程不产生托管对象；客户端壳（通道状态机、在途账本、取消令牌）也全池化。剩下的全是「每次调用必须存在的对象」——<code>DispatchRequest</code> 200 B、<code>DispatchResponse</code> 168 B、引擎上下文约 168 B。它们会逃逸到过滤器和业务代码里，框架单方面回收不了。这条我判成了<strong>结构性地板</strong>，不再往下抠。</p>
+<p>三个机制比数字有意思：</p>
+<ul>
+<li><strong>不物化就不会分配</strong>。请求头、路由值、参数都做成字节区上的只读视图，读一个键就扫一遍字节，<code>Count</code>/<code>Keys</code> 才物化。带 4 个头的请求，解码从 1,200 B 降到 336 B。</li>
+<li><strong>写保序靠一道闸，不是靠锁</strong>。一条连接上并发出站由 <code>_sendGate</code> 串行化。并发写把两帧交错，是那种「平时不炸、大压力下偶发乱序」的顶级难查缺陷。</li>
+<li><strong>可观测默认不花钱</strong>。trace id 原来每次调用无条件生成两对，约 420 B/call；改成「显式值 → W3C Activity → 省略」三级后，默认一分不花。</li>
+</ul>
+<h2 id="七所以什么时候该用它">七、所以，什么时候该用它</h2>
+<p>我不推荐任何人为了「快 1.7 倍」换协议栈。选型应该看形状，不看跑分。</p>
+<p><strong>适合：</strong></p>
+<ul>
+<li>服务之间全是 .NET，契约就是 C# 接口，不想写 <code>.proto</code>、不想跑代码生成；</li>
+<li>需要一套代码同时覆盖 TCP、命名管道、UDS、WebSocket、QUIC、UDP，甚至进程内（单元测试里直接换 <code>InProcessEndPoint</code>，零套接字）；</li>
+<li>需要 UDP 数据报语义、或需要在 QUIC 上跑自己的语义，而 HTTP/2 装不下；</li>
+<li>正文不想用 JSON：实现一个 <code>IRpcSerializer</code>（<code>MediaType</code> + <code>Read</code>/<code>Write</code>）就能换成 Pack、MessagePack 或自己的二进制，帧、多路复用、治理一行都不用改；</li>
+<li>需要让脚本、网关、运维面板直接调：HTTP 端点自带 JSON-RPC 2.0 网关，不用给对端发 SDK；</li>
+<li>想要少一点反射：单程序集、源生成代理（拿不到时回落 <code>DispatchProxy</code>）——但 Native AOT 我还没在本仓做完整验收，别把它当选型的第一理由。</li>
+</ul>
+<p><strong>不适合：</strong></p>
+<ul>
+<li>对外 API、要给浏览器或第三方调：用 gRPC / Connect，生态和工具链是硬价值；</li>
+<li>需要完整的 JSON-RPC 语义（批量、通知）：网关目前只做单请求，这两项明确没实现；</li>
+<li>需要成熟的跨语言代码生成、IDL 治理、服务发现全家桶：这些我明确没做；</li>
+<li>只想要 HTTP 语义：直接用 ASP.NET Core，别为了这点吞吐差把 HTTP 生态扔掉。</li>
+</ul>
+<p><code>Vane.Rpc</code> 是「.NET 内部服务之间、语义由自己说了算」的那一层。它不是 gRPC 的替代品，它是<strong>在不需要 gRPC 那套东西时，把成本剥掉之后的那个形状。</strong></p>
+<h2 id="八留给评论区的问题">八、留给评论区的问题</h2>
+<p>写完这篇，我最想听的不是「性能不错」，而是三个更硬的问题：</p>
+<ol>
+<li>你的系统里，哪些「本地调用」其实是远程调用？知道这件事之后，你的超时和重试改了吗？</li>
+<li>Remoting 和 WCF 的教训，你觉得是「透明错了」，还是「账单没写清楚」？我倾向前者说对了一半。</li>
+<li>你的栈里哪一层被焊死了——序列化、传输、还是容器？换掉它花了多久？</li>
+</ol>
+<p>仓库与包：</p>
+<ul>
+<li>Gitee：<code>https://gitee.com/netcasewqs/vane.rpc</code>（源码、<code>docs/WIRE_PROTOCOL.md</code>、R01–R12 示例）</li>
+<li>NuGet：<code>dotnet add package Vane.Rpc</code>（1.0.0，<code>net10.0</code> / <code>net11.0</code>，附符号包，F12 可步入源码）</li>
+</ul>
+<p>相关前作：<a href="https://www.cnblogs.com/netcasewqs/p/23720752" target="_blank">Vane.NET 1.0.0-preview.1 发布</a>、<a href="https://www.cnblogs.com/netcasewqs/p/23726317" target="_blank">Vane.NET 内核拆解：两条 Pipe、五个命门</a>、<a href="https://www.cnblogs.com/netcasewqs/p/23872017" target="_blank">Vane.Pack 1.0.0 正式发布</a>。</p>
+<p>这套栈的其他几篇：<a href="https://www.cnblogs.com/netcasewqs/p/22878935" target="_blank">Vane.Dispatch 1.0.0</a>、<a href="https://www.cnblogs.com/netcasewqs/p/23682364" target="_blank">从 NLite 到 Vane.Container 1.0</a>、<a href="https://www.cnblogs.com/netcasewqs/p/23886490" target="_blank">手写最快，AutoMapper 最好用</a>、<a href="https://www.cnblogs.com/netcasewqs/p/22864052" target="_blank">MiniLog 1.0 GA（现 Vane.Logging）</a>。</p>
+<p>如果这篇让你想起自己写过的第一个远程调用，点个推荐；如果你觉得「透明」这件事根本就不该做，评论区见——那更有价值。</p>
+
+
+</div>
+<div class="clear"></div>
+<div id="blog_post_info_block" role="contentinfo" class="post-meta-container">
+    <div id="blog_post_info"></div>
+    <div class="clear"></div>
+    <div id="post_next_prev"></div>
+</div>
+            </div>
+            <div class="postDesc">posted @ 
+<span id="post-date" data-last-update-days="0" data-date-updated="2026-12-17 23:21">2026-12-17 23:21</span>&nbsp;
+<a href="https://www.cnblogs.com/netcasewqs">风云</a>&nbsp;
+阅读(<span id="post_view_count">512</span>)&nbsp;
+评论(<span id="post_comment_count">13</span>)&nbsp;
+&nbsp;
+<a href="javascript:void(0)">收藏</a>&nbsp;
+<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2Fnetcasewqs%2Fp%2F24006591&targetId=24006591&targetType=0" target="_blank">举报</a>
+</div>
+        </div>
+	    
+	    
+    </div>
+</div>
+
+<a id="!comments"></a>
+<div id="blog-comments-placeholder"></div>
+<div id="comment_form" class="commentform">
+    <a name="commentform"></a>
+    <div id="divCommentShow"></div>
+    <div id="comment_nav">
+        <div class="comment-nav-right">
+            <span id="span_refresh_tips"></span><a href="#">刷新页面</a><a href="#top">返回顶部</a>
+        </div>
+    </div>
+    <div id="comment_form_container"></div>
+    <div class="ad_text_commentbox" id="ad_text_under_commentbox"></div>
+        <div id="cnblogs_ch"></div>
+    <div id="opt_under_post"></div>
+        <div id="blog_c1" class="under-post-card below-post-card">
+            <a href="https://www.corexpertdata.com/x/tfbky_bkybanner" rel="nofollow" target="_blank">
+                <img src="https://img2024.cnblogs.com/blog/35695/202612/35695-20261214222148999-278078143.jpg" alt="" style="width:300px!important;height:250px!important;min-width:300px!important;max-width:300px!important;" />
+                <span id="c1_impression" style="display:none"></span>
+            </a>
+        </div>
+    <div id="under_post_card1"></div>
+    <div id="related_posts_card"></div>
+    <div id="under_post_card2"></div>
+    <div id="HistoryToday" class="under-post-card below-post-card"></div>
+    
+</div>
+
+	</div>
+	</div>
+	<div id="sideBar">
+		<div id="sideBarMain">
+			<div id="sidebar_news" class="newsItem">
+    <h3 class="catListTitle">公告</h3>
+<div id="blog-news" class="sidebar-news">
+    <div id="sidebar_news_container">
+    </div>
+</div>
+
+
+
+</div>
+			<div id="blog-calendar" style="display:none"></div>			
+			<div id="leftcontentcontainer">
+				<div id="blog-sidecolumn"></div>
+					
+			</div>			
+		</div>
+	</div>
+	<div class="clear"></div>
+	</div>
+	<div class="clear"></div>
+	<div id="footer">
+		<a href="https://www.cnblogs.com/" id="footer_site_link" class="footer-brand">博客园</a>
+<span class="footer-copyright"> &nbsp;&copy;&nbsp; 2004-2026</span>
+<br /><span class="footer-icp">
+    <a target="_blank" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=33010602011771"><img src="//assets.cnblogs.com/images/ghs.png" />浙公网安备 33010602011771号</a>
+    <a href="https://beian.miit.gov.cn" target="_blank">浙ICP备2021040463号-3</a>
+</span>
+
+
+
+	</div>
+</div>
+
+
+
+    <div id="page_end_html">
+        
+
+<div id="float-toc">
+  <div class="toc-title">目录</div>
+    <div class="toc"></div>
+    </div>
+    
+    >
+    </div>
+
+    <input type="hidden" id="antiforgery_token" value="CfDJ8Pn9bUKjiU5Il6bOWcQWpk1DK0XhHV4QGNxSEPzwr8V_1pvZSHjmdwOr3P7RGcwBtcz-ZO8hFzQBMysnLyMFUFnO1ysuampEnUbm-eGQnWKfUJjCdzGUlzfwkWUPYM-5PKL8zsRiIruPo788mEeAM9w" />
+    
+
+</body>
+</html>

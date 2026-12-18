@@ -98,7 +98,8 @@ try {
   await options.locator('#connection-state').filter({ hasText: '尚未连接' }).waitFor();
   assert.equal(await options.locator('#advanced-connection').getAttribute('open'), null, '首次连接不应默认展示终端命令');
   assert.equal(await options.locator('#download-desktop').getAttribute('href'), 'https://pengheliu.github.io/ContextFlow/download.html');
-  assert.equal(await options.locator('#connect-desktop').isDisabled(), true, '未确认说明不能连接桌面端');
+  assert.equal(await options.locator('#connect-desktop').isEnabled(), true, '连接桌面端按钮应可直接一键点击');
+  assert.equal(await options.locator('#desktop-consent-help').isVisible(), true);
   await context.route('https://pengheliu.github.io/ContextFlow/download.html', route => route.fulfill({
     contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>官网下载入口验收</title><h1>ContextFlow Desktop</h1>',
   }));
@@ -107,7 +108,6 @@ try {
   const download = await downloadOpened; await download.waitForLoadState('domcontentloaded');
   assert.equal(download.url(), 'https://pengheliu.github.io/ContextFlow/download.html', '下载页不能携带扩展编号、密钥或配对参数');
   await download.close();
-  await options.locator('#desktop-consent').check();
   assert.equal(await options.locator('#connect-desktop').isEnabled(), true);
   // The isolated options page simulates a user's cancellation, so this test
   // never launches a native application or attaches to an installed profile.
@@ -122,15 +122,15 @@ try {
       return send(message, callback);
     };
   });
-  assert.equal(await options.evaluate(() => window.nativeAttempts), 0, '勾选说明不能自动申请授权');
+  assert.equal(await options.evaluate(() => window.nativeAttempts), 0, '未点击连接按钮前不能自动申请授权');
   await options.locator('#connect-desktop').click();
   await options.locator('#desktop-status[data-error=true]').filter({ hasText: '已取消连接' }).waitFor();
   assert.equal(await options.locator('#connect-desktop').isEnabled(), true, '取消后能再次主动申请');
   assert.equal(await options.evaluate(() => window.nativeAttempts), 1);
   await options.reload();
   await options.locator('#connection-state').filter({ hasText: '尚未连接' }).waitFor();
-  assert.equal(await options.locator('#desktop-consent').isChecked(), true, '安装后返回此页应保留说明确认');
-  await options.locator('#download-progress').filter({ hasText: '不代表安装已经完成' }).waitFor();
+  await options.locator('#download-progress').filter({ hasText: '已打开过下载页' }).waitFor();
+  await options.locator('#download-desktop').filter({ hasText: '再次打开下载页' }).waitFor();
   await options.screenshot({ path: join(screenshots, 'desktop-connect-1280x900.png'), fullPage: true });
   await options.setViewportSize({ width: 390, height: 844 });
   assert.equal(await options.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, '桌面连接主流程窄屏不能横向溢出');
@@ -220,7 +220,7 @@ try {
   await article.getByRole('button', { name: '完成', exact: true }).click();
   await article.locator('[data-contextflow="tip-comment"] #c').waitFor({state:'hidden'});
   await article.getByRole('button', { name: '同步到笔记', exact: true }).click();
-  await article.waitForFunction(() => document.querySelector('[data-contextflow="panel"]').shadowRoot.getElementById('syncmsg')?.textContent.includes('篇'));
+  await article.waitForFunction(() => document.querySelector('[data-contextflow="panel"]').shadowRoot.getElementById('toast')?.textContent.includes('篇'));
   const notesDir = join(temporary, 'notes output/阅读记录');
   const notes = readdirSync(notesDir).filter((file) => file.endsWith('.md'));
   assert.ok(notes.some((file) => readFileSync(join(notesDir, file), 'utf8').includes('首次安装后的笔记同步验收')));
@@ -228,9 +228,12 @@ try {
 
   // Cross-article data lives in the extension origin, not in a website or the
   // companion. Exercise real downloads and file selection in an isolated profile.
-  const libraryOpened=context.waitForEvent('page');
+  // Clicking "我的阅读库" reuses the existing options.html tab instead of spawning duplicates.
+  const pagesBeforeLibrary = context.pages().length;
   await article.getByRole('button',{name:'我的阅读库',exact:true}).click();
-  const library=await libraryOpened;await library.waitForURL(`chrome-extension://${id}/options.html#library`);
+  await options.waitForURL(`chrome-extension://${id}/options.html#library`);
+  assert.equal(context.pages().length, pagesBeforeLibrary, '打开阅读库应复用已打开的选项页，不新开重复标签页');
+  const library = options;
   const libraryErrors=[];library.on('pageerror',error=>libraryErrors.push(error.message));
   const libraryRoot='#reading-library';
   await library.locator(`${libraryRoot} #library-stats`).filter({hasText:'1 篇文章'}).waitFor();
@@ -284,7 +287,7 @@ try {
   await library.screenshot({path:join(screenshots,'reading-library-narrow-dark.png'),animations:'disabled'});
   assert.equal(modelCalls,0,'阅读库、导出和恢复不能产生模型请求');
   assert.deepEqual(libraryErrors,[],'隔离扩展的阅读库不应产生未处理的页面错误');
-  await library.getByRole('link',{name:'帮助与诊断',exact:true}).click();
+  await library.getByRole('link',{name:'帮助与反馈',exact:true}).click();
   await library.getByRole('button',{name:'运行诊断',exact:true}).click();
   await library.locator('#support-report').filter({hasText:'contextflow-support'}).waitFor();
   const diagnostic=JSON.parse(await library.locator('#support-report').textContent());
@@ -293,7 +296,10 @@ try {
   assert.doesNotMatch(JSON.stringify(diagnostic),/first-use-isolated|wrong-test-key|独立阅读库|备份补充|127\.0\.0\.1|\/Users\//);
   assert.equal(modelCalls,0,'诊断不得调用 AI');
   await library.screenshot({path:join(screenshots,'support-diagnostics-narrow.png'),animations:'disabled'});
-  await library.close();
+  await options.emulateMedia({colorScheme:'light'});
+  await options.setViewportSize({width:1280,height:900});
+  await options.getByRole('navigation',{name:'ContextFlow 导航'}).getByRole('link',{name:'连接与设置',exact:true}).click();
+  await options.locator('#configuration #s-baseUrl').waitFor();
   console.log('ok 实际扩展阅读库：跨文章检索、图片预览、真实 Markdown/JSON 下载、预览/取消/确认恢复、重复导入、坏文件拒绝与窄屏；零 AI 请求');
 
   await options.locator('#configuration #s-baseUrl').fill(fixtureBase);
@@ -394,7 +400,7 @@ try {
   const settingsRoot='#configuration';
   await options.locator(`${settingsRoot} #s-chapter-explain > summary`).click();
   await options.locator(`${settingsRoot} #s-exBackend`).selectOption('agent');
-  await options.locator(`${settingsRoot} #s-agentDiscoveryStatus`).filter({hasText:'检测到 4 个'}).waitFor();
+  await options.locator(`${settingsRoot} #s-agentDiscoveryStatus`).filter({hasText:'检测到 8 个'}).waitFor();
   await options.locator(`${settingsRoot} #s-agent`).selectOption('claude');
   await options.locator(`${settingsRoot} #s-testAgent`).click();
   await options.locator(`${settingsRoot} #s-agentTestStatus`).filter({hasText:'连接测试通过'}).waitFor();
@@ -501,26 +507,29 @@ try {
   await records.getByRole('searchbox').fill('');
   await article.screenshot({path:join(screenshots,'reading-workbench.png')});
   aiBehavior = 'hold';
-  await row.getByRole('button',{name:'重新生成',exact:true}).click();
-  await row.getByRole('button',{name:'取消生成',exact:true}).waitFor();
+  await row.getByRole('button',{name:'更多操作',exact:true}).click();
+  await row.getByRole('menuitem',{name:'重试',exact:true}).click();
+  await row.getByRole('button',{name:'取消',exact:true}).waitFor();
   const supplement = row.locator('textarea');
   await supplement.fill('生成期间继续输入，不丢光标');
   await article.waitForFunction(() => document.querySelector('[data-contextflow="panel"]').shadowRoot.querySelector('[data-id="qa-workbench-explain"] .status-text').textContent.length > 0);
   assert.equal(await supplement.inputValue(),'生成期间继续输入，不丢光标');
   for (let i=0; i<100 && !upstreamWaiting;i++) await new Promise(done=>setTimeout(done,50));
   assert.equal(upstreamWaiting,true);
-  await row.getByRole('button',{name:'取消生成',exact:true}).click();
+  await row.getByRole('button',{name:'取消',exact:true}).click();
   await row.locator('.status-text').filter({hasText:'已取消'}).waitFor();
   for (let i=0; i<100 && !upstreamCanceled;i++) await new Promise(done=>setTimeout(done,50));
   assert.equal(upstreamCanceled,true,'取消必须中断实际的模拟模型连接，不只停止轮询');
   assert.equal(await row.locator('.ans').textContent(),longAnswer);
   aiBehavior = 'answer';
-  await row.getByRole('button',{name:'重新生成',exact:true}).click();
+  await row.getByRole('button',{name:'更多操作',exact:true}).click();
+  await row.getByRole('menuitem',{name:'重试',exact:true}).click();
   await row.locator('.ans').filter({hasText:'重新生成后的模拟答案'}).waitFor();
   assert.equal(await row.locator('textarea').inputValue(),'生成期间继续输入，不丢光标');
   await row.locator('.answer-history > summary').click();
   assert.ok((await row.locator('.answer-history').textContent()).includes(longAnswer));
-  await row.getByRole('button',{name:'删除',exact:true}).click();
+  await row.getByRole('button',{name:'更多操作',exact:true}).click();
+  await row.getByRole('menuitem',{name:'删除',exact:true}).click();
   await row.waitFor({state:'detached'});
   await article.getByRole('button',{name:'撤销删除',exact:true}).click();
   await row.waitFor();

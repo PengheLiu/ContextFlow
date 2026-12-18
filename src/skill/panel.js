@@ -40,8 +40,15 @@ const MIN_W = 260;
 const MAX_FRAC = 0.6;          // 最宽不超过视口 60%
 
 const loadUI = () => {
-  try { return { width: 360, mode: 'push', open: false, ...JSON.parse(browserStorage().getItem(UI_KEY) || '{}') }; }
-  catch { return { width: 360, mode: 'push', open: false }; }
+  try {
+    return {
+      width: 360, mode: 'push', open: false,
+      openCount: 0, connHintDismissed: false, wasPaired: false,
+      ...JSON.parse(browserStorage().getItem(UI_KEY) || '{}'),
+    };
+  } catch {
+    return { width: 360, mode: 'push', open: false, openCount: 0, connHintDismissed: false, wasPaired: false };
+  }
 };
 const saveUI = (ui) => { try { browserStorage().setItem(UI_KEY, JSON.stringify(ui)); } catch { /* 配额 */ } };
 const appendTransition = (current, extra) => [
@@ -196,11 +203,14 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   .note:focus-within{border-left-color:${T.accent};box-shadow:none}
   .note .rc-text{line-height:30px;background-image:none}.note .rc-media img{max-height:360px}
 
-  footer{flex:0 0 auto;padding:10px 16px 12px;border-top:1px solid ${T.line};background:${T.paper};font-variant-numeric:tabular-nums}
-  .storage-note{margin-top:7px;color:${T.quote};font-size:11px;line-height:1.45}
+  footer{position:relative;flex:0 0 auto;padding:10px 16px 11px;border-top:1px solid ${T.line};background:${T.paper};font-variant-numeric:tabular-nums}
   .item-head.loc:focus-visible,.src[role=button]:focus-visible{outline:2px solid ${T.focusLine};outline-offset:3px;border-radius:3px}
   .wrap.settings-mode > footer{display:none}
   footer .r{justify-content:space-between;gap:6px;flex-wrap:wrap;row-gap:4px}
+  .foot-status{display:inline-flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+  .foot-connect{padding:2px 4px;font-size:12px;font-weight:600;color:${T.accent};white-space:nowrap;border-radius:5px}
+  .foot-connect:hover{background:${T.accentWash};color:${T.accentHover}}
+  .foot-connect[hidden]{display:none}
   #sync{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px;color:${T.inkSoft}}
   #sync .ico{width:14px;height:14px;color:${T.accent}}
   .anchor-stat{position:relative;min-width:0;padding:4px 5px;margin-left:-5px;font-size:12px}
@@ -209,12 +219,49 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   .stat-main .led.online{background:${T.ok};box-shadow:0 0 0 2.5px ${T.okSoft}}
   .stat-main .led.online::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid ${T.ok};opacity:0;animation:cf-led-sonar 2.6s ${T.easeOut} infinite}
   @keyframes cf-led-sonar{0%{transform:scale(.75);opacity:.65}70%{transform:scale(2.1);opacity:0}100%{transform:scale(2.1);opacity:0}}
-  .connection-note{flex:0 0 auto;margin:0 16px 12px;padding:11px 13px;border:1px solid ${T.line};border-radius:10px;font-size:12px;color:${T.quote};background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular}}
+  .connection-note{position:relative;flex:0 0 auto;margin:0 16px 12px;padding:11px 32px 11px 13px;border:1px solid ${T.line};border-radius:10px;font-size:12px;color:${T.quote};background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular}}
   .connection-note[hidden]{display:none}.connection-note strong{display:block;color:${T.inkSoft};font-size:12px}.connection-note p{margin:3px 0 7px;line-height:1.55}
+  .connection-dismiss{position:absolute;top:6px;right:6px;width:24px;height:24px;min-width:24px;min-height:24px;padding:0;display:grid;place-items:center;border-radius:6px;color:${T.quote};font-size:14px;line-height:1}
+  .connection-dismiss:hover{background:${T.hover};color:${T.ink}}
   .connection-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-  .connection-note button{font-size:12px;color:${T.accent};padding:3px 0;font-weight:600}
+  .connection-note button:not(.connection-dismiss){font-size:12px;color:${T.accent};padding:3px 0;font-weight:600}
   .connection-note button.secondary-link{color:${T.quote};font-weight:500}
   .connection-note button.secondary-link:hover{color:${T.inkSoft}}
+  .sync-popover{
+    position:absolute;right:12px;bottom:calc(100% + 8px);z-index:20;width:260px;max-width:calc(100% - 24px);
+    padding:12px 13px;border:1px solid ${T.line};border-radius:12px;
+    background:${T.paperRaised};box-shadow:${T.shadowFloat};
+    font:12px/1.55 ${T.sans};color:${T.inkSoft};
+  }
+  .sync-popover[hidden]{display:none}
+  .sync-popover strong{display:block;font-size:12.5px;font-weight:640;color:${T.ink};margin-bottom:3px}
+  .sync-popover p{margin:0 0 10px;color:${T.quote};font-size:12px}
+  .sync-popover-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .sync-popover .primary{padding:5px 10px;min-height:30px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};font-size:12px;font-weight:600}
+  .sync-popover .primary:hover{background:${T.accentHover};border-color:${T.accentHover};color:${T.onAccent}}
+  .sync-popover .secondary{padding:5px 9px;min-height:30px;border:1px solid ${T.line};border-radius:8px;background:${T.paper};color:${T.inkSoft};font-size:12px;font-weight:540}
+  .sync-popover .secondary:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
+  .cf-toast{
+    position:fixed;z-index:25;right:16px;bottom:56px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    max-width:min(328px,calc(100vw - 32px));padding:9px 12px;
+    border:1px solid ${T.line};border-radius:var(--cf-radius-control);
+    background:${T.paperRaised};color:${T.ink};box-shadow:${T.shadowControl};
+    font:12.5px/1.48 ${T.sans};pointer-events:auto;
+    animation:cf-toast-in .2s ${T.easeOut};
+  }
+  .cf-toast[hidden]{display:none}
+  .cf-toast.bad{border-color:${T.bad};background:${T.badSoft};color:${T.bad}}
+  .cf-toast-text{min-width:0;overflow-wrap:anywhere}
+  .cf-toast-actions{display:inline-flex;align-items:center;gap:4px;flex:none}
+  .cf-toast-act{padding:3px 7px;border-radius:6px;font-size:12px;font-weight:620;color:${T.accent};white-space:nowrap}
+  .cf-toast-act:hover{background:${T.accentWash}}
+  .cf-toast.bad .cf-toast-act{color:${T.bad}}
+  .cf-toast-close{width:22px;height:22px;padding:0;display:grid;place-items:center;border-radius:5px;color:${T.quote};font-size:13px}
+  .cf-toast-close:hover{background:${T.hover};color:${T.ink}}
+  @keyframes cf-toast-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes cf-gn-bump{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+  .panel-toggle #gn.bump{animation:cf-gn-bump .36s ${T.spring}}
   .syncmsg .reload-page{margin-left:8px;padding:2px 7px;border:1px solid ${T.line};border-radius:5px;background:${T.paperRaised};color:${T.accent};font-size:11.5px;cursor:pointer}
   .stat-main .warn{color:${T.bad}}
   .stat-tip{position:absolute;left:0;bottom:calc(100% + 10px);z-index:4;width:max-content;max-width:290px;
@@ -267,26 +314,39 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   }
   @media (hover:none){.tools{opacity:1}}
   .grab:focus-visible{outline:2px solid ${T.accent};outline-offset:-2px;background:${T.accentWash}}
-  @media(prefers-reduced-motion:reduce){.wrap,.panel-toggle,.grab::after{transition:none!important;animation:none!important}}
+  @media(prefers-reduced-motion:reduce){.wrap,.panel-toggle,.grab::after,.cf-toast,.panel-toggle #gn.bump{transition:none!important;animation:none!important}}
   @media(forced-colors:active){.wrap,.panel-toggle{border:1px solid CanvasText}.grab:focus-visible{outline:2px solid Highlight}.grab::after{background:CanvasText}}
 ${SETTINGS_CSS}
 ${MARKDOWN_CSS}
 ${RICH_COMPOSER_CSS}
 ${RECORD_CSS}
+  #p-records{margin:0 -18px;padding:0 18px}
+  #p-records .source-group{min-width:0}
+  @container (max-width:320px){
+    #p-records{margin:0 -14px;padding:0 14px}
+    #p-records .record-controls{margin:0 -14px;padding-left:14px;padding-right:14px}
+  }
 `;
 
 /**
- * 把服务端的错误翻成"下一步该做什么"。
- * 这些都是实际踩过的：改完代码忘了重启服务，界面上只有"同步失败"三个字。
+ * 把服务端的错误翻成"下一步该做什么"（面向桌面端用户去掉终端/开发者术语）。
  */
-function hintFor(msg) {
+export function hintFor(msg, { legacy = false } = {}) {
   const m = String(msg || '');
-  if (/无此路由/.test(m)) return '本地服务还是旧版本，重启它：npm run server';
-  if (/未配置/.test(m)) return '点上方「配置」补上目标目录或 token';
-  if (/连不上思源|SIYUAN_DOWN|思源没开/.test(m)) return '思源没开？启动后再试';
-  if (/token 无效/.test(m)) return '在「配置」里重填思源 API token';
-  if (/越出根目录/.test(m)) return '「配置」里的子目录写了 ../，改掉';
-  if (/Failed to fetch|NetworkError|服务不可达/.test(m)) return '本地服务没在跑：npm run server';
+  if (/无此路由/.test(m)) {
+    return legacy
+      ? '本地服务还是旧版本，重启它：npm run server'
+      : t('cf_hint_outdated_desktop', '桌面端版本较旧，请从官网下载更新（数据会保留）');
+  }
+  if (/未配置/.test(m)) return t('cf_hint_unconfigured', '点上方「配置」补上目标目录或凭据');
+  if (/连不上思源|SIYUAN_DOWN|思源没开/.test(m)) return t('cf_hint_siyuan_down', '思源笔记没有打开，启动后再试');
+  if (/token 无效/.test(m)) return t('cf_hint_siyuan_token', '在「配置」里重新核对思源笔记 API token');
+  if (/越出根目录/.test(m)) return t('cf_hint_path_escape', '「配置」里的子目录不能包含 ../，请修改后重试');
+  if (/Failed to fetch|NetworkError|服务不可达/.test(m)) {
+    return legacy
+      ? '本地服务没在跑：npm run server'
+      : t('cf_hint_desktop_unreachable', '桌面端没有响应。请打开 ContextFlow 桌面端后重试');
+  }
   return '';
 }
 
@@ -302,6 +362,8 @@ export class Panel {
     this.open = false;
     this.rootMarginBefore = null;
     this.rootTransitionBefore = null;
+    this.adjustedEls = new Map();
+    this.aiNudgeActive = false;
 
     const sh = shadowHost('panel', PANEL_CSS);
     sh.innerHTML += `
@@ -309,19 +371,20 @@ export class Panel {
         <span class="toggle-open" aria-hidden="true">${icon('chevron-left')}</span>
         <span class="toggle-close" aria-hidden="true">${icon('chevron-right')}</span><span id="gn"></span>
       </button>
+      <div class="cf-toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
       <div class="wrap" id="wrap">
-        <div class="grab" id="grab" role="separator" aria-orientation="vertical" tabindex="0" aria-label="调整侧栏宽度" title="拖动或按左右方向键调整宽度；Home 最窄，End 最宽，Enter 复位"></div>
+        <div class="grab" id="grab" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${t('cf_grab_aria', '调整侧栏宽度')}" title="${t('cf_grab_title', '拖动或按左右方向键调整宽度；Home 最窄，End 最宽，Enter 复位')}"></div>
         <header>
           <div class="title">
             <span class="brand">
               <span class="brand-seal">${brandMark()}</span>
-              <span class="brand-copy"><span class="brand-name">Context<em>Flow</em></span><span class="brand-sub" id="brandSub">READING MARGIN</span></span>
+              <span class="brand-copy"><span class="brand-name">Context<em>Flow</em></span><span class="brand-sub" id="brandSub"></span></span>
             </span>
             <span class="r">
-              <button class="icon-action update-action" id="update" type="button" title="应用更新" aria-label="应用更新" hidden>${icon('update')}</button>
-              <button class="icon-action" id="library" type="button" title="跨文章搜索、回顾与备份" aria-label="${t('panel_tab_library', '我的阅读库')}" hidden>${icon('folder')}<span>${t('panel_tab_library', '我的阅读库')}</span></button>
-              <button class="icon-action" id="cfg" title="配置翻译、解释与笔记同步" aria-label="${t('panel_settings', '配置')}">${icon('settings')}<span>${t('panel_settings', '配置')}</span></button>
-              <button class="icon-action" id="mode" title="切换面板布局" aria-label="切换面板布局"></button>
+              <button class="icon-action update-action" id="update" type="button" title="${t('opt_updates_title', '应用更新')}" aria-label="${t('opt_updates_title', '应用更新')}" hidden>${icon('update')}</button>
+              <button class="icon-action" id="library" type="button" title="${t('cf_library_tip', '跨文章搜索、回顾与备份')}" aria-label="${t('panel_tab_library', '我的阅读库')}" hidden>${icon('folder')}<span>${t('panel_tab_library', '我的阅读库')}</span></button>
+              <button class="icon-action" id="cfg" title="${t('cf_cfg_tip', '配置翻译、解释与笔记同步')}" aria-label="${t('panel_settings', '配置')}">${icon('settings')}<span>${t('panel_settings', '配置')}</span></button>
+              <button class="icon-action" id="mode" title="${t('cf_mode_tip', '切换面板布局')}" aria-label="${t('cf_mode_tip', '切换面板布局')}"></button>
             </span>
           </div>
           <div class="tabs" role="tablist">
@@ -329,7 +392,7 @@ export class Panel {
               + `<span>${t(tab.labelKey, tab.label)}</span><span class="badge" id="b-${tab.key}"></span></button>`).join('')}
           </div>
         </header>
-        <aside class="connection-note" id="connectionNote" hidden><strong>${t('panel_conn_ready', '批注与导出可直接使用')}</strong><p id="connectionHint"></p><div class="connection-actions"><button id="connectService" type="button">${t('btn_enable_ai', '开启 AI / 同步')}</button><button id="openConnectHelp" class="secondary-link" type="button" hidden>${t('btn_connect_help', '下载客户端 / 连接设置 ↗')}</button></div></aside>
+        <aside class="connection-note" id="connectionNote" hidden><button id="dismissConnectionNote" class="connection-dismiss" type="button" aria-label="${t('cf_dismiss_hint', '关闭提示')}" title="${t('cf_dismiss_hint', '关闭提示')}">×</button><strong>${t('panel_conn_ready', '批注与导出可直接使用')}</strong><p id="connectionHint"></p><div class="connection-actions"><button id="connectService" type="button">${t('cf_connect_desktop', '连接桌面端')}</button><button id="openConnectHelp" class="secondary-link" type="button" hidden>${t('cf_connect_help', '下载桌面端与指南 ↗')}</button></div></aside>
         <div class="body">
           ${TABS.map((tab) => `<div class="pane" id="p-${tab.key}" role="tabpanel" aria-labelledby="t-${tab.key}">${tab.key === 'note'
             ? `<div class="note-head"><strong>${t('panel_note_heading', '你的理解，而非 AI 的回答')}</strong><span>${t('panel_autosave', '自动保存')}</span></div>`
@@ -339,16 +402,26 @@ export class Panel {
         </div>
         <div class="undo-notice" id="undoNotice" hidden><span role="status" aria-live="polite">${t('panel_undo_deleted', '记录已删除')}</span><button type="button" id="undoDelete">${t('panel_undo_btn', '撤销删除')}</button></div>
         <footer>
+          <div class="sync-popover" id="syncPopover" role="dialog" aria-label="${t('cf_sync_need_desktop', '同步到笔记库需要桌面端')}" hidden>
+            <strong>${t('cf_sync_need_desktop', '同步到笔记库需要桌面端')}</strong>
+            <p>${t('cf_sync_need_desktop_desc', '桌面端可持续更新同一篇 Obsidian 或本地 Markdown 文件。')}</p>
+            <div class="sync-popover-actions">
+              <button id="syncPopConnect" class="primary" type="button">${t('cf_connect_desktop', '连接桌面端')}</button>
+              <button id="syncPopDownload" class="secondary" type="button">${t('cf_fallback_download_md', '改为下载 Markdown')}</button>
+            </div>
+          </div>
           <div class="r">
-            <button class="anchor-stat" id="stat" type="button" aria-describedby="stat-tip"></button>
+            <span class="foot-status">
+              <button class="anchor-stat" id="stat" type="button" aria-describedby="stat-tip"></button>
+              <button class="foot-connect" id="footConnect" type="button" hidden>${t('cf_connect_desktop', '连接桌面端')}</button>
+            </span>
             <span class="foot-actions">
-              <button id="copyMd" class="has-tip" type="button" aria-label="${t('btn_copy_md_aria', '复制 Markdown')}" aria-describedby="copy-tip">${icon('copy')}<span class="label">${t('btn_copy_md', '复制')}</span><span class="tip" id="copy-tip" role="tooltip">复制当前文章的速览、翻译、解释、批注和总结；无需本地服务。</span></button>
-              <button id="downloadMd" class="has-tip" type="button" aria-label="${t('btn_download_md_aria', '下载 Markdown')}" aria-describedby="download-tip">${icon('download')}<span class="label">${t('btn_download_md', '下载')}</span><span class="tip" id="download-tip" role="tooltip">把当前文章的全部本地记录下载为 Markdown；离线也可用。</span></button>
-              <button id="obsidianMd" class="has-tip" type="button" aria-label="${t('btn_obsidian_aria', '发送到 Obsidian')}" aria-describedby="obsidian-tip">${icon('send')}<span class="label">${t('btn_obsidian', 'Obsidian')}</span><span class="tip" id="obsidian-tip" role="tooltip">一键唤起本机 Obsidian 新建笔记；无需桌面端，离线可用。</span></button>
-              <button id="sync" class="has-tip" type="button" aria-label="${t('btn_sync_aria', '同步到笔记')}" aria-describedby="sync-tip">${icon('sync')}<span class="label" id="syncLabel">${t('btn_sync', '同步')}</span><span class="tip" id="sync-tip" role="tooltip">同步到当前配置的 Obsidian 或 Markdown 文件夹。</span></button>
+              <button id="copyMd" class="has-tip" type="button" aria-label="${t('btn_copy_md_aria', '复制 Markdown')}" aria-describedby="copy-tip">${icon('copy')}<span class="label">${t('btn_copy_md', '复制')}</span><span class="tip" id="copy-tip" role="tooltip">${t('cf_tip_copy_md', '复制当前文章的速览、翻译、解释、批注和总结；无需本地服务。')}</span></button>
+              <button id="downloadMd" class="has-tip" type="button" aria-label="${t('btn_download_md_aria', '下载 Markdown')}" aria-describedby="download-tip">${icon('download')}<span class="label">${t('btn_download_md', '下载')}</span><span class="tip" id="download-tip" role="tooltip">${t('cf_tip_download_md', '把当前文章的全部本地记录下载为 Markdown；离线也可用。')}</span></button>
+              <button id="obsidianMd" class="has-tip" type="button" aria-label="${t('btn_obsidian_aria', '发送到 Obsidian')}" aria-describedby="obsidian-tip">${icon('send')}<span class="label">${t('btn_obsidian', 'Obsidian')}</span><span class="tip" id="obsidian-tip" role="tooltip">${t('cf_tip_obsidian', '一键发送到本机 Obsidian 新建笔记；无需桌面端，离线可用。')}</span></button>
+              <button id="sync" class="has-tip" type="button" aria-label="${t('btn_sync_aria', '同步到笔记')}" aria-describedby="sync-tip">${icon('sync')}<span class="label" id="syncLabel">${t('btn_sync', '同步')}</span><span class="tip" id="sync-tip" role="tooltip">${t('cf_tip_sync', '同步到当前配置的 Obsidian 或 Markdown 文件夹。')}</span></button>
             </span>
           </div>
-          <div class="storage-note">${t('panel_storage_note', '编辑自动保存在浏览器；写入笔记软件请点击「同步」。')}</div>
           <div class="syncmsg" id="syncmsg" role="status" aria-live="polite" aria-atomic="true"></div>
         </footer>
       </div>`;
@@ -380,13 +453,39 @@ export class Panel {
     this.$('stat').style.cursor = 'pointer';
     this.$('stat').onclick = () => this.h.onReanchor();
     this.$('sync').onclick = this.guard(() => this.doSync());
-    this.$('copyMd').onclick = this.guard(async () => { await this.flushEdits(); this.syncMsg(await this.h.onCopyMarkdown(), 'ok'); });
-    this.$('downloadMd').onclick = this.guard(async () => { await this.flushEdits(); this.syncMsg(await this.h.onDownloadMarkdown(), 'ok'); });
-    this.$('obsidianMd').onclick = this.guard(async () => { await this.flushEdits(); const msg = await this.h.onSendToObsidian?.(); if (msg) this.syncMsg(msg, 'ok'); });
-    this.$('cfg').onclick = this.guard(() => this.h.canConnectService?.() && !this.h.isOnline()
-      ? this.h.onOpenConnection?.() : this.toggleSettings());
+    this.$('copyMd').onclick = this.guard(async () => {
+      await this.flushEdits();
+      const res = await this.h.onCopyMarkdown();
+      this.notifyAction(res);
+    });
+    this.$('downloadMd').onclick = this.guard(async () => {
+      await this.flushEdits();
+      const res = await this.h.onDownloadMarkdown();
+      this.notifyAction(res);
+    });
+    this.$('obsidianMd').onclick = this.guard(async () => {
+      await this.flushEdits();
+      const res = await this.h.onSendToObsidian?.();
+      this.notifyAction(res);
+    });
+    // 齿轮永远在侧栏内打开设置，不跳新标签页。
+    this.$('cfg').onclick = this.guard(() => this.toggleSettings());
     this.$('connectService').onclick = this.guard(() => this.connectFromSidebar());
+    this.$('footConnect').onclick = this.guard(() => this.connectFromSidebar());
     this.$('openConnectHelp').onclick = this.guard(() => this.h.onOpenConnection?.());
+    this.$('dismissConnectionNote').onclick = () => this.dismissConnectionNote();
+    this.$('syncPopConnect').onclick = this.guard(() => { this.closeSyncPopover(); return this.connectFromSidebar(); });
+    this.$('syncPopDownload').onclick = this.guard(async () => {
+      this.closeSyncPopover();
+      await this.flushEdits();
+      this.notifyAction(await this.h.onDownloadMarkdown?.());
+    });
+    this.sh.addEventListener('click', (e) => {
+      const pop = this.$('syncPopover');
+      if (pop && !pop.hidden && !pop.contains(e.target) && !this.$('sync')?.contains(e.target)) {
+        this.closeSyncPopover();
+      }
+    });
     this.$('library').onclick=this.guard(async()=>{await this.flushEdits();await this.h.onOpenLibrary?.();});
     // Reviewing an update opens a separate extension page. Keep this article's
     // editor/draft in place even if its save channel is already disconnected.
@@ -427,6 +526,7 @@ export class Panel {
     this.bodyEl?.addEventListener('scroll', () => this.h.onPanelScroll?.(), { passive: true });
     this.$('wrap').addEventListener('keydown', e => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (!this.$('syncPopover')?.hidden) { e.preventDefault(); e.stopPropagation(); this.closeSyncPopover(); this.$('sync')?.focus(); return; }
       e.preventDefault(); e.stopPropagation(); this.toggle(false);
     });
     this.events.listen(window, 'resize', () => this.applyLayout());
@@ -443,21 +543,125 @@ export class Panel {
     this.toggle(true);
     const folio = on && Settings.folio === true;
     this.$('wrap').classList.toggle('settings-mode', folio);
-    this.$('brandSub').textContent = folio ? 'SETTINGS' : 'READING MARGIN';
+    this.$('brandSub').textContent = folio ? t('panel_settings', '配置') : '';
     this.$('p-set').classList.toggle('on', on);
     const cfg = this.$('cfg');
     setButtonContent(cfg, on ? 'arrow-left' : 'settings', on ? t('panel_back', '返回') : t('panel_settings', '配置'));
-    cfg.setAttribute('aria-label', on ? '返回阅读记录' : t('panel_settings', '配置'));
-    cfg.title = on ? '返回阅读记录' : '配置翻译、解释与笔记同步';
+    cfg.setAttribute('aria-label', on ? t('cf_back_records', '返回阅读记录') : t('panel_settings', '配置'));
+    cfg.title = on ? t('cf_back_records', '返回阅读记录') : t('cf_cfg_tip', '配置翻译、解释与笔记同步');
     for (const k of TAB_KEYS) this.$(`p-${k}`).classList.toggle('on', !on && this.tab === k);
     this.sh.querySelector('.tabs').style.display = on ? 'none' : 'flex';
     if (on) {
       // onBlock 交给 main.js 的 blockHere 做就地停用（撤 UI、落名单、弹恢复卡）
       if (!this.settings) this.settings = new Settings(this.sh, this.$('p-set'), this.h.api, this.h.onBlock,
-        { compact: true, onOpenFullSettings: this.h.canConnectService?.() ? () => this.h.onOpenConnection?.() : null, onSaved: () => this.h.onConfigurationSaved?.() });
+        {
+          compact: true,
+          isOnline: () => this.h.isOnline(),
+          onConnectDesktop: () => this.connectFromSidebar(),
+          getLayoutMode: () => this.ui.mode,
+          onToggleLayout: () => this.setMode(this.ui.mode === 'push' ? 'float' : 'push'),
+          onDownloadMarkdown: async () => {
+            await this.flushEdits();
+            this.notifyAction(await this.h.onDownloadMarkdown?.());
+          },
+          onOpenFullSettings: this.h.canConnectService?.() ? () => this.h.onOpenConnection?.() : null,
+          onSaved: () => this.h.onConfigurationSaved?.(),
+        });
       this.settings.load();
     }
     this.h.onPanelScroll?.();
+  }
+
+  dismissConnectionNote() {
+    this.ui.connHintDismissed = true;
+    const issue = this.h.getConnectionIssue?.();
+    if (issue && issue !== 'PAIRING_REQUIRED') this.ui.connHintDismissedIssue = issue;
+    else if (this.ui.wasPaired) this.ui.connHintDismissedIssue = 'DISCONNECTED';
+    this.aiNudgeActive = false;
+    saveUI(this.ui);
+    this.renderStatus();
+  }
+
+  nudgeConnection() {
+    if (this.disposed || this.h.isOnline()) return;
+    this.aiNudgeActive = true;
+    this.renderStatus();
+  }
+
+  closeSyncPopover() {
+    const pop = this.$('syncPopover');
+    if (pop) pop.hidden = true;
+  }
+
+  toggleSyncPopover() {
+    const pop = this.$('syncPopover');
+    if (!pop) return;
+    pop.hidden = !pop.hidden;
+    if (!pop.hidden) this.$('syncPopConnect')?.focus({ preventScroll: true });
+  }
+
+  notifyAction(res) {
+    if (!res) return;
+    if (typeof res === 'string') { this.showToast(res); return; }
+    if (typeof res === 'object' && res.text) {
+      this.showToast(res.text, res);
+    }
+  }
+
+  showToast(text, { kind = 'ok', actionLabel = '', onAction = null, duration = 2400 } = {}) {
+    if (this.disposed) return;
+    const el = this.$('toast');
+    if (!el) return;
+    clearTimeout(this._toastTimer);
+    if (!text) { el.hidden = true; el.replaceChildren(); return; }
+    el.className = `cf-toast${kind === 'bad' ? ' bad' : ''}`;
+    el.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+    el.style.bottom = this.open ? '56px' : '20px';
+    const copy = document.createElement('span');
+    copy.className = 'cf-toast-text';
+    copy.textContent = text;
+    const actions = document.createElement('span');
+    actions.className = 'cf-toast-actions';
+    if (actionLabel && typeof onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cf-toast-act';
+      btn.textContent = actionLabel;
+      btn.onclick = this.guard(() => { this.hideToast(); return onAction(); });
+      actions.append(btn);
+    }
+    if (kind === 'bad' || duration === 0) {
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'cf-toast-close';
+      close.setAttribute('aria-label', t('cf_dismiss_hint', '关闭提示'));
+      close.textContent = '×';
+      close.onclick = () => this.hideToast();
+      actions.append(close);
+    }
+    el.replaceChildren(copy, ...(actions.childNodes.length ? [actions] : []));
+    el.hidden = false;
+    if (kind !== 'bad' && duration > 0) {
+      this._toastTimer = setTimeout(() => this.hideToast(), duration);
+    }
+  }
+
+  hideToast() {
+    clearTimeout(this._toastTimer);
+    const el = this.$('toast');
+    if (el) { el.hidden = true; el.replaceChildren(); }
+  }
+
+  pulseBadge() {
+    if (this.disposed) return;
+    const gn = this.$('gn');
+    if (!gn) return;
+    gn.classList.remove('bump');
+    clearTimeout(this._bumpTimer);
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    void gn.offsetWidth;
+    gn.classList.add('bump');
+    this._bumpTimer = setTimeout(() => gn.classList.remove('bump'), 380);
   }
 
   async connectFromSidebar() {
@@ -466,14 +670,16 @@ export class Panel {
     this.connectingNative = true;
     const btn = this.$('connectService'), hint = this.$('connectionHint');
     btn.disabled = true; btn.setAttribute('aria-busy', 'true');
-    btn.textContent = '等待桌面端批准…';
-    hint.textContent = '请在弹出的 ContextFlow 桌面端窗口中点击「允许连接」。';
+    btn.textContent = t('cf_waiting_desktop', '等待桌面端批准…');
+    hint.textContent = t('cf_waiting_desktop_hint', '请在弹出的 ContextFlow 桌面端窗口中点击「允许连接」。');
     try {
       await this.h.onConnectNative();
       this.nativeConnectError = '';
-      this.syncMsg('桌面端已连接，可直接使用 AI 与笔记同步。', 'ok');
+      this.showToast(t('cf_toast_desktop_connected', '桌面端已连接，可直接使用 AI 与笔记同步。'));
+      if (this.settingsOpen) this.settings?.load?.();
     } catch (error) {
       this.nativeConnectError = describeError(error);
+      this.aiNudgeActive = true;
       this.$('openConnectHelp').hidden = false;
     } finally {
       this.connectingNative = false;
@@ -485,7 +691,7 @@ export class Panel {
   async doSync({ quiet = false } = {}) {
     if (this.disposed) return;
     if (this.h.canConnectService?.() && !this.h.isOnline()) {
-      if (!quiet) return this.h.onOpenConnection?.();
+      if (!quiet) this.toggleSyncPopover();
       return;
     }
     if (this.syncing) return;
@@ -494,7 +700,7 @@ export class Panel {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     const label = this.$('syncLabel');
-    label.textContent = '同步中…';
+    label.textContent = t('cf_syncing', '同步中…');
     if (!quiet) this.syncMsg('');
     try {
       await this.flushEdits();
@@ -502,16 +708,20 @@ export class Panel {
       const bits = [r.inserted ? `新增 ${r.inserted}` : null,
         r.updated ? `改写 ${r.updated}` : null,
         r.sourceUpdated ? `更新原文链接 ${r.sourceUpdated}` : null].filter(Boolean);
-      label.textContent = bits.length ? '已同步' : '已是最新';
+      label.textContent = bits.length ? t('cf_synced', '已同步') : t('cf_up_to_date', '已是最新');
       const where = (r.files || r.docs || []).join('、');
-      const backend = { obsidian: 'Obsidian', markdown: 'Markdown', siyuan: '思源笔记' }[r.backend] || '笔记';
+      const backend = { obsidian: 'Obsidian', markdown: 'Markdown', siyuan: t('cf_backend_siyuan', '思源笔记') }[r.backend] || t('cf_backend_notes', '笔记');
       if (!quiet || bits.length) {
-        this.syncMsg(where ? `${quiet ? '已自动同步到' : '已同步到'} ${backend} · ${r.articles} 篇 → ${where}`
-          : `${backend} 已是最新，没有需要新增或改写的内容。`, 'ok');
+        this.showToast(where
+          ? (quiet
+            ? t('cf_toast_auto_synced', '已自动同步到 $1 · $2 篇 → $3', backend, r.articles, where)
+            : t('cf_toast_synced', '已同步到 $1 · $2 篇 → $3', backend, r.articles, where))
+          : t('cf_toast_sync_noop', '$1 已是最新，没有需要新增或改写的内容。', backend), { duration: 3000 });
       }
     } catch (e) {
-      label.textContent = '同步失败';
-      this.syncMsg(e.message, 'bad', hintFor(e.message));
+      label.textContent = t('cf_sync_failed', '同步失败');
+      const legacy = this.h.isLegacyService?.() === true;
+      this.syncMsg(e.message, 'bad', hintFor(e.message, { legacy }));
       console.error('[ContextFlow] 同步到笔记失败：', e.message);
     } finally {
       this.syncing = false;
@@ -554,12 +764,127 @@ export class Panel {
 
   viewportWidth() { return globalThis.visualViewport?.width || document.documentElement.clientWidth || innerWidth; }
 
+  saveInlineStyle(el, props) {
+    if (!el?.style) return;
+    let saved = this.adjustedEls.get(el);
+    if (!saved) {
+      saved = {};
+      this.adjustedEls.set(el, saved);
+    }
+    for (const prop of props) {
+      if (!(prop in saved)) saved[prop] = el.style[prop];
+    }
+  }
+
+  restorePageAdjustments() {
+    if (this._pushFitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._pushFitRaf);
+    this._pushFitRaf = 0;
+    for (const [el, saved] of this.adjustedEls) {
+      if (!el?.style) continue;
+      for (const [prop, value] of Object.entries(saved)) el.style[prop] = value;
+    }
+    this.adjustedEls.clear();
+  }
+
+  /**
+   * 兜底修正：对 body 为 position:absolute/fixed（如少数派）或定宽 Grid/主容器
+   * 无视 html.marginRight（如 arXiv HTML）的站点，安全约束容器最大宽度，避免正文被遮挡；
+   * 全部改动记录原内联值，关闭侧栏或切浮层时无损恢复。
+   */
+  applyPushFit(w, viewport) {
+    if (this.disposed || !this.open) return;
+    const avail = Math.max(200, viewport - w);
+    const tol = 2;
+    this.restorePageAdjustments();
+    const body = document.body;
+    if (!body) return;
+
+    const cs = typeof getComputedStyle === 'function' ? getComputedStyle(body) : null;
+    const bodyPos = cs?.position || '';
+    const bodyRect = body.getBoundingClientRect?.();
+    const absBody = bodyPos === 'absolute' || bodyPos === 'fixed';
+    if (absBody || (bodyRect && bodyRect.width > 0 && bodyRect.right > avail + tol)) {
+      this.saveInlineStyle(body, ['width', 'maxWidth', 'boxSizing', 'right', 'overflowX']);
+      body.style.boxSizing = 'border-box';
+      body.style.maxWidth = `${avail}px`;
+      if (absBody) {
+        body.style.width = `${avail}px`;
+        body.style.right = `${w}px`;
+      }
+    }
+
+    const candidates = [...document.querySelectorAll('article, main, [role="main"]')]
+      .filter((el) => !el.closest?.('[data-contextflow]'));
+    let mainEl = null;
+    for (const el of candidates) {
+      const r = el.getBoundingClientRect?.();
+      if (r && r.width > 0 && r.right > avail + tol) { mainEl = el; break; }
+    }
+    if (mainEl) {
+      const parent = mainEl.parentElement;
+      if (parent && parent !== body && parent !== document.documentElement) {
+        const pr = parent.getBoundingClientRect?.();
+        if (pr && pr.width > 0 && pr.right > avail + tol) {
+          const pLeft = Math.max(0, pr.left);
+          const pRoom = Math.floor(avail - pLeft);
+          if (pRoom >= 320) {
+            this.saveInlineStyle(parent, ['maxWidth', 'width', 'boxSizing', 'minWidth', 'marginLeft', 'marginRight']);
+            parent.style.boxSizing = 'border-box';
+            parent.style.maxWidth = `${pRoom}px`;
+            parent.style.minWidth = '0';
+            const prAfter = parent.getBoundingClientRect?.();
+            if (prAfter && prAfter.width > 0 && prAfter.right > avail + tol) {
+              if (prAfter.left > pr.left + 1) {
+                parent.style.marginLeft = '0';
+                parent.style.marginRight = '0';
+                const pr2 = parent.getBoundingClientRect?.();
+                const room2 = Math.floor(avail - Math.max(0, pr2 ? pr2.left : pLeft));
+                if (room2 >= 320) parent.style.maxWidth = `${room2}px`;
+              } else {
+                parent.style.width = `${pRoom}px`;
+              }
+            }
+          }
+        }
+      }
+      const r = mainEl.getBoundingClientRect?.();
+      if (r && r.width > 0 && r.right > avail + tol) {
+        const left = Math.max(0, r.left);
+        const room = Math.floor(avail - left);
+        if (room >= 240) {
+          this.saveInlineStyle(mainEl, ['maxWidth', 'width', 'boxSizing', 'minWidth', 'marginLeft', 'marginRight']);
+          mainEl.style.boxSizing = 'border-box';
+          mainEl.style.maxWidth = `${room}px`;
+          mainEl.style.minWidth = '0';
+          const rAfter = mainEl.getBoundingClientRect?.();
+          if (rAfter && rAfter.width > 0 && rAfter.right > avail + tol) {
+            if (rAfter.left > r.left + 1) {
+              mainEl.style.marginLeft = '0';
+              mainEl.style.marginRight = '0';
+              const r2 = mainEl.getBoundingClientRect?.();
+              const room2 = Math.floor(avail - Math.max(0, r2 ? r2.left : left));
+              if (room2 >= 240) {
+                mainEl.style.maxWidth = `${room2}px`;
+                if (r2 && r2.right > avail + tol) mainEl.style.width = `${room2}px`;
+              }
+            } else {
+              mainEl.style.width = `${room}px`;
+            }
+          }
+        }
+      }
+      // 再次量测：若极少数定宽不可收缩布局仍超出容差（2px），自动以视觉浮层兜底（不改写用户偏好）
+      const afterRect = mainEl.getBoundingClientRect?.();
+      if (afterRect && afterRect.width > 0 && afterRect.right > avail + tol) {
+        this.$('wrap')?.classList.add('float');
+      }
+    }
+  }
+
   /**
    * push 模式给 <html> 加 margin-right，使正文与面板完全不重叠。
-   * 注意：position:fixed 的页面元素相对视口定位，不随根元素外边距移动，
-   * 因此固定顶栏仍可能被面板压住一角 —— 这是页面内注入方案的固有限制，
-   * 真正无损的做法只有浏览器级 side panel（迁到扩展后可用 sidePanel API）。
-   * 遇到 push 会搞坏布局的站点，切到 float 模式。
+   * 对 body 绝对定位或定宽 Grid 无视 html.marginRight 的站点，自动执行 applyPushFit 约束，
+   * 关闭或切到 float 时 100% 恢复原页面内联样式。
    */
   applyLayout() {
     if (this.disposed) return;
@@ -577,11 +902,13 @@ export class Panel {
     grab.setAttribute('aria-valuemin', String(this.clampWidth(0)));
     grab.setAttribute('aria-valuemax', String(this.clampWidth(Infinity)));
     grab.setAttribute('aria-valuenow', String(w));
-    grab.setAttribute('aria-valuetext', `${w} 像素`);
+    grab.setAttribute('aria-valuetext', t('cf_width_px', '$1 像素', w));
     // 同一按钮始终存在：收起时贴视口右缘，展开时贴面板左缘。
     // 它是 wrap 的兄弟，既不会被 overflow 裁切，也不会在手势中换成另一个元素。
     this.$('panelToggle').style.right = this.open ? `${w}px` : '0px';
     this.$('panelToggle').style.left = `${Math.max(0, viewport - (this.open ? w : 0) - 31)}px`;
+    const toast = this.$('toast');
+    if (toast && !toast.hidden) toast.style.bottom = this.open ? '56px' : '20px';
 
     const root = document.documentElement;
     if (this.open && !float) {
@@ -595,20 +922,36 @@ export class Panel {
       }
       root.style.transition = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? this.rootTransitionBefore || '' : appendTransition(this.rootTransitionBefore, 'margin-right .26s cubic-bezier(.16,1,.3,1)');
       root.style.marginRight = `${w}px`;
-    } else if (this.rootMarginBefore !== null) {
-      root.style.transition = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? this.rootTransitionBefore || '' : appendTransition(this.rootTransitionBefore, 'margin-right .26s cubic-bezier(.16,1,.3,1)');
-      root.style.marginRight = this.rootMarginBefore;
-      const restore = this.rootTransitionBefore;
-      clearTimeout(this._marginTimer);
-      this._marginRestorePending = true; this._marginTransitionRestore = restore;
-      this._marginTimer = setTimeout(() => { root.style.transition = restore || ''; this._marginRestorePending = false; }, 280);
-      this.rootMarginBefore = null;
-      this.rootTransitionBefore = null;
+      this.applyPushFit(w, viewport);
+      if (typeof requestAnimationFrame === 'function') {
+        if (this._pushFitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._pushFitRaf);
+        this._pushFitRaf = requestAnimationFrame(() => {
+          this._pushFitRaf = 0;
+          if (!this.disposed && this.open && this.ui.mode === 'push' && this.viewportWidth() >= 700) {
+            this.applyPushFit(this.clampWidth(this.ui.width), this.viewportWidth());
+          }
+        });
+      }
+    } else {
+      this.restorePageAdjustments();
+      if (this.rootMarginBefore !== null) {
+        root.style.transition = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? this.rootTransitionBefore || '' : appendTransition(this.rootTransitionBefore, 'margin-right .26s cubic-bezier(.16,1,.3,1)');
+        root.style.marginRight = this.rootMarginBefore;
+        const restore = this.rootTransitionBefore;
+        clearTimeout(this._marginTimer);
+        this._marginRestorePending = true; this._marginTransitionRestore = restore;
+        this._marginTimer = setTimeout(() => { root.style.transition = restore || ''; this._marginRestorePending = false; }, 280);
+        this.rootMarginBefore = null;
+        this.rootTransitionBefore = null;
+      }
     }
-    const modeLabel = this.ui.mode === 'push' ? '挤开正文' : '浮在正文上';
+    const modeLabel = this.ui.mode === 'push' ? t('cf_layout_push', '挤开正文') : t('cf_layout_float', '浮在正文上');
     setButtonContent(this.$('mode'), this.ui.mode === 'push' ? 'dock' : 'float', modeLabel);
-    const modeHint = narrow ? '窄窗口自动使用浮层，不改变桌面布局偏好' : this.ui.mode === 'push'
-      ? '当前挤开正文，点击切换为浮层' : '当前浮在正文上，点击切换为挤开正文';
+    const modeHint = narrow
+      ? t('cf_mode_hint_narrow', '窄窗口自动使用浮层，不改变桌面布局偏好')
+      : this.ui.mode === 'push'
+        ? t('cf_mode_hint_push', '当前挤开正文，点击切换为浮层')
+        : t('cf_mode_hint_float', '当前浮在正文上，点击切换为挤开正文');
     this.$('mode').setAttribute('aria-label', modeHint);
     this.$('mode').title = modeHint;
     this.h.onLayoutChange?.({ open: this.open, width: w, float, narrow });
@@ -716,6 +1059,8 @@ export class Panel {
     const was = this.open;
     this.open = open;
     this.ui.open = open;
+    if (open && !was && notify) this.ui.openCount = (Number(this.ui.openCount) || 0) + 1;
+    if (!open) this.closeSyncPopover();
     if (!open && this.$('wrap').contains(this.sh.activeElement)) this.$('panelToggle').focus({preventScroll:true});
     this.$('wrap').classList.toggle('open', open);
     const panelToggle = this.$('panelToggle');
@@ -755,12 +1100,12 @@ export class Panel {
     const el = this.records.reveal(id);
     if (!el) return;
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    this.composers.get(id)?.focus();
+    (this.composers.get(id) || this.records.openComposer(id))?.focus();
   }
 
   /** 原位编辑器输入时只改现有 textarea，不重建列表，因此焦点与滚动位置都不动。 */
   updateCommentDraft(id, value) {
-    this.composers.get(id)?.setValue(String(value ?? ''));
+    this.records.syncCommentDraft(id, value);
   }
 
   /** 原文旁的解释面板输入时，镜像到右栏的“我的补充”，不重建解释条目。 */
@@ -777,11 +1122,11 @@ export class Panel {
     if (!state) return;
     if (on) {
       state.className = 'seq edit-state';
-      state.innerHTML = `${icon('sync')}<span>原文旁编辑</span>`;
+      state.innerHTML = `${icon('sync')}<span>${t('cf_editing_inline', '原文旁编辑')}</span>`;
     } else {
       state.className = 'seq';
       state.innerHTML = el.dataset.orphan === 'true'
-        ? '<span class="orphan">未定位</span>' : '原文位置';
+        ? `<span class="orphan">${t('record_unlocated', '未定位')}</span>` : t('cf_source_pos', '原文位置');
     }
   }
 
@@ -814,7 +1159,7 @@ export class Panel {
       const el = this.$('syncmsg');
       if (el && !el.querySelector('.reload-page')) {
         const btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'reload-page'; btn.textContent = '刷新本页恢复';
+        btn.type = 'button'; btn.className = 'reload-page'; btn.textContent = t('cf_reload_page', '刷新本页恢复');
         btn.onclick = () => location.reload();
         el.append(btn);
       }
@@ -841,8 +1186,16 @@ export class Panel {
     this.briefState = o.state;
     // 运行态给一个脉动点：否则进度文字读起来像最终结果，看不出还在跑
     const dot = o.state === 'run' ? '<span class="dot2"></span>' : '';
-    el.innerHTML = `<div class="hd2"><span class="brief-label">${icon('sparkle')}<span>AI 速览</span></span>`
-      + `${o.state === 'run' ? '<button data-act="cancel-brief">取消生成</button>' : o.configure ? '<button data-act="configure-ai">配置 AI</button>' : o.retry ? `<button class="with-icon" data-act="rebrief">${icon('retry')}<span>${o.initial ? '生成速览' : '重新生成'}</span></button>` : ''}</div>`
+    const actionBtn = o.state === 'run'
+      ? `<button data-act="cancel-brief">${t('cf_brief_cancel', '取消生成')}</button>`
+      : o.connectDesktop
+        ? `<button data-act="connect-desktop">${t('cf_connect_desktop', '连接桌面端')}</button>`
+        : o.configure
+          ? `<button data-act="configure-ai">${t('cf_brief_configure', '配置 AI')}</button>`
+          : o.retry
+            ? `<button class="with-icon" data-act="rebrief">${icon('retry')}<span>${o.initial ? t('cf_brief_generate', '生成速览') : t('cf_brief_regenerate', '重新生成')}</span></button>`
+            : '';
+    el.innerHTML = `<div class="hd2"><span class="brief-label">${icon('sparkle')}<span>${t('cf_brief_label', 'AI 速览')}</span></span>${actionBtn}</div>`
       + `<div class="txt">${dot}</div>${o.state === 'run' ? '<div class="stream-preview" hidden></div>' : ''}${o.previous ? '<div class="previous-brief" style="margin-top:14px"></div>' : ''}`
       + `${o.meta ? `<div class="ft">${esc(o.meta)}</div>` : ''}`;
     const body = el.querySelector('.txt');
@@ -858,6 +1211,8 @@ export class Panel {
     if (b) b.onclick = this.guard(() => this.h.onSummarize?.(true));
     const configure = el.querySelector('[data-act=configure-ai]');
     if (configure) configure.onclick = this.guard(() => this.toggleSettings());
+    const connectDesktop = el.querySelector('[data-act=connect-desktop]');
+    if (connectDesktop) connectDesktop.onclick = this.guard(() => this.connectFromSidebar());
   }
 
   renderUpdates() {
@@ -868,43 +1223,76 @@ export class Panel {
     const button = this.$('update');
     button.hidden = !enabled;
     const label = available
-      ? `查看可用更新${/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(state.latestVersion || '') ? ` v${state.latestVersion}` : ''}`
-      : '应用更新';
+      ? (/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(state.latestVersion || '')
+        ? t('cf_update_available_ver', '查看可用更新 v$1', state.latestVersion)
+        : t('cf_update_available_short', '查看可用更新'))
+      : t('opt_updates_title', '应用更新');
     button.title = label; button.setAttribute('aria-label', label);
     this.sh.querySelector('.title').classList.toggle('has-update', available);
+  }
+
+  shouldShowConnectionNote({ canConnect, online, issue }) {
+    if (!canConnect || online) return false;
+    if (this.aiNudgeActive) return true;
+    if (!issue) return false;
+    const lostPair = !!this.ui.wasPaired || issue !== 'PAIRING_REQUIRED';
+    if (lostPair) {
+      return this.ui.connHintDismissedIssue !== issue;
+    }
+    if (this.ui.connHintDismissed) return false;
+    return (Number(this.ui.openCount) || 0) <= 3;
   }
 
   renderStatus() {
     this.renderUpdates();
     this.$('library').hidden=!this.h.canOpenLibrary?.();
     const s = this.h.getStats(), n = this.h.getItems().length;
-    const ok = s.position + s.quote + s.fuzzy;
     const online = this.h.isOnline();
     const box = this.h.outbox();
     const canConnect = this.h.canConnectService?.();
     const canNative = this.h.canConnectNative?.();
-    this.$('connectionNote').hidden = !canConnect || online;
-    if (online) this.nativeConnectError = '';
+    const issue = this.h.getConnectionIssue?.();
+    if (online) {
+      this.nativeConnectError = '';
+      this.aiNudgeActive = false;
+      this.closeSyncPopover();
+      if (!this.ui.wasPaired) {
+        this.ui.wasPaired = true;
+        this.ui.connHintDismissedIssue = '';
+        saveUI(this.ui);
+      }
+    }
+    const showNote = this.shouldShowConnectionNote({ canConnect, online, issue });
+    this.$('connectionNote').hidden = !showNote;
     this.$('openConnectHelp').hidden = !canNative;
-    const unpaired = this.h.getConnectionIssue?.() === 'PAIRING_REQUIRED';
+    const footConnect = this.$('footConnect');
+    if (footConnect) footConnect.hidden = !(canConnect && !online && !!issue && !showNote);
+    const unpaired = issue === 'PAIRING_REQUIRED';
     if (!this.connectingNative) {
       this.$('connectionHint').textContent = this.nativeConnectError
         || (unpaired
-          ? (canNative ? '一键连接 ContextFlow 桌面端即可开启 AI 与笔记同步。' : 'AI 和笔记同步尚未开启。需要时再连接，不影响本地阅读记录。')
-          : '本地服务未连接。记录仍保存在浏览器，可复制或下载。');
-      this.$('connectService').textContent = unpaired ? t('btn_enable_ai', '开启 AI / 同步') : (canNative ? '连接桌面端' : '检查连接');
+          ? t('cf_conn_hint_unpaired', '连接本地 ContextFlow 桌面端即可开启 AI 与笔记同步，不影响本地批注。')
+          : t('cf_conn_hint_disconnected', '桌面端暂未连接。记录仍保存在本机，可复制或下载。'));
+      this.$('connectService').textContent = t('cf_connect_desktop', '连接桌面端');
     }
-    const main = n ? t('panel_stat_located', '已定位 $1/$2', ok, n) : t('panel_stat_empty', '暂无批注');
+    const localOnly = canConnect && !online;
+    const main = n
+      ? (localOnly ? t('cf_stat_local_count', '$1 条想法 · 仅保存在本机', n) : t('cf_stat_count', '$1 条想法', n))
+      : (localOnly ? t('cf_stat_local_only', '仅本地') : t('cf_stat_empty', '暂无想法'));
     const details = n
-      ? `精确 ${s.position} · 文本匹配 ${s.quote} · 模糊恢复 ${s.fuzzy}`
-        + (s.orphan ? ` · 未定位 ${s.orphan}` : '')
-      : '点击重新解析正文锚点';
+      ? t('cf_stat_tiers', '精确 $1 · 文本匹配 $2 · 模糊恢复 $3', s.position, s.quote, s.fuzzy)
+        + (s.orphan ? ` · ${t('cf_stat_unlocated', '未定位 $1', s.orphan)}` : '')
+      : t('cf_stat_reanchor_tip', '点击重新定位正文记录');
+    const storageTip = t('panel_storage_note', '编辑自动保存在浏览器；写入笔记软件请点击「同步」。');
+    const connTip = canConnect
+      ? (online ? t('cf_stat_tip_connected', '桌面端已连接') : t('cf_stat_tip_local', '记录保存在本机；AI 与笔记同步需连接桌面端'))
+      : (online ? t('cf_stat_tip_ai_ready', 'AI 通道可用') : t('cf_stat_tip_offline', '当前离线'));
     this.$('stat').innerHTML = `<span class="stat-main">`
       + `<span class="led${online ? ' online' : ''}"></span><span>${main}</span>`
-      + `${s.orphan ? `<span class="warn">未定位 ${s.orphan}</span>` : ''}`
-      + `${box ? canConnect && !online ? '<span>本地保存</span>' : `<span class="warn">待发送 ${box}</span>` : ''}</span>`
-      + `<span class="stat-tip" id="stat-tip" role="tooltip">${details}<br>`
-      + `${canConnect ? online ? '本地服务已连接' : '记录保存在本机；AI 与笔记同步需连接服务' : online ? 'AI 通道可用' : '当前离线'} · 点击重新解析</span>`;
+      + `${s.orphan ? `<span class="warn">${t('cf_stat_unlocated', '未定位 $1', s.orphan)}</span>` : ''}`
+      + `${box && (!canConnect || online) ? `<span class="warn">${t('cf_stat_pending', '待发送 $1', box)}</span>` : ''}</span>`
+      + `<span class="stat-tip" id="stat-tip" role="tooltip">${details}<br>${storageTip}<br>`
+      + `${connTip} · ${t('cf_stat_reanchor_action', '点击重新定位')}</span>`;
     this.$('gn').textContent = n ? String(n) : '';
     // 总结没有"条数"，用一个克制的琥珀点表示已有内容，不再混用字符"·"。
     const hasBrief = this.h.getLookups('summary').some((e) => e.value);
@@ -918,10 +1306,10 @@ export class Panel {
     const tr = this.h.getLookups('translate').length;
     this.$('b-records').textContent = n + ex.length + tr || '';
     this.$('b-records').classList.toggle('busy', running > 0);
-    this.$('b-records').title = running ? `${running} 条正在生成` : '';
+    this.$('b-records').title = running ? t('cf_running_count', '$1 条正在生成', running) : '';
   }
 
-  showUndo(label = '记录已删除') {
+  showUndo(label = t('panel_undo_deleted', '记录已删除')) {
     this.$('undoNotice').hidden = false;
     this.$('undoNotice').querySelector('span').textContent = label;
   }
@@ -956,6 +1344,8 @@ export class Panel {
     if (this.disposed) return;
     this.disposed = true; this.events.dispose(); this.cancelResize?.();
     clearTimeout(this._hitTimer); clearTimeout(this.syncLabelTimer); clearTimeout(this._marginTimer);
+    clearTimeout(this._toastTimer); clearTimeout(this._bumpTimer);
+    this.restorePageAdjustments();
     if (this.rootMarginBefore !== null) {
       this.layoutRoot.style.marginRight = this.rootMarginBefore;
       this.layoutRoot.style.transition = this.rootTransitionBefore || '';

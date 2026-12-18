@@ -29,18 +29,18 @@ export function productState(snapshot = {}, cfg = null) {
   const unchanged = running && matched && snapshot.readingStatus?.sync?.completed === true && snapshot.readingStatus.sync.changed === false;
   const notes = { destination, confirmed, verified,
     label: !running ? '等待本地连接' : verified ? '已验证写入' : unchanged ? '同步完成 · 无新改动' : confirmed ? '位置已确认 · 待同步' : '尚未确认位置',
-    detail: verified ? '已记录当前目的地的一次真实同步成功。' : unchanged ? '同步已完成，当前没有新增或改写内容。' : confirmed ? (cfg?.sync?.autoSync ? '已开启自动同步，也可在网页侧栏手动点击「同步」。' : '在网页侧栏点击「同步」（或开启自动同步）即可写入笔记。') : '点击已发现的笔记库或保存自定义目录即可一步生效。' };
+    detail: verified ? '已记录当前目的地的一次真实同步成功。' : unchanged ? '同步已完成，当前没有新增或改写内容。' : confirmed ? (cfg?.sync?.autoSync ? '已开启自动同步，也可在网页侧栏手动点击「同步」。' : '在网页侧栏点击「同步」（或开启自动同步）即可写入笔记。') : '选定 Obsidian / Markdown 目录后，本地 Agent 可检索历史笔记并持续写回同一份文件（读写权限分开确认）。' };
   const browser = { count: connections, error: pairingError, ok: running && !pairingError && connections > 0,
     label: pairingError ? '授权记录需处理' : connections ? `已授权 ${connections} 个浏览器` : '尚未授权',
-    detail: pairingError ? '授权记录无法读取，连接已暂停；请在「设置与帮助」查看处理指引。'
-      : connections ? '已与浏览器连通，可在任意网页侧栏直接使用 AI 与同步。' : '在网页右侧栏点击「开启 AI / 同步」，再回到此处确认即可。' };
+    detail: pairingError ? '授权记录无法读取，连接已暂停；请在「设置 → 浏览器授权」查看处理指引。'
+      : connections ? '已与浏览器连通，可在任意网页侧栏直接使用 AI 与同步。' : '请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。' };
   let action;
   if (pairingError) action = { kind: 'support', label: '查看处理指引', title: '浏览器授权记录需要处理', detail: browser.detail };
   else if (!running) action = preparing ? { kind: 'none', label: '正在准备本地连接…', title: '正在准备你的阅读环境', detail: '窗口已就绪，本地连接正在后台准备。' }
     : { kind: 'support', label: '检查本地连接', title: '先恢复本地连接', detail: service.message || '阅读批注和下载不受影响；AI 与笔记同步需要本地连接。' };
-  else if (!connections) action = { kind: 'browser', label: '连接浏览器扩展', title: '把阅读页面连接进来', detail: '在浏览器网页侧栏点击「开启 AI / 同步」，这里点击「允许连接」即可一键配对。' };
+  else if (!connections) action = { kind: 'browser', label: '查看连接指引', title: '在浏览器里点「连接桌面端」', detail: '请在你平时阅读的 Chrome 窗口里点「连接桌面端」，再回到本窗口点「允许连接」。' };
   else if (!journey.dismissed) action = { kind: 'setup', label: '继续首次准备', title: '接着完成你的阅读设置', detail: '可以随时跳过 AI 或笔记设置，之后随时回来修改。' };
-  else if (!confirmed && destination) action = { kind: 'notes', label: '选择笔记保存位置', title: '阅读记录，保存到你选择的地方', detail: '点击已发现的 Obsidian 库或保存目录即可一步启用。' };
+  else if (!confirmed && destination) action = { kind: 'notes', label: '选择笔记保存位置', title: '阅读记录，保存到你选择的地方', detail: '选定 Obsidian / Markdown 目录后，本地 Agent 可检索历史笔记并持续写回同一份文件（读写权限分开确认）。' };
   else action = { kind: 'practice', label: '去网页开始阅读', title: '准备好了，回到阅读吧', detail: ai.ok ? '划选文字即可流式解释与翻译，想法就地批注。' : '高亮、批注与下载可直接使用；需要 AI 时一键启用即可。' };
   return { running, preparing, browser, ai, notes, action };
 }

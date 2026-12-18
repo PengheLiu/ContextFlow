@@ -5,6 +5,7 @@
 // 配视口位置指示胶囊；悬停色块浮出微预览并与正文/侧栏联动，点击一键跳转。
 import { T, shadowHost, releaseThemeHost } from './theme.js';
 import { EventScope } from './event-scope.js';
+import { t } from '../core/i18n.js';
 
 const TICK_COLORS = {
   yellow: '#eab308',
@@ -70,7 +71,11 @@ const CSS = `
   }
 `;
 
-const TYPE_LABEL = { highlight: '批注', explain: 'AI 解释', translate: '翻译' };
+const typeLabel = (kind) => ({
+  highlight: t('btn_annotate', '批注'),
+  explain: t('cf_kind_ai_explain', 'AI 解释'),
+  translate: t('btn_translate', '翻译'),
+})[kind] || t('btn_annotate', '批注');
 
 export class AnnotationMinimap {
   /**
@@ -83,7 +88,7 @@ export class AnnotationMinimap {
     this.h = handlers;
     this.events = new EventScope();
     const sh = shadowHost('minimap', CSS, 2147483644);
-    sh.innerHTML += `<nav class="rail" id="rail" aria-label="文章批注分布标尺">
+    sh.innerHTML += `<nav class="rail" id="rail" aria-label="${t('cf_minimap_aria', '文章批注分布标尺')}">
       <div class="track" aria-hidden="true"></div>
       <div class="lens" id="lens" aria-hidden="true"></div>
       <div id="ticks"></div>
@@ -135,8 +140,8 @@ export class AnnotationMinimap {
       const pct = Math.max(1, Math.min(99, entry.ratio * 100));
       btn.style.top = `${pct.toFixed(2)}%`;
       btn.style.setProperty('--tick-color', TICK_COLORS[entry.style] || TICK_COLORS.explain);
-      const kindText = TYPE_LABEL[entry.kind] || '批注';
-      btn.setAttribute('aria-label', `跳到第 ${index + 1} 条${kindText}：${entry.label}`);
+      const kindText = typeLabel(entry.kind);
+      btn.setAttribute('aria-label', t('cf_minimap_jump_aria', '跳到第 $1 条$2：$3', index + 1, kindText, entry.label));
       btn.addEventListener('mouseenter', () => {
         this.showTip(btn, `${String(index + 1).padStart(2, '0')} · ${kindText}`, entry.label, TICK_COLORS[entry.style] || TICK_COLORS.explain);
         this.h.onHover?.(entry.id);
@@ -174,7 +179,7 @@ export class AnnotationMinimap {
     this.tip.style.top = `${Math.round(r.top + r.height / 2)}px`;
     this.tip.style.right = `${this.rightOffset + 24}px`;
     this.$('tipKind').textContent = kindText;
-    this.$('tipText').textContent = snippet || '已保存的阅读记录';
+    this.$('tipText').textContent = snippet || t('cf_saved_reading_record', '已保存的阅读记录');
     this.tip.classList.add('on');
   }
 

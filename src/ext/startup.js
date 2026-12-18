@@ -1,4 +1,5 @@
 import { FLOAT, T, shadowHost, releaseThemeHost } from '../skill/theme.js';
+import { t } from '../core/i18n.js';
 
 // Preference access is also what tells us whether this origin was disabled.
 // If it fails on first load, fail closed. Only an explicit toolbar click may
@@ -52,19 +53,19 @@ export function startupFailureNotice({ retry, help }) {
   const show=()=>{
     clear();const sh=shadowHost('startup-error',NOTICE_CSS);host=sh.host;
     sh.innerHTML+=`<section class="card startup-notice" role="alert" aria-labelledby="startup-title">
-      <strong id="startup-title">ContextFlow 暂时无法准备阅读记录</strong>
-      <p>扩展存储连接尚未恢复，本页批注暂不可用。没有清空已有数据，也没有确认任何新内容已保存；请先保留正在编辑的文字。</p>
-      <div class="startup-actions"><button class="retry" type="button">重试初始化</button><button class="help" type="button">打开帮助与诊断</button></div>
-      <p class="startup-hint" role="status" aria-live="polite"></p><button class="dismiss" type="button" aria-label="关闭提示">×</button>
+      <strong id="startup-title">${t('cf_startup_title', 'ContextFlow 暂时无法准备阅读记录')}</strong>
+      <p>${t('cf_startup_body', '扩展存储连接尚未恢复，本页批注暂不可用。没有清空已有数据，也没有确认任何新内容已保存；请先保留正在编辑的文字。')}</p>
+      <div class="startup-actions"><button class="retry" type="button">${t('cf_startup_retry', '重试初始化')}</button><button class="help" type="button">${t('cf_startup_help', '打开帮助与诊断')}</button></div>
+      <p class="startup-hint" role="status" aria-live="polite"></p><button class="dismiss" type="button" aria-label="${t('cf_dismiss_hint', '关闭提示')}">×</button>
     </section>`;
     const retryButton=sh.querySelector('.retry'),hint=sh.querySelector('.startup-hint');
     retryButton.onclick=async()=>{
-      retryButton.disabled=true;hint.textContent='正在重新连接扩展存储，不会刷新页面或清除数据…';
+      retryButton.disabled=true;hint.textContent=t('cf_startup_retrying', '正在重新连接扩展存储，不会刷新页面或清除数据…');
       try{await retry();}finally{retryButton.disabled=false;}
     };
     sh.querySelector('.help').onclick=async()=>{
-      try{await help();hint.textContent='已请求打开扩展帮助页，可在那里运行只读诊断。';}
-      catch{hint.textContent='未能打开帮助。请从 Chrome 拼图菜单打开 ContextFlow「扩展程序选项」→「帮助与诊断」。不要卸载或清除数据。';}
+      try{await help();hint.textContent=t('cf_startup_help_ok', '已请求打开扩展帮助页，可在那里运行只读诊断。');}
+      catch{hint.textContent=t('cf_startup_help_fail', '未能打开帮助。请从 Chrome 拼图菜单打开 ContextFlow「扩展程序选项」→「帮助与诊断」。不要卸载或清除数据。');}
     };
     sh.querySelector('.dismiss').onclick=clear;
   };

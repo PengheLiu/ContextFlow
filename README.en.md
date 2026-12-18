@@ -4,60 +4,60 @@
 
 <h1>ContextFlow</h1>
 
-<h3>Highlight the web. Think with local AI. Sync to Obsidian.</h3>
+<h3>Read the web with your notes and local AI beside every passage.</h3>
 
-<p>Turn what you read into reusable context. Move from Chat2HTML to Chat2Agent: zero-DOM web highlights with a 1px spatial tether, inline Q&amp;A via 8 local coding agents that search beyond the page &amp; connect your local notes, and continuous single-file sync back to Obsidian, Markdown, or SiYuan.</p>
+<p>A local-first <strong>Web Reading Workbench for Local Knowledge &amp; Local Agents</strong>—designed to work alongside Obsidian Web Clipper, not replace it. Annotate inline with zero setup, optionally call local coding agents (Claude Code, Codex, and 6 more) against your own vault and external sources, and sync evolving notes continuously back to Obsidian, Markdown, or SiYuan.</p>
 
 <p>
-  <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Install from Chrome Web Store</strong></a>
+  <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Add to Chrome · Free</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/try.html"><strong>Try Interactive Sandbox</strong></a>
-  · <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>Watch Film (1:29)</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>Watch Demo (1:29)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/">Website</a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/download.html">Desktop app</a>
-  · <a href="./README.md">中文</a>
+  · <a href="./README.md">中文（笺流）</a>
 </p>
 
-<p><sub>Open source · Local-first · Chat2Agent · 8 Local Agents · Seamless Obsidian / Markdown / SiYuan Sync</sub></p>
+<p><sub>Open Source · Local-First · Complementary to Web Clipper · 8 Local Agents · Continuous Obsidian / Markdown / SiYuan Sync</sub></p>
 
 </div>
 
-> **Read in the extension. Connect your tools through the desktop app.** Start immediately with highlights, inline annotations, and Markdown export. Connect the desktop app only when you want AI or note sync—no terminal setup required.
+> **Two progressive tiers, zero bloat.** Install the Chrome extension to start highlighting, annotating inline, and exporting Markdown immediately; connect the optional desktop companion whenever you want local AI agents grounded in your vault or continuous single-file Obsidian sync—no terminal setup required.
 
-## Product Film
+## Product Demo
 
 <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video">
-  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 1:29 Product Film: From Chat2HTML to Chat2Agent, spatial 1px tether, 8 local agents, and seamless Obsidian sync" width="100%">
+  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 1:29 Product Demo: inline annotations beside the text, 1px hairline tether, 8 local agents grounded in your vault, and continuous Obsidian sync" width="100%">
 </a>
 
 <p align="center">
-  <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>▶ Watch the full film on the website (1:29 · Voiceover + Subtitles)</strong></a>
+  <a href="https://pengheliu.github.io/ContextFlow/en/#promo-video"><strong>▶ Watch the full walkthrough on the website (1:29 · Voiceover + Subtitles)</strong></a>
   · <a href="https://pengheliu.github.io/ContextFlow/assets/promo.mp4">Open direct MP4</a>
 </p>
 
-<p align="center"><sub>Walks through deep-reading friction, the Chat2HTML → Chat2Agent shift, all 8 local agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), and one-click Obsidian sync.</sub></p>
+<p align="center"><sub>Walks through inline web annotation, connecting 8 local coding agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi) with your vault and web search, and continuous Obsidian sync.</sub></p>
 
 ---
 
 ## Why ContextFlow?
 
-### 1. Spatial Reading & Margin Interaction
+### 1. A Deep-Reading Workbench Built to Complement Web Clippers
 - **Zero-DOM Highlights**: Powered by the CSS Custom Highlight API—never mutates host page DOM or breaks React/Vue layouts.
 - **On-Demand Spatial Bézier Tether**: Quiet by default; hovering or jumping draws a color-matched dashed curve from the highlighted passage straight to its margin card, switching to an off-screen directional pill (`↑` / `↓`) when scrolled out of view.
 - **Hover Peek & Instant Recolor**: Hover any mark while the sidebar is closed to peek at notes, switch across 4 colors in one click, or launch AI explain without re-selecting text.
-- **Edge Minimap & Keyboard Stepping**: A slender right-edge rail maps every highlight and AI lookup proportionally across the article, syncs active viewport cards, and steps cleanly via `Alt+[` / `Alt+]`.
+- **Edge Minimap & Keyboard Stepping**: A slender right-edge rail maps every highlight and AI lookup proportionally across the article and steps cleanly via `Alt+[` / `Alt+]`.
 
 <img src="./assets/readme/inline-annotation.png" alt="Actual extension UI: zero-intrusion highlights, spatial dashed tether, edge annotation minimap, and synchronized reading margin" width="100%">
 
-<p align="center"><sub>Actual reading workspace: zero-DOM highlights, on-demand spatial Bézier tether, edge minimap rail, and live viewport reading sync.</sub></p>
+<p align="center"><sub>Actual reading workspace: zero-DOM highlights, on-demand spatial Bézier tether, edge minimap rail, and synchronized margin cards.</sub></p>
 
-### 2. From Chat2HTML to Chat2Agent
-- **Go Beyond Single-Page HTML Q&A**: Traditional page-chat extensions are trapped inside the current DOM. ContextFlow upgrades reading to **Chat2Agent**—tapping your local agent's web search and local vault retrieval to synthesize the current article with external research and your own past notes. [Product philosophy (Chinese) →](./docs/PRODUCT.md)
+### 2. Bring Your Local Knowledge Vault & Local Agents Beside the Prose (Optional Desktop)
+- **Go Beyond Single-Page Chat Sidebars**: Ordinary page-chat extensions trap reasoning inside one page's DOM. With the optional Desktop app connected, ContextFlow calls your local coding agent right beside the text—combining the current passage, external web search, and your explicitly authorized local notes. [Product philosophy (Chinese) →](./docs/PRODUCT.md)
 - **8 Local Agents Verified End-to-End**: One-click activation for discovered **Codex, Claude Code, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi**, plus OpenAI/Anthropic-compatible APIs and local **Ollama / LM Studio**.
 - **Inline Streaming Explanations, Translations & Briefs**: Keep AI answers, up to 5 revision snapshots, and your own multimodal follow-ups in one record.
 
-### 3. Seamless Sync to Your Local Knowledge Vault
+### 3. Continuous Single-File Sync Back to Your Local Vault
 - **Cross-Article Reading Library**: Search across saved passages, questions, and notes with instant keyword highlighting—offline and account-free.
-- **Zero-Friction Vault Sync & Markdown Export**: Skip manual copy-paste formatting—sync directly into **Obsidian, a local Markdown folder, or SiYuan** (continuously updating one file per article), or copy/download source-linked Markdown anytime.
+- **Work Alongside Obsidian Web Clipper**: Web Clipper excels at fast full-page archival snapshots; ContextFlow handles ongoing marginalia and continuous sync—updating one living file per article in **Obsidian, a local Markdown folder, or SiYuan**, or exporting source-linked Markdown directly from the extension anytime.
 
 <img src="./assets/readme/reading-library.png" alt="Actual reading library with search, preview, export and backup" width="100%">
 
@@ -102,6 +102,6 @@
 - **Local-first, no reading cloud account**: Browser records stay in extension-private storage and optional local service storage—no telemetry, no ads.
 - **Explicit permissions**: Note sync destinations and agent read directories are configured separately; new agents default to Safe mode, and AI requests go only to services you configure.
 
-[Privacy policy](https://pengheliu.github.io/ContextFlow/privacy.html) · [Compare vs Obsidian Web Clipper &amp; Readwise](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture & security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [Report an issue](https://github.com/PengheLiu/ContextFlow/issues) · [MIT License](./LICENSE)
+[Privacy policy](https://pengheliu.github.io/ContextFlow/privacy.html) · [Feedback &amp; troubleshooting](https://pengheliu.github.io/ContextFlow/feedback.html#in-english) · [Compare vs Obsidian Web Clipper &amp; Readwise](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture &amp; security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
 
 <sub>Current source and desktop download: v1.1.7. Check the Chrome Web Store listing for the published extension version.</sub>

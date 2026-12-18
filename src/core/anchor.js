@@ -320,18 +320,41 @@ export function resolveAnchor(anchor, index) {
     }
   }
 
-  // 第 3 层：模糊 —— 忽略大小写与空白差异再搜一次。
+  // 第 3 层：模糊 —— 忽略大小写与空白差异再搜一次，并结合上下文打分消歧。
   // 只在前两层失败时才做，且仍是 indexOf 单遍，不做全文编辑距离。
   const norm = (s) => s.toLowerCase().replace(/\s+/g, ' ');
   const loose = getLooseView(index);
-  const li = loose.text.indexOf(norm(exact).trim());
-  if (li !== -1) {
-    const s = loose.map[li] ?? null;
-    const eIdx = Math.min(loose.map.length - 1, li + norm(exact).trim().length - 1);
-    const e = loose.map[eIdx];
-    if (s != null && e != null) {
-      const r = rangeFrom(index, s, e + 1);
-      if (r) return { range: r, tier: 'fuzzy' };
+  const needle = norm(exact).trim();
+  if (needle) {
+    const lHits = allIndexOf(loose.text, needle);
+    let li = -1;
+    if (lHits.length === 1) {
+      li = lHits[0];
+    } else if (lHits.length > 1) {
+      const lPrefix = norm(prefix).trimStart();
+      const lSuffix = norm(suffix).trimEnd();
+      let best = -1, bestScore = -Infinity, tie = false;
+      for (const h of lHits) {
+        const pre = lPrefix ? loose.text.slice(Math.max(0, h - lPrefix.length), h) : '';
+        const suf = lSuffix ? loose.text.slice(h + needle.length, h + needle.length + lSuffix.length) : '';
+        const origPos = loose.map[h] ?? h;
+        const near = Number.isInteger(start)
+          ? Math.min(1, Math.abs(origPos - start) / Math.max(1, text.length)) * 0.5
+          : 0.5;
+        const score = commonSuffix(pre, lPrefix) + commonPrefix(suf, lSuffix) - near;
+        if (score > bestScore) { bestScore = score; best = h; tie = false; }
+        else if (score === bestScore) { tie = true; }
+      }
+      if (best >= 0 && !tie) li = best;
+    }
+    if (li !== -1) {
+      const s = loose.map[li] ?? null;
+      const eIdx = Math.min(loose.map.length - 1, li + needle.length - 1);
+      const e = loose.map[eIdx];
+      if (s != null && e != null) {
+        const r = rangeFrom(index, s, e + 1);
+        if (r) return { range: r, tier: 'fuzzy' };
+      }
     }
   }
 

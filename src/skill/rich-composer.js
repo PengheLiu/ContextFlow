@@ -3,6 +3,7 @@
 import { T } from './theme.js';
 import { assetToken, joinAssetDocument, splitAssetDocument } from '../core/assets.js';
 import { icon } from './icons.js';
+import { t } from '../core/i18n.js';
 
 export const RICH_COMPOSER_CSS = `
   .rc{min-width:0}.rc-blocks{display:flex;flex-direction:column;min-width:0}
@@ -44,7 +45,7 @@ export class RichComposer {
     this.o = o;
     this.mount = mount;
     mount.classList.add('rc');
-    mount.innerHTML = `<div class="rc-blocks"></div><div class="rc-hint">${icon('image')}<span>可粘贴截图或图片</span></div>`;
+    mount.innerHTML = `<div class="rc-blocks"></div><div class="rc-hint">${icon('image')}<span>${t('cf_rc_paste_hint', '可粘贴截图或图片')}</span></div>`;
     this.list = mount.querySelector('.rc-blocks');
     this.hint = mount.querySelector('.rc-hint span');
     this.blocks = [];
@@ -99,7 +100,7 @@ export class RichComposer {
   renderText(block, index) {
     const ta = document.createElement('textarea');
     ta.className = 'rc-text'; ta.rows = 1; ta.value = block.value || '';
-    ta.setAttribute('aria-label', this.o.label || this.o.placeholder || '编辑我的想法');
+    ta.setAttribute('aria-label', this.o.label || this.o.placeholder || t('cf_rc_edit_aria', '编辑我的想法'));
     ta.dataset.blockIndex = String(index);
     ta.placeholder = this.blocks.length === 1 ? (this.o.placeholder || '') : '';
     ta.addEventListener('input', () => { block.value = ta.value; grow(ta); this.emit(); });
@@ -121,23 +122,23 @@ export class RichComposer {
     fig.className = `rc-figure${block.error ? ' bad' : ''}`;
     const media = document.createElement('div'); media.className = 'rc-media';
     if (block.error) media.textContent = block.error;
-    else if (block.pending) media.innerHTML = `${icon('sync')}<span>正在保存图片…</span>`;
+    else if (block.pending) media.innerHTML = `${icon('sync')}<span>${t('cf_rc_saving_img', '正在保存图片…')}</span>`;
     else {
-      const img = document.createElement('img'); img.alt = block.alt || '图片';
+      const img = document.createElement('img'); img.alt = block.alt || t('cf_rc_img_alt', '图片');
       media.append(img);
       Promise.resolve(this.o.resolveAsset?.(block.id)).then((url) => {
         if (url && img.isConnected) img.src = url;
-        else if (img.isConnected) media.textContent = '图片暂不可用';
-      }).catch(() => { if (img.isConnected) media.textContent = '图片加载失败'; });
+        else if (img.isConnected) media.textContent = t('cf_rc_img_unavail', '图片暂不可用');
+      }).catch(() => { if (img.isConnected) media.textContent = t('cf_rc_img_load_fail', '图片加载失败'); });
     }
     const caption = document.createElement('input');
     caption.className = 'rc-caption'; caption.value = block.alt || '';
-    caption.setAttribute('aria-label','图片说明');
-    caption.placeholder = '添加图片说明'; caption.disabled = !!block.pending;
+    caption.setAttribute('aria-label', t('cf_rc_caption_aria', '图片说明'));
+    caption.placeholder = t('cf_rc_caption_placeholder', '添加图片说明'); caption.disabled = !!block.pending;
     caption.addEventListener('input', () => { block.alt = caption.value; this.emit(); });
     caption.addEventListener('blur', () => this.commit());
     const remove = document.createElement('button'); remove.className = 'rc-remove'; remove.type = 'button';
-    remove.title = '删除图片'; remove.setAttribute('aria-label', '删除图片'); remove.innerHTML = icon('trash');
+    remove.title = t('cf_rc_remove_img', '删除图片'); remove.setAttribute('aria-label', t('cf_rc_remove_img', '删除图片')); remove.innerHTML = icon('trash');
     remove.onclick = () => { this.blocks.splice(index, 1); this.ensureTextBlock(index); this.render(); this.emit(true); };
     fig.append(media, caption, remove); this.list.append(fig);
   }
@@ -169,7 +170,7 @@ export class RichComposer {
 
   busy(on, label) {
     this.mount.classList.toggle('busy', on);
-    this.hint.textContent = label || (on ? '正在保存图片…' : '可粘贴截图或图片');
+    this.hint.textContent = label || (on ? t('cf_rc_saving_img', '正在保存图片…') : t('cf_rc_paste_hint', '可粘贴截图或图片'));
   }
 
   emit(commit = false) {

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 常见问题与排障 / Troubleshooting
+    url: https://github.com/PengheLiu/ContextFlow/blob/main/docs/TROUBLESHOOTING.md
+    about: 侧栏不出现、高亮丢失、桌面端连接、未签名拦截、Obsidian、AI 报错、备份迁移——先看这里，大多数问题一两分钟能解决。
+  - name: 完整使用指南 / Getting started
+    url: https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md
+    about: 从第一条批注到连接桌面端、AI 与笔记同步的完整步骤。
+  - name: 隐私政策 / Privacy
+    url: https://pengheliu.github.io/ContextFlow/privacy.html
+    about: 数据保存在哪里、什么会发送给你自己配置的 AI 服务。
