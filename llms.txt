@@ -17,7 +17,7 @@
 
 ## Canonical Pages (English)
 
-- [English Homepage](https://pengheliu.github.io/ContextFlow/en/): Overview, 1:29 product walkthrough, two-tier reading workbench architecture, and FAQ.
+- [English Homepage](https://pengheliu.github.io/ContextFlow/en/): Overview, 1:38 English product walkthrough, two-tier reading workbench architecture, and FAQ.
 - [Zero-Install Interactive Sandbox](https://pengheliu.github.io/ContextFlow/en/try.html): Client-side live sandbox with drag-selection highlights, live passage tethers, a Desktop-unlocked local agent vault example, and Markdown / Obsidian export.
 - [Obsidian Web Highlighter & Comparison](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html): Why ContextFlow complements Obsidian Web Clipper, plus fair comparison vs. Readwise Reader, Glasp, and Hypothes.is.
 - [Desktop Companion Downloads (v1.2.0)](https://pengheliu.github.io/ContextFlow/en/download.html): macOS (ARM64 / Intel) and Windows (x64 / ARM64) installers, SHA-256 digests, and Connect Desktop steps.
@@ -25,7 +25,7 @@
 
 ## Canonical Pages (中文 · ContextFlow 笺流)
 
-- [中文官网首页](https://pengheliu.github.io/ContextFlow/): 在网页原文旁，带着你的笔记和本地 AI 一起读——两层渐进体验、1:29 实机演示与常见问题。
+- [中文官网首页](https://pengheliu.github.io/ContextFlow/): 在网页原文旁，带着你的笔记和本地 AI 一起读——两层渐进体验、1:41 中文宣传片与常见问题。
 - [免安装在线试玩](https://pengheliu.github.io/ContextFlow/try.html): 零安装试玩原位高亮批注、连桌面端解锁的本地 Agent 对照笔记示例，以及 Markdown / Obsidian 导出。
 - [Obsidian 对比指南](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html): 说明与 Obsidian Web Clipper 的共存互补关系，并客观对比 Readwise Reader、Glasp 与 Hypothes.is。
 - [桌面端全平台下载 (v1.2.0)](https://pengheliu.github.io/ContextFlow/download.html): macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 安装包、SHA-256 校验与连接桌面端步骤。
