@@ -1,6 +1,6 @@
 # 1.2.0 审核指引与提交回执
 
-本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.0** 扩展更新：**2026-12-19 09:36（北京时间 / `2026-12-19T01:36:59Z`）** 完成撤回初版 1.2.0（原 00:02 提审稿）并合入「方案 A 朱笺引流全端图标焕新 + 思源笔记全端平权适配」后的重新提审，获得开发者后台确认回执，状态显示「**待审核**」（`该草稿尚待审核。`，勾选审核通过后自动发布，Google Analytics 4 已处于开启状态）。截至 2026-12-19 09:36，Chrome 商店公开页面核实版本仍为 **1.1.7**（2026-12-14 通过审核并公开发布），`product/release.json` 与 `store/updates.json` 的扩展公开版本保持 **1.1.7**，待 1.2.0 审核通过并在公开页面核实后再同步更新。
+本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.0** 扩展更新：**2026-12-19 09:36（北京时间 / `2026-12-19T01:36:59Z`）** 完成撤回初版 1.2.0（原 00:02 提审稿）并合入「方案 A 朱笺引流全端图标焕新 + 思源笔记全端平权适配」后的重新提审，并于 **2026-12-19 当日审核通过并公开发布**（已在公开商店页核实 `版本 1.2.0`、`更新日期 2026年12月19日` 及方案 A 商店图标与新版截图全部上线，Google Analytics 4 已开启）。`product/release.json` 与官网 `store/updates.json` 的扩展公开版本已同步更新至 **1.2.0** 并重新部署官网。
 
 实际上传文件为 `contextflow-chrome-1.2.0.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`。本版在保持 manifest 权限集合与 1.1.7 完全一致的前提下，全端启用全新「朱笺引流」品牌图标、补齐思源笔记（SiYuan）与 Obsidian/Markdown 底栏动态平权、新增中英双语本地化（`default_locale: "en"`）、精简侧栏卡片、免桌面端 `obsidian://new` 发送、2× 阅读金句分享卡片、阅读库定位与续读回跳，以及纯静态无参数卸载/反馈页 `https://pengheliu.github.io/ContextFlow/feedback.html`。中英文商品详情（`en` 默认 + `zh-CN` 本地化）均已同步源稿 [LISTING.zh-CN.md](./LISTING.zh-CN.md) 与 [LISTING.en.md](./LISTING.en.md)，并已全量替换为新版 128×128 商店图标与全部新版中英文实机截图和宣传图块（共 13 张，已严格遵守零第三方品牌关键字枚举规范）。本版完整改动与产物校验见[1.2.0 更新说明](../docs/RELEASE_1_2_0.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
 
