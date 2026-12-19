@@ -319,3 +319,39 @@ test('P2-8, P2-9, D8, D13, #14, Item 8: 计数口径/单复数引号/CJK 粗体/
   const withoutBuild = diagnosticReport({ extensionVersion: '1.2.0', build: '', connection: { state: 'unpaired' } });
   assert.equal('extensionBuild' in withoutBuild, false);
 });
+
+test('SiYuan / Obsidian / Markdown 底栏平权：按当前已连接后端切换同步按钮并隐藏多余 Obsidian 协议按钮', () => {
+  localStorage.clear();
+  let online = false;
+  let backend = '';
+  const p = new Panel(panelHandlers({
+    isOnline: () => online,
+    getSyncBackend: () => backend,
+  }));
+  // 1. 离线未连接桌面端：显示 Obsidian 协议快捷按钮，同步按钮与提示涵盖三端
+  p.renderStatus();
+  assert.equal(p.$('obsidianMd').hidden, false);
+  assert.equal(p.$('syncLabel').textContent, '同步');
+  assert.match(p.$('sync-tip').textContent, /思源笔记/);
+  assert.match(p.$('syncPopover').textContent, /思源笔记/);
+
+  // 2. 已连接且后端为思源笔记：按钮显示「同步思源」，隐藏多余 Obsidian 按钮
+  online = true;
+  backend = 'siyuan';
+  p.renderStatus();
+  assert.equal(p.$('syncLabel').textContent, '同步思源');
+  assert.equal(p.$('sync').getAttribute('aria-label'), '同步到思源笔记');
+  assert.equal(p.$('obsidianMd').hidden, true);
+
+  // 3. 切换为 Obsidian 与本地 Markdown 时分别显示对应标签
+  backend = 'obsidian';
+  p.renderStatus();
+  assert.equal(p.$('syncLabel').textContent, '同步 Obsidian');
+  assert.equal(p.$('obsidianMd').hidden, true);
+
+  backend = 'markdown';
+  p.renderStatus();
+  assert.equal(p.$('syncLabel').textContent, '同步本地');
+  assert.equal(p.$('obsidianMd').hidden, true);
+  p.dispose();
+});

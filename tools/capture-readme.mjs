@@ -73,7 +73,17 @@ try {
   const markdown = readFileSync(await (await download).path(), 'utf8');
   assert.ok(markdown.includes(thought.split('\n')[0]));
   assert.ok(markdown.includes('值得保存的不只是原文'));
-  const [library]=await Promise.all([context.waitForEvent('page'),page.getByRole('button',{name:'我的阅读库',exact:true}).click()]);
+  const existingOptions = context.pages().find((p) => p.url().includes('options.html'));
+  let library;
+  if (existingOptions) {
+    await page.getByRole('button', { name: '我的阅读库', exact: true }).click();
+    library = existingOptions;
+    await library.waitForURL(/#library/, { timeout: 5000 }).catch(async () => {
+      await library.goto(library.url().replace(/#.*$/, '') + '#library');
+    });
+  } else {
+    [library] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: '我的阅读库', exact: true }).click()]);
+  }
   await library.waitForLoadState();
   await library.locator('#library-stats').filter({hasText:'1 篇文章'}).waitFor();
   await library.screenshot({path:join(root,'assets/readme/reading-library.png'),animations:'disabled'});

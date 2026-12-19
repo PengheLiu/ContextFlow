@@ -7,8 +7,47 @@ import { fileURLToPath } from 'node:url';
 
 const DEFAULT_DIRECTORY = join(dirname(fileURLToPath(import.meta.url)), 'ui');
 const STROKE = 1.8;
-const SEGMENTS = [[1.7, 3.5, 10.5, 3.5], [1.7, 8, 13, 8], [1.7, 12.5, 8.5, 12.5], [10.5, 5.5, 13.5, 8], [13.5, 8, 10.5, 10.5]];
-export const TRAY_TEMPLATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round">\n${SEGMENTS.map(([x1, y1, x2, y2]) => `  <path d="M${x1} ${y1} ${x2} ${y2}"/>`).join('\n')}\n</svg>\n`;
+const TETHER_STROKE = 1.25;
+// Option A「朱笺引流」monochrome template silhouette in 16×16 coordinate space:
+// left 3 passage bars + upward tether + right folded-corner margin slip with 2 knockout lines.
+const SEGMENTS = [
+  [1.4, 3.8, 6.2, 3.8],
+  [1.4, 8.0, 5.8, 8.0],
+  [1.4, 12.2, 5.1, 12.2],
+];
+const TETHER = [7.3, 8.0, 8.7, 6.3];
+const SLIP = { x0: 9.6, y0: 2.4, x1: 14.8, y1: 13.6, r: 1.2, cut: 2.0 };
+const KNOCKOUTS = [
+  [11.0, 6.9, 13.5, 6.9, 1.05],
+  [11.0, 9.8, 12.8, 9.8, 1.05],
+];
+export const TRAY_TEMPLATE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round">
+${SEGMENTS.map(([x1, y1, x2, y2]) => `  <path d="M${x1} ${y1} ${x2} ${y2}"/>`).join('\n')}
+  <path d="M${TETHER[0]} ${TETHER[1]} ${TETHER[2]} ${TETHER[3]}" stroke-width="${TETHER_STROKE}"/>
+  <path fill="#000" stroke="none" fill-rule="evenodd" d="M10.8 2.4 H12.8 L14.8 4.4 V12.4 A1.2 1.2 0 0 1 13.6 13.6 H10.8 A1.2 1.2 0 0 1 9.6 12.4 V3.6 A1.2 1.2 0 0 1 10.8 2.4 Z M11.0 6.375 H13.5 V7.425 H11.0 Z M11.0 9.275 H12.8 V10.325 H11.0 Z"/>
+</svg>
+`;
+
+function insideSlip(x, y) {
+  const { x0, y0, x1, y1, r, cut } = SLIP;
+  if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+  // Top-right folded dog-ear cut: line from (x1 - cut, y0) to (x1, y0 + cut)
+  if ((x - (x1 - cut)) + ((y0 + cut) - y) > cut) return false;
+  // Rounded corners on top-left, bottom-left, bottom-right
+  const corners = [
+    [x < x0 + r && y < y0 + r, x0 + r, y0 + r],
+    [x < x0 + r && y > y1 - r, x0 + r, y1 - r],
+    [x > x1 - r && y > y1 - r, x1 - r, y1 - r],
+  ];
+  for (const [cond, cx, cy] of corners) {
+    if (cond && Math.hypot(x - cx, y - cy) > r) return false;
+  }
+  // Two horizontal knockout note lines punched through the slip
+  for (const [kx1, ky1, kx2, ky2, kw] of KNOCKOUTS) {
+    if (distanceToSegment(x, y, [kx1, ky1, kx2, ky2]) <= kw / 2) return false;
+  }
+  return true;
+}
 
 function crc32(bytes) {
   let value = 0xffffffff;
@@ -38,7 +77,11 @@ export function renderTrayTemplate(size = 16) {
     let covered = 0;
     for (let sy = 0; sy < samples; sy++) for (let sx = 0; sx < samples; sx++) {
       const px = (x + (sx + 0.5) / samples) / scale, py = (y + (sy + 0.5) / samples) / scale;
-      if (SEGMENTS.some(segment => distanceToSegment(px, py, segment) <= STROKE / 2)) covered++;
+      if (
+        SEGMENTS.some(segment => distanceToSegment(px, py, segment) <= STROKE / 2)
+        || distanceToSegment(px, py, TETHER) <= TETHER_STROKE / 2
+        || insideSlip(px, py)
+      ) covered++;
     }
     // RGB remains black for transparent and visible pixels. Only alpha varies.
     rgba[y * rowBytes + 1 + x * 4 + 3] = Math.round(255 * covered / (samples * samples));

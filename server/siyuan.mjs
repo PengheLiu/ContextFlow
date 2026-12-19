@@ -459,6 +459,44 @@ const listItem = (markdown) => oneBlock(markdown).split('\n')
 // 思源 SQL 走字符串拼接（无参数化接口），单引号必须转义，否则 urlKey/标题里的 ' 会破坏语句
 const sqlLit = (s) => String(s).replace(/'/g, "''");
 
+/** 探测本机思源笔记 Kernel 是否正在运行（仅探测回环地址、只读版本接口，不泄漏凭据）。 */
+export async function detectSiYuan(cfg, { fetchImpl = globalThis.fetch, timeoutMs = 1500 } = {}) {
+  const rawOrigin = String(cfg?.siyuan?.origin || 'http://127.0.0.1:6806').trim().replace(/\/+$/, '');
+  const base = {
+    running: false,
+    origin: rawOrigin || 'http://127.0.0.1:6806',
+    version: '',
+    configured: Boolean(cfg?.siyuan?.token && cfg?.siyuan?.notebookId),
+    tokenSet: Boolean(cfg?.siyuan?.token),
+    notebookId: cfg?.siyuan?.notebookId || '',
+  };
+  let parsed;
+  try {
+    parsed = new URL(base.origin);
+  } catch {
+    return base;
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) return base;
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return base;
+  try {
+    const res = await fetchImpl(`${parsed.origin}/api/system/version`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res?.ok) return base;
+    const body = await res.json().catch(() => null);
+    if (body && body.code === 0) {
+      return { ...base, running: true, version: typeof body.data === 'string' ? body.data : '' };
+    }
+    return base;
+  } catch {
+    return base;
+  }
+}
+
 /** 配置界面用：可选笔记本列表 */
 export async function listNotebooks(cfg) {
   const call = makeClient(cfg.siyuan);

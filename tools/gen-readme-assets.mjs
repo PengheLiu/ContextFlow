@@ -8,15 +8,15 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'assets/readme');
 
 const C = {
-  paper: '#fdfcfa',
-  sunk: '#f5f3ef',
-  line: '#e7e2d9',
-  lineSoft: '#efebe3',
-  ink: '#1c1a17',
-  soft: '#57534c',
-  quote: '#918a7c',
-  amber: '#b45309',
-  amberSoft: '#fff1df',
+  paper: '#f7f7f5',
+  sunk: '#efeee8',
+  line: '#dfded6',
+  lineSoft: '#eae8df',
+  ink: '#141413',
+  soft: '#5e5d57',
+  quote: '#7a7870',
+  amber: '#be3c0c',
+  amberSoft: '#fff3ee',
   yellow: '#ffda47',
   green: '#67c97b',
   blue: '#5aa8f5',
@@ -54,7 +54,7 @@ const commonDefs = `
       <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#4b4033" flood-opacity=".10"/>
     </filter>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
-      <path d="M1 1l7 4-7 4" fill="none" stroke="#b45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1 1l7 4-7 4" fill="none" stroke="#be3c0c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="arrowSoft" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
       <path d="M1 1l7 4-7 4" fill="none" stroke="#918a7c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -75,12 +75,18 @@ ${body}
 </svg>\n`.replace(/^[ \t]+$/gm, '');
 }
 
-function mark(x, y, scale = 1) {
+function mark(x, y, scale = 1, dark = false) {
+  const topStroke = dark ? '#ecebe5' : C.ink;
+  const accent = dark ? '#ff7238' : C.amber;
+  const fold = dark ? '#ffbfa6' : '#f2b9a5';
   return `<g transform="translate(${x} ${y}) scale(${scale})">
-    <path d="M4 6.5h12" stroke="#bdb4a1" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 17.5h9" stroke="#bdb4a1" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 12h13.5" stroke="${C.amber}" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M16.3 9.2 19.8 12l-3.5 2.8" stroke="${C.amber}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M2 6.2h7.6" stroke="${topStroke}" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M2 11.4h6.8" stroke="${accent}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M2 16.6h6.2" stroke="#b5b2a6" stroke-width="2.0" stroke-linecap="round"/>
+    <path d="M10.8 11.4 C12.4 11.4, 12.6 8.4, 14.3 8.4" stroke="${accent}" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="1.9 1.6"/>
+    <path d="M16.2 4.2 H19.8 L22.5 6.9 V17.4 A1.8 1.8 0 0 1 20.7 19.2 H16.2 A1.8 1.8 0 0 1 14.4 17.4 V6.0 A1.8 1.8 0 0 1 16.2 4.2 Z" fill="${accent}"/>
+    <path d="M19.8 4.2 V6.1 A0.8 0.8 0 0 0 20.6 6.9 H22.5 Z" fill="${fold}"/>
+    <path d="M16.4 10.3h3.9M16.4 13.6h2.7" stroke="${C.paper}" stroke-width="1.45" stroke-linecap="round"/>
   </g>`;
 }
 
@@ -172,7 +178,7 @@ function hero(lang) {
     <rect x="852" y="601" width="327" height="13" rx="4" fill="#ece8e1"/><rect x="852" y="630" width="296" height="13" rx="4" fill="#ece8e1"/>
 
     <rect x="1258" y="207" width="234" height="46" rx="11" fill="${C.ink}"/>
-    ${mark(1272, 217, .92)}
+    ${mark(1272, 217, .92, true)}
     <text x="1301" y="235" class="sans" font-size="15" font-weight="650" fill="#fff">ContextFlow</text>
     <text x="1260" y="282" class="mono quote" font-size="10.5" letter-spacing=".9">${xml(t.answerHead)}</text>
     ${lines({ x: 1260, y: 322, values: lang === 'zh' ? ['“' + t.query + '”'] : [t.query], size: lang === 'zh' ? 18 : 16, line: 25, cls: 'serif ink', weight: 650 })}

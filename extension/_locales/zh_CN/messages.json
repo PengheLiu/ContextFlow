@@ -101,6 +101,24 @@
   "btn_sync_aria": {
     "message": "同步到笔记"
   },
+  "btn_sync_siyuan": {
+    "message": "同步思源"
+  },
+  "btn_sync_siyuan_aria": {
+    "message": "同步到思源笔记"
+  },
+  "btn_sync_obsidian": {
+    "message": "同步 Obsidian"
+  },
+  "btn_sync_obsidian_aria": {
+    "message": "同步到 Obsidian"
+  },
+  "btn_sync_markdown": {
+    "message": "同步本地"
+  },
+  "btn_sync_markdown_aria": {
+    "message": "同步到本地 Markdown"
+  },
   "btn_enable_ai": {
     "message": "开启 AI / 同步"
   },
@@ -558,7 +576,7 @@
     "message": "写下的想法会按原文顺序出现在这里，随时可以回看"
   },
   "cf_empty_step_3": {
-    "message": "点底部「Obsidian」或「下载」，立刻带走 Markdown 笔记"
+    "message": "点底部「下载」「Obsidian」或连接桌面端「同步」（支持 Obsidian / 思源笔记 / Markdown）"
   },
   "cf_empty_title": {
     "message": "选中左侧任意一句话，点「批注」写下想法"
@@ -639,7 +657,7 @@
     "message": "请在桌面端选择一个本地 Agent 并点「检查」"
   },
   "cf_hint_no_target": {
-    "message": "打开「配置」并选择 Obsidian Vault 或 Markdown 文件夹"
+    "message": "打开「配置」并选择 Obsidian、思源笔记或本地 Markdown 目录"
   },
   "cf_hint_outdated_desktop": {
     "message": "桌面端版本较旧，请从官网下载更新（数据会保留）"
@@ -1044,7 +1062,7 @@
     "message": "同步到笔记库需要桌面端"
   },
   "cf_sync_need_desktop_desc": {
-    "message": "桌面端可持续更新同一篇 Obsidian 或本地 Markdown 文件。"
+    "message": "桌面端可持续更新同一篇 Obsidian、思源笔记或本地 Markdown 文档。"
   },
   "cf_synced": {
     "message": "已同步"
@@ -1086,7 +1104,16 @@
     "message": "一键发送到本机 Obsidian 新建笔记；无需桌面端，离线可用。"
   },
   "cf_tip_sync": {
-    "message": "同步到当前配置的 Obsidian 或 Markdown 文件夹。"
+    "message": "同步到当前配置的 Obsidian、思源笔记或本地 Markdown。"
+  },
+  "cf_tip_sync_siyuan": {
+    "message": "持续增量同步到当前配置的思源笔记笔记本与目录。"
+  },
+  "cf_tip_sync_obsidian": {
+    "message": "持续增量同步到当前配置的 Obsidian 笔记库同一份文档。"
+  },
+  "cf_tip_sync_markdown": {
+    "message": "持续增量同步到当前配置的本地 Markdown 文件夹。"
   },
   "cf_toast_answer_copied": {
     "message": "回答已复制"

@@ -370,7 +370,7 @@ if (isHost) {
     if (path === '/config' && result.status === 200) lastConfig = result.body;
     return result;
   };
-  discovery = new LocalDiscovery({ request, includeLocalModels: !smoke });
+  discovery = new LocalDiscovery({ request, includeLocalModels: !smoke, includeSiYuan: !smoke });
   handler('status', state);
   handler('request', request);
   handler('discover', options => {

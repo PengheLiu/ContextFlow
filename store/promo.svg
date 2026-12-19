@@ -1,45 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280" fill="none">
   <defs>
     <radialGradient id="glow" cx="1" cy="0" r="0.9">
-      <stop offset="0%" stop-color="#ff7238" stop-opacity="0.28"/>
-      <stop offset="65%" stop-color="#ff7238" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#be3c0c" stop-opacity="0.11"/>
+      <stop offset="65%" stop-color="#be3c0c" stop-opacity="0"/>
     </radialGradient>
     <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="1" fill="#ffffff" fill-opacity="0.06"/>
+      <circle cx="1.5" cy="1.5" r="1" fill="#141413" fill-opacity="0.05"/>
     </pattern>
   </defs>
-  <rect width="440" height="280" fill="#141413"/>
+  <rect width="440" height="280" fill="#f7f7f5"/>
   <rect width="440" height="280" fill="url(#dots)"/>
   <rect width="440" height="280" fill="url(#glow)"/>
-  <rect x="0.5" y="0.5" width="439" height="279" stroke="#2c2c33"/>
-  <!-- Brand Emblem -->
-  <rect x="28" y="26" width="42" height="42" rx="11" fill="#1f1f24" stroke="#34343d"/>
-  <path d="M39 39.5h14" stroke="#8e8e98" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M39 54.5h10" stroke="#8e8e98" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M39 47h16.5" stroke="#ff7238" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M53.2 43.8 57.5 47l-4.3 3.2" stroke="#ff7238" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="82" y="45" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="22" font-weight="700" fill="#f7f7f5" letter-spacing="-0.4">Context<tspan fill="#ff7238">Flow</tspan></text>
-  <text x="82" y="63" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="9.5" font-weight="600" fill="#ff9468" letter-spacing="1.2">CHAT2HTML → CHAT2AGENT</text>
+  <rect x="0.5" y="0.5" width="439" height="279" stroke="#dfded6"/>
+  <!-- Brand Emblem · Option A 朱笺引流 -->
+  <rect x="28" y="24" width="44" height="44" rx="12" fill="#ffffff" stroke="#dfded6"/>
+  <g transform="translate(36 32) scale(1.18)">
+    <path d="M2 6.2h7.6" stroke="#141413" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M2 11.4h6.8" stroke="#be3c0c" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M2 16.6h6.2" stroke="#b5b2a6" stroke-width="2.0" stroke-linecap="round"/>
+    <path d="M10.8 11.4 C12.4 11.4, 12.6 8.4, 14.3 8.4" stroke="#be3c0c" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="1.9 1.6"/>
+    <path d="M16.2 4.2 H19.8 L22.5 6.9 V17.4 A1.8 1.8 0 0 1 20.7 19.2 H16.2 A1.8 1.8 0 0 1 14.4 17.4 V6.0 A1.8 1.8 0 0 1 16.2 4.2 Z" fill="#be3c0c"/>
+    <path d="M19.8 4.2 V6.1 A0.8 0.8 0 0 0 20.6 6.9 H22.5 Z" fill="#f2b9a5"/>
+    <path d="M16.4 10.3h3.9M16.4 13.6h2.7" stroke="#f7f7f5" stroke-width="1.45" stroke-linecap="round"/>
+  </g>
+  <text x="84" y="45" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="21" font-weight="700" fill="#141413" letter-spacing="-0.4">Context<tspan fill="#be3c0c">Flow</tspan> 笺流</text>
+  <text x="84" y="64" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="11.5" font-weight="500" fill="#5e5d57">浏览器深度阅读工作台</text>
   <!-- Main Headline -->
-  <text x="28" y="122" font-family="Songti SC, Noto Serif CJK SC, Georgia, serif" font-size="27" font-weight="600" fill="#f7f7f5" letter-spacing="-0.5">把阅读，变成</text>
-  <text x="28" y="158" font-family="Songti SC, Noto Serif CJK SC, Georgia, serif" font-size="27" font-weight="600" fill="#f7f7f5" letter-spacing="-0.5">可复用的<tspan fill="#ff7238">上下文</tspan>。</text>
-  <!-- Hairline spatial tether motif on right -->
-  <rect x="296" y="96" width="116" height="66" rx="10" fill="#1b1b20" stroke="#2f2f38"/>
-  <rect x="308" y="109" width="54" height="7" rx="3.5" fill="#ff7238" fill-opacity="0.35"/>
-  <rect x="308" y="124" width="90" height="5" rx="2.5" fill="#52525b"/>
-  <rect x="308" y="135" width="76" height="5" rx="2.5" fill="#3f3f46"/>
-  <rect x="308" y="146" width="44" height="6" rx="3" fill="#38bdf8" fill-opacity="0.28"/>
-  <path d="M250 148 L272 148 C284 148, 284 114, 296 114" stroke="#ff7238" stroke-width="1.3" stroke-dasharray="3 3" stroke-linecap="round"/>
-  <circle cx="250" cy="148" r="2.8" fill="#ff7238"/>
-  <circle cx="296" cy="114" r="2.8" fill="#ff7238"/>
+  <text x="28" y="120" font-family="Songti SC, Noto Serif CJK SC, Georgia, serif" font-size="25" font-weight="600" fill="#141413" letter-spacing="-0.4">带着本地笔记与 Agent，</text>
+  <text x="28" y="154" font-family="Songti SC, Noto Serif CJK SC, Georgia, serif" font-size="25" font-weight="600" fill="#141413" letter-spacing="-0.4">在网页原文旁<tspan fill="#be3c0c">批注思考</tspan></text>
   <!-- Feature Pills -->
-  <rect x="28" y="188" width="84" height="24" rx="12" fill="#1e1e23" stroke="#32323b"/>
-  <text x="70" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="500" fill="#e4e4e7">原位空间批注</text>
-  <rect x="119" y="188" width="98" height="24" rx="12" fill="#2a1912" stroke="#6c3119"/>
-  <text x="168" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="600" fill="#ff9468">本地 Agent</text>
-  <rect x="224" y="188" width="112" height="24" rx="12" fill="#13261d" stroke="#24533c"/>
-  <text x="280" y="204" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" font-weight="500" fill="#86efac">同步本地笔记</text>
+  <rect x="28" y="186" width="90" height="26" rx="13" fill="#fff3ee" stroke="#e9c1b2"/>
+  <text x="73" y="203" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11.5" font-weight="600" fill="#be3c0c">原位四色批注</text>
+  <rect x="126" y="186" width="98" height="26" rx="13" fill="#ffffff" stroke="#dfded6"/>
+  <text x="175" y="203" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11.5" font-weight="500" fill="#141413">本地笔记与 AI</text>
+  <rect x="232" y="186" width="126" height="26" rx="13" fill="#ffffff" stroke="#dfded6"/>
+  <text x="295" y="203" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="11.5" font-weight="500" fill="#141413">Obsidian / 思源同步</text>
   <!-- Footer -->
-  <line x1="28" y1="234" x2="412" y2="234" stroke="#26262c"/>
-  <text x="28" y="256" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" fill="#a1a1aa">免费开源 · 本地优先 · 让过去的理解参与此刻阅读</text>
+  <line x1="28" y1="234" x2="412" y2="234" stroke="#dfded6"/>
+  <text x="28" y="256" font-family="-apple-system, PingFang SC, sans-serif" font-size="11" fill="#5e5d57">开源 · 本地优先 · 无账号 · 免费使用</text>
 </svg>

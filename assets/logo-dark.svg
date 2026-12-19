@@ -1,16 +1,19 @@
-<!-- ContextFlow 横版标志 · 深色底（勿手改，见 tools/gen-assets.mjs） -->
+<!-- ContextFlow 笺流横版标志 · 深色底（勿手改，见 tools/gen-assets.mjs） -->
 <svg width="500" height="84" viewBox="0 0 500 84" fill="none"
-     xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ContextFlow — 把阅读，变成可复用的上下文">
-  <g transform="translate(12 20) scale(1.85)">
-    <path d="M4 6.5h12"  stroke="#7d766a" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 17.5h9"  stroke="#7d766a" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 12h13.5" stroke="#e08b2f" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M16.3 9.2 19.8 12l-3.5 2.8" stroke="#e08b2f" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round"/>
+     xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ContextFlow 笺流 — 带着本地笔记与 Agent，在网页原文旁批注思考">
+  <g transform="translate(10 19) scale(1.95)">
+    <path d="M2 6.2h7.6" stroke="#ecebe5" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M2 11.4h6.8" stroke="#ff7238" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M2 16.6h6.2" stroke="#9d9a90" stroke-width="2.0" stroke-linecap="round"/>
+    <path d="M10.8 11.4 C12.4 11.4, 12.6 8.4, 14.3 8.4" stroke="#ff7238" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="1.9 1.6"/>
+    <path d="M16.2 4.2 H19.8 L22.5 6.9 V17.4 A1.8 1.8 0 0 1 20.7 19.2 H16.2 A1.8 1.8 0 0 1 14.4 17.4 V6.0 A1.8 1.8 0 0 1 16.2 4.2 Z" fill="#ff7238"/>
+    <path d="M19.8 4.2 V6.1 A0.8 0.8 0 0 0 20.6 6.9 H22.5 Z" fill="#ffbfa6"/>
+    <path d="M16.4 10.3h3.9M16.4 13.6h2.7" stroke="#ffffff" stroke-width="1.45" stroke-linecap="round"/>
   </g>
-  <text x="72" y="46" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="600" letter-spacing="-0.4">
-    <tspan fill="#eae4d8">Context</tspan><tspan fill="#e08b2f">Flow</tspan>
+  <text x="72" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="650" letter-spacing="-0.5">
+    <tspan fill="#ecebe5">Context</tspan><tspan fill="#ff7238">Flow</tspan>
   </text>
+  <text x="256" y="44" font-family="Georgia, 'Songti SC', 'Noto Serif CJK SC', serif" font-size="25" font-weight="600" fill="#ecebe5" letter-spacing="1.5">笺流</text>
   <text x="73" y="67" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif" font-size="13.5"
-        fill="#a89f8d" letter-spacing="0.7">把阅读，变成可复用的上下文</text>
+        fill="#a8a59b" letter-spacing="0.4">带着本地笔记与 Agent，在网页原文旁批注思考</text>
 </svg>

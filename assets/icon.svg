@@ -1,13 +1,15 @@
-<!-- ContextFlow 方形图标：头像 / favicon / 应用图标（勿手改） -->
+<!-- ContextFlow 笺流方形图标：桌面端应用图标 / 商店图标 / 头像（勿手改） -->
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none"
      xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ContextFlow">
-  <rect width="512" height="512" rx="112" fill="#fdfcfa"/>
-  <rect x="4" y="4" width="504" height="504" rx="108" stroke="#e7e2d9" stroke-width="8"/>
-  <g transform="translate(112 112) scale(12)">
-    <path d="M4 6.5h12"  stroke="#bdb4a1" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 17.5h9"  stroke="#bdb4a1" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 12h13.5" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M16.3 9.2 19.8 12l-3.5 2.8" stroke="#b45309" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="112" fill="#f7f7f5"/>
+  <rect x="4" y="4" width="504" height="504" rx="108" stroke="#dfded6" stroke-width="8"/>
+  <g transform="translate(80 86) scale(14.5)">
+    <path d="M2 6.2h7.6" stroke="#141413" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M2 11.4h6.8" stroke="#be3c0c" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M2 16.6h6.2" stroke="#b5b2a6" stroke-width="2.0" stroke-linecap="round"/>
+    <path d="M10.8 11.4 C12.4 11.4, 12.6 8.4, 14.3 8.4" stroke="#be3c0c" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="1.9 1.6"/>
+    <path d="M16.2 4.2 H19.8 L22.5 6.9 V17.4 A1.8 1.8 0 0 1 20.7 19.2 H16.2 A1.8 1.8 0 0 1 14.4 17.4 V6.0 A1.8 1.8 0 0 1 16.2 4.2 Z" fill="#be3c0c"/>
+    <path d="M19.8 4.2 V6.1 A0.8 0.8 0 0 0 20.6 6.9 H22.5 Z" fill="#f2b9a5"/>
+    <path d="M16.4 10.3h3.9M16.4 13.6h2.7" stroke="#f7f7f5" stroke-width="1.45" stroke-linecap="round"/>
   </g>
 </svg>

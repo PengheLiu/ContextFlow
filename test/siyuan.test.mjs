@@ -12,7 +12,7 @@ import { join } from 'node:path';
 const HOME = mkdtempSync(join(tmpdir(), 'cf-sy-'));
 process.env.CONTEXTFLOW_DIR = HOME;
 const db = await import('../server/db.mjs');
-const { syncAll, render } = await import('../server/siyuan.mjs');
+const { syncAll, render, detectSiYuan } = await import('../server/siyuan.mjs');
 const assets = await import('../server/assets.mjs');
 const { assetToken } = await import('../src/core/assets.js');
 
@@ -380,6 +380,28 @@ await t('含图片的记录先上传思源资源，再把内部引用改写为 a
   assert.equal(uploaded, 1);
   assert.ok(K3.order.map((id) => K3.mdOf(id))
     .some((md) => md?.includes(`![原文图](assets/${assetId}.png)`)));
+});
+
+await t('detectSiYuan 仅探测回环地址且能正确识别本机思源版本与未运行态', async () => {
+  const ok = await detectSiYuan(CFG, {
+    fetchImpl: async (url) => {
+      assert.equal(url, 'http://127.0.0.1:6806/api/system/version');
+      return { ok: true, json: async () => ({ code: 0, data: '3.1.14' }) };
+    },
+  });
+  assert.equal(ok.running, true);
+  assert.equal(ok.version, '3.1.14');
+  assert.equal(ok.configured, true);
+
+  let externalCalled = false;
+  const blocked = await detectSiYuan({ siyuan: { origin: 'https://evil.example.com', token: '', notebookId: '' } }, {
+    fetchImpl: async () => { externalCalled = true; return { ok: true, json: async () => ({ code: 0, data: '9.9.9' }) }; },
+  });
+  assert.equal(externalCalled, false);
+  assert.equal(blocked.running, false);
+
+  const down = await detectSiYuan(CFG, { fetchImpl: async () => { throw new Error('ECONNREFUSED'); } });
+  assert.equal(down.running, false);
 });
 
 rmSync(HOME, { recursive: true, force: true });

@@ -112,3 +112,18 @@ test('Continue reading targets Chrome explicitly without guessing a profile or e
   assert.deepEqual(opened.args, ['-b', 'com.google.Chrome', url]);
   await assert.rejects(() => openReadingInChrome(url, { platform: 'win32', env: {}, exists: () => false }), /未找到 Chrome/);
 });
+test('LocalDiscovery probes local SiYuan Kernel when includeSiYuan is enabled', async () => {
+  const discovery = new LocalDiscovery({
+    includeSiYuan: true,
+    request: async (path) => {
+      if (path === '/agents/detect') return { status: 200, body: { agents: [] } };
+      if (path === '/obsidian/vaults') return { status: 200, body: { vaults: [] } };
+      if (path === '/siyuan/detect') return { status: 200, body: { running: true, origin: 'http://127.0.0.1:6806', version: '3.1.14' } };
+      return { status: 404, body: {} };
+    },
+  });
+  await discovery.run();
+  assert.equal(discovery.snapshot().siyuan.state, 'done');
+  assert.equal(discovery.snapshot().siyuan.item.running, true);
+  assert.equal(discovery.snapshot().siyuan.item.version, '3.1.14');
+});

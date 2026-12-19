@@ -362,6 +362,7 @@ export class App {
       onCopyMarkdown: () => this.copyMarkdown(),
       onDownloadMarkdown: () => this.downloadMarkdown(),
       onSendToObsidian: () => this.sendToObsidian(),
+      getSyncBackend: () => this.online ? (this.serviceConfig?.sync?.backend || '') : '',
       onSync: async () => {
         await this.flushInlineEdits();
         await api.flushAssets();
@@ -2375,7 +2376,7 @@ export class App {
 
   hintFor(e, { legacy = this.isLegacyService?.() === true } = {}) {
     if (e.code === 'PAIRING_REQUIRED') return t('cf_hint_pairing', '在侧栏点击「连接桌面端」完成连接。批注、复制和下载无需连接。');
-    if (e.code === 'NO_FILE_TARGET') return t('cf_hint_no_target', '打开「配置」并选择 Obsidian Vault 或 Markdown 文件夹');
+    if (e.code === 'NO_FILE_TARGET') return t('cf_hint_no_target', '打开「配置」并选择 Obsidian、思源笔记或本地 Markdown 目录');
     if (e.code === 'FS_PERMISSION') return t('cf_hint_fs_perm', '打开「配置」并点击重新授权');
     if (e.code === 'FS_UNSUPPORTED') return t('cf_hint_fs_unsup', '当前浏览器不支持文件夹写入，可使用底部「下载」');
     if (e.code === 'LLM_BRIDGE_UNAVAILABLE') return t('cf_hint_ai_unavail', 'AI 暂不可用');

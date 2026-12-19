@@ -101,6 +101,24 @@
   "btn_sync_aria": {
     "message": "Sync to Notes"
   },
+  "btn_sync_siyuan": {
+    "message": "Sync SiYuan"
+  },
+  "btn_sync_siyuan_aria": {
+    "message": "Sync to SiYuan Notes"
+  },
+  "btn_sync_obsidian": {
+    "message": "Sync Obsidian"
+  },
+  "btn_sync_obsidian_aria": {
+    "message": "Sync to Obsidian"
+  },
+  "btn_sync_markdown": {
+    "message": "Sync Markdown"
+  },
+  "btn_sync_markdown_aria": {
+    "message": "Sync to local Markdown"
+  },
   "btn_enable_ai": {
     "message": "Enable AI / Sync"
   },
@@ -558,7 +576,7 @@
     "message": "Your thoughts appear here in reading order so you can revisit them anytime"
   },
   "cf_empty_step_3": {
-    "message": "Click Obsidian or Download below to export clean Markdown right away"
+    "message": "Click Download, Obsidian, or connect Desktop Sync (Obsidian / SiYuan / Markdown)"
   },
   "cf_empty_title": {
     "message": "Select any sentence on the page and click Annotate to capture a thought"
@@ -639,7 +657,7 @@
     "message": "Choose a local agent in the desktop app and click Check"
   },
   "cf_hint_no_target": {
-    "message": "Open Settings and select an Obsidian vault or Markdown folder"
+    "message": "Open Settings and select Obsidian, SiYuan Notes, or a local Markdown folder"
   },
   "cf_hint_outdated_desktop": {
     "message": "Your desktop app is outdated. Download the latest update from the website (your data is kept)."
@@ -1044,7 +1062,7 @@
     "message": "Vault sync requires the Desktop app"
   },
   "cf_sync_need_desktop_desc": {
-    "message": "The desktop app continuously updates the same Obsidian or local Markdown file."
+    "message": "The desktop app continuously updates the same Obsidian, SiYuan, or local Markdown note."
   },
   "cf_synced": {
     "message": "Synced"
@@ -1086,7 +1104,16 @@
     "message": "Send straight to Obsidian as a new note—works offline with no desktop app."
   },
   "cf_tip_sync": {
-    "message": "Sync to your configured Obsidian vault or Markdown folder."
+    "message": "Sync to your configured Obsidian vault, SiYuan notebook, or Markdown folder."
+  },
+  "cf_tip_sync_siyuan": {
+    "message": "Continuously sync updates to your configured SiYuan notebook and path."
+  },
+  "cf_tip_sync_obsidian": {
+    "message": "Continuously sync updates to the same Markdown file in your Obsidian vault."
+  },
+  "cf_tip_sync_markdown": {
+    "message": "Continuously sync updates to your configured local Markdown folder."
   },
   "cf_toast_answer_copied": {
     "message": "Answer copied"

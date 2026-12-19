@@ -11,7 +11,7 @@ import { loadConfig, saveConfig, publicView, setupStatus, CONFIG_PATH, DIR, migr
 import * as db from './db.mjs';
 import * as lookup from './lookup.mjs';
 import { listModels, testConnection, modelDraft, detectLocalModelServers } from './llm.mjs';
-import { listNotebooks, listPaths } from './siyuan.mjs';
+import { detectSiYuan, listNotebooks, listPaths } from './siyuan.mjs';
 import { syncAll, describe, BACKENDS } from './sync.mjs';
 import { SyncStatus } from './sync-status.mjs';
 import { ReadingStatus } from './reading-status.mjs';
@@ -370,6 +370,9 @@ const server = createServer(async (req, res) => {
         : be === 'markdown' ? cfg.markdown.dir : null;
       if (!root) return json(res, 400, { error: `后端 ${be} 未配置根目录` });
       return json(res, 200, { root, folders: listFolders(root) });
+    }
+    if (path === '/siyuan/detect' && req.method === 'GET') {
+      return json(res, 200, await detectSiYuan(cfg));
     }
     if (path === '/siyuan/notebooks' && req.method === 'GET') {
       return json(res, 200, { notebooks: await listNotebooks(cfg) });

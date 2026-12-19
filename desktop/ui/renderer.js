@@ -842,6 +842,7 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       explain: cfg?.explain?.backend || '', agent: cfg?.agent?.id || '',
       baseUrl: cfg?.translate?.baseUrl || '', model: cfg?.translate?.model || '',
       sync: cfg?.sync?.backend || '', vault: cfg?.obsidian?.vaultPath || '', mdDir: cfg?.markdown?.dir || '',
+      syOrigin: cfg?.siyuan?.origin || '', syNb: cfg?.siyuan?.notebookId || '', syTokenSet: !!cfg?.siyuan?.tokenSet,
       notesVerified: productState(current, cfg).notes.verified,
       agentWorking: !!settings?.agentWorking, modelWorking: !!settings?.modelWorking,
       verifying: [...verifyingCandidates].sort(),
@@ -856,8 +857,10 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
       const list = $(id), discovery = current.discovery?.[kind] || { state: 'idle', items: [] }; list.replaceChildren();
       const rows = (discovery.items || []).filter(row => kind === 'agents' ? row.available : row.path);
       const localServers = kind === 'agents' ? (current.discovery?.localModels?.items || []).filter(row => row.available) : [];
-      if (discovery.state === 'error' && !localServers.length) list.append(make('p', 'empty-state', `自动检查未完成：${discovery.error || '请稍后重试。'} 你仍可在下方手动配置。`));
-      else if (!rows.length && !localServers.length) list.append(make('p', 'empty-state', !running ? '等待本地连接准备完成…' : ['idle', 'running'].includes(discovery.state) ? '正在检查本机已安装的工具…' : kind === 'agents' ? '暂未找到已安装的本地 Agent。可使用上方模型预设，或安装 Codex / Claude Code / Antigravity / OpenCode / Kimi Code / ZCode / Pi 后重新检查。' : '暂未发现 Obsidian 笔记库。可以选择 Markdown 文件夹，或手动选择已有笔记库。'));
+      const syInfo = kind === 'notes' ? (current.discovery?.siyuan?.item || null) : null;
+      const syActive = kind === 'notes' && cfg?.sync?.backend === 'siyuan';
+      if (discovery.state === 'error' && !localServers.length && !syInfo?.running && !syActive) list.append(make('p', 'empty-state', `自动检查未完成：${discovery.error || '请稍后重试。'} 你仍可在下方手动配置。`));
+      else if (!rows.length && !localServers.length && !syInfo?.running && !syActive) list.append(make('p', 'empty-state', !running ? '等待本地连接准备完成…' : ['idle', 'running'].includes(discovery.state) ? '正在检查本机已安装的工具…' : kind === 'agents' ? '暂未找到已安装的本地 Agent。可使用上方模型预设，或安装 Codex / Claude Code / Antigravity / OpenCode / Kimi Code / ZCode / Pi 后重新检查。' : '暂未发现 Obsidian 笔记库或运行中的思源笔记。可在下方连接思源笔记，或选择 Markdown 文件夹。'));
       for (const row of rows) {
         const oneClick = kind === 'agents' ? row.safeSupport !== 'unsupported' : true;
         const status = kind === 'agents' ? agentCandidateState(row) : noteCandidateState(row);
@@ -942,6 +945,66 @@ export function startDesktopUI({ desktop = window.contextflowDesktop, serviceAPI
           actions.append(noteBadge);
         }
         article.append(copy, actions); list.append(article);
+      }
+      if (kind === 'notes' && running) {
+        const syOrigin = syInfo?.origin || cfg?.siyuan?.origin || 'http://127.0.0.1:6806';
+        const syVer = cleanVersion(syInfo?.version);
+        const syReady = syActive && !!cfg?.siyuan?.notebookId;
+        const syVerified = syReady && productState(current, cfg).notes.verified;
+        const article = make('article', 'candidate-row');
+        const copy = make('div', 'candidate-copy');
+        const head = make('div', 'candidate-head');
+        const actions = make('div', 'candidate-actions');
+        if (syActive) {
+          article.dataset.active = 'true';
+          article.dataset.verified = syVerified ? 'ok' : 'confirmed';
+        }
+        head.append(make('strong', '', '思源笔记（Kernel API）'));
+        if (syInfo?.running) {
+          const runPill = make('span', 'badge badge-check', syVer ? `运行中 · v${syVer}` : '本机运行中');
+          runPill.dataset.state = 'ok';
+          head.append(runPill);
+        }
+        copy.append(head);
+        const syDetail = syReady
+          ? `${syOrigin}${cfg?.siyuan?.docPathPrefix ? ` · ${cfg.siyuan.docPathPrefix}` : ''} · 批注持续增量写回思源笔记`
+          : syInfo?.running
+            ? `已检测到本机思源服务（${syOrigin}），填入 API Token 并选择笔记本即可开启同步`
+            : `支持通过本地 Kernel API（${syOrigin}）按文章持续增量同步到思源笔记`;
+        copy.append(make('small', '', syDetail));
+        const openSiYuanConfig = async () => {
+          await configuration();
+          if (!settings?.cfg) return;
+          const archiveChapter = settings.$('s-chapter-archive');
+          if (archiveChapter) archiveChapter.open = true;
+          const backendSel = settings.$('s-backend');
+          if (backendSel && backendSel.value !== 'siyuan') {
+            backendSel.value = 'siyuan';
+            backendSel.dispatchEvent(new win.Event('change', { bubbles: true }));
+          }
+          const targetField = settings.$('s-syToken')?.placeholder?.includes('已配置') ? settings.$('s-notebook') : settings.$('s-syToken');
+          targetField?.scrollIntoView?.({ block: 'center', behavior: 'auto' });
+          targetField?.focus?.();
+          notice('已切换至思源笔记配置，填入 API Token 并选择笔记本后保存即可。', false, { durationMs: 4200 });
+        };
+        if (syReady) {
+          const noteBadge = make('span', syVerified ? 'badge badge-check' : 'badge', syVerified ? '✓ 已验证写入' : '当前写入目标');
+          noteBadge.dataset.state = syVerified ? 'ok' : 'neutral';
+          actions.append(noteBadge);
+          const adjustBtn = make('button', 'quiet', '调整配置');
+          adjustBtn.type = 'button'; adjustBtn.disabled = !running;
+          adjustBtn.setAttribute('aria-label', '调整思源笔记同步配置');
+          adjustBtn.onclick = () => perform(adjustBtn, openSiYuanConfig);
+          actions.append(adjustBtn);
+        } else {
+          const btn = make('button', syInfo?.running ? 'primary' : '', '配置思源笔记');
+          btn.type = 'button'; btn.disabled = !running;
+          btn.setAttribute('aria-label', '配置思源笔记同步目标');
+          btn.onclick = () => perform(btn, openSiYuanConfig);
+          actions.append(btn);
+        }
+        article.append(copy, actions);
+        list.append(article);
       }
       for (const server of localServers) {
         const status = localModelCandidateState(server);

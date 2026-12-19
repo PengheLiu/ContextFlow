@@ -25,7 +25,7 @@
       <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#4b4033" flood-opacity=".10"/>
     </filter>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
-      <path d="M1 1l7 4-7 4" fill="none" stroke="#b45309" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1 1l7 4-7 4" fill="none" stroke="#be3c0c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="arrowSoft" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
       <path d="M1 1l7 4-7 4" fill="none" stroke="#918a7c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -34,50 +34,50 @@
       .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif}
       .serif{font-family:"Songti SC","STSong","Noto Serif CJK SC",Georgia,"Times New Roman",serif}
       .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
-      .ink{fill:#1c1a17} .soft{fill:#57534c} .quote{fill:#918a7c} .amber{fill:#b45309}
+      .ink{fill:#141413} .soft{fill:#5e5d57} .quote{fill:#7a7870} .amber{fill:#be3c0c}
     </style>
   </defs>
 
-  <rect x="8" y="8" width="1584" height="634" rx="30" fill="#fdfcfa" stroke="#e7e2d9" stroke-width="2"/>
+  <rect x="8" y="8" width="1584" height="634" rx="30" fill="#f7f7f5" stroke="#dfded6" stroke-width="2"/>
   <text x="70" y="74" class="mono quote" font-size="14" font-weight="600" letter-spacing="1.8">THE PERSONAL KNOWLEDGE LOOP</text>
   <text x="70" y="135" class="serif ink" font-size="43" font-weight="650">Reading should not be a disposable, one-way line.</text>
   <g><text x="70" y="181" class="sans soft" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">ContextFlow replaces neither the web nor your notes. It carries understanding from the reading surface</text><text x="70" y="209" class="sans soft" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">into your knowledge system—and back into what you read next.</text></g>
 
   <g filter="url(#softShadow)">
-      <rect x="70" y="260" width="338" height="220" rx="20" fill="#fff" stroke="#e7e2d9" stroke-width="1.5"/>
-      <text x="96" y="303" class="mono" font-size="14" font-weight="650" fill="#918a7c">01</text>
+      <rect x="70" y="260" width="338" height="220" rx="20" fill="#fff" stroke="#dfded6" stroke-width="1.5"/>
+      <text x="96" y="303" class="mono" font-size="14" font-weight="650" fill="#7a7870">01</text>
       <text x="96" y="358" class="serif ink" font-size="31" font-weight="650">Acquire</text>
       <g><text x="96" y="399" class="sans soft" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0">Open a paper, document, or article</text></g>
-      <line x1="96" y1="435" x2="382" y2="435" stroke="#efebe3"/>
-      <text x="96" y="462" class="mono" font-size="12" font-weight="600" fill="#918a7c" letter-spacing=".4">Web / search</text>
+      <line x1="96" y1="435" x2="382" y2="435" stroke="#eae8df"/>
+      <text x="96" y="462" class="mono" font-size="12" font-weight="600" fill="#7a7870" letter-spacing=".4">Web / search</text>
 
-    </g><path d="M418 370h78" stroke="#918a7c" stroke-width="2" marker-end="url(#arrowSoft)"/><g filter="url(#softShadow)">
+    </g><path d="M418 370h78" stroke="#7a7870" stroke-width="2" marker-end="url(#arrowSoft)"/><g filter="url(#softShadow)">
       <rect x="444" y="260" width="338" height="220" rx="20" fill="#fffaf3" stroke="#dfbd8f" stroke-width="2"/>
-      <text x="470" y="303" class="mono" font-size="14" font-weight="650" fill="#b45309">02</text>
+      <text x="470" y="303" class="mono" font-size="14" font-weight="650" fill="#be3c0c">02</text>
       <text x="470" y="358" class="serif ink" font-size="31" font-weight="650">Understand</text>
       <g><text x="470" y="399" class="sans soft" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0">Highlight, annotate, translate, ask</text></g>
-      <line x1="470" y1="435" x2="756" y2="435" stroke="#efebe3"/>
-      <text x="470" y="462" class="mono" font-size="12" font-weight="600" fill="#b45309" letter-spacing=".4">ContextFlow</text>
-      <circle cx="755" cy="287" r="8" fill="#b45309"/><path d="M751 287l3 3 6-7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    </g><path d="M792 370h78" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/><g filter="url(#softShadow)">
+      <line x1="470" y1="435" x2="756" y2="435" stroke="#eae8df"/>
+      <text x="470" y="462" class="mono" font-size="12" font-weight="600" fill="#be3c0c" letter-spacing=".4">ContextFlow</text>
+      <circle cx="755" cy="287" r="8" fill="#be3c0c"/><path d="M751 287l3 3 6-7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g><path d="M792 370h78" stroke="#be3c0c" stroke-width="2" marker-end="url(#arrow)"/><g filter="url(#softShadow)">
       <rect x="818" y="260" width="338" height="220" rx="20" fill="#fffaf3" stroke="#dfbd8f" stroke-width="2"/>
-      <text x="844" y="303" class="mono" font-size="14" font-weight="650" fill="#b45309">03</text>
+      <text x="844" y="303" class="mono" font-size="14" font-weight="650" fill="#be3c0c">03</text>
       <text x="844" y="358" class="serif ink" font-size="31" font-weight="650">Connect</text>
       <g><text x="844" y="399" class="sans soft" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0">Compare notes; surface support</text><text x="844" y="423" class="sans soft" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0">and conflict</text></g>
-      <line x1="844" y1="435" x2="1130" y2="435" stroke="#efebe3"/>
-      <text x="844" y="462" class="mono" font-size="12" font-weight="600" fill="#b45309" letter-spacing=".4">Local AI agent</text>
-      <circle cx="1129" cy="287" r="8" fill="#b45309"/><path d="M1125 287l3 3 6-7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    </g><path d="M1166 370h78" stroke="#918a7c" stroke-width="2" marker-end="url(#arrowSoft)"/><g filter="url(#softShadow)">
-      <rect x="1192" y="260" width="338" height="220" rx="20" fill="#fff" stroke="#e7e2d9" stroke-width="1.5"/>
-      <text x="1218" y="303" class="mono" font-size="14" font-weight="650" fill="#918a7c">04</text>
+      <line x1="844" y1="435" x2="1130" y2="435" stroke="#eae8df"/>
+      <text x="844" y="462" class="mono" font-size="12" font-weight="600" fill="#be3c0c" letter-spacing=".4">Local AI agent</text>
+      <circle cx="1129" cy="287" r="8" fill="#be3c0c"/><path d="M1125 287l3 3 6-7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g><path d="M1166 370h78" stroke="#7a7870" stroke-width="2" marker-end="url(#arrowSoft)"/><g filter="url(#softShadow)">
+      <rect x="1192" y="260" width="338" height="220" rx="20" fill="#fff" stroke="#dfded6" stroke-width="1.5"/>
+      <text x="1218" y="303" class="mono" font-size="14" font-weight="650" fill="#7a7870">04</text>
       <text x="1218" y="358" class="serif ink" font-size="31" font-weight="650">Preserve</text>
       <g><text x="1218" y="399" class="sans soft" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0">Write sources and judgments back</text></g>
-      <line x1="1218" y1="435" x2="1504" y2="435" stroke="#efebe3"/>
-      <text x="1218" y="462" class="mono" font-size="12" font-weight="600" fill="#918a7c" letter-spacing=".4">Your knowledge base</text>
+      <line x1="1218" y1="435" x2="1504" y2="435" stroke="#eae8df"/>
+      <text x="1218" y="462" class="mono" font-size="12" font-weight="600" fill="#7a7870" letter-spacing=".4">Your knowledge base</text>
 
     </g>
 
-  <path d="M1362 501c0 91-1155 91-1155 0" stroke="#b45309" stroke-width="2.4" stroke-dasharray="8 8" fill="none" marker-end="url(#arrow)"/>
-  <rect x="469" y="537" width="662" height="48" rx="24" fill="#fff1df" stroke="#e5c395"/>
-  <text x="800" y="567" class="sans" font-size="16" font-weight="650" text-anchor="middle" fill="#b45309">Personal context returns · the next reading starts from what you already know</text>
+  <path d="M1362 501c0 91-1155 91-1155 0" stroke="#be3c0c" stroke-width="2.4" stroke-dasharray="8 8" fill="none" marker-end="url(#arrow)"/>
+  <rect x="469" y="537" width="662" height="48" rx="24" fill="#fff3ee" stroke="#e5c395"/>
+  <text x="800" y="567" class="sans" font-size="16" font-weight="650" text-anchor="middle" fill="#be3c0c">Personal context returns · the next reading starts from what you already know</text>
 </svg>

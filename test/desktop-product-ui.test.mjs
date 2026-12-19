@@ -350,11 +350,11 @@ test('first-run setup entry lives first in General settings, home resume chip au
     assert.ok(generalRows[0].contains(f.$('reopen-setup')), 'reopen-setup must be the first row in General settings');
     assert.equal(doc.querySelector('[data-settings-pane=data] #reopen-setup'), null, 'reopen-setup must no longer be inside Data settings');
 
-    // VNOS core guidance in onboarding and notes settings.
+    // VNOS core guidance in onboarding and notes settings (Obsidian, SiYuan, and local Markdown).
     for (const container of [f.$('setup-notes'), doc.querySelector('[data-view=notes]')]) {
-      assert.match(container.textContent, /Obsidian \/ Markdown/);
+      assert.match(container.textContent, /Obsidian.*思源笔记.*Markdown/);
       assert.match(container.textContent, /检索你的历史笔记/);
-      assert.match(container.textContent, /持续写回同一份文件/);
+      assert.match(container.textContent, /持续写回同一份文档/);
       assert.match(container.textContent, /读写权限分开确认/);
     }
 
@@ -415,5 +415,39 @@ test('home shows independent notes-read status tile, write target copy stays dis
     assert.equal(f.config.agent.notesDir, '', 'setting write target must never silently write agent.notesDir');
     assert.match(f.$('toast-message').textContent, /写入目标.*授权读取/);
     assert.equal(f.$('go-read-grant').hidden, false);
+  } finally { f.close(); }
+});
+
+test('notes page surfaces SiYuan Kernel API as a first-class destination with running badge and one-click config jump', async () => {
+  const state = initialStatus(), config = initialConfig();
+  state.journey.dismissed = true;
+  state.discovery.siyuan = {
+    state: 'ready',
+    item: { running: true, version: '3.1.12', origin: 'http://127.0.0.1:6806' },
+  };
+  const f = await fixture({ state, config });
+  try {
+    await f.ui.page('notes');
+    const candidates = f.$('note-candidates');
+    assert.match(candidates.textContent, /思源笔记（Kernel API）/);
+    assert.match(candidates.textContent, /运行中 · v3\.1\.12/);
+    const syBtn = [...candidates.querySelectorAll('button')].find(b => b.textContent === '配置思源笔记');
+    assert.ok(syBtn, 'SiYuan setup action should be rendered in note candidates');
+    assert.equal(syBtn.classList.contains('primary'), true, 'running local SiYuan should highlight primary CTA');
+    syBtn.click(); await tick(); await tick();
+    const cfgShadow = f.$('configuration').shadowRoot;
+    assert.ok(cfgShadow, 'configuration shadowRoot should be mounted');
+    assert.equal(cfgShadow.getElementById('s-backend').value, 'siyuan');
+    assert.match(f.$('toast-message').textContent, /已切换至思源笔记配置/);
+
+    // When SiYuan is already configured with a notebook, row switches to active target + adjust button.
+    f.config.sync.backend = 'siyuan';
+    f.config.siyuan.notebookId = 'nb-2026';
+    f.config.siyuan.tokenSet = true;
+    await f.ui.refresh();
+    await f.ui.page('notes');
+    assert.match(f.$('note-candidates').textContent, /当前写入目标/);
+    const adjustBtn = [...f.$('note-candidates').querySelectorAll('button')].find(b => b.textContent === '调整配置');
+    assert.ok(adjustBtn, 'configured SiYuan row should show adjust config action');
   } finally { f.close(); }
 });

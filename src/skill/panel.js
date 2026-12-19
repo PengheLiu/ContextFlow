@@ -461,7 +461,7 @@ export class Panel {
         <footer>
           <div class="sync-popover" id="syncPopover" role="dialog" aria-label="${t('cf_sync_need_desktop', '同步到笔记库需要桌面端')}" hidden>
             <strong>${t('cf_sync_need_desktop', '同步到笔记库需要桌面端')}</strong>
-            <p>${t('cf_sync_need_desktop_desc', '桌面端可持续更新同一篇 Obsidian 或本地 Markdown 文件。')}</p>
+            <p>${t('cf_sync_need_desktop_desc', '桌面端可持续更新同一篇 Obsidian、思源笔记或本地 Markdown 文档。')}</p>
             <div class="sync-popover-actions">
               <button id="syncPopConnect" class="primary" type="button">${t('cf_connect_desktop', '连接桌面端')}</button>
               <button id="syncPopDownload" class="secondary" type="button">${t('cf_fallback_download_md', '改为下载 Markdown')}</button>
@@ -476,7 +476,7 @@ export class Panel {
               <button id="copyMd" class="has-tip" type="button" aria-label="${t('btn_copy_md_aria', '复制 Markdown')}" aria-describedby="copy-tip">${icon('copy')}<span class="label">${t('btn_copy_md', '复制')}</span><span class="tip" id="copy-tip" role="tooltip">${t('cf_tip_copy_md', '复制当前文章的速览、翻译、解释、批注和总结；无需本地服务。')}</span></button>
               <button id="downloadMd" class="has-tip" type="button" aria-label="${t('btn_download_md_aria', '下载 Markdown')}" aria-describedby="download-tip">${icon('download')}<span class="label">${t('btn_download_md', '下载')}</span><span class="tip" id="download-tip" role="tooltip">${t('cf_tip_download_md', '把当前文章的全部本地记录下载为 Markdown；离线也可用。')}</span></button>
               <button id="obsidianMd" class="has-tip" type="button" aria-label="${t('btn_obsidian_aria', '发送到 Obsidian')}" aria-describedby="obsidian-tip">${icon('send')}<span class="label">${t('btn_obsidian', 'Obsidian')}</span><span class="tip" id="obsidian-tip" role="tooltip">${t('cf_tip_obsidian', '一键发送到本机 Obsidian 新建笔记；无需桌面端，离线可用。')}</span></button>
-              <button id="sync" class="has-tip" type="button" aria-label="${t('btn_sync_aria', '同步到笔记')}" aria-describedby="sync-tip">${icon('sync')}<span class="label" id="syncLabel">${t('btn_sync', '同步')}</span><span class="tip" id="sync-tip" role="tooltip">${t('cf_tip_sync', '同步到当前配置的 Obsidian 或 Markdown 文件夹。')}</span></button>
+              <button id="sync" class="has-tip" type="button" aria-label="${t('btn_sync_aria', '同步到笔记')}" aria-describedby="sync-tip">${icon('sync')}<span class="label" id="syncLabel">${t('btn_sync', '同步')}</span><span class="tip" id="sync-tip" role="tooltip">${t('cf_tip_sync', '同步到当前配置的 Obsidian、思源笔记或本地 Markdown。')}</span></button>
             </span>
           </div>
           <div class="syncmsg" id="syncmsg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -858,7 +858,40 @@ export class Panel {
     }
     if (this.disposed) return;
     clearTimeout(this.syncLabelTimer);
-    this.syncLabelTimer = setTimeout(() => { label.textContent = t('btn_sync', '同步'); }, 2600);
+    this.syncLabelTimer = setTimeout(() => {
+      this.syncLabelTimer = 0;
+      const meta = this.syncTargetMeta();
+      label.textContent = meta.label;
+    }, 2600);
+  }
+
+  syncTargetMeta(backend = this.h.isOnline?.() ? (this.h.getSyncBackend?.() || '') : '') {
+    if (backend === 'siyuan') {
+      return {
+        label: t('btn_sync_siyuan', '同步思源'),
+        aria: t('btn_sync_siyuan_aria', '同步到思源笔记'),
+        tip: t('cf_tip_sync_siyuan', '持续增量同步到当前配置的思源笔记笔记本与目录。'),
+      };
+    }
+    if (backend === 'obsidian') {
+      return {
+        label: t('btn_sync_obsidian', '同步 Obsidian'),
+        aria: t('btn_sync_obsidian_aria', '同步到 Obsidian'),
+        tip: t('cf_tip_sync_obsidian', '持续增量同步到当前配置的 Obsidian 笔记库同一份文档。'),
+      };
+    }
+    if (backend === 'markdown') {
+      return {
+        label: t('btn_sync_markdown', '同步本地'),
+        aria: t('btn_sync_markdown_aria', '同步到本地 Markdown'),
+        tip: t('cf_tip_sync_markdown', '持续增量同步到当前配置的本地 Markdown 文件夹。'),
+      };
+    }
+    return {
+      label: t('btn_sync', '同步'),
+      aria: t('btn_sync_aria', '同步到笔记'),
+      tip: t('cf_tip_sync', '同步到当前配置的 Obsidian、思源笔记或本地 Markdown。'),
+    };
   }
 
   async flushEdits() {
@@ -1432,6 +1465,18 @@ export class Panel {
         ? t('cf_download_update_btn', '下载最新桌面端 ↗')
         : t('cf_connect_desktop', '连接桌面端');
     }
+    const syncBackend = online ? (this.h.getSyncBackend?.() || '') : '';
+    const syncMeta = this.syncTargetMeta(syncBackend);
+    const syncBtn = this.$('sync');
+    if (syncBtn) syncBtn.setAttribute('aria-label', syncMeta.aria);
+    const syncTip = this.$('sync-tip');
+    if (syncTip) syncTip.textContent = syncMeta.tip;
+    if (!this.syncing && !this.syncLabelTimer) {
+      const syncLabel = this.$('syncLabel');
+      if (syncLabel) syncLabel.textContent = syncMeta.label;
+    }
+    const obsidianBtn = this.$('obsidianMd');
+    if (obsidianBtn) obsidianBtn.hidden = Boolean(online && syncBackend);
     const localOnly = canConnect && !online;
     const main = formatArticleCounts(counts, { localOnly });
     const details = n

@@ -1,11 +1,11 @@
-<!-- ContextFlow 工具栏图标（几何见上方 mark，勿手改） -->
+<!-- ContextFlow 笺流工具栏图标（几何见 tools/gen-assets.mjs，勿手改） -->
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
      xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ContextFlow">
-  <g transform="translate(-2.25 -2.43) scale(1.2022)">
-    <path d="M4 6.5h12"  stroke="#918a7c" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 17.5h9"  stroke="#918a7c" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4 12h13.5" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M16.3 9.2 19.8 12l-3.5 2.8" stroke="#b45309" stroke-width="2.4"
-          stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+    <path d="M2 6h7.8" stroke="#141413" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M2 12h7" stroke="#be3c0c" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M2 18h6.4" stroke="#7a7870" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M11.2 12 C12.4 12, 12.6 9.4, 13.8 9.4" stroke="#be3c0c" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M15.8 4 H19.6 L22.4 6.8 V18.2 A1.8 1.8 0 0 1 20.6 20 H15.8 A1.8 1.8 0 0 1 14 18.2 V5.8 A1.8 1.8 0 0 1 15.8 4 Z" fill="#be3c0c"/>
+    <path d="M19.6 4 V6.0 A0.8 0.8 0 0 0 20.4 6.8 H22.4 Z" fill="#f2b9a5"/>
+    <path d="M16.3 10.6h3.8M16.3 14.2h2.6" stroke="#ffffff" stroke-width="1.55" stroke-linecap="round"/>
 </svg>
