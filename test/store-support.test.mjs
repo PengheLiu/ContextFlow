@@ -33,7 +33,7 @@ try {
     const document = new JSDOM(html).window.document;
     assert.ok(document.title);
     assert.equal(document.documentElement.lang, 'zh-CN');
-    if (filename === 'try.html') {
+    if (filename === 'try.html' || filename === 'demo.html') {
       assert.equal(document.querySelectorAll('iframe,form,script[src]').length, 0);
       const inlineScripts = [...document.querySelectorAll('script:not([type="application/ld+json"])')];
       assert.equal(inlineScripts.length, 1);

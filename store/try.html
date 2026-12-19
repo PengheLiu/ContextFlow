@@ -286,13 +286,27 @@ body.try-page{background:var(--paper);color:var(--ink)}
   color:var(--cf-ok);font:550 13px/1.55 var(--sans);
 }
 .installed-dot{width:7px;height:7px;border-radius:50%;background:var(--cf-ok);flex:none}
-html[data-contextflow-installed] .installed-notice{display:flex}
+html[data-contextflow-installed] .installed-notice,
+html[data-contextflow-loaded] .installed-notice,
+html[data-cf-real-mode] .installed-notice{display:flex}
 html[data-contextflow-installed] .sandbox-sidebar,
+html[data-contextflow-loaded] .sandbox-sidebar,
+html[data-cf-real-mode] .sandbox-sidebar,
 html[data-contextflow-installed] .tether-layer,
+html[data-contextflow-loaded] .tether-layer,
+html[data-cf-real-mode] .tether-layer,
 html[data-contextflow-installed] .float-bar,
+html[data-contextflow-loaded] .float-bar,
+html[data-cf-real-mode] .float-bar,
 html[data-contextflow-installed] .try-ribbon,
-html[data-contextflow-installed] .conversion-banner{display:none!important}
-html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,780px);justify-content:center}
+html[data-contextflow-loaded] .try-ribbon,
+html[data-cf-real-mode] .try-ribbon,
+html[data-contextflow-installed] .conversion-banner,
+html[data-contextflow-loaded] .conversion-banner,
+html[data-cf-real-mode] .conversion-banner{display:none!important}
+html[data-contextflow-installed] .sandbox-stage,
+html[data-contextflow-loaded] .sandbox-stage,
+html[data-cf-real-mode] .sandbox-stage{grid-template-columns:minmax(0,780px);justify-content:center}
 .sidebar-version-note{margin-top:6px;font:500 10.5px/1.5 var(--sans);color:var(--muted)}
 
 @media(max-width:960px){
@@ -437,6 +451,59 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
     const exportStatus = document.getElementById('export-status');
     const conversionBanner = document.getElementById('conversion-banner');
 
+    const ac = new AbortController();
+    const { signal } = ac;
+    let tornDown = false;
+    let observer = null;
+    let pendingRange = null;
+    let rafToken = 0;
+
+    const isRealExtensionActive = () =>
+      document.documentElement.hasAttribute('data-contextflow-installed')
+      || document.documentElement.hasAttribute('data-contextflow-loaded')
+      || !!document.querySelector('[data-contextflow="panel"]');
+
+    const unwrapAllMarks = () => {
+      const parents = new Set();
+      for (const mark of articleBody.querySelectorAll('.cf-hl')) {
+        const parent = mark.parentNode;
+        if (!parent) continue;
+        parents.add(parent);
+        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+        parent.removeChild(mark);
+      }
+      for (const parent of parents) parent.normalize();
+    };
+
+    const teardownSandbox = () => {
+      if (tornDown) return;
+      tornDown = true;
+      document.documentElement.setAttribute('data-cf-real-mode', '1');
+      if (observer) { observer.disconnect(); observer = null; }
+      if (rafToken) { cancelAnimationFrame(rafToken); rafToken = 0; }
+      ac.abort();
+      floatBar.classList.remove('is-open');
+      pendingRange = null;
+      tetherLayer.textContent = '';
+      unwrapAllMarks();
+    };
+
+    if (isRealExtensionActive()) {
+      teardownSandbox();
+      return;
+    }
+
+    if (typeof MutationObserver === 'function') {
+      observer = new MutationObserver(() => {
+        if (isRealExtensionActive()) teardownSandbox();
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-contextflow-installed', 'data-contextflow-loaded'],
+        childList: true,
+      });
+    }
+
     const seedNotes = () => ([
       {
         id: 'seed-1',
@@ -463,9 +530,7 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
     let notes = seedNotes();
     let activeId = 'seed-1';
     let editingId = null;
-    let pendingRange = null;
     let nextSeq = 1;
-    let rafToken = 0;
 
     const engage = () => {
       conversionBanner.classList.add('is-engaged');
@@ -752,12 +817,12 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
       for (const mark of articleBody.querySelectorAll('.cf-hl')) {
         if (mark.dataset.bound) continue;
         mark.dataset.bound = '1';
-        mark.addEventListener('mouseenter', () => setActive(mark.dataset.hlId));
+        mark.addEventListener('mouseenter', () => setActive(mark.dataset.hlId), { signal });
         mark.addEventListener('click', () => {
           setActive(mark.dataset.hlId);
           const card = cardList.querySelector(`.margin-card[data-hl-id="${mark.dataset.hlId}"]`);
           card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
+        }, { signal });
       }
     };
 
@@ -816,8 +881,9 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
     };
 
     articleBody.addEventListener('mouseup', () => {
-      if (document.documentElement.hasAttribute('data-contextflow-installed')) return;
+      if (tornDown || isRealExtensionActive()) return;
       requestAnimationFrame(() => {
+        if (tornDown) return;
         const sel = window.getSelection();
         if (!sel || sel.isCollapsed || !sel.rangeCount) return hideFloatBar();
         const range = sel.getRangeAt(0);
@@ -833,18 +899,18 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
         floatBar.style.left = `${left}px`;
         floatBar.style.top = `${top}px`;
       });
-    });
+    }, { signal });
 
     document.addEventListener('mousedown', event => {
       if (!floatBar.contains(event.target)) hideFloatBar();
-    });
+    }, { signal });
 
     for (const btn of floatBar.querySelectorAll('[data-pick]')) {
-      btn.addEventListener('click', () => createHighlightFromSelection(btn.dataset.pick, false));
+      btn.addEventListener('click', () => createHighlightFromSelection(btn.dataset.pick, false), { signal });
     }
     document.getElementById('float-annotate-btn').addEventListener('click', () => {
       createHighlightFromSelection('yellow', true);
-    });
+    }, { signal });
 
     document.getElementById('btn-sample-annotate').addEventListener('click', () => {
       const existing = notes.find(item => item.id === 'sample-1');
@@ -875,7 +941,7 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
       const mark = articleBody.querySelector('.cf-hl[data-hl-id="sample-1"]');
       mark?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       showStatus('已演示一键划词批注！试试拖选文章里其他段落，或点击下方导出。');
-    });
+    }, { signal });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
       articleBody.innerHTML = initialArticleHTML;
@@ -887,7 +953,7 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
       renderCards();
       setActive('seed-1');
       showStatus('已恢复初始 2 条示例记录。');
-    });
+    }, { signal });
 
     const buildMarkdown = () => {
       const lines = [
@@ -914,6 +980,7 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
         }
         lines.push('');
       }
+      lines.push('---', '*由 [ContextFlow 笺流](https://pengheliu.github.io/ContextFlow/) 免安装在线试玩生成*');
       return lines.join('\n').trim() + '\n';
     };
 
@@ -935,7 +1002,7 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
       } catch {
         showStatus('剪贴板不可用，请点击「下载 .md」保存文件。');
       }
-    });
+    }, { signal });
 
     document.getElementById('btn-download-md').addEventListener('click', () => {
       const blob = new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' });
@@ -949,7 +1016,7 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       engage();
       showStatus('已本地生成并下载 contextflow-sandbox-notes.md ✓');
-    });
+    }, { signal });
 
     document.getElementById('btn-obsidian').addEventListener('click', () => {
       const name = encodeURIComponent('ContextFlow 笺流试玩笔记');
@@ -963,11 +1030,11 @@ html[data-contextflow-installed] .sandbox-stage{grid-template-columns:minmax(0,7
       document.body.removeChild(link);
       engage();
       showStatus('已发送到 Obsidian。没有打开？请确认已安装 Obsidian，或点击「下载 .md」');
-    });
+    }, { signal });
 
-    window.addEventListener('resize', scheduleTether, { passive: true });
-    window.addEventListener('scroll', scheduleTether, { passive: true });
-    cardList.addEventListener('scroll', scheduleTether, { passive: true });
+    window.addEventListener('resize', scheduleTether, { passive: true, signal });
+    window.addEventListener('scroll', scheduleTether, { passive: true, signal });
+    cardList.addEventListener('scroll', scheduleTether, { passive: true, signal });
 
     bindMarkEvents();
     renderCards();

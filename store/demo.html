@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ContextFlow Chrome 扩展互动练习页：拖选正文体验零侵入高亮、原位批注、1px 避让虚线、悬停换色微卡与带来源 Markdown 导出。">
+  <meta name="description" content="ContextFlow 笺流免安装互动阅读工作台：打开即可拖选正文体验零侵入高亮、原位批注、1px 避让虚线、悬停换色微卡、对照我的笔记示例与带来源 Markdown 导出，安装扩展后自动切换为真实模式。">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/demo.html">
   <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/demo.html">
   <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/demo.html">
@@ -12,16 +12,16 @@
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:site_name" content="ContextFlow">
-  <meta property="og:title" content="让过去的理解，参与此刻的阅读 — ContextFlow 阅读练习文章">
-  <meta property="og:description" content="十秒体验 ContextFlow 原位批注、1px 避让虚线、悬停微卡换色与带来源 Markdown 导出。">
+  <meta property="og:site_name" content="ContextFlow 笺流">
+  <meta property="og:title" content="让过去的理解，参与此刻的阅读 — ContextFlow 笺流互动体验">
+  <meta property="og:description" content="免安装在线体验 ContextFlow 笺流原位批注、1px 避让虚线、悬停微卡换色、对照笔记示例与带来源 Markdown / Obsidian 导出。">
   <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/demo.html">
   <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="让过去的理解，参与此刻的阅读 — ContextFlow 阅读练习文章">
-  <meta name="twitter:description" content="十秒体验 ContextFlow 原位批注、1px 避让虚线、悬停微卡换色与带来源 Markdown 导出。">
+  <meta name="twitter:title" content="让过去的理解，参与此刻的阅读 — ContextFlow 笺流互动体验">
+  <meta name="twitter:description" content="免安装在线体验 ContextFlow 笺流原位批注、1px 避让虚线、悬停微卡换色、对照笔记示例与带来源 Markdown / Obsidian 导出。">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
-  <title>让过去的理解，参与此刻的阅读 — ContextFlow 阅读练习文章</title>
+  <title>让过去的理解，参与此刻的阅读 — ContextFlow 笺流互动体验</title>
   <style>
 /* ContextFlow shared tokens — generated; edit src/core/design-tokens.js */
 :root{color-scheme:light;--cf-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--cf-font-serif:Georgia,"New York","Songti SC","Noto Serif CJK SC",serif;--cf-font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--cf-radius-control:8px;--cf-radius-card:12px;--cf-radius-panel:16px;--cf-motion-spring:cubic-bezier(.3,1.38,.48,1);--cf-motion-ease-out:cubic-bezier(.16,1,.3,1);--cf-motion-press-ease:cubic-bezier(.2,.8,.2,1);--cf-motion-return-ease:cubic-bezier(.2,.9,.34,1.16);--cf-inverse-paper:#0c0c0e;--cf-inverse-surface:#151518;--cf-inverse-ink:#f4f4f6;--cf-inverse-muted:#9d9da8;--cf-inverse-line:#27272e;--cf-inverse-accent:#ff7238;--cf-paper:#f7f7f5;--cf-paper-raised:#ffffff;--cf-sunk:#f0f0ec;--cf-sunk-hover:#e7e6e1;--cf-line:#e2e1da;--cf-line-soft:#ecebe5;--cf-line-strong:#c8c6bc;--cf-ink:#141413;--cf-ink-soft:#3d3c39;--cf-quote:#5e5d57;--cf-placeholder:#686761;--cf-accent:#be3c0c;--cf-accent-hover:#9c2f08;--cf-on-accent:#ffffff;--cf-accent-soft:rgba(190,60,12,.14);--cf-accent-wash:rgba(190,60,12,.075);--cf-blue:#2f65a8;--cf-blue-soft:rgba(47,101,168,.11);--cf-ok:#1c6b42;--cf-ok-soft:#ecf7f1;--cf-ok-line:#bce0cb;--cf-bad:#b42318;--cf-bad-soft:#fef3f2;--cf-bad-line:#f5c2be;--cf-warning:#854d0e;--cf-warning-soft:#fef9e7;--cf-warning-line:#ecd58a;--cf-focus-line:#be3c0c;--cf-focus-ring:rgba(190,60,12,.16);--cf-hover:rgba(20,20,19,.05);--cf-specular:rgba(255,255,255,.92);--cf-glass:rgba(247,247,245,.82);--cf-glass-raised:rgba(255,255,255,.86);--cf-grid-line:rgba(20,20,19,.045);--cf-shadow-float:0 0 0 1px rgba(20,20,19,.05),0 14px 38px -12px rgba(20,20,19,.20),0 4px 12px -4px rgba(20,20,19,.08);--cf-shadow-panel:-1px 0 0 rgba(20,20,19,.06),-20px 0 54px -24px rgba(20,20,19,.24);--cf-shadow-control:0 1px 2px rgba(20,20,19,.06),0 8px 20px -10px rgba(20,20,19,.18);--cf-scroll:#cfcec6;--cf-scroll-hover:#aeada4;--cf-grain:rgba(20,20,19,.028);}
@@ -45,6 +45,56 @@ a:hover{color:var(--cf-accent-hover);text-decoration:underline}
 :focus-visible{outline:2.5px solid var(--cf-focus-line);outline-offset:4px;border-radius:4px}
 ::selection{background:var(--cf-accent-soft);color:var(--cf-ink)}
 
+/* Zero-DOM CSS Custom Highlight channels */
+::highlight(cf-pv-yellow){background:rgba(255,214,10,.45);color:inherit}
+::highlight(cf-pv-green){background:rgba(52,199,89,.35);color:inherit}
+::highlight(cf-pv-blue){background:rgba(10,132,255,.30);color:inherit}
+::highlight(cf-pv-pink){background:rgba(255,55,95,.30);color:inherit}
+::highlight(cf-pv-explain){
+  color:inherit;background:rgba(180,83,9,.10);
+  text-decoration:underline dotted;text-decoration-color:rgba(180,83,9,.92);
+  text-decoration-thickness:1px;text-underline-offset:.28em;
+}
+::highlight(cf-pv-noted){
+  color:inherit;text-decoration:underline solid rgba(120,90,42,.62);
+  text-decoration-thickness:1px;text-underline-offset:.28em;
+}
+::highlight(cf-pv-hover){
+  color:inherit;text-decoration:underline solid rgba(20,20,19,.62);
+  text-decoration-thickness:1.5px;text-underline-offset:.28em;
+}
+::highlight(cf-pv-flash){background:rgba(190,60,12,.36);color:inherit}
+
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]) ::highlight(cf-pv-yellow){background:rgba(245,194,66,.32)}
+  :root:not([data-theme=light]) ::highlight(cf-pv-green){background:rgba(72,175,110,.30)}
+  :root:not([data-theme=light]) ::highlight(cf-pv-blue){background:rgba(80,150,235,.30)}
+  :root:not([data-theme=light]) ::highlight(cf-pv-pink){background:rgba(224,94,133,.29)}
+  :root:not([data-theme=light]) ::highlight(cf-pv-explain){background:rgba(226,160,93,.10);text-decoration-color:rgba(226,160,93,.92)}
+  :root:not([data-theme=light]) ::highlight(cf-pv-noted){text-decoration-color:rgba(232,206,168,.58)}
+  :root:not([data-theme=light]) ::highlight(cf-pv-hover){text-decoration-color:rgba(247,247,245,.72)}
+  :root:not([data-theme=light]) ::highlight(cf-pv-flash){background:rgba(255,114,56,.34)}
+}
+
+/* Fallback inline spans only when CSS.highlights is unavailable */
+.cf-pv-hl{
+  color:inherit;border-radius:3px;cursor:pointer;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+.cf-pv-hl[data-color=yellow]{background:rgba(255,214,10,.45)}
+.cf-pv-hl[data-color=green]{background:rgba(52,199,89,.35)}
+.cf-pv-hl[data-color=blue]{background:rgba(10,132,255,.30)}
+.cf-pv-hl[data-color=pink]{background:rgba(255,55,95,.30)}
+.cf-pv-hl[data-color=explain]{
+  background:rgba(180,83,9,.10);
+  text-decoration:underline dotted rgba(180,83,9,.92);
+  text-decoration-thickness:1px;text-underline-offset:.28em;
+}
+.cf-pv-hl.is-hover{
+  text-decoration:underline solid rgba(20,20,19,.62);
+  text-decoration-thickness:1.5px;text-underline-offset:.28em;
+}
+
 .demo-header{
   position:sticky;top:0;z-index:20;
   border-bottom:1px solid var(--cf-line-soft);
@@ -52,19 +102,31 @@ a:hover{color:var(--cf-accent-hover);text-decoration:underline}
   backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
 }
 .demo-nav{
-  max-width:780px;margin:0 auto;padding:0 28px;min-height:60px;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  max-width:1180px;margin:0 auto;padding:0 28px;min-height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
   font:500 13px/1 var(--cf-font-sans);
 }
-.demo-brand{display:inline-flex;align-items:center;gap:9px;color:var(--cf-ink);font:680 15.5px/1 var(--cf-font-sans);letter-spacing:-.03em}
+.demo-brand{display:inline-flex;align-items:center;gap:9px;color:var(--cf-ink);font:680 15.5px/1 var(--cf-font-sans);letter-spacing:-.03em;white-space:nowrap}
 .demo-brand:hover{text-decoration:none;color:var(--cf-ink)}
 .demo-brand em{font-style:normal;color:var(--cf-accent)}
 .demo-tag{
-  font:600 10px/1 var(--cf-font-mono);letter-spacing:.12em;text-transform:uppercase;
+  font:600 10px/1 var(--cf-font-mono);letter-spacing:.1em;text-transform:uppercase;
   color:var(--cf-quote);padding:4px 8px;border:1px solid var(--cf-line-soft);
   border-radius:999px;background:var(--cf-paper-raised);
 }
-.demo-nav-right{display:inline-flex;align-items:center;gap:14px}
+.demo-nav-right{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.demo-install-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 13px;border-radius:8px;border:1px solid var(--cf-accent);
+  background:var(--cf-accent);color:var(--cf-on-accent);
+  font:600 12px/1.15 var(--cf-font-sans);white-space:nowrap;
+  box-shadow:0 1px 2px rgba(20,20,19,.14),0 6px 16px -8px rgba(190,60,12,.45);
+  transition:background .16s var(--cf-motion-ease-out),border-color .16s var(--cf-motion-ease-out),transform .22s var(--cf-motion-spring);
+}
+.demo-install-cta:hover{
+  background:var(--cf-accent-hover);border-color:var(--cf-accent-hover);color:var(--cf-on-accent);
+  text-decoration:none;transform:translateY(-1px);
+}
 .lang-switch{
   display:inline-flex;align-items:center;justify-content:center;
   padding:4px 9px;border:1px solid var(--cf-line);border-radius:999px;
@@ -72,14 +134,14 @@ a:hover{color:var(--cf-accent-hover);text-decoration:underline}
   font:600 10.5px/1.1 var(--cf-font-mono);letter-spacing:.05em;white-space:nowrap;
 }
 .lang-switch:hover{border-color:var(--cf-line-strong);color:var(--cf-accent);text-decoration:none}
-.demo-back{font-size:12.5px;font-weight:560;color:var(--cf-quote)}
+.demo-back{font-size:12.5px;font-weight:560;color:var(--cf-quote);white-space:nowrap}
 .demo-back:hover{color:var(--cf-accent)}
 
 .practice{
-  max-width:780px;margin:30px auto 0;padding:0 28px;
+  max-width:1180px;margin:26px auto 0;padding:0 28px;
 }
 .practice-card{
-  padding:20px 24px;
+  padding:18px 22px;
   border:1px solid var(--cf-line);border-radius:var(--cf-radius-panel);
   background:
     radial-gradient(var(--cf-grid-line) 1px,transparent 1px),
@@ -88,27 +150,45 @@ a:hover{color:var(--cf-accent-hover);text-decoration:underline}
   box-shadow:inset 0 1px 0 var(--cf-specular),var(--cf-shadow-control);
   font:13px/1.75 var(--cf-font-sans);color:var(--cf-ink-soft);
 }
-.practice-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.practice-head strong{font-size:14px;font-weight:650;color:var(--cf-ink);letter-spacing:-.01em}
+.practice-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.practice-head strong{font-size:14.5px;font-weight:650;color:var(--cf-ink);letter-spacing:-.01em}
+.practice-head-right{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
 .practice-pill{
-  font:600 10px/1.2 var(--cf-font-mono);letter-spacing:.08em;text-transform:uppercase;
+  font:600 10.5px/1.2 var(--cf-font-sans);letter-spacing:.02em;
   color:var(--cf-accent);background:var(--cf-accent-wash);border:1px solid var(--cf-accent-soft);
-  padding:4px 8px;border-radius:999px;white-space:nowrap;
+  padding:4px 9px;border-radius:999px;white-space:nowrap;
 }
+.practice-pill-installed{
+  display:none;align-items:center;gap:6px;
+  font:600 11px/1.2 var(--cf-font-sans);
+  color:var(--cf-ok);background:var(--cf-ok-soft);border:1px solid var(--cf-ok-line);
+  padding:4px 10px;border-radius:999px;white-space:nowrap;
+}
+.cf-pv-guided-btn{
+  appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  padding:6px 13px;border-radius:8px;border:1px solid var(--cf-accent);
+  background:var(--cf-accent);color:var(--cf-on-accent);
+  font:600 12px/1.2 var(--cf-font-sans);white-space:nowrap;
+  box-shadow:0 1px 2px rgba(20,20,19,.12),0 6px 16px -8px rgba(190,60,12,.42);
+  transition:background .16s var(--cf-motion-ease-out),transform .22s var(--cf-motion-spring);
+}
+.cf-pv-guided-btn:hover{background:var(--cf-accent-hover);border-color:var(--cf-accent-hover);transform:translateY(-1px)}
+.cf-pv-guided-btn:active{transform:scale(.97)}
+
 .practice ol{
   list-style:none;margin:0;padding:0;
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
 }
 .practice li{
-  padding:12px 13px;border:1px solid var(--cf-line-soft);border-radius:10px;
+  padding:11px 13px;border:1px solid var(--cf-line-soft);border-radius:10px;
   background:var(--cf-paper);color:var(--cf-ink-soft);font-size:12.5px;line-height:1.68;
 }
 .practice li span{
-  display:inline-block;margin-bottom:5px;
+  display:inline-block;margin-bottom:4px;
   font:600 10.5px/1 var(--cf-font-mono);color:var(--cf-accent);letter-spacing:.06em;
 }
 .practice-foot{
-  margin:13px 0 0;padding-top:11px;border-top:1px dashed var(--cf-line);
+  margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--cf-line);
   font-size:12px;color:var(--cf-quote);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;
 }
 .practice-foot kbd{
@@ -116,16 +196,23 @@ a:hover{color:var(--cf-accent-hover);text-decoration:underline}
   border:1px solid var(--cf-line);background:var(--cf-paper);color:var(--cf-ink-soft);
 }
 
-article{
-  max-width:780px;margin:48px auto 96px;padding:0 28px;
+/* Two-column workbench stage (collapses cleanly to 780px centered article in real mode) */
+.demo-stage{
+  max-width:1180px;margin:34px auto 96px;padding:0 28px;
+  display:grid;grid-template-columns:minmax(0,720px) minmax(324px,364px);
+  gap:44px;align-items:start;justify-content:space-between;
 }
+article{
+  max-width:none;margin:0;padding:0;min-width:0;
+}
+article.cf-pv-hitting{cursor:pointer}
 .eyebrow{
   display:inline-flex;align-items:center;gap:9px;
   font:600 11px/1.2 var(--cf-font-mono);color:var(--cf-accent);letter-spacing:.14em;text-transform:uppercase;
 }
 .eyebrow::before{content:"";width:18px;height:1.5px;border-radius:2px;background:currentColor}
 h1{
-  font:500 clamp(32px,4.2vw,42px)/1.3 var(--cf-font-serif);
+  font:500 clamp(30px,3.8vw,40px)/1.3 var(--cf-font-serif);
   letter-spacing:-.035em;margin:16px 0 18px;color:var(--cf-ink);
 }
 .article-rule{width:44px;height:2px;border-radius:2px;background:var(--cf-accent);margin:0 0 28px;opacity:.85}
@@ -133,51 +220,1743 @@ h2{
   font:550 24px/1.45 var(--cf-font-serif);letter-spacing:-.02em;
   margin:40px 0 14px;color:var(--cf-ink);
 }
-p{margin:20px 0;color:var(--cf-ink-soft)}
+article p{margin:20px 0;color:var(--cf-ink-soft)}
+
+/* Right Margin Sidebar (Sandbox) */
+.cf-pv-panel{
+  position:sticky;top:80px;z-index:4;
+  border:1px solid var(--cf-line);border-radius:var(--cf-radius-panel);
+  background:var(--cf-paper-raised);
+  box-shadow:inset 0 1px 0 var(--cf-specular),var(--cf-shadow-control);
+  display:flex;flex-direction:column;max-height:calc(100vh - 102px);overflow:hidden;
+  font:13px/1.6 var(--cf-font-sans);color:var(--cf-ink);
+}
+.cf-pv-panel-head{
+  padding:12px 14px;border-bottom:1px solid var(--cf-line-soft);background:var(--cf-paper);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.cf-pv-panel-title{display:inline-flex;align-items:center;gap:7px;font:620 13px/1.2 var(--cf-font-sans);color:var(--cf-ink)}
+.cf-pv-count{
+  font:600 10.5px/1 var(--cf-font-mono);color:var(--cf-accent);
+  padding:3px 7px;border-radius:999px;background:var(--cf-accent-wash);border:1px solid var(--cf-accent-soft);
+}
+.cf-pv-head-right{display:inline-flex;align-items:center;gap:8px}
+.cf-pv-local-tag{
+  display:inline-flex;align-items:center;gap:5px;font:500 11px/1 var(--cf-font-sans);color:var(--cf-quote);
+}
+.cf-pv-local-tag i{width:6px;height:6px;border-radius:50%;background:var(--cf-ok);box-shadow:0 0 0 3px var(--cf-ok-soft);display:block}
+.cf-pv-reset{
+  appearance:none;border:1px solid var(--cf-line);border-radius:6px;background:var(--cf-paper-raised);
+  padding:3px 7px;cursor:pointer;font:550 11px/1.2 var(--cf-font-sans);color:var(--cf-quote);
+  transition:border-color .15s,color .15s;
+}
+.cf-pv-reset:hover{border-color:var(--cf-line-strong);color:var(--cf-accent)}
+
+.cf-pv-minimap-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 14px;border-bottom:1px solid var(--cf-line-soft);
+  background:var(--cf-paper-raised);font:500 11px/1 var(--cf-font-sans);color:var(--cf-quote);
+}
+.cf-pv-minimap{display:inline-flex;align-items:center;gap:5px}
+.cf-pv-pip{
+  width:14px;height:6px;border:0;border-radius:999px;cursor:pointer;padding:0;opacity:.72;
+  transition:transform .2s var(--cf-motion-spring),opacity .16s;
+}
+.cf-pv-pip:hover,.cf-pv-pip.is-active{transform:scaleX(1.24);opacity:1}
+.cf-pv-pip[data-color=yellow]{background:#d97706}
+.cf-pv-pip[data-color=green]{background:#16a34a}
+.cf-pv-pip[data-color=blue]{background:#2563eb}
+.cf-pv-pip[data-color=pink]{background:#db2777}
+.cf-pv-pip[data-color=explain]{background:var(--cf-accent)}
+
+.cf-pv-list{
+  padding:11px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;flex:1;
+}
+.cf-pv-empty{
+  padding:22px 12px;text-align:center;color:var(--cf-quote);font-size:12.5px;line-height:1.65;
+}
+.cf-pv-card{
+  padding:11px 12px;border:1px solid var(--cf-line-soft);border-left:2.5px solid #d97706;
+  border-radius:var(--cf-radius-card);background:var(--cf-paper);
+  transition:border-color .16s var(--cf-motion-ease-out),background .16s var(--cf-motion-ease-out),box-shadow .18s var(--cf-motion-ease-out);
+}
+.cf-pv-card[data-color=yellow]{border-left-color:#d97706}
+.cf-pv-card[data-color=green]{border-left-color:#16a34a}
+.cf-pv-card[data-color=blue]{border-left-color:#2563eb}
+.cf-pv-card[data-color=pink]{border-left-color:#db2777}
+.cf-pv-card[data-color=explain]{border-left-color:var(--cf-accent);background:linear-gradient(180deg,var(--cf-accent-wash),transparent 48%),var(--cf-paper)}
+.cf-pv-card.is-active,.cf-pv-card.is-hover{
+  background:var(--cf-paper-raised);border-color:var(--cf-line);
+  box-shadow:0 8px 22px -14px rgba(20,20,19,.20);
+}
+.cf-pv-card[data-color=yellow].is-active,.cf-pv-card[data-color=yellow].is-hover{border-left-color:#d97706}
+.cf-pv-card[data-color=green].is-active,.cf-pv-card[data-color=green].is-hover{border-left-color:#16a34a}
+.cf-pv-card[data-color=blue].is-active,.cf-pv-card[data-color=blue].is-hover{border-left-color:#2563eb}
+.cf-pv-card[data-color=pink].is-active,.cf-pv-card[data-color=pink].is-hover{border-left-color:#db2777}
+.cf-pv-card[data-color=explain].is-active,.cf-pv-card[data-color=explain].is-hover{border-left-color:var(--cf-accent)}
+
+.cf-pv-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-height:18px}
+.cf-pv-locate{
+  appearance:none;border:0;background:none;padding:0;cursor:pointer;
+  font:560 11px/1 var(--cf-font-sans);color:var(--cf-quote);transition:color .14s;
+}
+.cf-pv-locate:hover{color:var(--cf-accent)}
+.cf-pv-agent-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;
+  background:var(--cf-blue-soft);color:var(--cf-blue);font:600 10.5px/1.3 var(--cf-font-sans);
+}
+.cf-pv-time{font:500 10.5px/1 var(--cf-font-sans);color:var(--cf-placeholder);margin-left:auto}
+.cf-pv-quote{
+  font:12.5px/1.55 var(--cf-font-serif);color:var(--cf-quote);
+  padding:2px 0 2px 8px;border-left:2px solid var(--cf-line);margin-bottom:7px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cf-pv-card[data-color=yellow] .cf-pv-quote{border-left-color:#d97706}
+.cf-pv-card[data-color=green] .cf-pv-quote{border-left-color:#16a34a}
+.cf-pv-card[data-color=blue] .cf-pv-quote{border-left-color:#2563eb}
+.cf-pv-card[data-color=pink] .cf-pv-quote{border-left-color:#db2777}
+.cf-pv-card[data-color=explain] .cf-pv-quote{border-left-color:var(--cf-accent)}
+
+.cf-pv-body{font:13px/1.62 var(--cf-font-sans);color:var(--cf-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.cf-pv-stream-cursor{
+  display:inline-block;width:6px;height:13px;vertical-align:-2px;margin-left:2px;
+  background:var(--cf-accent);border-radius:1px;animation:cf-pv-blink .9s steps(2) infinite;
+}
+@keyframes cf-pv-blink{50%{opacity:0}}
+.cf-pv-wikilink{
+  appearance:none;border:1px solid transparent;cursor:pointer;display:inline;
+  padding:0 5px;margin:0 1px;border-radius:5px;
+  background:var(--cf-blue-soft);color:var(--cf-blue);
+  font:560 11.5px/1.5 var(--cf-font-mono);
+  transition:border-color .15s,background .15s;
+}
+.cf-pv-wikilink:hover,.cf-pv-wikilink[aria-expanded=true]{border-color:var(--cf-blue)}
+.cf-pv-vault-snippet{
+  margin-top:8px;padding:8px 10px;border-radius:8px;
+  border:1px solid var(--cf-line);background:var(--cf-paper-raised);
+  font:12px/1.58 var(--cf-font-sans);color:var(--cf-ink-soft);
+}
+.cf-pv-vault-snippet-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;
+  font:600 10.5px/1.2 var(--cf-font-mono);color:var(--cf-blue);
+}
+.cf-pv-agent-cta{
+  margin-top:8px;padding:7px 9px;border-radius:8px;
+  border:1px dashed var(--cf-line);background:var(--cf-paper-raised);
+  font:11.5px/1.55 var(--cf-font-sans);color:var(--cf-quote);
+}
+.cf-pv-agent-cta a{font-weight:600}
+
+.cf-pv-ghost-add{
+  appearance:none;border:1px dashed var(--cf-line);border-radius:8px;background:transparent;
+  padding:6px 9px;width:100%;text-align:left;cursor:pointer;
+  font:500 12px/1.4 var(--cf-font-sans);color:var(--cf-quote);
+  transition:border-color .15s,color .15s,background .15s;
+}
+.cf-pv-ghost-add:hover{border-color:var(--cf-accent);color:var(--cf-accent);background:var(--cf-accent-wash)}
+.cf-pv-editor{
+  width:100%;min-height:64px;padding:7px 9px;border:1px solid var(--cf-focus-line);border-radius:8px;
+  background:var(--cf-paper-raised);color:var(--cf-ink);font:13px/1.58 var(--cf-font-sans);resize:vertical;
+}
+.cf-pv-editor:focus{outline:none;box-shadow:0 0 0 3px var(--cf-focus-ring)}
+
+.cf-pv-card-actions{
+  display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;
+  border-top:1px solid var(--cf-line-soft);font:550 11.5px/1 var(--cf-font-sans);color:var(--cf-quote);
+}
+.cf-pv-swatches{display:inline-flex;align-items:center;gap:5px}
+.cf-pv-sw{
+  width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(20,20,19,.18);padding:0;cursor:pointer;
+  transition:transform .2s var(--cf-motion-spring),box-shadow .15s;
+}
+.cf-pv-sw:hover{transform:scale(1.18)}
+.cf-pv-sw[data-color=yellow]{background:rgba(255,214,10,.88)}
+.cf-pv-sw[data-color=green]{background:rgba(52,199,89,.76)}
+.cf-pv-sw[data-color=blue]{background:rgba(37,99,235,.72)}
+.cf-pv-sw[data-color=pink]{background:rgba(225,29,72,.72)}
+.cf-pv-sw.on,.cf-pv-sw[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--cf-paper-raised),0 0 0 2.8px var(--cf-ink)}
+.cf-pv-act{
+  appearance:none;border:0;background:none;padding:3px 2px;cursor:pointer;
+  font:inherit;color:var(--cf-quote);transition:color .14s;
+}
+.cf-pv-act:hover{color:var(--cf-accent)}
+.cf-pv-act.primary{color:var(--cf-accent);font-weight:620}
+.cf-pv-act.right{margin-left:auto}
+
+.cf-pv-foot{
+  padding:10px 12px 12px;border-top:1px solid var(--cf-line-soft);background:var(--cf-paper);
+}
+.cf-pv-export-bar{display:flex;flex-wrap:wrap;gap:6px}
+.cf-pv-export-btn{
+  flex:1 1 auto;justify-content:center;appearance:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;padding:7px 8px;border-radius:8px;
+  border:1px solid var(--cf-line);background:var(--cf-paper-raised);color:var(--cf-ink);
+  font:580 11.5px/1.2 var(--cf-font-sans);white-space:nowrap;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.cf-pv-export-btn:hover{border-color:var(--cf-line-strong);color:var(--cf-accent)}
+.cf-pv-export-btn.obsidian{border-color:var(--cf-accent-soft);background:var(--cf-accent-wash);color:var(--cf-accent)}
+.cf-pv-export-btn.obsidian:hover{background:var(--cf-accent);border-color:var(--cf-accent);color:var(--cf-on-accent)}
+.cf-pv-status{margin-top:7px;min-height:15px;font:500 11px/1.45 var(--cf-font-sans);color:var(--cf-ok)}
+
+.cf-pv-install-banner{
+  margin-top:8px;padding:10px 11px;border-radius:10px;
+  border:1px solid var(--cf-line);background:var(--cf-paper-raised);
+  display:flex;flex-direction:column;gap:6px;
+  transition:border-color .22s,box-shadow .22s,background .22s;
+}
+.cf-pv-install-banner.is-engaged{
+  border-color:var(--cf-accent);
+  background:radial-gradient(ellipse 80% 90% at 100% 0%,var(--cf-accent-wash),transparent 70%),var(--cf-paper-raised);
+  box-shadow:0 10px 26px -16px rgba(190,60,12,.38);
+}
+.cf-pv-install-banner strong{font:620 12px/1.4 var(--cf-font-sans);color:var(--cf-ink)}
+.cf-pv-install-banner span{font:500 11px/1.5 var(--cf-font-sans);color:var(--cf-quote)}
+.cf-pv-install-banner a{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:7px 10px;border-radius:7px;background:var(--cf-accent);color:var(--cf-on-accent);
+  font:600 11.5px/1.2 var(--cf-font-sans);text-decoration:none;
+  transition:background .15s;
+}
+.cf-pv-install-banner a:hover{background:var(--cf-accent-hover);color:var(--cf-on-accent);text-decoration:none}
+
+/* Selection Floating Toolbar */
+.cf-pv-toolbar{
+  position:fixed;z-index:50;display:none;align-items:center;gap:6px;
+  padding:5px 8px;border-radius:11px;border:1px solid var(--cf-line);
+  background:var(--cf-glass-raised);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 var(--cf-specular),var(--cf-shadow-float);
+  font:560 12px/1.2 var(--cf-font-sans);
+}
+.cf-pv-toolbar.on{display:inline-flex}
+.cf-pv-tb-sep{width:1px;height:16px;background:var(--cf-line)}
+.cf-pv-tb-btn{
+  appearance:none;border:0;border-radius:7px;padding:5px 9px;cursor:pointer;
+  background:transparent;color:var(--cf-ink-soft);font:inherit;white-space:nowrap;
+  transition:background .14s,color .14s;
+}
+.cf-pv-tb-btn:hover{background:var(--cf-hover);color:var(--cf-ink)}
+.cf-pv-tb-btn.primary{background:var(--cf-accent);color:var(--cf-on-accent);font-weight:600}
+.cf-pv-tb-btn.primary:hover{background:var(--cf-accent-hover);color:var(--cf-on-accent)}
+.cf-pv-tb-btn.compare{color:var(--cf-blue);background:var(--cf-blue-soft);font-weight:600}
+.cf-pv-tb-btn.compare:hover{background:var(--cf-blue);color:#fff}
+
+/* Hover Peek Micro-Card */
+.cf-pv-peek{
+  position:fixed;z-index:48;display:none;flex-direction:column;gap:7px;
+  width:min(312px,calc(100vw - 24px));padding:9px 11px 8px;border-radius:12px;
+  border:1px solid var(--cf-line);background:var(--cf-glass-raised);
+  backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);
+  box-shadow:inset 0 1px 0 var(--cf-specular),var(--cf-shadow-float);
+  font:12.5px/1.55 var(--cf-font-sans);color:var(--cf-ink);
+}
+.cf-pv-peek.on{display:flex}
+.cf-pv-peek-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cf-pv-peek-kind{
+  display:inline-flex;align-items:center;gap:5px;
+  font:600 10.5px/1.2 var(--cf-font-mono);color:var(--cf-quote);letter-spacing:.05em;
+}
+.cf-pv-peek-dot{width:7px;height:7px;border-radius:50%;background:var(--cf-accent);flex:none}
+.cf-pv-peek-body{
+  font:12.5px/1.58 var(--cf-font-sans);color:var(--cf-ink-soft);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.cf-pv-peek-body.empty{color:var(--cf-placeholder);font-style:italic;cursor:pointer}
+.cf-pv-peek-bar{
+  display:flex;align-items:center;gap:4px;padding-top:6px;border-top:1px solid var(--cf-line-soft);
+}
+.cf-pv-peek-bar button{
+  appearance:none;border:0;border-radius:6px;padding:4px 8px;cursor:pointer;
+  background:transparent;color:var(--cf-ink-soft);font:560 11.5px/1.2 var(--cf-font-sans);
+  transition:background .14s,color .14s;
+}
+.cf-pv-peek-bar button:hover{background:var(--cf-hover);color:var(--cf-ink)}
+.cf-pv-peek-bar button[data-act=delete]{margin-left:auto;color:var(--cf-quote)}
+.cf-pv-peek-bar button[data-act=delete]:hover{background:var(--cf-bad-soft);color:var(--cf-bad)}
+
+/* 1px Glyph-Avoiding Spatial Hairline Tether Layer */
+.cf-pv-tether-layer{
+  position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:42;overflow:visible;
+  opacity:0;transition:opacity .18s var(--cf-motion-ease-out);
+}
+.cf-pv-tether-layer.on{opacity:1}
+.cf-pv-tether-layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cf-pv-tether-curve{
+  fill:none;stroke:var(--tether-color,var(--cf-accent));stroke-width:1;stroke-linecap:round;
+  stroke-dasharray:3 3.5;opacity:.72;animation:cf-pv-dash-flow 1.4s linear infinite;
+}
+.cf-pv-tether-halo{fill:var(--tether-color,var(--cf-accent));opacity:.14}
+.cf-pv-tether-dot{fill:var(--tether-color,var(--cf-accent));stroke:var(--cf-paper-raised);stroke-width:1.1}
+@keyframes cf-pv-dash-flow{from{stroke-dashoffset:13}to{stroke-dashoffset:0}}
+
+.cf-pv-edge-pill{
+  position:fixed;display:none;align-items:center;gap:5px;
+  padding:4px 9px;border-radius:999px;
+  border:1px solid var(--cf-line);background:var(--cf-glass-raised);
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 1px 0 var(--cf-specular),var(--cf-shadow-control);
+  color:var(--cf-ink-soft);font:600 11px/1.3 var(--cf-font-sans);white-space:nowrap;
+  transform:translate(-100%,-50%);
+}
+.cf-pv-edge-pill.on{display:inline-flex}
+.cf-pv-edge-pill .arrow{color:var(--tether-color,var(--cf-accent));font:700 11px/1 var(--cf-font-mono)}
+
+/* Bulletproof Self-Disable CSS when Real Extension Is Active */
+html[data-contextflow-installed] .practice-pill-installed,
+html[data-contextflow-loaded] .practice-pill-installed,
+html[data-cf-real-mode] .practice-pill-installed{display:inline-flex}
+
+html[data-contextflow-installed] .cf-pv-only,
+html[data-contextflow-loaded] .cf-pv-only,
+html[data-cf-real-mode] .cf-pv-only,
+html[data-contextflow-installed] .demo-install-cta,
+html[data-contextflow-loaded] .demo-install-cta,
+html[data-cf-real-mode] .demo-install-cta,
+html[data-contextflow-installed] .cf-pv-panel,
+html[data-contextflow-loaded] .cf-pv-panel,
+html[data-cf-real-mode] .cf-pv-panel,
+html[data-contextflow-installed] .cf-pv-tether-layer,
+html[data-contextflow-loaded] .cf-pv-tether-layer,
+html[data-cf-real-mode] .cf-pv-tether-layer,
+html[data-contextflow-installed] .cf-pv-toolbar,
+html[data-contextflow-loaded] .cf-pv-toolbar,
+html[data-cf-real-mode] .cf-pv-toolbar,
+html[data-contextflow-installed] .cf-pv-peek,
+html[data-contextflow-loaded] .cf-pv-peek,
+html[data-cf-real-mode] .cf-pv-peek{display:none!important}
+
+html[data-contextflow-installed] .demo-nav,
+html[data-contextflow-loaded] .demo-nav,
+html[data-cf-real-mode] .demo-nav,
+html[data-contextflow-installed] .practice,
+html[data-contextflow-loaded] .practice,
+html[data-cf-real-mode] .practice{max-width:780px}
+
+html[data-contextflow-installed] .demo-stage,
+html[data-contextflow-loaded] .demo-stage,
+html[data-cf-real-mode] .demo-stage{
+  display:block;max-width:780px;margin:48px auto 96px;padding:0 28px;
+}
+
+@media(max-width:1040px){
+  .demo-stage{grid-template-columns:minmax(0,1fr);gap:28px;max-width:780px}
+  .cf-pv-panel{position:static;max-height:none}
+  .cf-pv-tether-layer{display:none!important}
+}
 @media(max-width:780px){
-  .demo-nav,.practice,article{padding:0 18px}
+  .demo-nav{padding:10px 18px;flex-wrap:wrap;row-gap:10px}
+  .practice,.demo-stage{padding:0 18px}
+  html[data-contextflow-installed] .demo-stage,
+  html[data-contextflow-loaded] .demo-stage,
+  html[data-cf-real-mode] .demo-stage{padding:0 18px;margin:34px auto 72px}
   .demo-tag{display:none}
-  .practice{margin-top:20px}
-  .practice-card{padding:16px}
+  .demo-install-cta{padding:6px 10px;font-size:11.5px}
+  .practice{margin-top:18px}
+  .practice-card{padding:15px}
   .practice ol{grid-template-columns:1fr;gap:8px}
-  article{margin:34px auto 72px}
+  .demo-stage{margin:28px auto 72px}
   h1{font-size:30px}
 }
-@media(prefers-reduced-motion:reduce){a{transition:none}}
+@media(prefers-reduced-motion:reduce){
+  a,.cf-pv-tether-layer,.cf-pv-tether-curve,.cf-pv-stream-cursor{transition:none!important;animation:none!important}
+}
   </style>
 </head>
 <body>
   <header class="demo-header">
     <nav class="demo-nav" aria-label="页面导航">
-      <a class="demo-brand" href="./"><img src="assets/mark.svg" alt="" width="24" height="24"><span>Context<em>Flow</em> 笺流</span><span class="demo-tag">阅读练习</span></a>
+      <a class="demo-brand" href="./"><img src="assets/mark.svg" alt="" width="24" height="24"><span>Context<em>Flow</em> 笺流</span><span class="demo-tag">在线体验</span></a>
       <div class="demo-nav-right">
+        <a class="demo-install-cta" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装 · 免费 ↗</a>
         <a class="lang-switch" href="en/demo.html" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
         <a class="demo-back" href="./">← 返回官网</a>
       </div>
     </nav>
   </header>
-  <aside class="practice" aria-label="练习步骤">
+
+  <aside class="practice" aria-label="体验步骤">
     <div class="practice-card">
-      <div class="practice-head"><strong>十秒走完一次原位批注体验</strong><span class="practice-pill">装好扩展后体验</span></div>
+      <div class="practice-head">
+        <strong>十秒走完一次原位批注、1px 虚线与对照笔记</strong>
+        <div class="practice-head-right">
+          <button type="button" class="cf-pv-guided-btn cf-pv-only" id="cf-pv-guided-btn">点此一键体验</button>
+          <span class="practice-pill cf-pv-only">免安装互动体验</span>
+          <span class="practice-pill-installed" id="cf-pv-installed-pill">✓ 已安装扩展 · 真实模式</span>
+        </div>
+      </div>
       <ol>
-        <li><span>第 1 步</span><br>用鼠标拖选下方正文第一段任意一句，在浮出的工具条点「批注」或选一个高亮颜色。</li>
-        <li><span>第 2 步</span><br>在原文旁写下想法或粘贴截图；鼠标移到高亮上可随时查看和换色，展开侧栏可看到原文与想法的连线。</li>
-        <li><span>第 3 步</span><br>点击右侧边缘位置点或按 <kbd>Alt+[</kbd> / <kbd>Alt+]</kbd> 在想法间跳转，点底部「下载」带走 Markdown。</li>
+        <li><span>第 1 步</span><br>拖选下方正文任意一句（或点「点此一键体验」），选高亮颜色、写批注，或试一次「对照我的笔记」。</li>
+        <li><span>第 2 步</span><br>鼠标移到正文高亮上可浮现换色微卡并亮起 1px 避让虚线；原文滚出视口时自动出现方向指示胶囊。</li>
+        <li><span>第 3 步</span><br>按 <kbd>Alt+[</kbd> / <kbd>Alt+]</kbd> 在记录间巡览，点右侧底部「复制 / 下载 / 发送到 Obsidian」带走 Markdown。</li>
       </ol>
-      <p class="practice-foot"><span>如果安装扩展前已打开本页，直接点击浏览器右上角的 ContextFlow 图标即可立即激活侧栏，无需刷新。</span><a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md">查看使用指南 ↗</a></p>
+      <p class="practice-foot"><span>本页未安装扩展时以纯本地免安装体验运行（零网络请求）；装好 ContextFlow 扩展后自动切换为真实模式。</span><a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md">查看使用指南 ↗</a></p>
     </div>
   </aside>
-  <article>
-    <div class="eyebrow">ContextFlow 笺流 · 阅读练习</div>
-    <h1>让过去的理解，参与此刻的阅读</h1>
-    <div class="article-rule" aria-hidden="true"></div>
-    <p id="selection">阅读的价值不止在于获取新的信息，更在于把新的判断与已有知识联系起来。保留一句原文、记下一次疑问，就能为未来的思考留下可以重新进入的入口。</p>
-    <p>一篇文章读完以后，我们往往记得它很有启发，却忘记了真正触动自己的那句话。高亮保存原文，批注记录理由，而持续积累的个人笔记让这些片段不再孤立。</p>
-    <h2>先留下自己的判断</h2>
-    <p>与其把整篇文章复制进笔记，不如挑选一段关键论述，写清楚它回答了什么问题、与以前的认识有什么不同，以及哪些地方还需要验证。</p>
-    <p>当这些阅读记录再次出现在相关页面，我们就不必每次从头开始理解。过去的上下文和当前的问题可以一起参与思考。</p>
-    <h2>让知识回到自己的工具里</h2>
-    <p>阅读记录应当能够导出、迁移和继续编辑。无论使用 Markdown、Obsidian 还是其他笔记工具，最终留下的都应该是自己能够管理的内容。</p>
-  </article>
+
+  <div class="demo-stage" id="cf-pv-stage">
+    <article id="cf-pv-article">
+      <div class="eyebrow">ContextFlow 笺流 · 阅读练习</div>
+      <h1>让过去的理解，参与此刻的阅读</h1>
+      <div class="article-rule" aria-hidden="true"></div>
+      <p id="selection">阅读的价值不止在于获取新的信息，更在于把新的判断与已有知识联系起来。保留一句原文、记下一次疑问，就能为未来的思考留下可以重新进入的入口。</p>
+      <p>一篇文章读完以后，我们往往记得它很有启发，却忘记了真正触动自己的那句话。高亮保存原文，批注记录理由，而持续积累的个人笔记让这些片段不再孤立。</p>
+      <h2>先留下自己的判断</h2>
+      <p>与其把整篇文章复制进笔记，不如挑选一段关键论述，写清楚它回答了什么问题、与以前的认识有什么不同，以及哪些地方还需要验证。</p>
+      <p>当这些阅读记录再次出现在相关页面，我们就不必每次从头开始理解。过去的上下文和当前的问题可以一起参与思考。</p>
+      <h2>让知识回到自己的工具里</h2>
+      <p>阅读记录应当能够导出、迁移和继续编辑。无论使用 Markdown、Obsidian 还是其他笔记工具，最终留下的都应该是自己能够管理的内容。</p>
+    </article>
+
+    <aside class="cf-pv-panel" id="cf-pv-panel" aria-label="ContextFlow 笺流互动试玩侧栏">
+      <div class="cf-pv-panel-head">
+        <span class="cf-pv-panel-title">阅读记录 <span class="cf-pv-count" id="cf-pv-count">1</span></span>
+        <div class="cf-pv-head-right">
+          <span class="cf-pv-local-tag"><i aria-hidden="true"></i>零网络本地运行</span>
+          <button type="button" class="cf-pv-reset" id="cf-pv-reset">重置</button>
+        </div>
+      </div>
+      <div class="cf-pv-minimap-row">
+        <span>按位置跳转</span>
+        <div class="cf-pv-minimap" id="cf-pv-minimap" aria-label="按位置跳转记录"></div>
+      </div>
+      <div class="cf-pv-list" id="cf-pv-list"></div>
+      <div class="cf-pv-foot">
+        <div class="cf-pv-export-bar">
+          <button type="button" class="cf-pv-export-btn" id="cf-pv-copy">复制 Markdown</button>
+          <button type="button" class="cf-pv-export-btn" id="cf-pv-download">下载 .md</button>
+          <button type="button" class="cf-pv-export-btn obsidian" id="cf-pv-obsidian">发送到 Obsidian ↗</button>
+        </div>
+        <div class="cf-pv-status" id="cf-pv-status" role="status" aria-live="polite"></div>
+        <div class="cf-pv-install-banner" id="cf-pv-install-banner">
+          <strong>想在任意网页直接这样阅读？</strong>
+          <span>免费开源 Chrome 扩展零账号即用；按需连接桌面端还能用本机 Agent 只读检索你的 Obsidian 笔记库。</span>
+          <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装 · 免费 ↗</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="cf-pv-toolbar" id="cf-pv-toolbar" role="toolbar" aria-label="划词操作工具条">
+    <div class="cf-pv-swatches" aria-label="选择高亮颜色">
+      <button type="button" class="cf-pv-sw" data-pick="yellow" data-color="yellow" aria-label="黄色高亮"></button>
+      <button type="button" class="cf-pv-sw" data-pick="green" data-color="green" aria-label="绿色高亮"></button>
+      <button type="button" class="cf-pv-sw" data-pick="blue" data-color="blue" aria-label="蓝色高亮"></button>
+      <button type="button" class="cf-pv-sw" data-pick="pink" data-color="pink" aria-label="粉色高亮"></button>
+    </div>
+    <span class="cf-pv-tb-sep" aria-hidden="true"></span>
+    <button type="button" class="cf-pv-tb-btn primary" id="cf-pv-tb-annotate">批注</button>
+    <button type="button" class="cf-pv-tb-btn compare" id="cf-pv-tb-compare">对照我的笔记</button>
+  </div>
+
+  <div class="cf-pv-peek" id="cf-pv-peek" role="dialog" aria-label="高亮批注速览微卡">
+    <div class="cf-pv-peek-top">
+      <span class="cf-pv-peek-kind"><span class="cf-pv-peek-dot" id="cf-pv-peek-dot"></span><span id="cf-pv-peek-label">批注</span></span>
+      <div class="cf-pv-swatches" id="cf-pv-peek-swatches" role="group" aria-label="切换高亮颜色">
+        <button type="button" class="cf-pv-sw" data-c="yellow" data-color="yellow" aria-label="切换为黄色高亮" aria-pressed="false"></button>
+        <button type="button" class="cf-pv-sw" data-c="green" data-color="green" aria-label="切换为绿色高亮" aria-pressed="false"></button>
+        <button type="button" class="cf-pv-sw" data-c="blue" data-color="blue" aria-label="切换为蓝色高亮" aria-pressed="false"></button>
+        <button type="button" class="cf-pv-sw" data-c="pink" data-color="pink" aria-label="切换为粉色高亮" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div class="cf-pv-peek-body" id="cf-pv-peek-body"></div>
+    <div class="cf-pv-peek-bar">
+      <button type="button" data-act="edit" id="cf-pv-peek-edit">编辑</button>
+      <button type="button" data-act="locate">定位侧栏</button>
+      <button type="button" data-act="delete">删除</button>
+    </div>
+  </div>
+
+  <div class="cf-pv-tether-layer" id="cf-pv-tether-layer" aria-hidden="true">
+    <svg id="cf-pv-tether-svg">
+      <path class="cf-pv-tether-curve" id="cf-pv-tether-curve" d=""></path>
+      <circle class="cf-pv-tether-halo" id="cf-pv-halo-a" cx="-20" cy="-20" r="4"></circle>
+      <circle class="cf-pv-tether-dot" id="cf-pv-dot-a" cx="-20" cy="-20" r="2"></circle>
+      <circle class="cf-pv-tether-halo" id="cf-pv-halo-b" cx="-20" cy="-20" r="4"></circle>
+      <circle class="cf-pv-tether-dot" id="cf-pv-dot-b" cx="-20" cy="-20" r="2"></circle>
+    </svg>
+    <div class="cf-pv-edge-pill" id="cf-pv-edge-pill">
+      <span class="arrow" id="cf-pv-pill-arrow"></span>
+      <span id="cf-pv-pill-text"></span>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const STORE_URL = 'https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm';
+    const COLORS = ['yellow', 'green', 'blue', 'pink'];
+    const COLOR_NAMES = { yellow: '黄色', green: '绿色', blue: '蓝色', pink: '粉色' };
+    const STROKE_COLORS = {
+      yellow: '#d97706',
+      green: '#16a34a',
+      blue: '#2563eb',
+      pink: '#db2777',
+      explain: 'var(--cf-accent)',
+    };
+    const HL_KEYS = ['cf-pv-yellow', 'cf-pv-green', 'cf-pv-blue', 'cf-pv-pink', 'cf-pv-explain', 'cf-pv-noted', 'cf-pv-hover', 'cf-pv-flash'];
+    const SUPPORTS_HL = typeof CSS !== 'undefined' && !!CSS.highlights && typeof Highlight === 'function';
+
+    const articleEl = document.getElementById('cf-pv-article');
+    const panelEl = document.getElementById('cf-pv-panel');
+    const listEl = document.getElementById('cf-pv-list');
+    const minimapEl = document.getElementById('cf-pv-minimap');
+    const countEl = document.getElementById('cf-pv-count');
+    const statusEl = document.getElementById('cf-pv-status');
+    const bannerEl = document.getElementById('cf-pv-install-banner');
+    const toolbarEl = document.getElementById('cf-pv-toolbar');
+    const peekEl = document.getElementById('cf-pv-peek');
+    const peekDotEl = document.getElementById('cf-pv-peek-dot');
+    const peekLabelEl = document.getElementById('cf-pv-peek-label');
+    const peekSwatchesEl = document.getElementById('cf-pv-peek-swatches');
+    const peekBodyEl = document.getElementById('cf-pv-peek-body');
+    const peekEditEl = document.getElementById('cf-pv-peek-edit');
+    const tetherLayer = document.getElementById('cf-pv-tether-layer');
+    const tetherCurve = document.getElementById('cf-pv-tether-curve');
+    const haloA = document.getElementById('cf-pv-halo-a');
+    const dotA = document.getElementById('cf-pv-dot-a');
+    const haloB = document.getElementById('cf-pv-halo-b');
+    const dotB = document.getElementById('cf-pv-dot-b');
+    const edgePill = document.getElementById('cf-pv-edge-pill');
+    const pillArrow = document.getElementById('cf-pv-pill-arrow');
+    const pillText = document.getElementById('cf-pv-pill-text');
+    const guidedBtn = document.getElementById('cf-pv-guided-btn');
+
+    const ac = new AbortController();
+    const { signal } = ac;
+    const activeTimers = new Set();
+    let tornDown = false;
+    let observer = null;
+    let rafId = 0;
+
+    const addTimer = (fn, ms) => {
+      const id = setTimeout(() => {
+        activeTimers.delete(id);
+        if (!tornDown) fn();
+      }, ms);
+      activeTimers.add(id);
+      return id;
+    };
+    const clearTimer = (id) => {
+      if (!id) return;
+      clearTimeout(id);
+      activeTimers.delete(id);
+    };
+
+    const isRealExtensionActive = () =>
+      document.documentElement.hasAttribute('data-contextflow-installed')
+      || document.documentElement.hasAttribute('data-contextflow-loaded')
+      || !!document.querySelector('[data-contextflow="panel"]');
+
+    const unwrapFallbackSpans = () => {
+      if (!articleEl) return;
+      const parents = new Set();
+      for (const span of articleEl.querySelectorAll('.cf-pv-hl')) {
+        const parent = span.parentNode;
+        if (!parent) continue;
+        parents.add(parent);
+        while (span.firstChild) parent.insertBefore(span.firstChild, span);
+        parent.removeChild(span);
+      }
+      for (const parent of parents) parent.normalize();
+    };
+
+    const clearAllHighlights = () => {
+      if (typeof CSS !== 'undefined' && CSS.highlights) {
+        for (const key of HL_KEYS) CSS.highlights.delete(key);
+      }
+      unwrapFallbackSpans();
+    };
+
+    function teardownPreview() {
+      if (tornDown) return;
+      tornDown = true;
+      document.documentElement.setAttribute('data-cf-real-mode', '1');
+      if (observer) { observer.disconnect(); observer = null; }
+      for (const id of activeTimers) clearTimeout(id);
+      activeTimers.clear();
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      ac.abort();
+      clearAllHighlights();
+      articleEl?.classList.remove('cf-pv-hitting');
+      panelEl?.remove();
+      toolbarEl?.remove();
+      peekEl?.remove();
+      tetherLayer?.remove();
+    }
+
+    if (isRealExtensionActive()) {
+      teardownPreview();
+      return;
+    }
+
+    if (typeof MutationObserver === 'function') {
+      observer = new MutationObserver(() => {
+        if (isRealExtensionActive()) teardownPreview();
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-contextflow-installed', 'data-contextflow-loaded'],
+        childList: true,
+      });
+    }
+
+    const MOCK_VAULT = {
+      '[[卡片盒笔记与出处锚点]]': {
+        path: 'Vault/笔记方法/卡片盒笔记与出处锚点.md',
+        excerpt: '单靠收藏链接无法建立记忆索引。每条原子卡片必须绑定触发它的原句与当时的疑问，三个月后回看才不会只剩孤立结论。',
+      },
+      '[[主动回忆与阅读编码]]': {
+        path: 'Vault/认知与阅读/主动回忆与阅读编码.md',
+        excerpt: '复述判断比整段标黄更能提升留存：只要在原文旁写下一句反驳或联想，大脑就会把新概念挂接到既有心智模型上。',
+      },
+      '[[批判性阅读检查清单]]': {
+        path: 'Vault/研究工作流/批判性阅读检查清单.md',
+        excerpt: '精读长文时固定记录三问：它真正回答了什么问题？与我此前的默认假设哪一点冲突？哪条论据仍需要外部论文交叉核实？',
+      },
+      '[[上下文复现与增量综合]]': {
+        path: 'Vault/知识库架构/上下文复现与增量综合.md',
+        excerpt: '真正稀缺的不是存下更多网页，而是在再次遇到相关议题时，过去的思考能够自然浮现在阅读现场继续生长。',
+      },
+      '[[纯文本所有权与单文件同步]]': {
+        path: 'Vault/工具原则/纯文本所有权与单文件同步.md',
+        excerpt: '阅读记录必须落回自己掌控的 Markdown 目录或 Obsidian 笔记库，并且支持对同一篇文章持续增量更新，告别重复剪藏与碎片副本。',
+      },
+    };
+
+    const COMPARE_BY_PARA = [
+      {
+        text: '与你授权笔记库中的 [[卡片盒笔记与出处锚点]] 和 [[主动回忆与阅读编码]] 高度呼应：决定阅读留存的不是信息吞吐量，而是是否在当下把新判断挂接到已有问题上。建议在原文旁补一句“这如何修正我之前的看法”。',
+        links: ['[[卡片盒笔记与出处锚点]]', '[[主动回忆与阅读编码]]'],
+      },
+      {
+        text: '对照 [[主动回忆与阅读编码]] 与 [[卡片盒笔记与出处锚点]]：你此前记录过“无批注的纯高亮一周后几乎等价于未读”。本段进一步指出，高亮保存作者语境、批注记录个人理由，两者合在一起才能让片段在跨文章检索时重新连成网络。',
+        links: ['[[主动回忆与阅读编码]]', '[[卡片盒笔记与出处锚点]]'],
+      },
+      {
+        text: '这与你总结的 [[批判性阅读检查清单]] 和 [[上下文复现与增量综合]] 完全一致——与其整篇复制进剪藏箱，不如只围绕关键论述拆出“回答的问题 / 认知差异 / 待验证点”，把阅读直接转为可执行的研究线索。',
+        links: ['[[批判性阅读检查清单]]', '[[上下文复现与增量综合]]'],
+      },
+      {
+        text: '你曾在 [[上下文复现与增量综合]] 与 [[批判性阅读检查清单]] 里提到过同类痛点：每次读新文章都像从零开始。在阅读现场直接调取历史笔记，相当于把个人知识库变成此刻思考的实时工作台。',
+        links: ['[[上下文复现与增量综合]]', '[[批判性阅读检查清单]]'],
+      },
+      {
+        text: '对应你的 [[纯文本所有权与单文件同步]] 与 [[上下文复现与增量综合]] 原则：工具可以更替，但思考资产必须以开放 Markdown 留在本地文件系统里，并支持每次补读持续增量写回同一份文件。',
+        links: ['[[纯文本所有权与单文件同步]]', '[[上下文复现与增量综合]]'],
+      },
+    ];
+
+    const hlMap = new Map();
+    let notes = [];
+    let activeId = null;
+    let editingId = null;
+    let hoveredCardId = null;
+    let hoveredMarkId = null;
+    let peekOpenId = null;
+    let peekPointerInside = false;
+    let peekShowTimer = 0;
+    let peekHideTimer = 0;
+    let flashTimer = 0;
+    let tetherPreviewId = null;
+    let tetherLockedId = null;
+    let tetherLockUntil = 0;
+    let pendingRange = null;
+    let nextSeq = 1;
+
+    const engage = () => bannerEl?.classList.add('is-engaged');
+    const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
+
+    const paragraphIndexOf = (node) => {
+      const paras = [...articleEl.querySelectorAll('p')];
+      let el = node?.nodeType === 1 ? node : node?.parentElement;
+      while (el && el !== articleEl) {
+        const idx = paras.indexOf(el);
+        if (idx !== -1) return idx;
+        el = el.parentElement;
+      }
+      return 0;
+    };
+
+    const findPhraseRange = (container, phrase) => {
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const idx = node.nodeValue.indexOf(phrase);
+        if (idx !== -1) {
+          const r = document.createRange();
+          r.setStart(node, idx);
+          r.setEnd(node, idx + phrase.length);
+          return r;
+        }
+      }
+      return null;
+    };
+
+    const wrapFallbackRange = (range, id, color) => {
+      const walker = document.createTreeWalker(articleEl, NodeFilter.SHOW_TEXT);
+      const hits = [];
+      let cur;
+      while ((cur = walker.nextNode())) {
+        if (!cur.nodeValue || !cur.nodeValue.trim()) continue;
+        if (cur.parentElement?.closest('.cf-pv-hl')) continue;
+        if (!range.intersectsNode(cur)) continue;
+        const start = cur === range.startContainer ? range.startOffset : 0;
+        const end = cur === range.endContainer ? range.endOffset : cur.nodeValue.length;
+        if (end > start) hits.push({ node: cur, start, end });
+      }
+      if (!hits.length) return false;
+      for (const item of hits.reverse()) {
+        const piece = item.node.splitText(item.start);
+        piece.splitText(item.end - item.start);
+        const span = document.createElement('span');
+        span.className = 'cf-pv-hl';
+        span.dataset.cfPvId = id;
+        span.dataset.color = color;
+        piece.parentNode.replaceChild(span, piece);
+        span.appendChild(piece);
+      }
+      return true;
+    };
+
+    const unwrapFallbackId = (id) => {
+      const parents = new Set();
+      for (const span of articleEl.querySelectorAll(`.cf-pv-hl[data-cf-pv-id="${id}"]`)) {
+        const parent = span.parentNode;
+        if (!parent) continue;
+        parents.add(parent);
+        while (span.firstChild) parent.insertBefore(span.firstChild, span);
+        parent.removeChild(span);
+      }
+      for (const parent of parents) parent.normalize();
+    };
+
+    const renderHighlights = () => {
+      if (tornDown) return;
+      if (SUPPORTS_HL) {
+        const byChannel = new Map();
+        const noted = [];
+        for (const [id, item] of hlMap) {
+          const note = notes.find((n) => n.id === id);
+          if (!note) continue;
+          const ch = note.kind === 'compare' ? 'explain' : (COLORS.includes(note.color) ? note.color : 'yellow');
+          let arr = byChannel.get(ch);
+          if (!arr) byChannel.set(ch, arr = []);
+          arr.push(item.range);
+          if (note.kind !== 'compare' && String(note.body || '').trim()) noted.push(item.range);
+        }
+        for (const ch of [...COLORS, 'explain']) {
+          const ranges = byChannel.get(ch);
+          if (ranges && ranges.length) CSS.highlights.set(`cf-pv-${ch}`, new Highlight(...ranges));
+          else CSS.highlights.delete(`cf-pv-${ch}`);
+        }
+        if (noted.length) CSS.highlights.set('cf-pv-noted', new Highlight(...noted));
+        else CSS.highlights.delete('cf-pv-noted');
+      } else {
+        for (const note of notes) {
+          const ch = note.kind === 'compare' ? 'explain' : note.color;
+          for (const span of articleEl.querySelectorAll(`.cf-pv-hl[data-cf-pv-id="${note.id}"]`)) {
+            span.dataset.color = ch;
+          }
+        }
+      }
+    };
+
+    const setHoverHighlight = (id) => {
+      if (tornDown) return;
+      if (SUPPORTS_HL) {
+        const item = id ? hlMap.get(id) : null;
+        if (item) CSS.highlights.set('cf-pv-hover', new Highlight(item.range));
+        else CSS.highlights.delete('cf-pv-hover');
+      } else {
+        for (const span of articleEl.querySelectorAll('.cf-pv-hl')) {
+          span.classList.toggle('is-hover', span.dataset.cfPvId === id);
+        }
+      }
+    };
+
+    const flashHighlight = (id) => {
+      if (!SUPPORTS_HL || tornDown) return;
+      const item = hlMap.get(id);
+      if (!item) return;
+      CSS.highlights.set('cf-pv-flash', new Highlight(item.range));
+      clearTimer(flashTimer);
+      flashTimer = addTimer(() => CSS.highlights.delete('cf-pv-flash'), 950);
+    };
+
+    const rectListOf = (id) => {
+      if (SUPPORTS_HL) {
+        const item = hlMap.get(id);
+        if (!item) return [];
+        try {
+          return Array.from(item.range.getClientRects()).filter((r) => r.width || r.height);
+        } catch { return []; }
+      }
+      const spans = [...articleEl.querySelectorAll(`.cf-pv-hl[data-cf-pv-id="${id}"]`)];
+      const out = [];
+      for (const span of spans) {
+        for (const r of Array.from(span.getClientRects())) {
+          if (r.width || r.height) out.push(r);
+        }
+      }
+      return out;
+    };
+
+    const anchorMetaOf = (id) => {
+      const rects = rectListOf(id);
+      if (!rects.length) return null;
+      const vh = window.innerHeight || 900;
+      const visible = rects.filter((r) => r.bottom > 0 && r.top < vh);
+      const pool = visible.length ? visible : rects;
+      const rect = pool.reduce((best, r) => (r.right > best.right ? r : best), pool[0]);
+
+      let blockRight = rect.right;
+      let lineRight = rect.right;
+      let trailingOnLine = false;
+
+      try {
+        let endNode = null;
+        let endOffset = 0;
+        let block = null;
+        if (SUPPORTS_HL) {
+          const range = hlMap.get(id)?.range;
+          if (range) {
+            endNode = range.endContainer;
+            endOffset = range.endOffset;
+            block = endNode.nodeType === 1 ? endNode : endNode.parentElement;
+          }
+        } else {
+          const spans = [...articleEl.querySelectorAll(`.cf-pv-hl[data-cf-pv-id="${id}"]`)];
+          const lastSpan = spans[spans.length - 1];
+          if (lastSpan && lastSpan.parentNode) {
+            endNode = lastSpan.parentNode;
+            endOffset = Array.prototype.indexOf.call(lastSpan.parentNode.childNodes, lastSpan) + 1;
+            block = lastSpan.parentElement;
+          }
+        }
+        while (block && block !== document.body && block !== document.documentElement) {
+          const display = getComputedStyle(block).display;
+          if (display && !display.startsWith('inline')) {
+            const br = block.getBoundingClientRect();
+            if (br && br.width) { blockRight = br.right; break; }
+          }
+          block = block.parentElement;
+        }
+        if (block && endNode) {
+          const tail = document.createRange();
+          tail.setStart(endNode, endOffset);
+          tail.setEnd(block, block.childNodes.length);
+          if (tail.toString().trim()) {
+            for (const tr of Array.from(tail.getClientRects())) {
+              if (tr.width > 2 && tr.height > 2 && tr.top < rect.bottom - 2 && tr.bottom > rect.top + 2 && tr.left >= rect.right - 4) {
+                trailingOnLine = true;
+                if (tr.right > lineRight) lineRight = tr.right;
+              }
+            }
+          }
+        }
+      } catch { /* ignore */ }
+      return { rect, blockRight, lineRight, trailingOnLine };
+    };
+
+    const bezierPath = (x1, y1, x2, y2) => {
+      const dx = x2 - x1;
+      const ctrl = Math.max(36, Math.min(160, Math.abs(dx) * 0.45));
+      const c1x = x1 + (dx >= 0 ? ctrl : -ctrl);
+      const c2x = x2 - (dx >= 0 ? ctrl : -ctrl);
+      return `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${c1x.toFixed(1)} ${y1.toFixed(1)}, ${c2x.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    };
+
+    const routedTetherPath = (x1, y1, x2, y2, marginX) => {
+      const mx = Math.min(Math.max(x1 + 10, marginX), x2 - 22);
+      if (mx <= x1 + 10) return bezierPath(x1, y1, x2, y2);
+      const dx = x2 - mx;
+      const ctrl = Math.max(24, Math.min(120, Math.abs(dx) * 0.48));
+      const c1x = mx + ctrl;
+      const c2x = x2 - ctrl;
+      return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${mx.toFixed(1)} ${y1.toFixed(1)} C ${c1x.toFixed(1)} ${y1.toFixed(1)}, ${c2x.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    };
+
+    const activeTetherId = () => tetherPreviewId || tetherLockedId;
+
+    const hideTether = () => {
+      tetherLayer?.classList.remove('on');
+      edgePill?.classList.remove('on');
+    };
+
+    const drawTether = () => {
+      if (tornDown) return;
+      const id = activeTetherId();
+      if (!id || window.innerWidth <= 1040) return hideTether();
+      const panelRect = panelEl.getBoundingClientRect();
+      const listRect = listEl.getBoundingClientRect();
+      const artRect = articleEl.getBoundingClientRect();
+      if (panelRect.left <= artRect.right - 20) return hideTether();
+
+      const card = listEl.querySelector(`.cf-pv-card[data-id="${id}"]`);
+      if (!card) return hideTether();
+      const target = card.getBoundingClientRect();
+      if (target.bottom < listRect.top + 4 || target.top > listRect.bottom - 4) return hideTether();
+
+      const meta = anchorMetaOf(id);
+      if (!meta || (!meta.rect.width && !meta.rect.height)) return hideTether();
+      const src = meta.rect;
+      const note = notes.find((n) => n.id === id);
+      const colorKey = note?.kind === 'compare' ? 'explain' : (note?.color || 'yellow');
+      tetherLayer.style.setProperty('--tether-color', STROKE_COLORS[colorKey] || STROKE_COLORS.explain);
+
+      const vh = window.innerHeight || 900;
+      const x2 = Math.max(24, Math.min(Math.max(panelRect.left + 2, target.left + 1), panelRect.left + 44));
+      const y2 = Math.min(Math.max(listRect.top + 14, target.top + Math.min(target.height * 0.28, 26)), listRect.bottom - 14);
+      const offAbove = src.bottom < 8;
+      const offBelow = src.top > vh - 8;
+
+      if (offAbove || offBelow) {
+        const pillX = Math.max(120, panelRect.left - 16);
+        edgePill.style.left = `${Math.round(pillX)}px`;
+        edgePill.style.top = `${Math.round(y2)}px`;
+        pillArrow.textContent = offAbove ? '↑' : '↓';
+        pillText.textContent = offAbove ? '原文在上方' : '原文在下方';
+        edgePill.classList.add('on');
+        const d = `M ${(pillX + 2).toFixed(1)} ${y2.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        tetherCurve.setAttribute('d', d);
+        haloA.setAttribute('cx', '-20'); dotA.setAttribute('cx', '-20');
+        haloB.setAttribute('cx', x2.toFixed(1)); haloB.setAttribute('cy', y2.toFixed(1));
+        dotB.setAttribute('cx', x2.toFixed(1)); dotB.setAttribute('cy', y2.toFixed(1));
+        tetherLayer.classList.add('on');
+        return;
+      }
+
+      edgePill.classList.remove('on');
+      const trailing = Boolean(meta.trailingOnLine);
+      const x1 = Math.min(trailing ? src.right : src.right + 4, x2 - 18);
+      if (x1 <= 4 || x2 - x1 < 14) return hideTether();
+      const rawY1 = trailing ? src.bottom + 2 : src.top + src.height / 2;
+      const y1 = Math.min(Math.max(10, rawY1), vh - 10);
+      const columnClearX = meta.blockRight < x2 - 22 ? meta.blockRight + 8 : (meta.lineRight < x2 - 22 ? meta.lineRight + 8 : 0);
+      const shouldRoute = columnClearX > x1 + 14 && (trailing || (meta.blockRight - src.right > 28 && Math.abs(y2 - y1) > 28));
+      const d = shouldRoute ? routedTetherPath(x1, y1, x2, y2, columnClearX) : bezierPath(x1, y1, x2, y2);
+
+      tetherCurve.setAttribute('d', d);
+      haloA.setAttribute('cx', x1.toFixed(1)); haloA.setAttribute('cy', y1.toFixed(1));
+      dotA.setAttribute('cx', x1.toFixed(1)); dotA.setAttribute('cy', y1.toFixed(1));
+      haloB.setAttribute('cx', x2.toFixed(1)); haloB.setAttribute('cy', y2.toFixed(1));
+      dotB.setAttribute('cx', x2.toFixed(1)); dotB.setAttribute('cy', y2.toFixed(1));
+      tetherLayer.classList.add('on');
+    };
+
+    const startTetherTracking = () => {
+      if (rafId || tornDown) return;
+      const step = () => {
+        rafId = 0;
+        if (tornDown) return;
+        const now = performance.now();
+        if (tetherLockedId && now >= tetherLockUntil) {
+          tetherLockedId = null;
+          if (!tetherPreviewId) { hideTether(); return; }
+        }
+        if (!activeTetherId()) { hideTether(); return; }
+        drawTether();
+        if (tetherLockedId) rafId = requestAnimationFrame(step);
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    const showTetherFor = (id) => {
+      tetherPreviewId = id || null;
+      if (!activeTetherId()) hideTether();
+      else drawTether();
+    };
+
+    const lockTether = (id, ms = 1900) => {
+      if (!id || tornDown) return;
+      tetherLockedId = id;
+      tetherLockUntil = performance.now() + ms;
+      drawTether();
+      startTetherTracking();
+    };
+
+    const syncCardStates = () => {
+      const hoverTarget = hoveredMarkId || hoveredCardId || peekOpenId;
+      for (const card of listEl.querySelectorAll('.cf-pv-card')) {
+        card.classList.toggle('is-active', card.dataset.id === activeId);
+        card.classList.toggle('is-hover', card.dataset.id === hoverTarget);
+      }
+      for (const pip of minimapEl.querySelectorAll('.cf-pv-pip')) {
+        pip.classList.toggle('is-active', pip.dataset.id === activeId);
+      }
+    };
+
+    const jumpToPassage = (id) => {
+      const note = notes.find((n) => n.id === id);
+      if (!note) return;
+      activeId = id;
+      syncCardStates();
+      let el = null;
+      if (SUPPORTS_HL) {
+        const node = hlMap.get(id)?.range?.startContainer;
+        el = node?.nodeType === 1 ? node : node?.parentElement;
+      } else {
+        el = articleEl.querySelector(`.cf-pv-hl[data-cf-pv-id="${id}"]`);
+      }
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      flashHighlight(id);
+      lockTether(id, 2100);
+    };
+
+    const hitTestPoint = (x, y) => {
+      if (SUPPORTS_HL) {
+        let node = null;
+        let offset = 0;
+        if (document.caretPositionFromPoint) {
+          const pos = document.caretPositionFromPoint(x, y);
+          if (pos) { node = pos.offsetNode; offset = pos.offset; }
+        } else if (document.caretRangeFromPoint) {
+          const r = document.caretRangeFromPoint(x, y);
+          if (r) { node = r.startContainer; offset = r.startOffset; }
+        }
+        if (!node) return null;
+        let hitId = null;
+        let hitLen = Infinity;
+        for (const [id, { range }] of hlMap) {
+          let inside = false;
+          try { inside = range.isPointInRange(node, offset); } catch { /* ignore */ }
+          if (!inside) continue;
+          const rects = Array.from(range.getClientRects());
+          const nearRect = rects.some((r) => x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3);
+          if (!nearRect) continue;
+          const len = String(range).length;
+          if (len < hitLen) { hitLen = len; hitId = id; }
+        }
+        return hitId;
+      }
+      const el = document.elementFromPoint(x, y)?.closest?.('.cf-pv-hl');
+      return el?.dataset?.cfPvId || null;
+    };
+
+    const hidePeek = () => {
+      clearTimer(peekShowTimer);
+      clearTimer(peekHideTimer);
+      peekShowTimer = 0;
+      peekHideTimer = 0;
+      peekOpenId = null;
+      peekPointerInside = false;
+      peekEl?.classList.remove('on');
+      if (!hoveredCardId && !hoveredMarkId) {
+        setHoverHighlight(null);
+        showTetherFor(null);
+      }
+      syncCardStates();
+    };
+
+    const scheduleHidePeek = (ms = 190) => {
+      clearTimer(peekShowTimer);
+      peekShowTimer = 0;
+      if (!peekEl?.classList.contains('on') || peekPointerInside) return;
+      clearTimer(peekHideTimer);
+      peekHideTimer = addTimer(() => {
+        if (!peekPointerInside) hidePeek();
+      }, ms);
+    };
+
+    const showPeek = (id) => {
+      const note = notes.find((n) => n.id === id);
+      if (!note || tornDown) return;
+      const meta = anchorMetaOf(id);
+      if (!meta) return;
+      peekOpenId = id;
+      const isCompare = note.kind === 'compare';
+      const colorKey = isCompare ? 'explain' : note.color;
+      peekDotEl.style.background = STROKE_COLORS[colorKey] || STROKE_COLORS.explain;
+      peekLabelEl.textContent = isCompare ? '对照笔记' : (note.body ? '批注' : '高亮');
+      peekSwatchesEl.hidden = isCompare;
+      for (const sw of peekSwatchesEl.querySelectorAll('.cf-pv-sw')) {
+        const on = sw.dataset.c === note.color;
+        sw.classList.toggle('on', on);
+        sw.setAttribute('aria-pressed', String(on));
+      }
+      const text = String(note.body || '').trim();
+      peekBodyEl.textContent = text || '暂无批注，点击补充你的想法…';
+      peekBodyEl.classList.toggle('empty', !text);
+      peekEditEl.textContent = isCompare ? '查看侧栏' : (text ? '编辑' : '写批注');
+
+      peekEl.classList.add('on');
+      const box = peekEl.getBoundingClientRect();
+      const w = box.width || 292;
+      const h = box.height || 104;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 800;
+      const rect = meta.rect;
+      const left = Math.min(Math.max(10, rect.left + rect.width / 2 - w / 2), Math.max(10, vw - w - 10));
+      const above = rect.top - h - 10;
+      const top = above >= 68 ? above : Math.min(rect.bottom + 10, Math.max(10, vh - h - 10));
+      peekEl.style.left = `${Math.round(left)}px`;
+      peekEl.style.top = `${Math.round(top)}px`;
+      setHoverHighlight(id);
+      showTetherFor(id);
+      syncCardStates();
+    };
+
+    const scheduleShowPeek = (id, delay = 180) => {
+      clearTimer(peekHideTimer);
+      if (peekOpenId === id && peekEl.classList.contains('on')) return;
+      clearTimer(peekShowTimer);
+      peekShowTimer = addTimer(() => showPeek(id), delay);
+    };
+
+    const recolorNote = (id, color) => {
+      const note = notes.find((n) => n.id === id);
+      if (!note || note.kind === 'compare') return;
+      note.color = color;
+      engage();
+      renderHighlights();
+      renderCards();
+      if (peekOpenId === id) showPeek(id);
+      showTetherFor(id);
+    };
+
+    const deleteNote = (id) => {
+      notes = notes.filter((n) => n.id !== id);
+      hlMap.delete(id);
+      if (!SUPPORTS_HL) unwrapFallbackId(id);
+      if (editingId === id) editingId = null;
+      if (activeId === id) activeId = notes[0]?.id || null;
+      if (peekOpenId === id) hidePeek();
+      if (tetherPreviewId === id) tetherPreviewId = null;
+      if (tetherLockedId === id) tetherLockedId = null;
+      renderHighlights();
+      renderCards();
+      hideTether();
+    };
+
+    const renderBodyWithLinks = (container, note) => {
+      const text = note.body || '';
+      const links = note.wikilinks || [];
+      if (!links.length) {
+        container.textContent = text;
+        if (note.streaming) {
+          const cur = document.createElement('span');
+          cur.className = 'cf-pv-stream-cursor';
+          container.appendChild(cur);
+        }
+        return;
+      }
+      const pattern = /(\[\[[^\]]+\]\])/g;
+      const parts = text.split(pattern);
+      for (const part of parts) {
+        if (!part) continue;
+        if (MOCK_VAULT[part]) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cf-pv-wikilink';
+          btn.textContent = part;
+          btn.setAttribute('aria-expanded', String(note.openLink === part));
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            note.openLink = note.openLink === part ? null : part;
+            engage();
+            renderCards();
+            drawTether();
+          });
+          container.appendChild(btn);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      }
+      if (note.streaming) {
+        const cur = document.createElement('span');
+        cur.className = 'cf-pv-stream-cursor';
+        container.appendChild(cur);
+      }
+    };
+
+    const renderCards = () => {
+      if (tornDown) return;
+      countEl.textContent = String(notes.length);
+      listEl.textContent = '';
+      minimapEl.textContent = '';
+
+      if (!notes.length) {
+        const empty = document.createElement('div');
+        empty.className = 'cf-pv-empty';
+        empty.textContent = '拖选左侧任意一句正文，或点击上方「点此一键体验」，在这里留下你的第一条思考。';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      notes.forEach((note, idx) => {
+        const colorKey = note.kind === 'compare' ? 'explain' : note.color;
+        const pip = document.createElement('button');
+        pip.type = 'button';
+        pip.className = 'cf-pv-pip' + (note.id === activeId ? ' is-active' : '');
+        pip.dataset.id = note.id;
+        pip.dataset.color = colorKey;
+        pip.setAttribute('aria-label', `跳转到第 ${idx + 1} 条记录`);
+        pip.addEventListener('click', () => jumpToPassage(note.id));
+        minimapEl.appendChild(pip);
+
+        const card = document.createElement('div');
+        card.className = 'cf-pv-card' + (note.id === activeId ? ' is-active' : '');
+        card.dataset.id = note.id;
+        card.dataset.color = colorKey;
+        card.addEventListener('mouseenter', () => {
+          hoveredCardId = note.id;
+          setHoverHighlight(note.id);
+          showTetherFor(note.id);
+          syncCardStates();
+        });
+        card.addEventListener('mouseleave', () => {
+          if (hoveredCardId === note.id) hoveredCardId = null;
+          if (!hoveredMarkId && !peekOpenId) {
+            setHoverHighlight(null);
+            showTetherFor(null);
+          }
+          syncCardStates();
+        });
+        card.addEventListener('click', () => {
+          activeId = note.id;
+          syncCardStates();
+          showTetherFor(note.id);
+        });
+
+        const top = document.createElement('div');
+        top.className = 'cf-pv-card-top';
+        if (note.kind === 'compare') {
+          const badge = document.createElement('span');
+          badge.className = 'cf-pv-agent-badge';
+          badge.textContent = 'Claude Code · Safe 只读示例';
+          top.appendChild(badge);
+        } else {
+          const locate = document.createElement('button');
+          locate.type = 'button';
+          locate.className = 'cf-pv-locate';
+          locate.textContent = '原文 ↗';
+          locate.addEventListener('click', (e) => {
+            e.stopPropagation();
+            jumpToPassage(note.id);
+          });
+          top.appendChild(locate);
+        }
+        const timeEl = document.createElement('span');
+        timeEl.className = 'cf-pv-time';
+        timeEl.textContent = note.timeLabel || '刚刚';
+        top.appendChild(timeEl);
+        card.appendChild(top);
+
+        const quote = document.createElement('div');
+        quote.className = 'cf-pv-quote';
+        quote.textContent = note.quote;
+        card.appendChild(quote);
+
+        if (editingId === note.id) {
+          const ta = document.createElement('textarea');
+          ta.className = 'cf-pv-editor';
+          ta.value = note.body;
+          ta.placeholder = '写下你的判断或疑问（Ctrl/Cmd + Enter 保存）…';
+          const save = () => {
+            note.body = ta.value.trim();
+            editingId = null;
+            engage();
+            renderHighlights();
+            renderCards();
+            lockTether(note.id, 1600);
+          };
+          ta.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); save(); }
+            if (e.key === 'Escape') { editingId = null; renderCards(); }
+          });
+          card.appendChild(ta);
+
+          const actions = document.createElement('div');
+          actions.className = 'cf-pv-card-actions';
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'cf-pv-act primary';
+          saveBtn.textContent = '保存';
+          saveBtn.addEventListener('click', (e) => { e.stopPropagation(); save(); });
+          actions.appendChild(saveBtn);
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'cf-pv-act';
+          cancelBtn.textContent = '取消';
+          cancelBtn.addEventListener('click', (e) => { e.stopPropagation(); editingId = null; renderCards(); });
+          actions.appendChild(cancelBtn);
+          card.appendChild(actions);
+          requestAnimationFrame(() => ta.focus());
+        } else {
+          if (note.body || note.streaming) {
+            const body = document.createElement('div');
+            body.className = 'cf-pv-body';
+            renderBodyWithLinks(body, note);
+            card.appendChild(body);
+          } else {
+            const ghost = document.createElement('button');
+            ghost.type = 'button';
+            ghost.className = 'cf-pv-ghost-add';
+            ghost.textContent = '+ 写下想法';
+            ghost.addEventListener('click', (e) => {
+              e.stopPropagation();
+              editingId = note.id;
+              renderCards();
+            });
+            card.appendChild(ghost);
+          }
+
+          if (note.openLink && MOCK_VAULT[note.openLink]) {
+            const meta = MOCK_VAULT[note.openLink];
+            const snip = document.createElement('div');
+            snip.className = 'cf-pv-vault-snippet';
+            const head = document.createElement('div');
+            head.className = 'cf-pv-vault-snippet-head';
+            head.textContent = `${meta.path} · 示例笔记片段`;
+            snip.appendChild(head);
+            const p = document.createElement('div');
+            p.textContent = meta.excerpt;
+            snip.appendChild(p);
+            card.appendChild(snip);
+          }
+
+          if (note.kind === 'compare' && !note.streaming) {
+            const cta = document.createElement('div');
+            cta.className = 'cf-pv-agent-cta';
+            cta.appendChild(document.createTextNode('以上为纯本地模拟示例 · '));
+            const extLink = document.createElement('a');
+            extLink.href = STORE_URL;
+            extLink.textContent = '安装扩展';
+            cta.appendChild(extLink);
+            cta.appendChild(document.createTextNode(' 并按需连接 '));
+            const deskLink = document.createElement('a');
+            deskLink.href = 'download.html';
+            deskLink.textContent = '桌面端';
+            cta.appendChild(deskLink);
+            cta.appendChild(document.createTextNode('，即可调用本机 Agent 只读检索你自己的笔记库。'));
+            card.appendChild(cta);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'cf-pv-card-actions';
+          if (note.kind !== 'compare') {
+            const swWrap = document.createElement('div');
+            swWrap.className = 'cf-pv-swatches';
+            for (const c of COLORS) {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'cf-pv-sw' + (note.color === c ? ' on' : '');
+              b.dataset.color = c;
+              b.setAttribute('aria-label', `切换为${COLOR_NAMES[c]}高亮`);
+              b.addEventListener('click', (e) => { e.stopPropagation(); recolorNote(note.id, c); });
+              swWrap.appendChild(b);
+            }
+            actions.appendChild(swWrap);
+            if (note.body) {
+              const edit = document.createElement('button');
+              edit.type = 'button';
+              edit.className = 'cf-pv-act';
+              edit.textContent = '编辑';
+              edit.addEventListener('click', (e) => { e.stopPropagation(); editingId = note.id; renderCards(); });
+              actions.appendChild(edit);
+            }
+          } else {
+            const loc = document.createElement('button');
+            loc.type = 'button';
+            loc.className = 'cf-pv-act';
+            loc.textContent = '定位原文 ↗';
+            loc.addEventListener('click', (e) => { e.stopPropagation(); jumpToPassage(note.id); });
+            actions.appendChild(loc);
+          }
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'cf-pv-act right';
+          del.textContent = '删除';
+          del.addEventListener('click', (e) => { e.stopPropagation(); deleteNote(note.id); });
+          actions.appendChild(del);
+          card.appendChild(actions);
+        }
+        listEl.appendChild(card);
+      });
+      syncCardStates();
+    };
+
+    const hideToolbar = () => {
+      toolbarEl?.classList.remove('on');
+      pendingRange = null;
+    };
+
+    const addMarkRecord = (range, opts) => {
+      const id = opts.id || ('n-' + nextSeq++);
+      const cloned = range.cloneRange();
+      const quote = cloned.toString().trim();
+      if (!quote) return null;
+      if (SUPPORTS_HL) {
+        hlMap.set(id, { range: cloned });
+      } else {
+        const ok = wrapFallbackRange(cloned, id, opts.kind === 'compare' ? 'explain' : opts.color);
+        if (!ok) return null;
+      }
+      const note = {
+        id,
+        kind: opts.kind || 'note',
+        color: opts.color || 'yellow',
+        timeLabel: opts.timeLabel || '刚刚',
+        quote,
+        body: opts.body || '',
+        wikilinks: opts.wikilinks || [],
+        openLink: null,
+        streaming: !!opts.streaming,
+      };
+      notes.push(note);
+      activeId = id;
+      renderHighlights();
+      renderCards();
+      return note;
+    };
+
+    const runCompareStream = (range) => {
+      const paraIdx = paragraphIndexOf(range.startContainer);
+      const spec = COMPARE_BY_PARA[paraIdx % COMPARE_BY_PARA.length];
+      const note = addMarkRecord(range, {
+        kind: 'compare',
+        color: 'explain',
+        timeLabel: '模拟只读',
+        body: '',
+        wikilinks: spec.links,
+        streaming: true,
+      });
+      if (!note) return;
+      engage();
+      const card = listEl.querySelector(`.cf-pv-card[data-id="${note.id}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lockTether(note.id, 2600);
+      setStatus('正在本地模拟「对照我的笔记」（零网络请求）…');
+
+      const full = spec.text;
+      let cursor = 0;
+      const tick = () => {
+        if (!notes.some((n) => n.id === note.id)) return;
+        cursor = Math.min(full.length, cursor + 7);
+        note.body = full.slice(0, cursor);
+        if (cursor < full.length) {
+          renderCards();
+          drawTether();
+          addTimer(tick, 34);
+        } else {
+          note.streaming = false;
+          renderCards();
+          drawTether();
+          setStatus('已完成对照示例，点击蓝色 [[双链]] 可展开示例笔记片段。');
+        }
+      };
+      addTimer(tick, 120);
+    };
+
+    const createFromToolbar = (mode, color) => {
+      if (!pendingRange) return;
+      const range = pendingRange.cloneRange();
+      window.getSelection()?.removeAllRanges();
+      hideToolbar();
+      if (mode === 'compare') {
+        runCompareStream(range);
+        return;
+      }
+      const note = addMarkRecord(range, { kind: 'note', color: color || 'yellow' });
+      if (!note) {
+        setStatus('请拖选正文文字后再试。');
+        return;
+      }
+      editingId = mode === 'annotate' ? note.id : null;
+      engage();
+      renderCards();
+      const card = listEl.querySelector(`.cf-pv-card[data-id="${note.id}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lockTether(note.id, 2000);
+      setStatus(mode === 'annotate' ? '已保存高亮，写下想法后按 Ctrl/Cmd+Enter 完成。' : '已添加零侵入高亮并连接右侧卡片。');
+    };
+
+    const seedInitialState = () => {
+      clearAllHighlights();
+      hlMap.clear();
+      notes = [];
+      activeId = null;
+      editingId = null;
+      hidePeek();
+      hideToolbar();
+      hideTether();
+
+      const seedPhrase = '高亮保存原文，批注记录理由，而持续积累的个人笔记让这些片段不再孤立。';
+      const seedRange = findPhraseRange(articleEl, seedPhrase);
+      if (seedRange) {
+        addMarkRecord(seedRange, {
+          id: 'seed-1',
+          kind: 'note',
+          color: 'yellow',
+          timeLabel: '示例',
+          body: '高亮保存作者原话，批注留住“我当时为什么停下来”的理由。把鼠标移到左侧高亮或本卡片上，即可看到 1px 避让虚线。',
+        });
+      }
+    };
+
+    // Event bindings (all governed by AbortController signal)
+    toolbarEl.addEventListener('mousedown', (e) => { e.preventDefault(); }, { signal });
+    for (const sw of toolbarEl.querySelectorAll('[data-pick]')) {
+      sw.addEventListener('click', () => createFromToolbar('highlight', sw.dataset.pick), { signal });
+    }
+    document.getElementById('cf-pv-tb-annotate')?.addEventListener('click', () => createFromToolbar('annotate', 'yellow'), { signal });
+    document.getElementById('cf-pv-tb-compare')?.addEventListener('click', () => createFromToolbar('compare', 'explain'), { signal });
+
+    const checkSelection = () => {
+      requestAnimationFrame(() => {
+        if (tornDown) return;
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return hideToolbar();
+        const range = sel.getRangeAt(0);
+        if (!articleEl.contains(range.commonAncestorContainer)) return hideToolbar();
+        if (range.toString().trim().length < 2) return hideToolbar();
+        const rect = range.getBoundingClientRect();
+        if (!rect.width && !rect.height) return hideToolbar();
+        hidePeek();
+        pendingRange = range.cloneRange();
+        toolbarEl.classList.add('on');
+        const bw = toolbarEl.offsetWidth || 280;
+        const bh = toolbarEl.offsetHeight || 38;
+        const left = Math.min(Math.max(10, rect.left + rect.width / 2 - bw / 2), Math.max(10, window.innerWidth - bw - 10));
+        const top = rect.top - bh - 10 >= 68 ? rect.top - bh - 10 : Math.min(rect.bottom + 10, window.innerHeight - bh - 10);
+        toolbarEl.style.left = `${Math.round(left)}px`;
+        toolbarEl.style.top = `${Math.round(top)}px`;
+      });
+    };
+
+    articleEl.addEventListener('mouseup', checkSelection, { signal });
+    document.addEventListener('mousedown', (e) => {
+      if (!toolbarEl.contains(e.target)) hideToolbar();
+      if (!peekEl.contains(e.target)) hidePeek();
+    }, { signal });
+
+    articleEl.addEventListener('mousemove', (e) => {
+      if (e.buttons || toolbarEl.classList.contains('on')) return;
+      const hitId = hitTestPoint(e.clientX, e.clientY);
+      articleEl.classList.toggle('cf-pv-hitting', !!hitId);
+      if (hitId === hoveredMarkId) return;
+      hoveredMarkId = hitId;
+      if (hitId) {
+        setHoverHighlight(hitId);
+        showTetherFor(hitId);
+        scheduleShowPeek(hitId, 180);
+      } else {
+        scheduleHidePeek(180);
+        if (!hoveredCardId && !peekPointerInside) {
+          setHoverHighlight(null);
+          showTetherFor(null);
+        }
+      }
+      syncCardStates();
+    }, { signal });
+
+    articleEl.addEventListener('mouseleave', () => {
+      hoveredMarkId = null;
+      articleEl.classList.remove('cf-pv-hitting');
+      scheduleHidePeek(180);
+      if (!hoveredCardId && !peekPointerInside) {
+        setHoverHighlight(null);
+        showTetherFor(null);
+      }
+      syncCardStates();
+    }, { signal });
+
+    articleEl.addEventListener('click', (e) => {
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      const hitId = hitTestPoint(e.clientX, e.clientY);
+      if (!hitId) return;
+      activeId = hitId;
+      syncCardStates();
+      const card = listEl.querySelector(`.cf-pv-card[data-id="${hitId}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lockTether(hitId, 2000);
+      showPeek(hitId);
+    }, { signal });
+
+    peekEl.addEventListener('mouseenter', () => {
+      peekPointerInside = true;
+      clearTimer(peekHideTimer);
+    }, { signal });
+    peekEl.addEventListener('mouseleave', () => {
+      peekPointerInside = false;
+      scheduleHidePeek(160);
+    }, { signal });
+    peekBodyEl.addEventListener('click', () => {
+      if (peekOpenId && peekBodyEl.classList.contains('empty')) {
+        const id = peekOpenId;
+        hidePeek();
+        editingId = id;
+        renderCards();
+      }
+    }, { signal });
+    peekEl.addEventListener('click', (e) => {
+      const sw = e.target.closest?.('.cf-pv-sw');
+      if (sw && peekOpenId) {
+        e.preventDefault();
+        recolorNote(peekOpenId, sw.dataset.c);
+        return;
+      }
+      const btn = e.target.closest?.('button[data-act]');
+      if (!btn || !peekOpenId) return;
+      const id = peekOpenId;
+      const act = btn.dataset.act;
+      hidePeek();
+      if (act === 'edit') {
+        const note = notes.find((n) => n.id === id);
+        if (note && note.kind !== 'compare') {
+          editingId = id;
+          renderCards();
+        }
+        listEl.querySelector(`.cf-pv-card[data-id="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        lockTether(id, 1800);
+      } else if (act === 'locate') {
+        activeId = id;
+        syncCardStates();
+        listEl.querySelector(`.cf-pv-card[data-id="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        lockTether(id, 2000);
+      } else if (act === 'delete') {
+        deleteNote(id);
+      }
+    }, { signal });
+
+    guidedBtn?.addEventListener('click', () => {
+      const existing = notes.find((n) => n.id === 'guided-1');
+      if (existing) {
+        jumpToPassage('guided-1');
+        listEl.querySelector('.cf-pv-card[data-id="guided-1"]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setStatus('已定位到首段体验批注，悬停正文可一键换色。');
+        return;
+      }
+      const target = document.getElementById('selection');
+      if (!target) return;
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+      addTimer(() => {
+        if (notes.some((n) => n.id === 'guided-1')) return;
+        window.getSelection()?.removeAllRanges();
+        const note = addMarkRecord(range, {
+          id: 'guided-1',
+          kind: 'note',
+          color: 'green',
+          timeLabel: '刚刚',
+          body: '新判断必须锚定在原句旁：以后重访或检索时，就能一眼接回此刻的思考入口。',
+        });
+        if (!note) return;
+        engage();
+        listEl.querySelector('.cf-pv-card[data-id="guided-1"]')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        flashHighlight('guided-1');
+        lockTether('guided-1', 2600);
+        setStatus('已一键完成首段高亮、批注与 1px 虚线连接！试试再拖选一段点「对照我的笔记」。');
+      }, 160);
+    }, { signal });
+
+    document.getElementById('cf-pv-reset')?.addEventListener('click', () => {
+      seedInitialState();
+      setStatus('已重置为初始体验状态。');
+    }, { signal });
+
+    const buildMarkdown = () => {
+      const lines = [
+        '# 让过去的理解，参与此刻的阅读',
+        '原文链接：https://pengheliu.github.io/ContextFlow/demo.html',
+        '',
+      ];
+      const annos = notes.filter((n) => n.kind !== 'compare');
+      const compares = notes.filter((n) => n.kind === 'compare');
+      if (annos.length) {
+        lines.push('## 批注');
+        for (const item of annos) {
+          lines.push(`- > ${item.quote}`);
+          if (item.body) lines.push(`  - 💬 ${item.body}`);
+        }
+        lines.push('');
+      }
+      if (compares.length) {
+        lines.push('## 解释');
+        for (const item of compares) {
+          lines.push(`- > ${item.quote}`);
+          if (item.body) lines.push(`  - A (Claude Code · Safe 只读示例): ${item.body}`);
+        }
+        lines.push('');
+      }
+      lines.push('---', '*由 [ContextFlow 笺流](https://pengheliu.github.io/ContextFlow/) 免安装在线体验生成*');
+      return lines.join('\n').trim() + '\n';
+    };
+
+    document.getElementById('cf-pv-copy')?.addEventListener('click', async () => {
+      const md = buildMarkdown();
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(md);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = md;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+        }
+        engage();
+        setStatus('已复制带原文来源的 Markdown 到剪贴板 ✓');
+      } catch {
+        setStatus('剪贴板不可用，请点击「下载 .md」保存文件。');
+      }
+    }, { signal });
+
+    document.getElementById('cf-pv-download')?.addEventListener('click', () => {
+      const blob = new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'contextflow-demo-notes.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      addTimer(() => URL.revokeObjectURL(url), 1000);
+      engage();
+      setStatus('已本地生成并下载 contextflow-demo-notes.md ✓');
+    }, { signal });
+
+    document.getElementById('cf-pv-obsidian')?.addEventListener('click', () => {
+      const name = encodeURIComponent('ContextFlow 笺流阅读体验笔记');
+      const content = encodeURIComponent(buildMarkdown());
+      const a = document.createElement('a');
+      a.href = `obsidian://new?name=${name}&content=${content}`;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      engage();
+      setStatus('已唤起 Obsidian 写入笔记；如未打开请先下载 .md。');
+    }, { signal });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { hideToolbar(); hidePeek(); return; }
+      if (!e.altKey || e.metaKey || e.ctrlKey) return;
+      if ((e.key === '[' || e.key === ']') && notes.length) {
+        e.preventDefault();
+        const curIdx = notes.findIndex((n) => n.id === activeId);
+        const step = e.key === ']' ? 1 : -1;
+        const nextIdx = curIdx === -1 ? 0 : (curIdx + step + notes.length) % notes.length;
+        const target = notes[nextIdx];
+        if (target) {
+          jumpToPassage(target.id);
+          listEl.querySelector(`.cf-pv-card[data-id="${target.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }, { signal });
+
+    const syncTether = () => { if (activeTetherId()) drawTether(); };
+    window.addEventListener('scroll', () => { hidePeek(); syncTether(); }, { passive: true, signal });
+    window.addEventListener('resize', () => { hidePeek(); hideToolbar(); syncTether(); }, { passive: true, signal });
+    listEl.addEventListener('scroll', syncTether, { passive: true, signal });
+
+    seedInitialState();
+  })();
+  </script>
 </body>
 </html>

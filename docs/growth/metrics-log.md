@@ -1,0 +1,19 @@
+# ContextFlow 笺流 — Daily Growth Metrics Log
+
+> Automated measurement ledger maintained by [`tools/growth-pulse.mjs`](../../tools/growth-pulse.mjs) and governed by [`docs/growth/OPERATING_SYSTEM.md`](./OPERATING_SYSTEM.md).
+> Run `node tools/growth-pulse.mjs --append` daily (and every Monday review) to persist live metrics before GitHub's 14-day rolling traffic window expires.
+> Privacy guarantee: zero in-app telemetry — 100% public Chrome Web Store listing, GitHub API, and voluntary community signals.
+
+## Daily Snapshots
+
+| Date | CWS Ver | CWS Users | CWS Rating | GH Stars | GH Forks | Open Issues | Open PRs | Latest Rel | Rel DLs | 14d Views (T/U) | 14d Clones (T/U) | Top Referrers | Top Paths | Notes |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: | --- | --- | --- | --- | --- |
+| 2026-12-19 | 1.2.0 | 4 | 0/5 (0) | 4 | 0 | 1 | 0 | v1.2.0 | 30 | 1/1 | 230/111 | none | /PengheLiu/ContextFlow (1/1) | Day-0 Baseline; CWS updated December 19, 2026; 2 langs; 15 pkg DLs |
+
+## Column Legend
+
+- **CWS Users**: Chrome Web Store 7-day rolling active install count (North Star public proxy).
+- **CWS Rating**: `score/5 (reviewCount)` from public Chrome Web Store listing (`?hl=en`).
+- **Open Issues / Open PRs**: Non-PR open GitHub issues and open pull requests counted separately.
+- **Rel DLs**: Total asset download count across all assets of the latest GitHub Release (including installers, ZIPs, and `.sha256` checksums).
+- **14d Views / Clones (T/U)**: GitHub 14-day rolling `Total/Unique` views and clones (note: clones include CI/mirrors; track Views & Referrers as human discovery).

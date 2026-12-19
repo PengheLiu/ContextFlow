@@ -140,7 +140,14 @@ try {
     assert.equal(document.querySelectorAll('a[href*="/blob/v1.0.0/"]').length, 0, '官网不提供历史版本文档CTA');
     assert.doesNotMatch(document.body.textContent, /(?:扩展|Chrome)[^。]*1\.[12][^。]*(?:已上线|已通过审核)/, '不凭桌面分发宣称Chrome更新已上线');
     assert.doesNotMatch(document.body.textContent, /1\.2 起提供/, '1.2.0 同步后不应残留旧版过渡提示');
-    const jsonLd = verifyLinksAndMeta(document, directory, pageSeoMap[file].canonical, pageSeoMap[file].alternates, file);
+    const jsonLd = verifyLinksAndMeta(
+      document,
+      directory,
+      pageSeoMap[file].canonical,
+      pageSeoMap[file].alternates,
+      file,
+      { allowInlineSandboxScript: file === 'demo.html' },
+    );
     if (file === 'index.html' || file === 'download.html') {
       const requirement = document.querySelector('#desktop-extension-requirement');
       assert.ok(requirement, '下载前应明确一键连接所需扩展版本，而不是让用户安装后猜测入口');
@@ -279,6 +286,20 @@ try {
       assert.match(document.body.textContent, /不在后台自动下载或安装/);
       assert.doesNotMatch(document.body.textContent, /共享这一授权|生成并复制|重置并复制|连接商店/);
     }
+    if (file === 'demo.html') {
+      assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), 'en/demo.html');
+      assert.equal(document.querySelectorAll('article').length, 1, 'demo.html 必须保留且仅有单个 article');
+      assert.ok(document.getElementById('selection'), 'demo.html 必须保留 #selection 段落');
+      assert.doesNotMatch(html, /Chat2HTML|Chat2Agent/, 'demo.html 不应包含自造黑话');
+      assert.ok(document.querySelector(`.demo-nav-right a[href="${store}"]`), 'demo.html 顶栏右侧应包含 Chrome 商店安装 CTA');
+      assert.ok(document.getElementById('cf-pv-guided-btn'), 'demo.html 应包含一键体验引导按钮');
+      assert.match(html, /teardownPreview/, 'demo.html 应包含 teardownPreview 自卸载逻辑');
+      assert.match(html, /data-contextflow-installed/, 'demo.html 应包含 data-contextflow-installed 守卫');
+      assert.match(html, /data-contextflow-loaded/, 'demo.html 应包含 data-contextflow-loaded 守卫');
+      assert.match(html, /CSS\.highlights/, 'demo.html 应使用 CSS.highlights 零 DOM 高亮');
+      assert.match(html, /routedTetherPath/, 'demo.html 应包含避让字形的 1px 贝塞尔连线算法');
+      assert.match(html, /obsidian:\/\/new\?/, 'demo.html 应支持发送到 Obsidian');
+    }
     if (file === 'obsidian-web-highlighter.html') {
       assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage'), '中文对比页 JSON-LD 须含 SoftwareApplication 与 FAQPage');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), 'en/obsidian-web-highlighter.html');
@@ -332,7 +353,14 @@ try {
     assert.ok(document.title, `${file}: 缺少 title`);
     assert.equal(document.querySelector('meta[name="theme-color"]')?.content, LIGHT.paper, `${file}: theme-color 须与共享纸色一致`);
     assert.doesNotMatch(document.body.textContent, /arrive in 1\.2|available from 1\.2/i, `${file}: 1.2.0 同步后不应残留旧版过渡提示`);
-    const jsonLd = verifyLinksAndMeta(document, directory, pageSeoMap[file].canonical, pageSeoMap[file].alternates, file);
+    const jsonLd = verifyLinksAndMeta(
+      document,
+      directory,
+      pageSeoMap[file].canonical,
+      pageSeoMap[file].alternates,
+      file,
+      { allowInlineSandboxScript: file === 'en/demo.html' },
+    );
     if (file === 'en/index.html') {
       assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage') && jsonLd.types.has('VideoObject'), '英文首页 JSON-LD 须含 SoftwareApplication、FAQPage 与 VideoObject');
       const posterPreload = document.querySelector('link[rel="preload"][as="image"][href="../assets/promo-poster-en.jpg"]');
@@ -414,9 +442,18 @@ try {
     }
     if (file === 'en/demo.html') {
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), '../demo.html');
-      assert.equal(document.querySelectorAll('article').length, 1);
-      assert.ok(document.getElementById('selection'));
+      assert.equal(document.querySelectorAll('article').length, 1, 'en/demo.html 必须保留且仅有单个 article');
+      assert.ok(document.getElementById('selection'), 'en/demo.html 必须保留 #selection 段落');
       assert.match(document.querySelector('h1').textContent, /Read More, or Understand Deeper\?/);
+      assert.doesNotMatch(html, /Chat2HTML|Chat2Agent/, 'en/demo.html 不应包含自造黑话');
+      assert.ok(document.querySelector(`.demo-nav-right a[href="${store}"]`), 'en/demo.html 顶栏右侧应包含 Chrome 商店安装 CTA');
+      assert.ok(document.getElementById('cf-pv-guided-btn'), 'en/demo.html 应包含一键体验引导按钮');
+      assert.match(html, /teardownPreview/, 'en/demo.html 应包含 teardownPreview 自卸载逻辑');
+      assert.match(html, /data-contextflow-installed/, 'en/demo.html 应包含 data-contextflow-installed 守卫');
+      assert.match(html, /data-contextflow-loaded/, 'en/demo.html 应包含 data-contextflow-loaded 守卫');
+      assert.match(html, /CSS\.highlights/, 'en/demo.html 应使用 CSS.highlights 零 DOM 高亮');
+      assert.match(html, /routedTetherPath/, 'en/demo.html 应包含避让字形的 1px 贝塞尔连线算法');
+      assert.match(html, /obsidian:\/\/new\?/, 'en/demo.html 应支持发送到 Obsidian');
     }
     if (file === 'en/obsidian-web-highlighter.html') {
       assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage'), '英文对比页 JSON-LD 须含 SoftwareApplication 与 FAQPage');
@@ -449,6 +486,8 @@ try {
     }
     assert.match(html, /html\[data-contextflow-installed\]\s+\.installed-notice/, `${file}: 应纯 CSS 响应 data-contextflow-installed 显示已安装提示`);
     assert.match(html, /html\[data-contextflow-installed\]\s+\.sandbox-sidebar/, `${file}: 应纯 CSS 响应 data-contextflow-installed 隐藏沙盒侧栏`);
+    assert.match(html, /data-contextflow-loaded/, `${file}: 应支持 data-contextflow-loaded 自动卸载`);
+    assert.match(html, /MutationObserver/, `${file}: 应通过 MutationObserver 在扩展激活后自动清理沙盒`);
     assert.match(html, /obsidian:\/\/new\?/, `${file}: 沙盒应支持 obsidian://new 导出`);
     assert.ok(document.querySelector(`a[href="${store}"]`), `${file}: 沙盒应包含 Chrome 商店安装转化入口`);
     dom.window.close();
