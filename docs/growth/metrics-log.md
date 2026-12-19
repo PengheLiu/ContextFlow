@@ -8,7 +8,7 @@
 
 | Date | CWS Ver | CWS Users | CWS Rating | GH Stars | GH Forks | Open Issues | Open PRs | Latest Rel | Rel DLs | 14d Views (T/U) | 14d Clones (T/U) | Top Referrers | Top Paths | Notes |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: | --- | --- | --- | --- | --- |
-| 2026-12-19 | 1.2.0 | 4 | 0/5 (0) | 4 | 0 | 1 | 0 | v1.2.0 | 30 | 1/1 | 230/111 | none | /PengheLiu/ContextFlow (1/1) | Day-0 Baseline; CWS updated December 19, 2026; 2 langs; 15 pkg DLs |
+| 2026-12-19 | 1.2.0 | 4 | 0/5 (0) | 4 | 0 | 1 | 0 | v1.2.0 | 30 | 1/1 | 230/111 | none | /PengheLiu/ContextFlow (1/1) | Wave 1A: XHS + Zhihu(1+2) + X(ZH+EN) + demo.html P0 + 6 GH ecosystem |
 
 ## Column Legend
 
