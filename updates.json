@@ -11,56 +11,56 @@
       "url": "https://pengheliu.github.io/ContextFlow/download.html",
       "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
       "highlights": [
-        "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
-        "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+        "正式确立中文品牌「ContextFlow 笺流」并全端启用全新「朱笺引流」品牌图标，重构极简侧栏卡片与中英双语界面",
+        "全面兼容思源笔记（Kernel API 自动探活 + 扩展底栏动态切换「同步思源 / 同步 Obsidian / 同步本地」），支持一键「对照我的笔记」与阅读金句卡片",
         "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
         "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
       ],
       "artifactName": "ContextFlow-1.2.0-mac-arm64.dmg",
       "artifactUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-mac-arm64.dmg",
-      "sha256": "aca39c7012baa8827d2d8d2d873455a19c3133f5f21edfa00cb58b5ae37d62b0"
+      "sha256": "b56e136ea4e47d589eebe02223eff9e0a1bf1290343fdcdc826d65bdfaccc8ff"
     },
     "darwin-x64": {
       "version": "1.2.0",
       "url": "https://pengheliu.github.io/ContextFlow/download.html",
       "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
       "highlights": [
-        "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
-        "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+        "正式确立中文品牌「ContextFlow 笺流」并全端启用全新「朱笺引流」品牌图标，重构极简侧栏卡片与中英双语界面",
+        "全面兼容思源笔记（Kernel API 自动探活 + 扩展底栏动态切换「同步思源 / 同步 Obsidian / 同步本地」），支持一键「对照我的笔记」与阅读金句卡片",
         "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
         "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
       ],
       "artifactName": "ContextFlow-1.2.0-mac-x64.dmg",
       "artifactUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-mac-x64.dmg",
-      "sha256": "501bea8836a3aa137562ee5c92e5bca82df4a173f68eb39216d078cd615e691d"
+      "sha256": "615e0e63c557d72b0f34dc80c37a4ac0d33158aa383134607c38d9e9968ac315"
     },
     "win32-x64": {
       "version": "1.2.0",
       "url": "https://pengheliu.github.io/ContextFlow/download.html",
       "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
       "highlights": [
-        "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
-        "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+        "正式确立中文品牌「ContextFlow 笺流」并全端启用全新「朱笺引流」品牌图标，重构极简侧栏卡片与中英双语界面",
+        "全面兼容思源笔记（Kernel API 自动探活 + 扩展底栏动态切换「同步思源 / 同步 Obsidian / 同步本地」），支持一键「对照我的笔记」与阅读金句卡片",
         "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
         "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
       ],
       "artifactName": "ContextFlow-1.2.0-win-x64.exe",
       "artifactUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-win-x64.exe",
-      "sha256": "918a636c7cff1e4adb3e6ff297462bbbe9876e3e75483cf85e5d5471d5324177"
+      "sha256": "35e3539acac82bdc241e07591b0925c2ed1bdb20386dea5cd805a3726436ef4d"
     },
     "win32-arm64": {
       "version": "1.2.0",
       "url": "https://pengheliu.github.io/ContextFlow/download.html",
       "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
       "highlights": [
-        "正式确立中文品牌「ContextFlow 笺流」与阅读工作台定位，支持中英双语界面并重构极简侧栏卡片",
-        "新增一键快捷「对照我的笔记」芯片与 Obsidian [[wikilink]] 引用，支持免桌面端直发 Obsidian 与阅读金句卡片",
+        "正式确立中文品牌「ContextFlow 笺流」并全端启用全新「朱笺引流」品牌图标，重构极简侧栏卡片与中英双语界面",
+        "全面兼容思源笔记（Kernel API 自动探活 + 扩展底栏动态切换「同步思源 / 同步 Obsidian / 同步本地」），支持一键「对照我的笔记」与阅读金句卡片",
         "Codex 与全本地 Agent Safe 档纵深隔离加固，撤销或更换笔记库读取授权后立即生效",
         "桌面端主流程引导授权只读笔记库（读写权限分离），提供 macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 四端独立安装包与 SHA-256 校验"
       ],
       "artifactName": "ContextFlow-1.2.0-win-arm64.exe",
       "artifactUrl": "https://github.com/PengheLiu/ContextFlow/releases/download/v1.2.0/ContextFlow-1.2.0-win-arm64.exe",
-      "sha256": "4136ea1e60586a142789cef4ec70e621c25d77ff90fb6832dd3fe496bc733aa4"
+      "sha256": "fc8b6d8d4630160afb6c4789af4d31248e923570d219c2943cbc2a9180f72b73"
     }
   }
 }
