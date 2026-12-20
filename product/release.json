@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "candidateVersion": "1.2.0",
+  "candidateVersion": "1.2.1",
   "channel": "preview",
   "publishedExtension": {
     "version": "1.2.0",

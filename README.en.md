@@ -110,4 +110,4 @@
 
 [Privacy policy](https://pengheliu.github.io/ContextFlow/en/privacy.html) · [Feedback &amp; troubleshooting](https://pengheliu.github.io/ContextFlow/feedback.html#in-english) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture &amp; security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
 
-<sub>Current source, desktop installers, and Chrome Web Store release: v1.2.0.</sub>
+<sub>Current source: v1.2.1; published desktop installers and Chrome Web Store release: v1.2.0.</sub>

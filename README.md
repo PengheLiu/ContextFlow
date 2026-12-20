@@ -110,4 +110,4 @@
 
 [隐私政策](https://pengheliu.github.io/ContextFlow/privacy.html) · [反馈与排障](https://pengheliu.github.io/ContextFlow/feedback.html) · [完整使用指南](./docs/GETTING_STARTED.md) · [版本更新说明](./docs/UPDATES.md) · [架构与安全设计](./DESIGN.md) · [开发指南](./docs/DEVELOPMENT.md) · [发行记录](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
 
-<sub>当前源码、官网桌面端与 Chrome 应用商店公开版本均为 v1.2.0；可安装版本以各分发页面为准。</sub>
+<sub>当前源码版本 v1.2.1；已公开桌面端与 Chrome 应用商店稳定版本为 v1.2.0，可安装版本以各分发页面为准。</sub>
