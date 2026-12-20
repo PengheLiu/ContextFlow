@@ -22,6 +22,7 @@ import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
 import { RecordList, RECORD_CSS } from './record-list.js';
 import { summarizeArticleCounts, formatArticleCounts } from '../core/reading-records.js';
 import { desktopDownloadUrl } from '../core/companion-info.js';
+import { REVIEW_URL, GITHUB_REPO_URL } from '../core/review-prompt.js';
 import { isEnglishLocale, t, tp } from '../core/i18n.js';
 
 // tab 的顺序、内部键、显示名集中在这里 —— 此前散落在 HTML、select()、
@@ -75,7 +76,16 @@ const saveUI = (ui) => {
     }));
   } catch { /* 配额 */ }
   try {
+    let existing = {};
+    try {
+      const raw = browserStorage().getItem(GLOBAL_UI_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') existing = parsed;
+      }
+    } catch { existing = {}; }
     browserStorage().setItem(GLOBAL_UI_KEY, JSON.stringify({
+      ...existing,
       openCount: Number(ui.openCount) || 0,
       connHintDismissed: !!ui.connHintDismissed,
       connHintDismissedIssue: String(ui.connHintDismissedIssue || ''),
@@ -239,6 +249,28 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
   .item-head.loc:focus-visible,.src[role=button]:focus-visible{outline:2px solid ${T.focusLine};outline-offset:3px;border-radius:3px}
   .wrap.settings-mode > footer{display:none}
   .wrap.settings-mode .connection-note{display:none!important}
+  .wrap.settings-mode .review-bar{display:none!important}
+  .review-bar{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap;
+    padding:7px 14px;border-top:1px solid ${T.lineSoft};background:${T.paperRaised};
+    color:${T.quote};font-size:11.5px;line-height:1.35;
+  }
+  .review-bar[hidden]{display:none}
+  .review-bar .review-actions,.review-bar .review-dismiss-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .review-bar .review-primary{
+    display:inline-flex;align-items:center;padding:3px 8px;border:1px solid ${T.accentSoft};border-radius:6px;
+    background:${T.accentWash};color:${T.accent};text-decoration:none;font-size:11.5px;font-weight:600;white-space:nowrap;
+  }
+  .review-bar .review-primary:hover{background:${T.accentSoft}}
+  .review-bar .review-secondary{
+    display:inline-flex;align-items:center;padding:3px 7px;border:1px solid ${T.line};border-radius:6px;
+    background:${T.paper};color:${T.inkSoft};text-decoration:none;font-size:11.5px;font-weight:540;white-space:nowrap;
+  }
+  .review-bar .review-secondary:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
+  .review-bar .review-link{
+    padding:2px 4px;border:0;background:transparent;color:${T.quote};font-size:11px;white-space:nowrap;border-radius:4px;
+  }
+  .review-bar .review-link:hover{color:${T.ink};background:${T.hover}}
   .wrap.overlay-open .has-tip .tip,.wrap.overlay-open .stat-tip,
   .wrap:has(.sync-popover:not([hidden])) .has-tip .tip,.wrap:has(.sync-popover:not([hidden])) .stat-tip{
     opacity:0!important;visibility:hidden!important;pointer-events:none!important
@@ -458,6 +490,16 @@ export class Panel {
           <div class="set" id="p-set"></div>
         </div>
         <div class="undo-notice" id="undoNotice" hidden><span role="status" aria-live="polite">${t('panel_undo_deleted', '记录已删除')}</span><button type="button" id="undoDelete">${t('panel_undo_btn', '撤销删除')}</button></div>
+        <aside class="review-bar" id="reviewBar" role="status" aria-label="${t('review_aria', 'Chrome 商店评价邀请')}" hidden>
+          <span class="review-actions">
+            <a class="review-primary" id="reviewGo" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${t('cf_sidebar_review_cta', '去 Chrome 商店留评价 ↗')}</a>
+            <a class="review-secondary" id="reviewStar" href="${GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer">${t('review_github_star', 'GitHub Star ↗')}</a>
+          </span>
+          <span class="review-dismiss-group">
+            <button type="button" class="review-link" id="reviewSnooze">${t('review_snooze', '14 天后再提醒')}</button>
+            <button type="button" class="review-link" id="reviewDismiss">${t('review_dismiss', '不再提示')}</button>
+          </span>
+        </aside>
         <footer>
           <div class="sync-popover" id="syncPopover" role="dialog" aria-label="${t('cf_sync_need_desktop', '同步到笔记库需要桌面端')}" hidden>
             <strong>${t('cf_sync_need_desktop', '同步到笔记库需要桌面端')}</strong>
@@ -576,6 +618,10 @@ export class Panel {
       try { const remaining = await this.h.onUndoDelete?.(); this.$('undoNotice').hidden = !remaining; }
       finally { button.disabled = false; }
     });
+    this.$('reviewGo').onclick = () => this.handleReviewBarAction('rate');
+    this.$('reviewStar').onclick = () => this.handleReviewBarAction('rate');
+    this.$('reviewSnooze').onclick = () => this.handleReviewBarAction('snooze');
+    this.$('reviewDismiss').onclick = () => this.handleReviewBarAction('dismiss');
     this.noteComposer = new RichComposer(this.$('note'), {
       value: this.h.getNote?.() || '',
       placeholder: t('panel_note_placeholder', '记下整体理解、与其他工作的关系，以及仍待验证的问题…'),
@@ -692,8 +738,31 @@ export class Panel {
   toastBottomPx() {
     if (!this.open) return '20px';
     const foot = this.sh?.querySelector?.('footer');
-    const h = foot?.offsetHeight || 54;
+    const review = this.$('reviewBar');
+    const extra = review && !review.hidden ? (review.offsetHeight || 38) : 0;
+    const h = (foot?.offsetHeight || 54) + extra;
     return `${h + 12}px`;
+  }
+
+  showReviewBar() {
+    if (this.disposed) return;
+    const el = this.$('reviewBar');
+    if (!el) return;
+    el.hidden = false;
+    const toast = this.$('toast');
+    if (toast && !toast.hidden) toast.style.bottom = this.toastBottomPx();
+  }
+
+  hideReviewBar() {
+    const el = this.$('reviewBar');
+    if (el) el.hidden = true;
+    const toast = this.$('toast');
+    if (toast && !toast.hidden) toast.style.bottom = this.toastBottomPx();
+  }
+
+  handleReviewBarAction(action) {
+    this.hideReviewBar();
+    if (action) Promise.resolve(this.h.onReviewAction?.(action)).catch(() => {});
   }
 
   showToast(text, { kind = 'ok', actionLabel = '', onAction = null, duration = 2400 } = {}) {

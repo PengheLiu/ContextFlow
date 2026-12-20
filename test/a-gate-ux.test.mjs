@@ -90,7 +90,7 @@ test('P1-3 & P2-4: 未连接 AI 卡片含价值说明与禁用态芯片；按桌
     getBoundingClientRect: () => ({ left: 40, top: 80, bottom: 100, right: 200, width: 160, height: 20 }),
   };
 
-  // 1. 未安装桌面端 → 主按钮为下载桌面端（150 MB · 需手动放行）
+  // 1. 未安装桌面端 → 效果导向主按钮 + 克制透明副文
   app.probeDesktopNative = async () => ({ installed: false, reason: 'not-found' });
   app.doExplain(range);
   await new Promise((r) => setTimeout(r, 10));
@@ -105,8 +105,11 @@ test('P1-3 & P2-4: 未连接 AI 卡片含价值说明与禁用态芯片；按桌
   assert.equal(previewChips.every((b) => b.disabled), true);
   const downloadCta = box.querySelector('a.primary');
   assert.ok(downloadCta, '未装桌面端时主按钮必须是下载链接');
-  assert.match(downloadCta.textContent, /下载桌面端.*150 MB.*放行/);
+  assert.equal(downloadCta.textContent, '下载桌面端，解锁本地 Agent ↗');
   assert.match(downloadCta.href, /pengheliu\.github\.io\/ContextFlow\/download\.html#/);
+  const subtext = box.querySelector('.unpaired-subtext');
+  assert.ok(subtext, '主按钮下方应展示克制的透明说明');
+  assert.equal(subtext.textContent, '约 150 MB · 未签名开源包，可自建源码');
   assert.ok(box.querySelector('button.secondary')?.textContent.includes('先只用批注'));
 
   // 2. 已安装但版本过旧 → 配对前就提示更新桌面端（P0-2）
@@ -354,4 +357,49 @@ test('SiYuan / Obsidian / Markdown 底栏平权：按当前已连接后端切换
   assert.equal(p.$('syncLabel').textContent, '同步本地');
   assert.equal(p.$('obsidianMd').hidden, true);
   p.dispose();
+});
+
+test('首次收起态高亮显示 5 秒温和引导 Toast，点击「展开侧栏」打开侧栏并点亮 1px 空间虚线，同会话仅提示一次', () => {
+  localStorage.clear();
+  const pNode = document.getElementById('p1').firstChild;
+  const range = document.createRange();
+  range.setStart(pNode, 0);
+  range.setEnd(pNode, 5);
+
+  const app = new App();
+  app.unsubscribeTheme?.(); app.unsubscribeTheme = null;
+  app.persist = () => Promise.resolve();
+  app.reanchor = () => {};
+  app.hideTbSoon = () => {};
+  let lockedId = null;
+  app.tether = { lock: (id) => { lockedId = id; }, hide() {}, draw() {}, dispose() {} };
+  const p = new Panel(panelHandlers());
+  p.toggle(false, false);
+  app.panel = p;
+
+  const toasts = [];
+  const origShowToast = p.showToast.bind(p);
+  p.showToast = (text, opts) => { toasts.push({ text, opts }); return origShowToast(text, opts); };
+
+  // 第一次高亮（侧栏收起态）→ 显示 5s 引导 Toast
+  app.addHighlight(range, 'yellow');
+  assert.equal(toasts.length, 1);
+  assert.equal(toasts[0].text, '已保存高亮 · 展开侧栏查看 1px 连线与导出');
+  assert.equal(toasts[0].opts.duration, 5000);
+  assert.equal(toasts[0].opts.actionLabel, '展开侧栏');
+  assert.equal(p.$('toast').hidden, false);
+
+  // 点击「展开侧栏」→ 展开侧栏并锁定 1px 连线
+  p.$('toast').querySelector('.cf-toast-act').click();
+  assert.equal(p.open, true);
+  assert.equal(p.tab, 'records');
+  assert.ok(lockedId, '点击「展开侧栏」应立即点亮 1px 空间连线');
+
+  // 关闭侧栏后再次高亮 → 同会话不再重复弹出
+  p.toggle(false, false);
+  app.addHighlight(range, 'green');
+  assert.equal(toasts.length, 1);
+
+  p.dispose();
+  app.deactivate();
 });

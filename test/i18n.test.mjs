@@ -308,8 +308,40 @@ test('英文环境（en-US）下 options.html、ReadingLibrary、侧栏与浮层
 
     const pop = new Popover({ name: 'tip-en-test', title: t('btn_explain', '解释'), input: true, supplement: true });
     pop.open({ left: 10, top: 10, right: 100, bottom: 30, width: 90, height: 20 }, 'English source');
+    pop.notice(t('cf_ai_need_desktop_body', '桌面端…'), {
+      title: t('cf_explain_need_desktop', '解释需要连接桌面端'),
+      ctaLabel: t('cf_download_desktop_cta', '下载桌面端，解锁本地 Agent ↗'),
+      ctaHref: 'https://pengheliu.github.io/ContextFlow/en/download.html',
+      ctaSubtext: t('cf_download_desktop_subtext', '约 150 MB · 未签名开源包，可自建源码'),
+      hideInput: true,
+    });
     assert.deepEqual(collectCjkLeaks(pop.sh), [], 'Popover 英文渲染不应残留中文');
     pop.dispose();
+
+    const { openQuoteCardModal } = await import('../src/skill/quote-card.js');
+    const qcDrawn = [];
+    const origGetContext = dom.window.HTMLCanvasElement.prototype.getContext;
+    dom.window.HTMLCanvasElement.prototype.getContext = () => ({
+      scale() {}, save() {}, restore() {}, translate() {}, fillRect() {},
+      beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
+      arc() {}, fill() {}, stroke() {}, createRadialGradient: () => ({ addColorStop() {} }),
+      fillText(text) { qcDrawn.push(String(text)); },
+    });
+    const qcHost = document.createElement('div');
+    document.body.append(qcHost);
+    const qcSh = qcHost.attachShadow({ mode: 'open' });
+    const qcModal = openQuoteCardModal(qcSh, {
+      quote: 'Local-first reading notes.',
+      note: 'My insight.',
+      title: 'English Essay',
+      url: 'https://example.test/en-essay',
+    });
+    assert.deepEqual(collectCjkLeaks(qcSh), [], 'QuoteCardModal 英文渲染不应残留中文');
+    assert.equal(qcDrawn.some((s) => /[\u4e00-\u9fff]/.test(s)), false, `QuoteCard Canvas 英文绘制不应残留中文: ${qcDrawn.join(' | ')}`);
+    assert.equal(/[\u4e00-\u9fff]/.test(qcModal.caption()), false, 'QuoteCard 英文配文不应残留中文');
+    qcModal.close();
+    qcHost.remove();
+    dom.window.HTMLCanvasElement.prototype.getContext = origGetContext;
 
     const cpop = new CommentPopover();
     cpop.open({ left: 10, top: 10, right: 100, bottom: 30, width: 90, height: 20 }, { id: 'en-h1', source: 'English source', value: '' });

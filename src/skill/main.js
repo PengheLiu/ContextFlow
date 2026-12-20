@@ -362,6 +362,7 @@ export class App {
       onCopyMarkdown: () => this.copyMarkdown(),
       onDownloadMarkdown: () => this.downloadMarkdown(),
       onSendToObsidian: () => this.sendToObsidian(),
+      onReviewAction: (action) => this.onReviewAction?.(action),
       getSyncBackend: () => this.online ? (this.serviceConfig?.sync?.backend || '') : '',
       onSync: async () => {
         await this.flushInlineEdits();
@@ -377,6 +378,7 @@ export class App {
         } while (true);
         const r = await api.sync(this.key);
         await this.sync();          // 同步后回读，刷新「待同步」计数
+        if (r && (r.inserted || r.updated)) this.noteExportSuccess();
         return r;
       },
       onBlock: (scope) => this.blockHere(scope),
@@ -1172,7 +1174,23 @@ export class App {
     this.reanchor();
     this.panel?.pulseBadge?.();
     // 批注从原文旁开始写，不再强制展开右栏、打断阅读视线；右栏仍会实时拿到同一草稿。
-    if (openComment) this.openCommentEditor(ev, commentRect);
+    if (openComment) {
+      this.openCommentEditor(ev, commentRect);
+    } else if (this.panel && !this.panel.open && !this._firstHighlightGuided) {
+      this._firstHighlightGuided = true;
+      this.panel.showToast?.(
+        t('cf_toast_first_highlight', '已保存高亮 · 展开侧栏查看 1px 连线与导出'),
+        {
+          duration: 5000,
+          actionLabel: t('cf_toast_open_sidebar', '展开侧栏'),
+          onAction: () => {
+            this.panel?.toggle?.(true);
+            this.panel?.select?.('records');
+            this.tether?.lock?.(ev.id, 1800);
+          },
+        },
+      );
+    }
   }
 
   saveComment(highlightId, raw) {
@@ -1672,8 +1690,9 @@ export class App {
           title,
           valuePitch,
           previewChips,
-          ctaLabel: t('cf_download_desktop_cta', '下载桌面端（约 150 MB · 需手动放行）'),
+          ctaLabel: t('cf_download_desktop_cta', '下载桌面端，解锁本地 Agent ↗'),
           ctaHref: downloadHref,
+          ctaSubtext: t('cf_download_desktop_subtext', '约 150 MB · 未签名开源包，可自建源码'),
           secondaryLabel,
           onSecondary,
           tertiaryLabel: canConnect ? t('cf_already_installed_connect', '已安装？直接连接') : '',
@@ -2198,10 +2217,25 @@ export class App {
     return text;
   }
 
+  noteExportSuccess() {
+    const recorded = this.recordExportMilestone?.();
+    if (this._sidebarReviewShown || typeof this.getReviewEligibility !== 'function') return;
+    Promise.resolve(recorded)
+      .catch(() => {})
+      .then(() => this.getReviewEligibility?.())
+      .then((eligible) => {
+        if (eligible && !this._sidebarReviewShown && !this.retired && !this.stopped) {
+          this._sidebarReviewShown = true;
+          this.panel?.showReviewBar?.();
+        }
+      })
+      .catch(() => {});
+  }
+
   async copyMarkdown() {
     const text = await this.portableMarkdown();
     await this.copyText(text);
-    this.recordExportMilestone?.();
+    this.noteExportSuccess();
     return t('cf_toast_md_copied', 'Markdown 已复制');
   }
 
@@ -2260,7 +2294,7 @@ export class App {
     a.href = href; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(href), 0);
-    this.recordExportMilestone?.();
+    this.noteExportSuccess();
     const stem = filename.replace(/\.md$/i, '');
     return t('cf_toast_downloaded', '已下载《$1》.md', stem);
   }
@@ -2282,7 +2316,7 @@ export class App {
     if (result.mode === 'clipboard') await this.copyText(result.clipboardText);
     openObsidianUri(result.uri, this.panel?.sh);
     this.lastObsidianSentAt = now;
-    this.recordExportMilestone?.();
+    this.noteExportSuccess();
     const text = result.mode === 'clipboard'
       ? t('cf_obsidian_sent_clipboard', '正文已复制并尝试打开 Obsidian。没有反应？')
       : t('cf_obsidian_sent', '已尝试打开 Obsidian。没有反应？');
@@ -2312,7 +2346,7 @@ export class App {
       url: this.articleUrl,
       color,
       theme: pageTheme() === 'dark' ? 'dark' : 'paper',
-      onExport: () => this.recordExportMilestone?.(),
+      onExport: () => this.noteExportSuccess(),
     });
     return this.quoteCardModal;
   }

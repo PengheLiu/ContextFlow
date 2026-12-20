@@ -4,6 +4,7 @@
 // 且既未完成/关闭、也未处于 14 天延后窗口时，才在「我的阅读库」呈现单行温和邀请。
 
 export const REVIEW_URL = 'https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm/reviews';
+export const GITHUB_REPO_URL = 'https://github.com/PengheLiu/ContextFlow';
 export const REVIEW_STORAGE_KEY = 'reviewPrompt';
 export const MIN_INSTALL_AGE_DAYS = 7;
 

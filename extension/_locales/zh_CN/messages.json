@@ -255,7 +255,7 @@
     "message": "我的批注"
   },
   "qc_footer_brand": {
-    "message": "ContextFlow · 网页原位批注"
+    "message": "ContextFlow 笺流 · 网页原位批注"
   },
   "qc_copied": {
     "message": "图片已复制，可直接粘贴分享。"
@@ -2160,7 +2160,7 @@
     "message": "下载最新桌面端 ↗"
   },
   "cf_download_desktop_cta": {
-    "message": "下载桌面端（约 150 MB · 需手动放行）"
+    "message": "下载桌面端，解锁本地 Agent ↗"
   },
   "cf_already_installed_connect": {
     "message": "已安装？直接连接"
@@ -2197,5 +2197,89 @@
   },
   "cf_record_count_one": {
     "message": "$1 条记录 · 按原文顺序"
+  },
+  "md_source_line": {
+    "message": "> 来源：<$1>"
+  },
+  "md_cat_summary": {
+    "message": "速览"
+  },
+  "md_cat_comments": {
+    "message": "批注"
+  },
+  "md_cat_explain": {
+    "message": "解释"
+  },
+  "md_cat_translate": {
+    "message": "翻译"
+  },
+  "md_cat_note": {
+    "message": "总结"
+  },
+  "md_untitled_article": {
+    "message": "未命名文章"
+  },
+  "md_my_supplement": {
+    "message": "我的补充"
+  },
+  "md_status_deferred": {
+    "message": "离线待处理"
+  },
+  "md_status_incomplete": {
+    "message": "未完成"
+  },
+  "md_default_explain_question": {
+    "message": "这段在讲什么"
+  },
+  "md_export_attribution": {
+    "message": "*由 [ContextFlow 笺流](https://pengheliu.github.io/ContextFlow/) 原位阅读批注导出*"
+  },
+  "obsidian_uri_default_title": {
+    "message": "ContextFlow 阅读笔记"
+  },
+  "obsidian_uri_image_placeholder": {
+    "message": "*(图片已保存在 ContextFlow 阅读库，可通过「下载 Markdown」或桌面端同步导出)*"
+  },
+  "qc_footer_discovery": {
+    "message": "Chrome 扩展 · 开源免费"
+  },
+  "qc_badge_toggle": {
+    "message": "显示角标"
+  },
+  "qc_copy_caption": {
+    "message": "复制配文"
+  },
+  "qc_caption_brand": {
+    "message": "ContextFlow 笺流"
+  },
+  "qc_caption_copied": {
+    "message": "配文已复制，可直接粘贴分享。"
+  },
+  "qc_caption_copy_failed": {
+    "message": "无法写入剪贴板，请重试。"
+  },
+  "qc_default_quote": {
+    "message": "网页阅读摘录"
+  },
+  "qc_img_placeholder": {
+    "message": "〔附图：$1〕"
+  },
+  "lib_share_card": {
+    "message": "分享卡片"
+  },
+  "cf_toast_first_highlight": {
+    "message": "已保存高亮 · 展开侧栏查看 1px 连线与导出"
+  },
+  "cf_toast_open_sidebar": {
+    "message": "展开侧栏"
+  },
+  "cf_download_desktop_subtext": {
+    "message": "约 150 MB · 未签名开源包，可自建源码"
+  },
+  "cf_sidebar_review_cta": {
+    "message": "去 Chrome 商店留评价 ↗"
+  },
+  "review_github_star": {
+    "message": "GitHub Star ↗"
   }
 }

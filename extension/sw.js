@@ -5,9 +5,10 @@ import { readJobStream } from '../src/core/job-stream.js';
 import { randomUUID } from '../src/core/uuid.js';
 import { createExtensionUpdates } from '../src/ext/updates.js';
 import {
-  REVIEW_STORAGE_KEY, normalizeReviewState, recordExportMilestone,
-  snoozeReviewPrompt, dismissReviewPrompt,
+  REVIEW_STORAGE_KEY, normalizeReviewState, shouldShowReviewPrompt,
+  recordExportMilestone, snoozeReviewPrompt, dismissReviewPrompt,
 } from '../src/core/review-prompt.js';
+import { eventIdentityKey } from '../src/core/urlkey.js';
 import {
   PROGRESS_STORAGE_KEY, normalizeProgressEntry, pruneProgressMap,
 } from '../src/core/reading-progress.js';
@@ -285,6 +286,31 @@ async function connectNativeDesktop({ consent = true } = {}) {
   return { paired: true, baseUrl, updateRequired: service.updateRequired, service };
 }
 
+async function countAnnotatedArticlesSafe() {
+  try {
+    const snap = await offline.readingLibrarySnapshot();
+    const keys = new Set();
+    for (const ev of snap?.events || []) {
+      if (!ev?.deletedAt) {
+        const key = eventIdentityKey(ev);
+        if (key) keys.add(key);
+      }
+    }
+    return keys.size;
+  } catch {
+    return 0;
+  }
+}
+
+async function isReviewEligible(state) {
+  const normalized = normalizeReviewState(state);
+  if (shouldShowReviewPrompt({ ...normalized, annotatedArticles: 0 })) return true;
+  if (normalized.exportsCount < 1) return false;
+  if (!shouldShowReviewPrompt({ ...normalized, annotatedArticles: 3 })) return false;
+  const annotatedArticles = await countAnnotatedArticlesSafe();
+  return shouldShowReviewPrompt({ ...normalized, annotatedArticles });
+}
+
 async function openOrFocusOptions(hash = '') {
   const baseUrl = chrome.runtime.getURL('options.html');
   const targetUrl = hash ? `${baseUrl}#${hash}` : baseUrl;
@@ -454,6 +480,16 @@ async function handleMessage(message, sender, kind) {
     if (kind !== 'settings' && kind !== 'page') throw new Error('不可信的桌面连接来源');
     return connectNativeDesktop({ consent: message.consent });
   }
+  if (message.type === 'cf-review-eligibility') {
+    if (kind !== 'page' && kind !== 'settings') throw new Error('不可信的来源');
+    const stored = await chrome.storage.local.get([REVIEW_STORAGE_KEY, INSTALLED_AT_KEY]);
+    const installedAt = Number.isFinite(stored[INSTALLED_AT_KEY]) && stored[INSTALLED_AT_KEY] > 0
+      ? stored[INSTALLED_AT_KEY] : 0;
+    const eligible = installedAt
+      ? await isReviewEligible({ ...stored[REVIEW_STORAGE_KEY], installedAt })
+      : false;
+    return { eligible };
+  }
   if (message.type === 'cf-review-action') {
     if (message.action === 'export') {
       if (kind !== 'page' && kind !== 'settings') throw new Error('不可信的来源');
@@ -464,7 +500,7 @@ async function handleMessage(message, sender, kind) {
       await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next, ...(stored[INSTALLED_AT_KEY] ? {} : { [INSTALLED_AT_KEY]: installedAt }) });
       return next;
     }
-    if (kind !== 'settings') throw new Error('仅阅读库页面可更新评价提醒状态');
+    if (kind !== 'settings' && kind !== 'page') throw new Error('不可信的来源');
     if (!['snooze', 'dismiss', 'rate'].includes(message.action)) throw new Error('无效的评价提醒操作');
     const stored = await chrome.storage.local.get([REVIEW_STORAGE_KEY, INSTALLED_AT_KEY]);
     const installedAt = Number.isFinite(stored[INSTALLED_AT_KEY]) && stored[INSTALLED_AT_KEY] > 0
@@ -474,7 +510,7 @@ async function handleMessage(message, sender, kind) {
       ? snoozeReviewPrompt(base)
       : dismissReviewPrompt(base);
     await chrome.storage.local.set({ [REVIEW_STORAGE_KEY]: next, ...(stored[INSTALLED_AT_KEY] ? {} : { [INSTALLED_AT_KEY]: installedAt }) });
-    return next;
+    return kind === 'settings' ? next : { eligible: false };
   }
   if (kind !== 'settings') throw new Error('只能在扩展自己的设置页进行配对');
   if (message.type === 'cf-review-state') {

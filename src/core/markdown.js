@@ -1,5 +1,6 @@
 // 浏览器与服务端共用的纯 Markdown 语义。
 // 不含文件系统标记；浏览器导出默认只写用户能读懂的正文。
+import { t } from './i18n.js';
 
 const oneLine = (s) => String(s ?? '').replace(/\s*\n\s*/g, ' ').trim();
 const quote = (s) => oneLine(s).split('\n').map((l) => `> ${l}`).join('\n');
@@ -33,16 +34,16 @@ export function renderSourceMarkdown(raw) {
   try {
     const url = new URL(value);
     if (!['http:', 'https:'].includes(url.protocol)) return '';
-    return `> 来源：<${url.href}>`;
+    return t('md_source_line', '> 来源：<$1>', url.href);
   } catch { return ''; }
 }
 
 export const CATEGORIES = [
-  { key: 'summary', label: '速览', actions: ['summary'] },
-  { key: 'comments', label: '批注', actions: ['highlight', 'comment'] },
-  { key: 'explain', label: '解释', actions: ['explain'] },
-  { key: 'translate', label: '翻译', actions: ['translate'] },
-  { key: 'note', label: '总结', actions: ['note'] },
+  { key: 'summary', labelKey: 'md_cat_summary', label: '速览', actions: ['summary'] },
+  { key: 'comments', labelKey: 'md_cat_comments', label: '批注', actions: ['highlight', 'comment'] },
+  { key: 'explain', labelKey: 'md_cat_explain', label: '解释', actions: ['explain'] },
+  { key: 'translate', labelKey: 'md_cat_translate', label: '翻译', actions: ['translate'] },
+  { key: 'note', labelKey: 'md_cat_note', label: '总结', actions: ['note'] },
 ];
 
 const at = (e) => e.anchor?.start ?? Number.MAX_SAFE_INTEGER;
@@ -74,7 +75,9 @@ const listItem = (markdown) => {
 export function renderEventMarkdown(ev) {
   const v = String(ev.value ?? '').trim();
   if (!v && ev.extra?.status) {
-    const why = ev.extra.status === 'deferred' ? '离线待处理' : (ev.extra.error || '未完成');
+    const why = ev.extra.status === 'deferred'
+      ? t('md_status_deferred', '离线待处理')
+      : (ev.extra.error || t('md_status_incomplete', '未完成'));
     return listItem(`⚠ ${why}`);
   }
   switch (ev.action) {
@@ -84,25 +87,35 @@ export function renderEventMarkdown(ev) {
     case 'note': return v ? listItem(v) : '';
     case 'translate': return v ? listItem(`${quote(ev.text)}\n\n${v}`) : '';
     case 'explain': {
-      const q = displayQuestion(ev.extra) || '这段在讲什么';
+      const q = displayQuestion(ev.extra) || t('md_default_explain_question', '这段在讲什么');
       const supplement = String(ev.extra?.supplement ?? '').trim();
+      const suppHeading = t('md_my_supplement', '我的补充');
       return v ? listItem(`**❓ ${q}**\n\n${quote(ev.text)}\n\n${v}`
-        + (supplement ? `\n\n**我的补充**\n\n${supplement}` : '')) : '';
+        + (supplement ? `\n\n**${suppHeading}**\n\n${supplement}` : '')) : '';
     }
     default: return '';
   }
 }
 
-export function renderArticleMarkdown({ title, url, events }) {
+export function renderArticleMarkdown({ title, url, events, attribution } = {}, { attribution: optAttribution = false } = {}) {
+  const includeAttribution = Boolean(attribution ?? optAttribution);
   const source = renderSourceMarkdown(url);
-  const lines = [`# ${oneLine(title) || '未命名文章'}`, ...(source ? ['', source] : [])];
-  const groups = groupByCategory(events);
+  const lines = [`# ${oneLine(title) || t('md_untitled_article', '未命名文章')}`, ...(source ? ['', source] : [])];
+  const groups = groupByCategory(events || []);
   for (const c of CATEGORIES) {
     const mine = groups.get(c.key);
     if (!mine?.length) continue;
     const blocks = mine.map(renderEventMarkdown).filter(Boolean);
     if (!blocks.length) continue;
-    lines.push('', `## ${c.label}`, '', blocks.join('\n\n'));
+    lines.push('', `## ${t(c.labelKey, c.label)}`, '', blocks.join('\n\n'));
+  }
+  if (includeAttribution) {
+    lines.push(
+      '',
+      '---',
+      '',
+      t('md_export_attribution', '*由 [ContextFlow 笺流](https://pengheliu.github.io/ContextFlow/) 原位阅读批注导出*'),
+    );
   }
   return lines.join('\n').trim() + '\n';
 }

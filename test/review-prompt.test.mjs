@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import {
   REVIEW_URL,
+  GITHUB_REPO_URL,
   normalizeReviewState,
   shouldShowReviewPrompt,
   recordExportMilestone,
@@ -22,11 +23,12 @@ globalThis.innerWidth = 1200;
 
 after(() => dom.window.close());
 
-test('REVIEW_URL 指向 ContextFlow Chrome Web Store 评价页', () => {
+test('REVIEW_URL 与 GITHUB_REPO_URL 指向官方评价页与仓库', () => {
   assert.equal(
     REVIEW_URL,
     'https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm/reviews',
   );
+  assert.equal(GITHUB_REPO_URL, 'https://github.com/PengheLiu/ContextFlow');
 });
 
 test('未达到真实价值里程碑或安装不满 7 天时不展示评价邀请', () => {
@@ -137,6 +139,8 @@ test('ReadingLibrary 仅在满足里程碑时展示温和评价栏，并支持�
   assert.equal(ui.$('library-review').hidden, false);
   assert.equal(ui.$('library-review-go').href, REVIEW_URL);
   assert.equal(ui.$('library-review-go').textContent, '去商店留一条评价 ↗');
+  assert.equal(ui.$('library-review-star').href, GITHUB_REPO_URL);
+  assert.equal(ui.$('library-review-star').textContent, 'GitHub Star ↗');
   assert.equal(ui.$('library-review-snooze').textContent, '14 天后再提醒');
   assert.equal(ui.$('library-review-dismiss').textContent, '不再提示');
 
@@ -183,22 +187,138 @@ test('service worker 路由 cf-review-state 与 cf-review-action 严格区分页
   await import('../extension/sw.js');
   const send = (msg, sender = pageSender) => new Promise((resolve) => onMessage(msg, sender, resolve));
 
-  // 页面可上报本地导出里程碑，但不得读取全状态或触发延后/关闭
+  // 页面可上报本地导出里程碑与读取布尔资格，但不得读取全状态
   const exp1 = await send({ type: 'cf-review-action', action: 'export' }, pageSender);
   assert.equal(exp1.ok, true);
   assert.equal(exp1.value.exportsCount, 1);
   assert.equal((await send({ type: 'cf-review-state' }, pageSender)).ok, false);
-  assert.equal((await send({ type: 'cf-review-action', action: 'dismiss' }, pageSender)).ok, false);
 
-  // 设置页可读取状态、延后与永久关闭
+  // 未满 7 天时只读 eligibility 返回 false，不暴露时间戳或计数
+  const eligEarly = await send({ type: 'cf-review-eligibility' }, pageSender);
+  assert.equal(eligEarly.ok, true);
+  assert.deepEqual(eligEarly.value, { eligible: false });
+
+  // 满足 >= 7 天且 >= 3 次导出后，eligibility 变为 true，且仍只返回布尔值
+  stored.installedAt = Date.now() - 8 * DAY_MS;
+  await send({ type: 'cf-review-action', action: 'export' }, pageSender);
+  await send({ type: 'cf-review-action', action: 'export' }, pageSender);
+  const eligReady = await send({ type: 'cf-review-eligibility' }, pageSender);
+  assert.equal(eligReady.ok, true);
+  assert.deepEqual(eligReady.value, { eligible: true });
+
+  // 侧栏可延后/关闭提醒，仅返回 { eligible: false }，不回传完整内部状态
+  const pageSnooze = await send({ type: 'cf-review-action', action: 'snooze' }, pageSender);
+  assert.equal(pageSnooze.ok, true);
+  assert.deepEqual(pageSnooze.value, { eligible: false });
+  assert.deepEqual((await send({ type: 'cf-review-eligibility' }, pageSender)).value, { eligible: false });
+  assert.equal((await send({ type: 'cf-review-action', action: 'invalid' }, pageSender)).ok, false);
+
+  // 设置页可读取完整状态、延后与永久关闭
   const stateRes = await send({ type: 'cf-review-state' }, settingsSender);
   assert.equal(stateRes.ok, true);
-  assert.equal(stateRes.value.exportsCount, 1);
+  assert.equal(stateRes.value.exportsCount, 3);
+  assert.equal(stateRes.value.status, 'snoozed');
   const snoozed = await send({ type: 'cf-review-action', action: 'snooze' }, settingsSender);
   assert.equal(snoozed.ok, true);
   assert.equal(snoozed.value.status, 'snoozed');
   const rated = await send({ type: 'cf-review-action', action: 'rate' }, settingsSender);
   assert.equal(rated.ok, true);
   assert.equal(rated.value.status, 'done');
+  assert.deepEqual((await send({ type: 'cf-review-eligibility' }, pageSender)).value, { eligible: false });
   assert.equal((await send({ type: 'cf-review-action', action: 'invalid' }, settingsSender)).ok, false);
+});
+
+test('App.handlers().onSync 成功写入笔记后触发导出里程碑并在满足资格时在侧栏展示一次评价条', async () => {
+  const prevChrome = globalThis.chrome;
+  delete globalThis.chrome;
+  const localDom = new JSDOM('<!doctype html><html><body><p>Sync milestone test</p></body></html>', {
+    url: 'https://example.org/sync-test',
+    pretendToBeVisual: true,
+  });
+  const savedGlobals = {};
+  for (const k of ['window', 'document', 'location', 'localStorage', 'HTMLElement', 'Element', 'Node', 'Range', 'Event', 'MouseEvent', 'KeyboardEvent', 'getComputedStyle']) {
+    savedGlobals[k] = globalThis[k];
+    if (localDom.window[k] !== undefined) globalThis[k] = localDom.window[k];
+  }
+  globalThis.addEventListener = localDom.window.addEventListener.bind(localDom.window);
+  globalThis.removeEventListener = localDom.window.removeEventListener.bind(localDom.window);
+  try {
+    const api = await import('../src/core/api.js');
+    const { App } = await import('../src/skill/main.js');
+    const { Panel } = await import('../src/skill/panel.js');
+
+    let syncResult = { backend: 'obsidian', inserted: 0, updated: 0, articles: 1 };
+    api.setTransport(async (path) => {
+      if (path === '/sync') return { status: 200, body: syncResult };
+      if (path === '/health') return { status: 200, body: { ok: true, serviceVersion: '1.2.0', capabilities: ['llm.draft'] } };
+      if (path.startsWith('/events')) return { status: 200, body: { events: [] } };
+      return { status: 200, body: {} };
+    });
+
+    const app = new App();
+    app.unsubscribeTheme?.(); app.unsubscribeTheme = null;
+    app.flushInlineEdits = async () => {};
+    app.sync = async () => {};
+
+    let milestones = 0;
+    let eligible = false;
+    const reviewActions = [];
+    app.recordExportMilestone = async () => { milestones++; };
+    app.getReviewEligibility = async () => eligible;
+    app.onReviewAction = async (action) => { reviewActions.push(action); eligible = false; };
+
+    const p = new Panel(app.handlers());
+    app.panel = p;
+    assert.equal(p.$('reviewBar').hidden, true);
+
+    const h = app.handlers();
+    // 1. 无新增/改写（noop）不增加导出里程碑
+    await h.onSync();
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(milestones, 0);
+    assert.equal(p.$('reviewBar').hidden, true);
+
+    // 2. 新增 1 条但尚未满足资格（< 7 天或未达里程碑）→ 记录里程碑，不显示评价条
+    syncResult = { backend: 'obsidian', inserted: 1, updated: 0, articles: 1 };
+    await h.onSync();
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(milestones, 1);
+    assert.equal(p.$('reviewBar').hidden, true);
+
+    // 3. 改写 1 条且满足资格 → 记录里程碑，侧栏展示单行评价 + GitHub Star 条
+    eligible = true;
+    syncResult = { backend: 'siyuan', inserted: 0, updated: 1, articles: 1 };
+    await h.onSync();
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(milestones, 2);
+    assert.equal(p.$('reviewBar').hidden, false);
+    assert.equal(p.$('reviewGo').href, REVIEW_URL);
+    assert.equal(p.$('reviewGo').textContent, '去 Chrome 商店留评价 ↗');
+    assert.equal(p.$('reviewStar').href, GITHUB_REPO_URL);
+    assert.equal(p.$('reviewStar').textContent, 'GitHub Star ↗');
+    assert.equal(p.$('reviewSnooze').textContent, '14 天后再提醒');
+    assert.equal(p.$('reviewDismiss').textContent, '不再提示');
+
+    // 4. 点击「14 天后再提醒」→ 隐藏并上报 snooze；同会话后续同步不再重复弹出
+    p.$('reviewSnooze').click();
+    assert.equal(p.$('reviewBar').hidden, true);
+    assert.deepEqual(reviewActions, ['snooze']);
+
+    eligible = true;
+    await h.onSync();
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(milestones, 3);
+    assert.equal(p.$('reviewBar').hidden, true, '同一页面会话内最多展示一次侧栏评价条');
+
+    p.dispose();
+    app.deactivate();
+  } finally {
+    for (const [k, v] of Object.entries(savedGlobals)) {
+      if (v === undefined) delete globalThis[k];
+      else globalThis[k] = v;
+    }
+    if (prevChrome === undefined) delete globalThis.chrome;
+    else globalThis.chrome = prevChrome;
+    localDom.window.close();
+  }
 });

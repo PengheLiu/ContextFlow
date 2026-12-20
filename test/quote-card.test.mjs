@@ -1,19 +1,26 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import {
   CARD_WIDTH,
   CARD_FOOTER_LABEL,
+  CARD_DISCOVERY_LABEL,
   wrapCardLines,
   extractCardDomain,
   resolveCardPalette,
+  formatQuoteCardCaption,
   prepareQuoteCardModel,
   renderQuoteCardCanvas,
   openQuoteCardModal,
 } from '../src/skill/quote-card.js';
 
-const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
-for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent']) {
+const enMessages = JSON.parse(readFileSync(new URL('../extension/_locales/en/messages.json', import.meta.url), 'utf8'));
+const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+  pretendToBeVisual: true,
+  url: 'https://example.org/quote-card-test',
+});
+for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent', 'localStorage']) {
   globalThis[key] = dom.window[key];
 }
 globalThis.innerWidth = 1280;
@@ -160,45 +167,215 @@ test('prepareQuoteCardModel: 缺失批注/标题/来源时安全兜底，且不�
   assert.ok(drawnTexts.some((t) => t.includes('如何深度阅读')));
   assert.ok(drawnTexts.includes('example.org'));
   assert.ok(drawnTexts.includes(CARD_FOOTER_LABEL));
+  assert.ok(drawnTexts.includes(CARD_DISCOVERY_LABEL));
 });
 
-test('openQuoteCardModal: 渲染 Shadow DOM 弹窗、切换主题、复制图片失败时优雅降级并支持 Esc/背景关闭', async () => {
+test('showBrandFooter 开关、英文品牌落款与配文格式化', () => {
+  assert.equal(CARD_FOOTER_LABEL, 'ContextFlow 笺流 · 网页原位批注');
+  assert.equal(CARD_DISCOVERY_LABEL, 'Chrome 扩展 · 开源免费');
+
+  const withBrand = prepareQuoteCardModel({
+    quote: '好的阅读是与作者对话。',
+    note: '值得反复重读。',
+    title: '如何深度阅读',
+    url: 'https://www.example.org/read',
+    showBrandFooter: true,
+  });
+  const withoutBrand = prepareQuoteCardModel({
+    quote: '好的阅读是与作者对话。',
+    note: '值得反复重读。',
+    title: '如何深度阅读',
+    url: 'https://www.example.org/read',
+    showBrandFooter: false,
+  });
+  assert.equal(withBrand.showBrandFooter, true);
+  assert.equal(withoutBrand.showBrandFooter, false);
+  assert.equal(withoutBrand.footerLabel, '');
+  assert.equal(withoutBrand.discoveryLabel, '');
+  assert.ok(withoutBrand.height < withBrand.height, '关闭角标后画布高度应自然收缩');
+
+  drawnTexts.length = 0;
+  const cleanCanvas = renderQuoteCardCanvas({
+    quote: '好的阅读是与作者对话。',
+    note: '值得反复重读。',
+    title: '如何深度阅读',
+    url: 'https://www.example.org/read',
+    showBrandFooter: false,
+  });
+  assert.equal(cleanCanvas.height, withoutBrand.height * 2);
+  assert.equal(drawnTexts.includes(CARD_FOOTER_LABEL), false, '关闭角标不得绘制品牌文案');
+  assert.equal(drawnTexts.includes(CARD_DISCOVERY_LABEL), false, '关闭角标不得绘制发现提示');
+
+  // formatQuoteCardCaption
+  assert.equal(
+    formatQuoteCardCaption({
+      quote: '好的阅读是与作者对话。',
+      note: '值得反复重读。',
+      title: '如何深度阅读',
+      url: 'https://www.example.org/read',
+    }),
+    '“好的阅读是与作者对话。”\n\n— 值得反复重读。\n\nvia 如何深度阅读 (example.org) · ContextFlow 笺流',
+  );
+  assert.equal(
+    formatQuoteCardCaption({
+      quote: '只有摘录',
+      title: '文章',
+      url: 'https://example.org/a',
+      showBrandFooter: false,
+    }),
+    '“只有摘录”\n\nvia 文章 (example.org)',
+  );
+
+  // 英文 Chrome 品牌与发现提示
+  const prevChrome = globalThis.chrome;
+  globalThis.chrome = {
+    i18n: {
+      getUILanguage: () => 'en-US',
+      getMessage: (k) => enMessages[k]?.message || '',
+    },
+  };
+  try {
+    const enModel = prepareQuoteCardModel({ quote: 'Read deeply.', title: 'Essay', url: 'https://example.org/e' });
+    assert.equal(enModel.footerLabel, 'ContextFlow · Local-First Web Notes');
+    assert.equal(enModel.discoveryLabel, 'Chrome Extension · Open Source');
+    assert.equal(
+      formatQuoteCardCaption({ quote: 'Read deeply.', note: 'My insight', title: 'Essay', url: 'https://example.org/e' }),
+      '“Read deeply.”\n\n— My insight\n\nvia Essay (example.org) · ContextFlow',
+    );
+  } finally {
+    if (prevChrome === undefined) delete globalThis.chrome;
+    else globalThis.chrome = prevChrome;
+  }
+});
+
+test('openQuoteCardModal: 渲染 Shadow DOM 弹窗、切换主题与角标偏好、复制配文、优雅降级并支持关闭', async () => {
+  localStorage.clear();
+  localStorage.setItem('contextflow:ui-global', JSON.stringify({ openCount: 4, wasPaired: true }));
   const host = document.createElement('div');
   document.body.appendChild(host);
   const sh = host.attachShadow({ mode: 'open' });
 
-  const modal = openQuoteCardModal(sh, {
-    quote: '阅读摘录',
-    note: '我的想法',
-    title: '文章标题',
-    url: 'https://example.com/post',
-    color: 'yellow',
-    theme: 'paper',
+  const exported = [];
+  const copiedTexts = [];
+  const prevClipboard = globalThis.navigator?.clipboard;
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      ...(globalThis.navigator || {}),
+      clipboard: {
+        writeText: async (text) => { copiedTexts.push(text); },
+      },
+    },
   });
 
-  assert.ok(sh.querySelector('.cf-qc-backdrop'));
-  assert.ok(sh.querySelector('.cf-qc-stage canvas'));
-  assert.equal(sh.querySelector('[data-qc-theme="paper"]').getAttribute('aria-pressed'), 'true');
+  try {
+    const modal = openQuoteCardModal(sh, {
+      quote: '阅读摘录',
+      note: '我的想法',
+      title: '文章标题',
+      url: 'https://example.com/post',
+      color: 'yellow',
+      theme: 'paper',
+      onExport: (kind) => exported.push(kind),
+    });
 
-  // 切换到暗黑主题
-  sh.querySelector('[data-qc-theme="dark"]').click();
-  assert.equal(sh.querySelector('[data-qc-theme="dark"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(sh.querySelector('[data-qc-theme="paper"]').getAttribute('aria-pressed'), 'false');
+    assert.ok(sh.querySelector('.cf-qc-backdrop'));
+    assert.ok(sh.querySelector('.cf-qc-stage canvas'));
+    assert.equal(sh.querySelector('[data-qc-theme="paper"]').getAttribute('aria-pressed'), 'true');
+    const badgeBtn = sh.querySelector('[data-qc-badge]');
+    assert.ok(badgeBtn, '应提供默认开启的角标开关');
+    assert.equal(badgeBtn.getAttribute('aria-pressed'), 'true');
+    const heightWithBadge = modal.canvas().height;
 
-  // 无 ClipboardItem 时给出清晰降级提示而不抛异常
-  sh.querySelector('[data-qc-copy]').click();
-  await new Promise((r) => setTimeout(r, 10));
-  assert.match(sh.querySelector('.cf-qc-status').textContent, /下载 PNG/);
+    // 点击「复制配文」
+    sh.querySelector('[data-qc-copy-caption]').click();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(copiedTexts.length, 1);
+    assert.equal(copiedTexts[0], '“阅读摘录”\n\n— 我的想法\n\nvia 文章标题 (example.com) · ContextFlow 笺流');
+    assert.deepEqual(exported, ['quote-card-caption']);
+    assert.match(sh.querySelector('.cf-qc-status').textContent, /配文已复制/);
 
-  // Escape 关闭
-  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  assert.equal(sh.querySelector('.cf-qc-backdrop'), null);
+    // 切换关闭角标 → 持久化到 contextflow:ui-global 且不破坏兄弟字段，并调整画布高度
+    badgeBtn.click();
+    assert.equal(badgeBtn.getAttribute('aria-pressed'), 'false');
+    assert.ok(modal.canvas().height < heightWithBadge, '关闭角标后预览画布高度应减小');
+    const savedGlobal = JSON.parse(localStorage.getItem('contextflow:ui-global'));
+    assert.equal(savedGlobal.quoteCardBadge, false);
+    assert.equal(savedGlobal.openCount, 4, '持久化角标偏好不得覆盖全局 ui 其他字段');
+    assert.equal(savedGlobal.wasPaired, true);
 
-  // 点击背景关闭
-  const modal2 = openQuoteCardModal(sh, { quote: '第二张卡片' });
-  modal2.el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  assert.equal(sh.querySelector('.cf-qc-backdrop'), null);
+    // 切换到暗黑主题
+    sh.querySelector('[data-qc-theme="dark"]').click();
+    assert.equal(sh.querySelector('[data-qc-theme="dark"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(sh.querySelector('[data-qc-theme="paper"]').getAttribute('aria-pressed'), 'false');
 
-  modal.close();
+    // 无 ClipboardItem 时给出清晰降级提示而不抛异常
+    sh.querySelector('[data-qc-copy]').click();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.match(sh.querySelector('.cf-qc-status').textContent, /下载 PNG/);
+
+    // Escape 关闭
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    assert.equal(sh.querySelector('.cf-qc-backdrop'), null);
+
+    // 重新打开应记住关闭角标的偏好；点击背景关闭
+    const modal2 = openQuoteCardModal(sh, { quote: '第二张卡片' });
+    assert.equal(sh.querySelector('[data-qc-badge]').getAttribute('aria-pressed'), 'false');
+    modal2.el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    assert.equal(sh.querySelector('.cf-qc-backdrop'), null);
+
+    modal.close();
+  } finally {
+    if (prevClipboard === undefined) {
+      try { delete globalThis.navigator.clipboard; } catch {}
+    } else {
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: { ...(globalThis.navigator || {}), clipboard: prevClipboard },
+      });
+    }
+    host.remove();
+  }
+});
+
+test('ReadingLibrary 摘录卡片直接提供「分享卡片」一键生成分享弹窗并记录导出里程碑', async () => {
+  localStorage.clear();
+  const { ReadingLibrary } = await import('../src/ext/library.js');
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  let exportCalls = 0;
+  const ui = new ReadingLibrary(host, {
+    snapshot: async () => ({
+      events: [
+        {
+          id: 'hl-1', urlKey: 'https://example.org/essay', url: 'https://example.org/essay',
+          title: '深度阅读笔记', action: 'highlight', text: '把阅读变成自己的思考。', color: 'green',
+          createdAt: 100, updatedAt: 200,
+        },
+        {
+          id: 'cm-1', urlKey: 'https://example.org/essay', url: 'https://example.org/essay',
+          title: '深度阅读笔记', action: 'comment', parentId: 'hl-1', value: '这条批注值得分享。',
+          createdAt: 120, updatedAt: 210,
+        },
+      ],
+      assets: [],
+    }),
+    onReviewAction: async (action) => {
+      if (action === 'export') exportCalls++;
+      return { status: 'eligible', exportsCount: exportCalls };
+    },
+  });
+  await ui.refresh();
+
+  const shareBtn = ui.sh.querySelector('.lib-card [data-act="quote-card"]');
+  assert.ok(shareBtn, '阅读库摘录卡片应直接提供「分享卡片」按钮');
+  assert.equal(shareBtn.textContent, '分享卡片');
+  shareBtn.click();
+  assert.ok(ui.sh.querySelector('.cf-qc-backdrop'), '点击「分享卡片」应在阅读库 Shadow DOM 内弹出卡片预览');
+  assert.equal(
+    ui.quoteCardModal.caption(),
+    '“把阅读变成自己的思考。”\n\n— 这条批注值得分享。\n\nvia 深度阅读笔记 (example.org) · ContextFlow 笺流',
+  );
+  ui.quoteCardModal.close();
   host.remove();
 });

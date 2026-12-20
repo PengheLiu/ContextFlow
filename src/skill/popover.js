@@ -125,6 +125,7 @@ const CSS = `${FLOAT}
   .unpaired-hint button.secondary:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
   .unpaired-hint button.tertiary{padding:4px 6px;font-size:12px;font-weight:560;color:${T.accent};background:transparent;border:0}
   .unpaired-hint button.tertiary:hover{text-decoration:underline}
+  .unpaired-hint p.unpaired-subtext{margin-top:8px;font-size:11.5px;line-height:1.5;color:${T.quote};opacity:.88}
   .answer-cta{margin-top:10px;padding:10px 12px;border:1px solid ${T.line};border-radius:9px;background:${T.paperRaised};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:${T.inkSoft}}
   .answer-cta button{padding:5px 10px;min-height:28px;border:1px solid ${T.accent};border-radius:7px;background:${T.accent};color:${T.onAccent};font-size:12px;font-weight:600;white-space:nowrap}
   .answer-cta button:hover{background:${T.accentHover};border-color:${T.accentHover}}
@@ -487,7 +488,7 @@ export class Popover {
   /** 温和的非错误引导提示（例如尚未连接本地 AI 桌面端），支持价值说明、禁用态芯片预览与主/次/三动作。 */
   notice(message, {
     title = '', valuePitch = '', previewChips = null,
-    ctaLabel = '', ctaHref = '', onCta = null,
+    ctaLabel = '', ctaHref = '', ctaSubtext = '', onCta = null,
     secondaryLabel = '', onSecondary = null,
     tertiaryLabel = '', onTertiary = null,
     hideInput = false,
@@ -572,6 +573,12 @@ export class Popover {
         actions.append(tert);
       }
       box.append(actions);
+    }
+    if (ctaSubtext) {
+      const sub = document.createElement('p');
+      sub.className = 'unpaired-subtext';
+      sub.textContent = ctaSubtext;
+      box.append(sub);
     }
     b.replaceChildren(box);
     this.progressNodes = null;

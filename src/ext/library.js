@@ -4,11 +4,12 @@ import { renderArticleMarkdown, safeMarkdownFilename, groupByCategory, CATEGORIE
 import { summarizeArticleCounts, formatArticleCounts } from '../core/reading-records.js';
 import { buildSourceJumpUrl } from '../core/reading-jump.js';
 import { buildObsidianNewUri, openObsidianUri } from '../core/obsidian-uri.js';
-import { REVIEW_URL, shouldShowReviewPrompt } from '../core/review-prompt.js';
+import { REVIEW_URL, GITHUB_REPO_URL, shouldShowReviewPrompt } from '../core/review-prompt.js';
 import { t, tp } from '../core/i18n.js';
 import { inlineAssetTokens, assetIds, splitAssetDocument } from '../core/assets.js';
 import { BASE, T } from '../skill/theme.js';
 import { renderMarkdownInto, MARKDOWN_CSS } from '../skill/markdown-view.js';
+import { openQuoteCardModal } from '../skill/quote-card.js';
 
 const CSS=`
  [hidden]{display:none!important}
@@ -28,6 +29,8 @@ const CSS=`
  .review-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
  .review-primary{display:inline-flex;align-items:center;padding:5px 11px;border:1px solid ${T.accent};border-radius:8px;background:${T.accent};color:${T.onAccent};text-decoration:none;font-size:12px;font-weight:580;white-space:nowrap}
  .review-primary:hover{background:${T.accentHover};border-color:${T.accentHover}}
+ .review-secondary{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid ${T.line};border-radius:8px;background:${T.paper};color:${T.inkSoft};text-decoration:none;font-size:12px;font-weight:560;white-space:nowrap}
+ .review-secondary:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
  .review-link{padding:4px 7px;font-size:12px;color:${T.quote};white-space:nowrap}
  .review-link:hover{color:${T.ink};background:${T.hover}}
  .library-tools{margin:14px 0 16px;padding:14px 16px;border:1px solid ${T.lineSoft};border-radius:14px;background:${T.paperRaised};box-shadow:inset 0 1px 0 ${T.specular};align-items:end}.search{flex:1;min-width:170px}label{display:block;font:600 10.5px/1.3 ${T.mono};letter-spacing:.07em;text-transform:uppercase;color:${T.quote}}
@@ -51,7 +54,10 @@ const CSS=`
  .lib-card-body{min-width:0;font-size:13px;line-height:1.68;color:${T.ink}}
  .lib-card-supp{padding-top:8px;border-top:1px dashed ${T.lineSoft};font-size:12.5px;color:${T.inkSoft}}
  .lib-card-supp-label{font-size:11px;font-weight:620;color:${T.quote};margin-bottom:4px}
- .lib-jump-link{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:6px;border:1px solid ${T.lineSoft};background:${T.paperRaised};color:${T.accent};text-decoration:none;font-size:11.5px;font-weight:560;white-space:nowrap;margin-left:auto}
+ .lib-card-actions{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+ .lib-card-action{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:6px;border:1px solid ${T.lineSoft};background:${T.paperRaised};color:${T.inkSoft};font-size:11.5px;font-weight:560;white-space:nowrap;cursor:pointer}
+ .lib-card-action:hover{border-color:${T.lineStrong};background:${T.sunkHover};color:${T.ink}}
+ .lib-jump-link{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:6px;border:1px solid ${T.lineSoft};background:${T.paperRaised};color:${T.accent};text-decoration:none;font-size:11.5px;font-weight:560;white-space:nowrap}
  .lib-jump-link:hover{border-color:${T.accentSoft};background:${T.accentWash}}
  .preview-body figure{margin:10px 0}.preview-body img{max-width:100%;max-height:480px;border:1px solid ${T.line};border-radius:10px;object-fit:contain}.preview-body figcaption{font-size:11.5px;color:${T.quote}}
  .empty{padding:34px 20px;border:1px dashed ${T.line};border-radius:14px;background:${T.paperRaised};text-align:center;color:${T.quote}}.empty strong{display:block;color:${T.inkSoft};font:600 14.5px/1.45 ${T.serif}}.empty p{margin-bottom:0;font-size:12.5px}
@@ -157,7 +163,7 @@ export class ReadingLibrary {
       <p class="muted">${t('lib_subtitle','找回读过的原文与自己的想法。不需要本地服务，也不会调用 AI。')}</p>
       <div class="library-shortcuts"><button id="library-jump-data" type="button">${t('lib_jump_backup','备份与恢复 ↓')}</button></div>
       <div class="stats" id="library-stats">${t('lib_loading_stats','正在读取已保存的记录…')}</div>
-      <aside class="review-bar" id="library-review" hidden aria-label="${t('review_aria','Chrome 商店评价邀请')}"><span class="review-copy">${t('review_copy','这些阅读记录帮上忙了吗？如果你愿意，在 Chrome 商店留下一条简短评价，能让更多读者发现 ContextFlow。')}</span><span class="review-actions"><a class="review-primary" id="library-review-go" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${t('review_cta','去商店留一条评价 ↗')}</a><button type="button" class="review-link" id="library-review-snooze">${t('review_snooze','14 天后再提醒')}</button><button type="button" class="review-link" id="library-review-dismiss">${t('review_dismiss','不再提示')}</button></span></aside>
+      <aside class="review-bar" id="library-review" hidden aria-label="${t('review_aria','Chrome 商店评价邀请')}"><span class="review-copy">${t('review_copy','这些阅读记录帮上忙了吗？如果你愿意，在 Chrome 商店留下一条简短评价，能让更多读者发现 ContextFlow。')}</span><span class="review-actions"><a class="review-primary" id="library-review-go" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${t('review_cta','去商店留一条评价 ↗')}</a><a class="review-secondary" id="library-review-star" href="${GITHUB_REPO_URL}" target="_blank" rel="noopener noreferrer">${t('review_github_star','GitHub Star ↗')}</a><button type="button" class="review-link" id="library-review-snooze">${t('review_snooze','14 天后再提醒')}</button><button type="button" class="review-link" id="library-review-dismiss">${t('review_dismiss','不再提示')}</button></span></aside>
       <p class="notice" id="library-notice" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="library-tools"><label class="search" for="library-query">${t('lib_search_label','搜索全部文章')}<input id="library-query" type="search" maxlength="256" placeholder="${t('lib_search_placeholder','标题、网址、原文、问题或笔记')}" autocomplete="off"></label>
       <label for="library-kind">${t('lib_kind_label','内容类型')}<select id="library-kind"><option value="all">${t('lib_kind_all','全部内容')}</option><option value="comments">${t('lib_kind_comments','高亮与想法')}</option><option value="explain">${t('record_filter_explain','解释')}</option><option value="translate">${t('record_filter_translate','翻译')}</option><option value="summary">${t('lib_kind_summary','速览')}</option><option value="note">${t('panel_tab_notes','我的笔记')}</option></select></label>
@@ -192,6 +198,7 @@ export class ReadingLibrary {
     this.$('library-cancel').onclick=()=>this.cancelRestore();
     this.$('library-restore').onclick=()=>this.action(()=>this.restore());
     this.$('library-review-go').onclick=()=>this.handleReviewAction('rate');
+    this.$('library-review-star').onclick=()=>this.handleReviewAction('rate');
     this.$('library-review-snooze').onclick=()=>this.handleReviewAction('snooze');
     this.$('library-review-dismiss').onclick=()=>this.handleReviewAction('dismiss');
   }
@@ -321,6 +328,32 @@ export class ReadingLibrary {
     };
     return link;
   }
+  openQuoteCard(row,ev,note='') {
+    if(!ev?.text)return null;
+    const isHighlight=ev.action==='highlight';
+    const color=isHighlight ? (ev.color || 'yellow') : ev.action;
+    const dark=globalThis.matchMedia?.('(prefers-color-scheme: dark)')?.matches===true;
+    this.quoteCardModal?.close?.();
+    this.quoteCardModal=openQuoteCardModal(this.sh,{
+      quote:ev.text,
+      note,
+      title:row.title,
+      url:row.url,
+      color,
+      theme:dark ? 'dark' : 'paper',
+      onExport:()=>{ void this.recordExport(); },
+    });
+    return this.quoteCardModal;
+  }
+  makeShareCardButton(row,ev,note='') {
+    if(!ev?.text)return null;
+    const btn=node('button','lib-card-action',t('lib_share_card','分享卡片'));
+    btn.type='button';
+    btn.dataset.act='quote-card';
+    btn.title=t('btn_quote_card_title','生成分享卡片');
+    btn.onclick=()=>this.openQuoteCard(row,ev,note);
+    return btn;
+  }
   renderPreview(row,terms=[]) {
     this.releaseImages();this.previewHits=[];this.hitIndex=0;this.matchCountEl=null;
     const body=this.$('library-preview-body'),tools=this.$('library-preview-tools'),heading=this.$('library-preview-title');
@@ -360,16 +393,21 @@ export class ReadingLibrary {
         for(const ev of mine.filter(e=>e.action==='highlight')) {
           const card=node('article','lib-card');
           card.style.setProperty('--card-accent',ACCENT_BY_COLOR[ev.color] || ACCENT_BY_COLOR.yellow);
+          const children=commentsByParent.get(ev.id) || [];
+          const noteForCard=children.map(c=>String(c.value || '').trim()).filter(Boolean).join('\n\n');
           const head=node('div','lib-card-head');
           head.append(node('span','',FORMAT_TIME(ev.updatedAt || ev.createdAt)));
+          const actions=node('span','lib-card-actions');
+          const shareBtn=this.makeShareCardButton(row,ev,noteForCard);
+          if(shareBtn)actions.append(shareBtn);
           const jump=this.makeJumpLink(row,ev);
-          if(jump)head.append(jump);
+          if(jump)actions.append(jump);
+          if(actions.childNodes.length)head.append(actions);
           card.append(head);
           if(ev.text) {
             const q=node('blockquote','lib-card-quote',ev.text);
             card.append(q);totalRenderedChars+=ev.text.length;
           }
-          const children=commentsByParent.get(ev.id) || [];
           for(const c of children) {
             if(!String(c.value || '').trim())continue;
             const cBody=node('div','lib-card-body');
@@ -392,8 +430,13 @@ export class ReadingLibrary {
           const head=node('div','lib-card-head');
           head.append(node('span','',FORMAT_TIME(ev.updatedAt || ev.createdAt)));
           if(ev.text) {
+            const actions=node('span','lib-card-actions');
+            const noteForCard=String(ev.extra?.supplement || ev.value || '').trim();
+            const shareBtn=this.makeShareCardButton(row,ev,noteForCard);
+            if(shareBtn)actions.append(shareBtn);
             const jump=this.makeJumpLink(row,ev);
-            if(jump)head.append(jump);
+            if(jump)actions.append(jump);
+            if(actions.childNodes.length)head.append(actions);
           }
           card.append(head);
           if(ev.action==='explain') {

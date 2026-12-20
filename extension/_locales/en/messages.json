@@ -255,7 +255,7 @@
     "message": "My Margin Note"
   },
   "qc_footer_brand": {
-    "message": "ContextFlow · Inline Web Notes"
+    "message": "ContextFlow · Local-First Web Notes"
   },
   "qc_copied": {
     "message": "Image copied — paste anywhere to share."
@@ -2160,7 +2160,7 @@
     "message": "Download latest Desktop ↗"
   },
   "cf_download_desktop_cta": {
-    "message": "Download Desktop (~150 MB · unsigned, manual open)"
+    "message": "Download Desktop for Local Agents ↗"
   },
   "cf_already_installed_connect": {
     "message": "Already installed? Connect"
@@ -2197,5 +2197,89 @@
   },
   "cf_record_count_one": {
     "message": "$1 item · in reading order"
+  },
+  "md_source_line": {
+    "message": "> Source: <$1>"
+  },
+  "md_cat_summary": {
+    "message": "Overview"
+  },
+  "md_cat_comments": {
+    "message": "Annotations"
+  },
+  "md_cat_explain": {
+    "message": "Explanations"
+  },
+  "md_cat_translate": {
+    "message": "Translations"
+  },
+  "md_cat_note": {
+    "message": "Summary"
+  },
+  "md_untitled_article": {
+    "message": "Untitled Article"
+  },
+  "md_my_supplement": {
+    "message": "My note"
+  },
+  "md_status_deferred": {
+    "message": "Pending offline"
+  },
+  "md_status_incomplete": {
+    "message": "Incomplete"
+  },
+  "md_default_explain_question": {
+    "message": "What does this passage mean?"
+  },
+  "md_export_attribution": {
+    "message": "*Captured with [ContextFlow](https://pengheliu.github.io/ContextFlow/en/) — Local-First Web Notes*"
+  },
+  "obsidian_uri_default_title": {
+    "message": "ContextFlow Reading Notes"
+  },
+  "obsidian_uri_image_placeholder": {
+    "message": "*(Image saved in ContextFlow Reading Library — use \"Download Markdown\" or Desktop Sync to export images)*"
+  },
+  "qc_footer_discovery": {
+    "message": "Chrome Extension · Open Source"
+  },
+  "qc_badge_toggle": {
+    "message": "Badge"
+  },
+  "qc_copy_caption": {
+    "message": "Copy caption"
+  },
+  "qc_caption_brand": {
+    "message": "ContextFlow"
+  },
+  "qc_caption_copied": {
+    "message": "Caption copied — paste anywhere to share."
+  },
+  "qc_caption_copy_failed": {
+    "message": "Could not access clipboard. Please try again."
+  },
+  "qc_default_quote": {
+    "message": "Web reading excerpt"
+  },
+  "qc_img_placeholder": {
+    "message": "[Image: $1]"
+  },
+  "lib_share_card": {
+    "message": "Quote Card"
+  },
+  "cf_toast_first_highlight": {
+    "message": "Highlight saved · Open sidebar for 1px tether & export"
+  },
+  "cf_toast_open_sidebar": {
+    "message": "Open sidebar"
+  },
+  "cf_download_desktop_subtext": {
+    "message": "~150 MB · unsigned MIT open-source build"
+  },
+  "cf_sidebar_review_cta": {
+    "message": "Rate on Chrome Store ↗"
+  },
+  "review_github_star": {
+    "message": "GitHub Star ↗"
   }
 }

@@ -5,19 +5,24 @@
 // 防止 URI 过长；正文编码后超过长度阈值时自动降级为 &clipboard 模式，
 // 由调用方先写入剪贴板再唤起 Obsidian，自动粘贴进新建笔记。
 
+import { t } from './i18n.js';
+
 export const URI_IMAGE_PLACEHOLDER = '*(图片已保存在 ContextFlow 阅读库，可通过「下载 Markdown」或桌面端同步导出)*';
 export const DEFAULT_MAX_ENCODED_CHARS = 6000;
+
+const uriImagePlaceholder = () => t('obsidian_uri_image_placeholder', URI_IMAGE_PLACEHOLDER);
 
 const INLINE_IMAGE_RE = /!\[[^\]\r\n]*\]\((?:data:image\/[^)\r\n]+|contextflow-asset:[a-f0-9]{64})\)/gi;
 const oneLine = (value) => String(value ?? '').replace(/\s*\n\s*/g, ' ').trim();
 
 /** 将 Markdown 中内嵌的 data:image 或本地附件图片替换为轻量提示文案。 */
 export function stripInlineImagesForUri(markdown) {
-  return String(markdown ?? '').replace(INLINE_IMAGE_RE, URI_IMAGE_PLACEHOLDER);
+  const placeholder = uriImagePlaceholder();
+  return String(markdown ?? '').replace(INLINE_IMAGE_RE, () => placeholder);
 }
 
 /** 清理 Obsidian 笔记文件名中的非法字符（含操作系统与双链保留字符）。 */
-export function sanitizeObsidianNoteName(title, fallback = 'ContextFlow 阅读笔记') {
+export function sanitizeObsidianNoteName(title, fallback = t('obsidian_uri_default_title', 'ContextFlow 阅读笔记')) {
   let name = oneLine(title)
     .replace(/[/\\:*?"<>|#^\[\]\u0000-\u001f]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -34,9 +39,10 @@ export function sanitizeObsidianNoteName(title, fallback = 'ContextFlow 阅读�
  */
 export function buildObsidianNewUri({ title, markdown, vault = '', maxEncodedChars = DEFAULT_MAX_ENCODED_CHARS } = {}) {
   let strippedImages = 0;
+  const placeholder = uriImagePlaceholder();
   const cleanMd = String(markdown ?? '').replace(INLINE_IMAGE_RE, () => {
     strippedImages++;
-    return URI_IMAGE_PLACEHOLDER;
+    return placeholder;
   });
   const encodedName = encodeURIComponent(sanitizeObsidianNoteName(title));
   const cleanVault = String(vault ?? '').trim();

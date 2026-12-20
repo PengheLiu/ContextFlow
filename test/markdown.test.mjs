@@ -1,7 +1,30 @@
 // 纯浏览器 Markdown 导出。
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { renderEventMarkdown, renderArticleMarkdown, renderSourceMarkdown, safeMarkdownFilename } from '../src/core/markdown.js';
 import { assetToken } from '../src/core/assets.js';
+
+const enMessages = JSON.parse(readFileSync(new URL('../extension/_locales/en/messages.json', import.meta.url), 'utf8'));
+function withEnglishChrome(fn) {
+  const prev = globalThis.chrome;
+  globalThis.chrome = {
+    i18n: {
+      getUILanguage: () => 'en-US',
+      getMessage: (key, subs) => {
+        let msg = enMessages[key]?.message || '';
+        if (!msg) return '';
+        const list = Array.isArray(subs) ? subs : (subs === undefined ? [] : [subs]);
+        for (let i = 0; i < list.length; i++) msg = msg.replaceAll(`$${i + 1}`, String(list[i]));
+        return msg;
+      },
+    },
+  };
+  try { return fn(); }
+  finally {
+    if (prev === undefined) delete globalThis.chrome;
+    else globalThis.chrome = prev;
+  }
+}
 
 let pass = 0;
 const t = (name, fn) => { try { fn(); console.log(`  ok   ${name}`); pass++; }
@@ -68,6 +91,55 @@ t('文件名清理路径字符并限制长度', () => {
   assert.ok(!/[\\/:?]/.test(f));
   assert.ok(f.endsWith('.md'));
   assert.ok([...f.slice(0, -3)].length <= 60);
+});
+
+t('英文 Chrome 导出原生英文标题与标签，且默认不含归属页脚', () => {
+  withEnglishChrome(() => {
+    const md = renderArticleMarkdown({ title: '', url: 'https://example.org/essay', events: [
+      { ...base, id: 's', action: 'summary', value: 'Key takeaways' },
+      { ...base, id: 'h', action: 'highlight', text: 'Passage', value: null },
+      { ...base, id: 'c', action: 'comment', parentId: 'h', value: 'My thought' },
+      { ...base, id: 'e', action: 'explain', text: 'Passage', value: 'Answer', extra: { question: '', supplement: 'Extra note' } },
+      { ...base, id: 't', action: 'translate', text: 'Passage', value: 'Translation' },
+      { ...base, id: 'd', action: 'translate', text: 'Later', value: null, extra: { status: 'deferred' } },
+      { ...base, id: 'n', action: 'note', value: 'Final takeaway' },
+    ] });
+    assert.ok(md.startsWith('# Untitled Article\n\n> Source: <https://example.org/essay>'));
+    assert.ok(md.includes('## Overview'));
+    assert.ok(md.includes('## Annotations'));
+    assert.ok(md.includes('## Explanations'));
+    assert.ok(md.includes('## Translations'));
+    assert.ok(md.includes('## Summary'));
+    assert.ok(md.includes('**My note**'));
+    assert.ok(md.includes('⚠ Pending offline'));
+    assert.ok(md.includes('**❓ What does this passage mean?**'));
+    assert.equal(/[\u4e00-\u9fff]/.test(md), false, '英文 Markdown 导出不得残留中文');
+    assert.equal(md.includes('Captured with'), false, '默认不得附加归属页脚');
+  });
+});
+
+t('renderArticleMarkdown 的可选 attribution 开关默认关闭，开启时附加克制归属行', () => {
+  const pure = renderArticleMarkdown({ title: '私有笔记', url: 'https://example.org/a', events: [
+    { ...base, id: 'n', action: 'note', value: '核心结论' },
+  ] });
+  assert.equal(pure.includes('ContextFlow'), false, '默认归属关闭，私有笔记库保持 100% 纯净');
+
+  const withAttrOpt = renderArticleMarkdown({ title: '公开笔记', url: 'https://example.org/a', events: [
+    { ...base, id: 'n', action: 'note', value: '核心结论' },
+  ] }, { attribution: true });
+  assert.match(withAttrOpt, /---\n\n\*由 \[ContextFlow 笺流\]\(https:\/\/pengheliu\.github\.io\/ContextFlow\/\) 原位阅读批注导出\*\n$/);
+
+  const withAttrField = renderArticleMarkdown({ title: '公开笔记', url: 'https://example.org/a', events: [
+    { ...base, id: 'n', action: 'note', value: '核心结论' },
+  ], attribution: true });
+  assert.equal(withAttrField, withAttrOpt);
+
+  withEnglishChrome(() => {
+    const enAttr = renderArticleMarkdown({ title: 'Shared Note', url: 'https://example.org/a', events: [
+      { ...base, id: 'n', action: 'note', value: 'Takeaway' },
+    ] }, { attribution: true });
+    assert.match(enAttr, /---\n\n\*Captured with \[ContextFlow\]\(https:\/\/pengheliu\.github\.io\/ContextFlow\/en\/\) — Local-First Web Notes\*\n$/);
+  });
 });
 
 console.log(`\n${pass} 项通过`);

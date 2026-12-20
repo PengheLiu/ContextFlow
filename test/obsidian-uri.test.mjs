@@ -1,5 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import {
   URI_IMAGE_PLACEHOLDER,
@@ -8,6 +9,8 @@ import {
   buildObsidianNewUri,
   openObsidianUri,
 } from '../src/core/obsidian-uri.js';
+
+const enMessages = JSON.parse(readFileSync(new URL('../extension/_locales/en/messages.json', import.meta.url), 'utf8'));
 
 const dom = new JSDOM('<!doctype html><html><body><div id="lib"></div></body></html>', { pretendToBeVisual: true });
 for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Event']) {
@@ -166,13 +169,40 @@ test('ReadingLibrary 预览栏提供「发送到 Obsidian」按钮，短文直�
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(copied.length, 1);
   assert.ok(opened[0].includes('&clipboard'));
-  assert.match(ui.$('library-notice').textContent, /内容较长，已复制正文并唤起 Obsidian/);
+  assert.match(ui.$('library-notice').textContent, /内容较长，已复制正文并尝试打开 Obsidian/);
   assert.equal(exportCount, 1);
 
   // 切换到「短文测试」
   await ui.sendToObsidian(ui.articles.find((a) => a.title === '短文测试'));
   assert.equal(copied.length, 1, '短文无需写入剪贴板');
   assert.ok(opened[1].includes('&content='));
-  assert.match(ui.$('library-notice').textContent, /已唤起 Obsidian 新建笔记/);
+  assert.match(ui.$('library-notice').textContent, /已尝试打开 Obsidian/);
   assert.equal(exportCount, 2);
+});
+
+test('英文 Chrome 下 Obsidian URI 默认文件名与图片占位符输出原生英文', () => {
+  const prevChrome = globalThis.chrome;
+  globalThis.chrome = {
+    i18n: {
+      getUILanguage: () => 'en-US',
+      getMessage: (k) => enMessages[k]?.message || '',
+    },
+  };
+  try {
+    assert.equal(sanitizeObsidianNoteName(''), 'ContextFlow Reading Notes');
+    const cleaned = stripInlineImagesForUri('![shot](data:image/png;base64,AAAA)');
+    assert.equal(cleaned, enMessages.obsidian_uri_image_placeholder.message);
+    assert.equal(/[\u4e00-\u9fff]/.test(cleaned), false);
+
+    const built = buildObsidianNewUri({
+      title: '',
+      markdown: '# Notes\n\n![shot](data:image/png;base64,AAAA)\n',
+    });
+    const parsed = new URL(built.uri);
+    assert.equal(parsed.searchParams.get('name'), 'ContextFlow Reading Notes');
+    assert.equal(parsed.searchParams.get('content').includes(enMessages.obsidian_uri_image_placeholder.message), true);
+  } finally {
+    if (prevChrome === undefined) delete globalThis.chrome;
+    else globalThis.chrome = prevChrome;
+  }
 });

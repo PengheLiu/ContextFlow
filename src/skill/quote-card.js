@@ -5,12 +5,45 @@
 
 import { FONTS } from '../core/design-tokens.js';
 import { splitAssetDocument } from '../core/assets.js';
+import { browserStorage } from '../core/browser-storage.js';
 import { T, shadowHost, releaseThemeHost } from './theme.js';
 import { icon } from './icons.js';
 import { t } from '../core/i18n.js';
 
 export const CARD_WIDTH = 1080;
-export const CARD_FOOTER_LABEL = 'ContextFlow · 网页原位批注';
+export const CARD_FOOTER_LABEL = 'ContextFlow 笺流 · 网页原位批注';
+export const CARD_DISCOVERY_LABEL = 'Chrome 扩展 · 开源免费';
+
+const GLOBAL_UI_KEY = 'contextflow:ui-global';
+
+function loadBrandFooterPref() {
+  try {
+    const raw = browserStorage().getItem(GLOBAL_UI_KEY);
+    if (!raw) return true;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && typeof parsed.quoteCardBadge === 'boolean') {
+      return parsed.quoteCardBadge;
+    }
+  } catch { /* ignore */ }
+  return true;
+}
+
+function saveBrandFooterPref(show) {
+  try {
+    let existing = {};
+    try {
+      const raw = browserStorage().getItem(GLOBAL_UI_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') existing = parsed;
+      }
+    } catch { existing = {}; }
+    browserStorage().setItem(GLOBAL_UI_KEY, JSON.stringify({
+      ...existing,
+      quoteCardBadge: Boolean(show),
+    }));
+  } catch { /* ignore */ }
+}
 
 const PAPER_ACCENTS = Object.freeze({
   yellow: '#d97706',
@@ -229,20 +262,48 @@ export function resolveCardPalette(theme = 'paper', color = 'yellow') {
 
 function cleanCardNote(note) {
   return splitAssetDocument(String(note ?? ''))
-    .map((block) => (block.type === 'image' ? `〔附图：${block.alt || '图片'}〕` : block.value))
+    .map((block) => (block.type === 'image'
+      ? t('qc_img_placeholder', '〔附图：$1〕', block.alt || t('cf_rc_img_alt', '图片'))
+      : block.value))
     .join('')
     .trim();
 }
 
-/** 计算卡片排版模型与动态高度（纯函数，可在 Node 单测验证布局）。 */
-export function prepareQuoteCardModel({ quote, note, title, url, color = 'yellow', theme = 'paper' } = {}) {
-  const palette = resolveCardPalette(theme, color);
+/** 构造可粘贴到社交平台或笔记的干净配文（纯函数）。 */
+export function formatQuoteCardCaption({ quote, note, title, url, showBrandFooter = true } = {}) {
   const rawQuote = String(quote ?? '').trim();
-  const quoteLines = wrapCardLines(rawQuote || '网页阅读摘录', 22, 10);
+  const cleanedNote = cleanCardNote(note);
+  const cleanTitle = String(title ?? '').replace(/\s+/g, ' ').trim();
+  const domain = extractCardDomain(url);
+  const sourcePart = cleanTitle && domain
+    ? `${cleanTitle} (${domain})`
+    : (cleanTitle || domain);
+  const brand = showBrandFooter !== false ? t('qc_caption_brand', 'ContextFlow 笺流') : '';
+  const viaLine = sourcePart && brand
+    ? `via ${sourcePart} · ${brand}`
+    : sourcePart
+      ? `via ${sourcePart}`
+      : brand
+        ? `via ${brand}`
+        : '';
+
+  const parts = [];
+  if (rawQuote) parts.push(`“${rawQuote}”`);
+  if (cleanedNote) parts.push(`— ${cleanedNote}`);
+  if (viaLine) parts.push(viaLine);
+  return parts.join('\n\n');
+}
+
+/** 计算卡片排版模型与动态高度（纯函数，可在 Node 单测验证布局）。 */
+export function prepareQuoteCardModel({ quote, note, title, url, color = 'yellow', theme = 'paper', showBrandFooter = true } = {}) {
+  const palette = resolveCardPalette(theme, color);
+  const showBrand = showBrandFooter !== false;
+  const rawQuote = String(quote ?? '').trim();
+  const quoteLines = wrapCardLines(rawQuote || t('qc_default_quote', '网页阅读摘录'), 22, 10);
   const cleanedNote = cleanCardNote(note);
   const noteLines = cleanedNote ? wrapCardLines(cleanedNote, 28, 8) : [];
   const rawTitle = String(title ?? '').replace(/\s+/g, ' ').trim();
-  const titleLines = wrapCardLines(rawTitle || '未命名文章', 32, 2);
+  const titleLines = wrapCardLines(rawTitle || t('md_untitled_article', '未命名文章'), 32, 2);
   const domain = extractCardDomain(url);
 
   const topPad = 108;
@@ -255,8 +316,10 @@ export function prepareQuoteCardModel({ quote, note, title, url, color = 'yellow
     : 0;
 
   const titleLineHeight = 34;
-  const metaHeight = 48 + 1 + 34 + titleLines.length * titleLineHeight + (domain ? 28 : 0) + 52 + 64;
-  const height = Math.max(480, topPad + quoteHeight + noteBlockHeight + metaHeight);
+  const brandRowHeight = showBrand ? (52 + 64) : 56;
+  const metaHeight = 48 + 1 + 34 + titleLines.length * titleLineHeight + (domain ? 28 : 0) + brandRowHeight;
+  const minHeight = showBrand ? 480 : 420;
+  const height = Math.max(minHeight, topPad + quoteHeight + noteBlockHeight + metaHeight);
 
   return {
     width: CARD_WIDTH,
@@ -267,7 +330,9 @@ export function prepareQuoteCardModel({ quote, note, title, url, color = 'yellow
     titleLines,
     domain,
     hasNote: noteLines.length > 0,
-    footerLabel: t('qc_footer_brand', CARD_FOOTER_LABEL),
+    showBrandFooter: showBrand,
+    footerLabel: showBrand ? t('qc_footer_brand', CARD_FOOTER_LABEL) : '',
+    discoveryLabel: showBrand ? t('qc_footer_discovery', CARD_DISCOVERY_LABEL) : '',
   };
 }
 
@@ -320,8 +385,8 @@ function drawBrandMark(ctx, x, y, size, inkColor, brandColor) {
 /**
  * 使用纯 HTML5 Canvas 2D 绘制 2× HiDPI 编辑感阅读摘录卡片。
  */
-export function renderQuoteCardCanvas({ quote, note, title, url, color = 'yellow', theme = 'paper' } = {}) {
-  const model = prepareQuoteCardModel({ quote, note, title, url, color, theme });
+export function renderQuoteCardCanvas({ quote, note, title, url, color = 'yellow', theme = 'paper', showBrandFooter = true } = {}) {
+  const model = prepareQuoteCardModel({ quote, note, title, url, color, theme, showBrandFooter });
   const { width, height, palette } = model;
   const scale = 2;
 
@@ -414,7 +479,8 @@ export function renderQuoteCardCanvas({ quote, note, title, url, color = 'yellow
   }
 
   // 8. 底部文章出处与克制品牌落款
-  const footerStartY = Math.max(y + 48, height - (model.titleLines.length * 34 + (model.domain ? 28 : 0) + 150));
+  const bottomTail = model.showBrandFooter ? 150 : 90;
+  const footerStartY = Math.max(y + 48, height - (model.titleLines.length * 34 + (model.domain ? 28 : 0) + bottomTail));
   ctx.fillStyle = palette.rule;
   ctx.fillRect(84, footerStartY, width - 168, 1);
 
@@ -432,11 +498,23 @@ export function renderQuoteCardCanvas({ quote, note, title, url, color = 'yellow
     ctx.fillText(model.domain, 84, metaY + 2);
   }
 
-  const brandY = height - 66;
-  drawBrandMark(ctx, 84, brandY - 2, 24, palette.ink, palette.brand);
-  ctx.fillStyle = palette.muted;
-  ctx.font = `500 18px ${FONTS.sans}`;
-  ctx.fillText(model.footerLabel, 118, brandY);
+  if (model.showBrandFooter) {
+    const brandY = height - 66;
+    drawBrandMark(ctx, 84, brandY - 2, 24, palette.ink, palette.brand);
+    ctx.fillStyle = palette.muted;
+    ctx.font = `500 18px ${FONTS.sans}`;
+    ctx.fillText(model.footerLabel, 118, brandY);
+
+    if (model.discoveryLabel) {
+      ctx.save();
+      ctx.fillStyle = palette.muted;
+      ctx.globalAlpha = palette.theme === 'dark' ? 0.68 : 0.72;
+      ctx.font = `500 16px ${FONTS.mono}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(model.discoveryLabel, width - 84, brandY + 2);
+      ctx.restore();
+    }
+  }
 
   return canvas;
 }
@@ -460,7 +538,21 @@ const MODAL_CSS = `
   }
   .cf-qc-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .cf-qc-title{font:620 15px/1.3 ${T.serif};letter-spacing:-.015em;color:${T.ink};margin:0}
-  .cf-qc-head-r{display:flex;align-items:center;gap:8px}
+  .cf-qc-head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .cf-qc-badge-toggle{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 9px;min-height:28px;
+    border:1px solid ${T.line};border-radius:8px;background:${T.sunk};
+    font-size:12px;font-weight:560;color:${T.quote};white-space:nowrap;
+  }
+  .cf-qc-badge-toggle::before{
+    content:'';width:6px;height:6px;border-radius:50%;background:${T.lineStrong};flex:0 0 auto;
+  }
+  .cf-qc-badge-toggle[aria-pressed=true]{
+    border-color:${T.accentSoft};background:${T.accentWash};color:${T.accent};
+  }
+  .cf-qc-badge-toggle[aria-pressed=true]::before{background:${T.accent}}
+  .cf-qc-badge-toggle:hover{border-color:${T.lineStrong};color:${T.ink}}
+  .cf-qc-badge-toggle[aria-pressed=true]:hover{border-color:${T.accent};color:${T.accent}}
   .cf-qc-themes{
     display:inline-flex;padding:2px;border:1px solid ${T.line};border-radius:9px;background:${T.sunk};
   }
@@ -515,8 +607,26 @@ function quoteCardFilename(title) {
   return `contextflow-card${slug ? `-${slug}` : ''}.png`;
 }
 
+async function copyPlainText(text) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    if (!document.execCommand?.('copy')) throw new Error('copy-failed');
+  } finally {
+    ta.remove();
+  }
+}
+
 /**
- * 在 Shadow DOM 中打开阅读卡片预览弹窗，支持切换主题、复制图片与下载 PNG。
+ * 在 Shadow DOM 中打开阅读卡片预览弹窗，支持切换主题、角标开关、复制配文、复制图片与下载 PNG。
  */
 export function openQuoteCardModal(root, data = {}) {
   const isShadow = root && root.nodeType === 11 && typeof root.appendChild === 'function';
@@ -538,6 +648,7 @@ export function openQuoteCardModal(root, data = {}) {
   }
 
   let currentTheme = data.theme === 'dark' ? 'dark' : 'paper';
+  let showBrandFooter = typeof data.showBrandFooter === 'boolean' ? data.showBrandFooter : loadBrandFooterPref();
   let currentCanvas = null;
   let closed = false;
 
@@ -548,6 +659,7 @@ export function openQuoteCardModal(root, data = {}) {
       <div class="cf-qc-head">
         <h2 class="cf-qc-title">${t('qc_title', '分享阅读卡片')}</h2>
         <div class="cf-qc-head-r">
+          <button type="button" class="cf-qc-badge-toggle" data-qc-badge aria-pressed="${showBrandFooter}">${t('qc_badge_toggle', '显示角标')}</button>
           <div class="cf-qc-themes" role="group" aria-label="${t('qc_theme_aria', '选择卡片主题')}">
             <button type="button" data-qc-theme="paper" aria-pressed="${currentTheme === 'paper'}">${t('qc_theme_paper', '暖纸')}</button>
             <button type="button" data-qc-theme="dark" aria-pressed="${currentTheme === 'dark'}">${t('qc_theme_dark', '暗黑')}</button>
@@ -559,6 +671,7 @@ export function openQuoteCardModal(root, data = {}) {
       <p class="cf-qc-status" role="status" aria-live="polite"></p>
       <div class="cf-qc-foot">
         <button type="button" class="cf-qc-btn" data-qc-close>${t('qc_close', '关闭')}</button>
+        <button type="button" class="cf-qc-btn" data-qc-copy-caption>${icon('copy')}<span>${t('qc_copy_caption', '复制配文')}</span></button>
         <button type="button" class="cf-qc-btn" data-qc-download>${icon('download')}<span>${t('qc_download_png', '下载 PNG')}</span></button>
         <button type="button" class="cf-qc-btn primary" data-qc-copy>${icon('copy')}<span>${t('qc_copy_img', '复制图片')}</span></button>
       </div>
@@ -572,11 +685,13 @@ export function openQuoteCardModal(root, data = {}) {
   };
 
   const renderPreview = () => {
-    currentCanvas = renderQuoteCardCanvas({ ...data, theme: currentTheme });
+    currentCanvas = renderQuoteCardCanvas({ ...data, theme: currentTheme, showBrandFooter });
     stage.replaceChildren(currentCanvas);
     for (const btn of backdrop.querySelectorAll('[data-qc-theme]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.qcTheme === currentTheme));
     }
+    const badgeBtn = backdrop.querySelector('[data-qc-badge]');
+    if (badgeBtn) badgeBtn.setAttribute('aria-pressed', String(showBrandFooter));
   };
 
   const close = () => {
@@ -602,6 +717,14 @@ export function openQuoteCardModal(root, data = {}) {
     if (e.target === backdrop) { close(); return; }
     const closeBtn = e.target.closest?.('[data-qc-close]');
     if (closeBtn) { close(); return; }
+    const badgeBtn = e.target.closest?.('[data-qc-badge]');
+    if (badgeBtn) {
+      showBrandFooter = !showBrandFooter;
+      saveBrandFooterPref(showBrandFooter);
+      renderPreview();
+      setStatus('');
+      return;
+    }
     const themeBtn = e.target.closest?.('[data-qc-theme]');
     if (themeBtn) {
       currentTheme = themeBtn.dataset.qcTheme === 'dark' ? 'dark' : 'paper';
@@ -609,6 +732,17 @@ export function openQuoteCardModal(root, data = {}) {
       setStatus('');
     }
   });
+
+  backdrop.querySelector('[data-qc-copy-caption]').onclick = async () => {
+    try {
+      const caption = formatQuoteCardCaption({ ...data, showBrandFooter });
+      await copyPlainText(caption);
+      setStatus(t('qc_caption_copied', '配文已复制，可直接粘贴分享。'), 'ok');
+      data.onExport?.('quote-card-caption');
+    } catch {
+      setStatus(t('qc_caption_copy_failed', '无法写入剪贴板，请重试。'), 'bad');
+    }
+  };
 
   backdrop.querySelector('[data-qc-copy]').onclick = async () => {
     if (!currentCanvas) return;
@@ -666,5 +800,11 @@ export function openQuoteCardModal(root, data = {}) {
       currentTheme = theme === 'dark' ? 'dark' : 'paper';
       renderPreview();
     },
+    setShowBrandFooter(show) {
+      showBrandFooter = Boolean(show);
+      saveBrandFooterPref(showBrandFooter);
+      renderPreview();
+    },
+    caption: () => formatQuoteCardCaption({ ...data, showBrandFooter }),
   };
 }

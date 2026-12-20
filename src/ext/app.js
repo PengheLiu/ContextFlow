@@ -77,6 +77,8 @@ const startup=createContentStartup({
     app.openReadingLibrary = () => request({type:'cf-open-library'});
     app.openUpdateSettings = () => request({ type: 'cf-open-update' });
     app.recordExportMilestone = () => request({ type: 'cf-review-action', action: 'export' }).catch(() => {});
+    app.getReviewEligibility = () => request({ type: 'cf-review-eligibility' }).then((r) => Boolean(r?.eligible)).catch(() => false);
+    app.onReviewAction = (action) => request({ type: 'cf-review-action', action }).catch(() => {});
     app.consumePendingJump = (key) => request({ type: 'cf-consume-pending-jump', urlKey: key });
     app.getReadingProgress = (key) => request({ type: 'cf-reading-progress-get', urlKey: key });
     app.saveReadingProgress = (key, entry) => request({ type: 'cf-reading-progress-save', urlKey: key, entry });
