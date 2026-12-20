@@ -1,10 +1,10 @@
-# 1.2.0 审核指引与提交回执
+# 1.2.1 审核指引与提交回执
 
-本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.0** 扩展更新：**2026-12-19 09:36（北京时间 / `2026-12-19T01:36:59Z`）** 完成撤回初版 1.2.0（原 00:02 提审稿）并合入「方案 A 朱笺引流全端图标焕新 + 思源笔记全端平权适配」后的重新提审，并于 **2026-12-19 当日审核通过并公开发布**（已在公开商店页核实 `版本 1.2.0`、`更新日期 2026年12月19日` 及方案 A 商店图标与新版截图全部上线，Google Analytics 4 已开启）。`product/release.json` 与官网 `store/updates.json` 的扩展公开版本已同步更新至 **1.2.0** 并重新部署官网。
+本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.1** 扩展更新：**2026-12-20 21:32（北京时间 / `2026-12-20T13:32:32Z`）** 在开发者后台上传冻结包并获得「已将您的扩展程序提交送审」确认，当前后台状态为 **待审核**（保留审核通过后自动发布），且已通过 Google Search Console 绑定官方网址 `https://pengheliu.github.io/ContextFlow/`。在商店公开页面核实 1.2.1 对用户可见之前，`product/release.json` 的 `publishedExtension.version` 与官网 `store/updates.json` 继续保持最近核实的公开版本 **1.2.0**。
 
-实际上传文件为 `contextflow-chrome-1.2.0.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`。本版在保持 manifest 权限集合与 1.1.7 完全一致的前提下，全端启用全新「朱笺引流」品牌图标、补齐思源笔记（SiYuan）与 Obsidian/Markdown 底栏动态平权、新增中英双语本地化（`default_locale: "en"`）、精简侧栏卡片、免桌面端 `obsidian://new` 发送、2× 阅读金句分享卡片、阅读库定位与续读回跳，以及纯静态无参数卸载/反馈页 `https://pengheliu.github.io/ContextFlow/feedback.html`。中英文商品详情（`en` 默认 + `zh-CN` 本地化）均已同步源稿 [LISTING.zh-CN.md](./LISTING.zh-CN.md) 与 [LISTING.en.md](./LISTING.en.md)，并已全量替换为新版 128×128 商店图标与全部新版中英文实机截图和宣传图块（共 13 张，已严格遵守零第三方品牌关键字枚举规范）。本版完整改动与产物校验见[1.2.0 更新说明](../docs/RELEASE_1_2_0.md)和[发布准备清单](../docs/RELEASE_READINESS.md)。
+实际上传文件为 `contextflow-chrome-1.2.1.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`。本版保持 manifest 权限集合与 1.2.0 完全一致，主要更新：升级中英双语商店元数据（`extName` / `extDescription` 前置 `Web Highlighter`、`网页高亮批注` 与 `Markdown Notes`，零第三方品牌词，通过 `Yellow Argon` 自动化回归守卫）、同步最新中英双语商品详情、全英文本地导出与 `obsidian://new` 本地化、阅读金句分享卡片 `笺流` 标识与阅读库快捷入口、首次高亮引导以及同步里程碑回馈入口。
 
-历史回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
+历史审核记录：2026-12-19 09:36 提交 **1.2.0**（SHA-256 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`），当日通过审核并公开发布；更早回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
 
 审核测试说明如下（432 字），用户名与密码字段留空。
 
@@ -25,7 +25,7 @@
 
 ## 提交前及提交后核对
 
-- 原商店 ID 为 `aemncphfnlpbhlddifhohpgegejjejfm`。已核对上传包版本（1.2.0）、13 个文件（含 `_locales/en` 与 `_locales/zh_CN`）、SHA-256 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`，以及 manifest 无 `key` 和维护者凭据。
+- 原商店 ID 为 `aemncphfnlpbhlddifhohpgegejjejfm`。已核对上传包版本（1.2.1）、13 个文件（含 `_locales/en` 与 `_locales/zh_CN`）、SHA-256 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`，以及 manifest 无 `key` 和维护者凭据。
 - manifest 权限与 1.1.7 完全一致（`storage`、`nativeMessaging`、`alarms`、`activeTab`、`scripting`、`http://127.0.0.1/*`、`https://pengheliu.github.io/ContextFlow/*`），新增 `default_locale: "en"`。
 - 已复核中英文商店说明、测试说明与宣传图无第三方 AI 品牌关键字枚举，规避垃圾内容与商店排名政策风险。
 - 隐私政策为 https://pengheliu.github.io/ContextFlow/privacy.html 。网站内容、功能涉及的 URL / 标题及认证信息按真实用途披露；不勾选“不处理任何用户数据”，不宣称所有 AI 请求离线，也不提供私人账号、API key、配对码或本地服务凭据。
