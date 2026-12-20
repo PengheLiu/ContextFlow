@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "ContextFlow 笺流：带着本地笔记与 Agent，在网页原文旁批注思考",
+    "message": "ContextFlow 笺流：网页高亮批注、Markdown 笔记与本地 AI 阅读",
     "description": "Chrome 商店与扩展管理页中显示的扩展名称。"
   },
   "extDescription": {
-    "message": "开源本地优先网页深度阅读工作台：原位四色批注、离线阅读库与 Markdown 导出；可选连接桌面端，调用本地 Agent 检索历史笔记并持续写回同一份文档。",
+    "message": "开源免费的本地优先网页高亮与划线批注工具：零侵入四色标记、原位图文批注、离线阅读库与 Markdown 导出；可选连接桌面端，调用本地 AI 助手对照历史笔记，并将阅读记录持续增量同步到本地知识库。",
     "description": "Chrome 商店搜索与扩展详情展示的简介。"
   },
   "actionTitle": {

@@ -9,7 +9,7 @@
 | Date | CWS Ver | CWS Users | CWS Rating | GH Stars | GH Forks | Open Issues | Open PRs | Latest Rel | Rel DLs | 14d Views (T/U) | 14d Clones (T/U) | Top Referrers | Top Paths | Notes |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: | --- | --- | --- | --- | --- |
 | 2026-12-19 | 1.2.0 | 4 | 0/5 (0) | 4 | 0 | 1 | 0 | v1.2.0 | 30 | 1/1 | 230/111 | none | /PengheLiu/ContextFlow (1/1) | Wave 1A: XHS + Zhihu(1+2) + X(ZH+EN) + demo.html P0 + 6 GH ecosystem |
-| 2026-12-20 | 1.2.0 | 6 | 0/5 (0) | 4 | 0 | 1 | 0 | v1.2.0 | 46 | 1/1 | 230/111 | none | /PengheLiu/ContextFlow (1/1) | Handled PR feedback (#5/#121/#164) + README SiYuan parity + LD246 post live |
+| 2026-12-20 | 1.2.0 | 6 | 0/5 (0) | 4 | 0 | 1 | n/a | v1.2.0 | 48 | 5/4 | 315/136 | none | /PengheLiu/ContextFlow (5/4) | Day 1 evening pulse (19:20) |
 
 ## Column Legend
 

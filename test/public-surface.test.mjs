@@ -2,11 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkReleaseLinks, checkWebsiteLinks, checkDesktopDownloadLinks, releaseLinkOptions } from '../tools/check-release-links.mjs';
 
-test('public surface checks include the desktop download landing page, not just the old privacy URL', async () => {
+test('public surface checks include the desktop download landing page, bilingual SEO matrix, and machine-readable manifests', async () => {
   const seen = [];
   const urls = await checkWebsiteLinks(async (url, options) => { seen.push(url); assert.equal(options.method, 'HEAD'); return { ok: true }; });
-  assert.equal(urls.length, 5);
+  assert.equal(urls.length, 22);
   assert.ok(seen.includes('https://pengheliu.github.io/ContextFlow/download.html'));
+  assert.ok(seen.includes('https://pengheliu.github.io/ContextFlow/en/privacy.html'));
+  assert.ok(seen.includes('https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html'));
+  assert.ok(seen.includes('https://pengheliu.github.io/ContextFlow/sitemap.xml'));
+  assert.ok(seen.includes('https://pengheliu.github.io/ContextFlow/llms-full.txt'));
   assert.ok(seen.includes('https://pengheliu.github.io/ContextFlow/updates.json'));
   await assert.rejects(checkWebsiteLinks(async url => ({ ok: !url.endsWith('/download.html'), status: 404 })), /请先部署完整官网/);
 });

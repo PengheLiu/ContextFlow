@@ -4,35 +4,35 @@ Source draft for the 1.2 line (current source version **1.2.0**; desktop compani
 
 ## Name
 
-ContextFlow: Annotate Web Pages with Your Local Notes & AI Agent
+ContextFlow: Web Highlighter, Markdown Notes & Local AI Reader
 
 ## Summary
 
-Local-first web reading workbench: inline margin notes & Markdown export, plus optional local AI agent with your own notes.
+Highlight & annotate web pages with margin notes, offline reading library & Markdown export. Optional local AI & vault sync.
 
 ## Store URLs
 
 - Homepage: https://pengheliu.github.io/ContextFlow/en/
 - Practice Article: https://pengheliu.github.io/ContextFlow/en/demo.html
 - Support: https://github.com/PengheLiu/ContextFlow/issues
-- Privacy Policy: https://pengheliu.github.io/ContextFlow/privacy.html
+- Privacy Policy: https://pengheliu.github.io/ContextFlow/en/privacy.html
 
 ## Detailed Description
 
-Annotate web pages beside the original text—with your own local notes and AI agent.
+Highlight & annotate web pages beside the original text—turning deep reading into clean Markdown notes you own.
 
-ContextFlow is an open-source, local-first web reading workbench built for personal knowledge bases and local AI agents. Highlight passages directly on web articles, write inline margin notes with pasted screenshots, and export clean Markdown right after install. Optionally pair with the local Desktop Companion to query your own local AI agent against your authorized local notes and continuously update a single Markdown note per article. Complements web clippers: clippers archive whole pages, while ContextFlow captures your ongoing reading thoughts.
+ContextFlow is an open-source, local-first web highlighter and margin annotation workbench built for long-form articles, technical docs, and HTML research papers. Highlight and annotate web pages directly beside the passage, write inline margin notes with pasted screenshots, search your offline reading library, and export clean Markdown notes right after install—including one-click Send to Obsidian via `obsidian://new` with zero account or desktop app required. Optionally pair with the local Desktop Companion to query your own local AI assistant against your authorized local notes and continuously update a single Markdown note per article in your Obsidian vault, local Markdown folder, or SiYuan Notes (via local Kernel API). Complements full-page bookmarking tools: archivers save raw pages, while ContextFlow captures your ongoing reading thoughts.
 
 Core features (work immediately after install — no account, no cloud, no desktop app required):
 - Non-destructive 4-color highlights: Rendered via the standard CSS Custom Highlight API without mutating page DOM or breaking layouts; anchors automatically restore when you revisit an article.
-- Inline margin notes & reading sidebar: Select text to jot down thoughts or paste screenshots right beside the passage. Hover highlights to preview and recolor in place; expand the sidebar to review notes in reading order with keyboard stepping (Alt+[ and Alt+]).
-- One-click Send to Obsidian & Markdown export: Copy or download clean Markdown with source links and images offline, or send straight to Obsidian via `obsidian://new` with zero desktop companion required.
+- Inline margin annotation & reading sidebar: Select text to jot down thoughts or paste screenshots right beside the passage. Hover highlights to preview and recolor in place; expand the sidebar to review notes in reading order with keyboard stepping (Alt+[ and Alt+]).
+- One-click Send to Obsidian & Markdown notes export: Copy or download clean Markdown with source links and images offline, or send straight to Obsidian via `obsidian://new` with zero desktop companion required.
 - Shareable editorial Reading Quote Cards: Turn any highlight and margin note into a crisp 2× HiDPI PNG card (Paper / Dark themes) rendered locally on HTML5 Canvas — copy to clipboard or download PNG.
 - Offline Reading Library & local backup: Full-text search across every annotated article with match highlighting, plus up to 32 MB unencrypted JSON backup and additive restore (preserving existing records and images).
 
 Optional capabilities (when paired with the ContextFlow Desktop Companion):
-- Local AI agent with your own notes: Go beyond the single webpage. Invoke your own installed local AI agent, local model, or personal API key right beside the passage for streaming explanations, article briefs, and follow-up questions—including one-click "Compare with my notes" across your authorized note directory, keeping up to 5 saved answer revisions. Translation requires a configured LLM; ContextFlow does not bundle paid model credits.
-- Continuous single-file vault sync: Keep one clean Markdown document per article updated in your Obsidian vault, local Markdown folder, or SiYuan notebook as you revisit and add thoughts—no duplicate copies. Note sync works independently without configuring AI.
+- Local AI assistant with your own notes: Go beyond the single webpage. Invoke your own installed local AI assistant, local model, or personal API key right beside the passage for streaming explanations, article briefs, and follow-up questions—including one-click "Compare with my notes" across your authorized note directory, keeping up to 5 saved answer revisions. See our official website for the full list of compatible local assistants and model interfaces. Translation requires a configured LLM; ContextFlow does not bundle paid model credits.
+- Continuous single-file vault sync: Keep one clean Markdown document per article updated in your Obsidian vault, local Markdown folder, or SiYuan Notes (via local Kernel API) as you revisit and add thoughts—no duplicate copies. Note sync works independently without configuring AI.
 - One-click local pairing: Download and open the Desktop Companion, click "Connect Desktop" in the extension, and approve the connection prompt locally — no terminal setup required.
 
 Try it in 60 seconds: Open the interactive practice article at https://pengheliu.github.io/ContextFlow/en/demo.html, highlight a sentence, add a margin note, and click "Obsidian" or "Download" at the bottom of the sidebar.

@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "ContextFlow: Annotate Web Pages with Your Local Notes & AI Agent",
+    "message": "ContextFlow: Web Highlighter, Markdown Notes & Local AI Reader",
     "description": "Extension name shown in Chrome Web Store and Chrome Extensions."
   },
   "extDescription": {
-    "message": "Local-first web reading workbench: inline margin notes & Markdown export, plus optional local AI agent with your own notes.",
+    "message": "Highlight & annotate web pages with margin notes, offline reading library & Markdown export. Optional local AI & vault sync.",
     "description": "Short summary shown in Chrome Web Store search and extension details."
   },
   "actionTitle": {

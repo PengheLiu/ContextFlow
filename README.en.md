@@ -88,7 +88,7 @@
 <details>
 <summary><strong>Installation safety, version requirements & scope</strong></summary>
 
-- **Extension requirement**: Desktop one-click connection requires **ContextFlow Chrome extension 1.1.0 or later**. Before downloading, open the extension's **连接与设置** and confirm **连接桌面端** is available; if absent, continue highlighting, annotating, and exporting Markdown and do not uninstall the extension.
+- **Extension requirement**: Desktop one-click connection requires **ContextFlow Chrome extension 1.1.0 or later**. Before downloading, open the extension's **Connection & Settings** and confirm **Connect Desktop** is available; if absent, continue highlighting, annotating, and exporting Markdown and do not uninstall the extension.
 - **Independent installer note**: Current macOS (ARM64 / Intel, macOS 13.5+) and Windows (x64 / ARM64, Windows 10/11) installers are unsigned and unnotarized; SHA-256 verifies integrity only. On macOS, follow [Apple's official Open Anyway guide](https://support.apple.com/en-us/102445) without disabling Gatekeeper; on Windows SmartScreen, choose **More info → Run anyway**.
 - **Backups & boundaries**: The extension reading library supports unencrypted JSON backups up to **32 MB** per file (excluding keys, settings, and external notes). Uninstalling the extension clears browser-stored records—export or back up regularly. See [Capabilities & limits (Chinese)](./docs/CAPABILITIES.md) and [Desktop validation scope](./docs/DESKTOP.md).
 - **Advanced CLI path**: Node.js 22.13+ is required only for the standalone CLI companion—see [Getting started (Chinese)](./docs/GETTING_STARTED.md#高级兼容路径命令行服务). Full bilingual English & Chinese UI is live in extension v1.2.0.
@@ -97,11 +97,17 @@
 
 ---
 
+## Workflow guides & comparisons
+
+- [Obsidian Web Highlighter vs Web Clipper](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [SiYuan Notes Web Highlighter & Kernel API Sync](https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html) · [Free Open-Source Readwise & Glasp Alternative](https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html) · [arXiv HTML Paper Highlighter & KaTeX Notes](https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html) · [Local AI, Ollama & Claude Code Web Reader](https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html)
+
+---
+
 ## Privacy & local boundaries
 
 - **Local-first, no reading cloud account**: Browser records stay in extension-private storage and optional local service storage—no telemetry, no ads.
 - **Explicit permissions**: Note sync destinations and agent read directories are configured separately; new agents default to Safe mode, and AI requests go only to services you configure.
 
-[Privacy policy](https://pengheliu.github.io/ContextFlow/privacy.html) · [Feedback &amp; troubleshooting](https://pengheliu.github.io/ContextFlow/feedback.html#in-english) · [Compare vs Obsidian Web Clipper &amp; Readwise](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture &amp; security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
+[Privacy policy](https://pengheliu.github.io/ContextFlow/en/privacy.html) · [Feedback &amp; troubleshooting](https://pengheliu.github.io/ContextFlow/feedback.html#in-english) · [Getting started (Chinese)](./docs/GETTING_STARTED.md) · [Update guide (Chinese)](./docs/UPDATES.md) · [Architecture &amp; security](./DESIGN.md) · [Development guide](./docs/DEVELOPMENT.md) · [Releases](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
 
 <sub>Current source, desktop installers, and Chrome Web Store release: v1.2.0.</sub>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="ContextFlow privacy policy: local-first IndexedDB storage, zero cloud reading accounts, zero ads or telemetry, and explicit local permission boundaries.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/privacy.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/privacy.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="Privacy Policy &amp; Local Data — ContextFlow">
+  <meta property="og:description" content="How the ContextFlow Chrome extension, optional local service, and desktop companion store data locally, handle AI requests, manage backups, and revoke permissions.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/privacy.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy Policy &amp; Local Data — ContextFlow">
+  <meta name="twitter:description" content="Local-first IndexedDB storage, zero cloud reading accounts, zero ads or telemetry, and explicit local permission boundaries.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>Privacy Policy &amp; Local Data — ContextFlow</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Privacy Policy & Local Data — ContextFlow",
+        "description": "ContextFlow privacy policy: local-first IndexedDB storage, zero cloud reading accounts, zero ads or telemetry, and explicit local permission boundaries.",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/privacy.html",
+        "dateModified": "2026-12-18",
+        "about": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow",
+            "item": "https://pengheliu.github.io/ContextFlow/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Privacy Policy",
+            "item": "https://pengheliu.github.io/ContextFlow/en/privacy.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+.policy-shell{max-width:860px;margin:0 auto;padding:0 0 84px}
+.policy-hero{padding:44px 0 28px;border-bottom:1px solid var(--cf-line-soft)}
+.policy-hero h1{font-size:clamp(30px,4vw,42px);line-height:1.25;margin:12px 0 14px}
+.policy-hero p{color:var(--cf-ink-soft);font-size:14.5px;line-height:1.85}
+.policy-hero a,.policy-section a{color:var(--cf-accent);text-decoration:underline;text-underline-offset:4px}
+.policy-hero a:hover,.policy-section a:hover{color:var(--cf-accent-hover)}
+.policy-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.policy-pills span{
+  font:560 11.5px/1.2 var(--cf-font-mono);color:var(--cf-ink-soft);
+  padding:5px 10px;border:1px solid var(--cf-line-soft);border-radius:999px;
+  background:var(--cf-paper-raised);box-shadow:inset 0 1px 0 var(--cf-specular);
+}
+.policy-section{
+  margin-top:16px;padding:24px 28px;
+  border:1px solid var(--cf-line-soft);border-radius:var(--cf-radius-panel);
+  background:var(--cf-paper-raised);
+  box-shadow:inset 0 1px 0 var(--cf-specular),0 1px 2px rgba(20,20,19,.04);
+}
+.policy-section h2{
+  display:flex;align-items:baseline;gap:10px;
+  font:600 19px/1.4 var(--cf-font-serif);letter-spacing:-.018em;
+  margin:0 0 12px;color:var(--cf-ink);
+}
+.policy-section h2 .sec-num{
+  font:600 11px/1 var(--cf-font-mono);color:var(--cf-accent);letter-spacing:.08em;
+}
+.policy-section p{margin:10px 0;color:var(--cf-ink-soft);font-size:14.5px;line-height:1.85}
+.policy-section p:last-child{margin-bottom:0}
+.policy-section ul{margin:10px 0 0;padding-left:20px;color:var(--cf-ink-soft);font-size:14.5px;line-height:1.85}
+.policy-section li{margin:8px 0}
+.policy-section li::marker{color:var(--cf-accent)}
+.policy-section code{
+  font:12.5px var(--cf-font-mono);overflow-wrap:anywhere;
+  padding:2px 6px;border-radius:5px;background:var(--cf-sunk);border:1px solid var(--cf-line-soft);
+}
+@media(max-width:760px){
+  .policy-shell{padding-bottom:56px}
+  .policy-hero{padding:28px 0 22px}
+  .policy-section{padding:18px 20px}
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="download.html">Desktop</a><a href="privacy.html" aria-current="page">Privacy</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../privacy.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文隐私政策">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="policy-shell">
+        <header class="policy-hero">
+          <p class="eyebrow">PRIVACY &amp; LOCAL BOUNDARY</p>
+          <h1>ContextFlow Privacy Policy</h1>
+          <p>Updated: December 18, 2026. This policy explains how the ContextFlow Chrome extension, optional local service, and desktop companion handle data. Current standalone installers for macOS (ARM64 / Intel) and Windows (x64 / ARM64) do not purchase commercial code signing or Apple notarization. Refer to the <a href="download.html">Desktop Download Guide</a> for current capabilities, pairing requirements, and OS limitations.</p>
+          <div class="policy-pills" aria-hidden="true"><span>Local-First Storage</span><span>Zero Cloud Reading Account</span><span>Zero Ads or Telemetry</span><span>Chrome Limited Use</span></div>
+        </header>
+
+        <section class="policy-section" id="purpose">
+          <h2><span class="sec-num">01</span>Purpose &amp; Data Processed</h2>
+          <p>ContextFlow helps you save highlights, annotations, questions, translations, and summaries while reading web pages, and sync those records into your own note library. It processes the URL, title, selected passage, article text, images, annotations, questions, and AI answers on pages where you actively use its features. When note sync or a local agent is configured, it may also process your chosen note paths and note contents within explicitly authorized directories.</p>
+          <p>The extension runs on standard HTTP/HTTPS web pages to restore saved annotations and display the reading interface. AI, note sync, and local agent capabilities run through your own local service; ContextFlow does not operate a developer-hosted cloud account service that centrally collects reading records.</p>
+        </section>
+
+        <section class="policy-section" id="storage">
+          <h2><span class="sec-num">02</span>Where Data Is Stored</h2>
+          <ul>
+            <li>Offline annotations, pasted images, and pending sync operations are stored in the extension's private IndexedDB and are never written to ordinary webpage <code>localStorage</code> or webpage <code>IndexedDB</code>.</li>
+            <li>Site preferences and pairing credentials are saved in extension-local storage rather than Chrome Sync storage. Pairing credentials are accessible only to trusted extension contexts.</li>
+            <li>The local service database, model settings, API keys, and agent configurations are stored in your computer's ContextFlow configuration directory; synced notes are written to your chosen note folder or note service.</li>
+            <li>The desktop companion additionally stores launch preferences, per-browser authorizations, background service logs, and optional local recovery points. Model keys, SiYuan API tokens, and agent environment credentials managed by the desktop app are encrypted with a master key protected by OS credential storage; the reading database, images, exported files, and raw logs themselves are not claimed to be encrypted.</li>
+            <li>Connection tests, real answers, and sync status keep bounded summary identifiers, outcomes, and timestamps to distinguish installed, tested, answered, and written states; these status receipts never store articles, questions, answers, URLs, raw note paths, or secrets.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="library-backup">
+          <h2><span class="sec-num">03</span>Reading Library &amp; Backups</h2>
+          <p>Extension versions that include the Reading Library let you search cross-site reading records stored inside the extension on its own dedicated page, without requiring an account or local service. Full Reading Library and backup/restore interfaces are never exposed to ordinary web pages and do not read browser history or request extra tab permissions.</p>
+          <p>You can manually generate a JSON backup containing active records, past answers, and referenced images, or download single-article Markdown. Backups exclude model settings, API keys, pairing tokens, cached full webpage text, and records stored only in the local service; backup files are human-readable and unencrypted, and you control how they are saved or shared. Before restoring, ContextFlow validates and displays backup contents; after confirmation, it adds only missing records without overwriting existing entries or deleted records, and without restarting unfinished AI tasks. Restored records sync to a connected local service under normal reading-page rules, while writing to note apps still requires clicking Sync.</p>
+          <p>Desktop "Local Recovery Points" are a separate local safeguard containing the service database and required Write-Ahead Logs (WAL), attachments, configuration, and OS-protected secrets. They work only under the original OS user account on the same machine, exclude unsent extension records, external note files, and browser authorizations, and never reinstate revoked authorizations. Reading content inside recovery points is unencrypted and should not be shared publicly; existing recovery points are not automatically removed when you uninstall the extension.</p>
+          <p>Before restoring a recovery point, the desktop app also retains a local "fail-safe copy" of the original files to preserve state and support rollback on failure; it is not auto-imported as a normal recovery point. Fail-safe copies may include original configuration, databases, and WAL/SHM logs, and existing sensitive data or plaintext credentials inside them are not automatically encrypted by copying. You can inspect and manage them in the desktop app—do not upload or share them publicly; they are not automatically removed when you uninstall the extension.</p>
+        </section>
+
+        <section class="policy-section" id="network-boundary">
+          <h2><span class="sec-num">04</span>When Data Leaves Your Computer</h2>
+          <p>"Local-first" does not mean every AI request runs offline. When you trigger translation, explanation, summarization, or a local agent, relevant webpage text, questions, dialogue history, and authorized note excerpts may be sent to your configured model, gateway, agent, or MCP service. Opening or restoring the sidebar reads existing results only; article text is sent only when you actively generate or retry. Clicking connection test sends only a fixed short message—never your articles or notes. Whether external services are called and how they process data depends on your configuration.</p>
+          <p>You can run "Help &amp; Diagnostics" inside the extension to check local service health and extension storage counts without calling AI or uploading reports. Extension diagnostics contain version, connection status, capabilities, and record/image/pending-operation counts; desktop redacted diagnostics also include OS type, architecture, browser connection and task counts, and background entry state. Neither contains articles, URLs, notes, secrets, pairing tokens, model URLs, file paths, or full logs. Reports are copied or exported only at your initiative. Raw logs opened from the desktop app are not redacted reports and may contain personal information—do not publish them directly.</p>
+          <p>Versions with update notices read the public version JSON hosted on the official website at startup, periodically, or when you trigger a manual check. Requests include no articles, notes, model keys, pairing credentials, or device identifiers; they never download remote code, auto-reload the extension, or refresh open articles. Results and timestamps are cached locally, and offline or failed checks show the previous result clearly. Chrome Web Store update checks trigger additionally only on manual check; Chrome itself continues to check and distribute extension updates under browser policy.</p>
+          <p>The desktop companion uses manual updates and never silently downloads or installs new builds in the background: download the matching installer from the official website, quit the running app once tasks are idle, and overwrite-install to keep settings and reading data intact. Chrome extension updates remain managed by the Chrome Web Store. The official website is hosted on GitHub Pages; visiting the website or GitHub download/feedback pages sends normal web access metadata to GitHub under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">GitHub Privacy Statement</a>. The website never receives extension reading records, model keys, or pairing credentials.</p>
+          <p>When you uninstall the extension, the browser opens the static feedback page (<a href="../feedback.html#in-english">feedback.html</a>). That URL is fixed with no version string, installation ID, usage counts, or query parameters; the page has zero scripts, zero cookies, and zero analytics, and may be closed immediately.</p>
+          <p>External services process data under their own terms and privacy policies. Verify their data retention, training usage, and regional handling before enabling them, and avoid sending confidential material to unsuitable providers. External model endpoints should use HTTPS; communication between the extension and your local service uses authenticated loopback HTTP.</p>
+        </section>
+
+        <section class="policy-section" id="agents-auth">
+          <h2><span class="sec-num">05</span>Local Agents &amp; Authorization</h2>
+          <p>Only after your explicit action and confirmation does the extension pair with the local ContextFlow desktop app via Chrome Native Messaging. This bridge exists solely for local connection authorization, not as an arbitrary command interface; each browser installation is authorized separately and can be revoked individually in the desktop app. Model keys and agent environment credentials managed by the desktop app are saved with local encryption backed by OS credential protection and are never sent back in plaintext to reading pages.</p>
+          <p>Desktop auto-discovery checks only supported agent installation metadata and registered Obsidian vault paths; it never reads note contents, never scans the entire disk, and never signs in or calls models on your behalf. Menu-bar visibility checks read only local screen geometry without taking screenshots, inspecting other app windows, or requesting Screen Recording or Accessibility permissions.</p>
+          <p>Readable note directories are chosen explicitly by you. Local agents default to restricted settings; enabling advanced full permissions requires separate risk acknowledgment. Full permissions may allow file writes, command execution, network access, and MCP actions, and untrusted instructions in web pages or notes could influence agent behavior.</p>
+        </section>
+
+        <section class="policy-section" id="use-sharing">
+          <h2><span class="sec-num">06</span>Data Use &amp; Sharing</h2>
+          <p>Data is used solely to provide and maintain the reading, AI, and note-sync capabilities you choose. ContextFlow includes no advertising, usage telemetry, or developer-operated remote reading data collection. We do not sell user data and do not use user data for personalized advertising, creditworthiness, or unrelated purposes. Transmitting data to services you configure serves solely to fulfill those requested features.</p>
+          <p>ContextFlow's handling of user data complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+        </section>
+
+        <section class="policy-section" id="retention">
+          <h2><span class="sec-num">07</span>Retention, Deletion &amp; Revocation</h2>
+          <ul>
+            <li>You can delete annotations, export Markdown, or stop syncing inside the interface anytime. Deleting a source record does not automatically delete previously exported files, backups, or copies retained by third-party services.</li>
+            <li>Uninstalling the extension removes the extension's own browser storage, but does not delete the local service database, synced notes, or data held by third-party services.</li>
+            <li>To thoroughly remove local service data, first stop the service, back up records you want to preserve, and then delete your ContextFlow data directory and chosen sync files. Do not delete an entire note vault to clean up a single extension.</li>
+            <li>Clicking "Disconnect this extension" under extension settings clears only that extension's connection credentials and does not revoke server-side authorization. Desktop users can revoke individual browsers under Settings &amp; Help → Browser Authorizations without deleting reading records or notes.</li>
+            <li>Closing the desktop window typically keeps the service running in the background; choose "Quit ContextFlow" to stop its service. Uninstalling the desktop app does not automatically delete the service database, OS account configuration, raw logs, local recovery points, fail-safe copies, or synced notes—back up and clean them separately as needed.</li>
+          </ul>
+        </section>
+
+        <section class="policy-section" id="contact">
+          <h2><span class="sec-num">08</span>Contact &amp; Policy Updates</h2>
+          <p>Maintainer: PengheLiu, maintainer of ContextFlow. Reach out through <a href="https://github.com/PengheLiu/ContextFlow/issues" rel="noreferrer">GitHub Issues</a> or email <a href="mailto:liupenghe1991@gmail.com">liupenghe1991@gmail.com</a>; please never publicly post personal notes, API keys, pairing tokens, or unredacted logs. If data handling practices change, this policy and corresponding product notices will be updated accordingly.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Product navigation"><a href="try.html">Sandbox</a><a href="demo.html">Practice</a><a href="download.html">Desktop</a><a href="../feedback.html#in-english">Feedback</a><a href="privacy.html" aria-current="page">Privacy</a><a href="../privacy.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">WORKFLOWS</span>
+      <nav aria-label="Workflow navigation"><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html">SiYuan Sync</a><a href="readwise-open-source-alternative.html">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html">arXiv Papers</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Web Reading Workbench for Local Knowledge &amp; Local Agents</span></div>
+  </footer>
+</body>
+</html>

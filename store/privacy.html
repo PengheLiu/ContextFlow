@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ContextFlow Chrome 扩展、本地服务与桌面客户端隐私政策：本地优先存储、零云端阅读账号、零广告与遥测，以及 AI 请求与授权目录的清晰边界。">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="ContextFlow 笺流 Chrome 扩展与桌面端隐私政策：本地优先存储、零云端阅读账号、零广告与遥测，以及 AI 请求与授权目录的清晰边界。">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/privacy.html">
   <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/privacy.html">
-  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/privacy.html">
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ContextFlow 笺流">
   <meta property="og:title" content="ContextFlow 隐私政策 — 本地优先数据处理与权限边界">
   <meta property="og:description" content="说明 ContextFlow Chrome 扩展、本地服务与桌面客户端的数据存储位置、AI 请求边界、备份恢复与撤销方式。">
   <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/privacy.html">
@@ -20,6 +23,27 @@
   <meta name="twitter:description" content="本地优先存储、零云端阅读账号、零广告与遥测，以及 AI 请求与授权目录的清晰边界。">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg">
   <title>ContextFlow 隐私政策 — 本地优先数据处理与权限边界</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "ContextFlow 笺流 隐私政策",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/privacy.html",
+        "dateModified": "2026-12-20"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ContextFlow 笺流", "item": "https://pengheliu.github.io/ContextFlow/" },
+          { "@type": "ListItem", "position": 2, "name": "隐私政策", "item": "https://pengheliu.github.io/ContextFlow/privacy.html" }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
 /* ContextFlow shared tokens — generated; edit src/core/design-tokens.js */
 :root{color-scheme:light;--cf-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--cf-font-serif:Georgia,"New York","Songti SC","Noto Serif CJK SC",serif;--cf-font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--cf-radius-control:8px;--cf-radius-card:12px;--cf-radius-panel:16px;--cf-motion-spring:cubic-bezier(.3,1.38,.48,1);--cf-motion-ease-out:cubic-bezier(.16,1,.3,1);--cf-motion-press-ease:cubic-bezier(.2,.8,.2,1);--cf-motion-return-ease:cubic-bezier(.2,.9,.34,1.16);--cf-inverse-paper:#0c0c0e;--cf-inverse-surface:#151518;--cf-inverse-ink:#f4f4f6;--cf-inverse-muted:#9d9da8;--cf-inverse-line:#27272e;--cf-inverse-accent:#ff7238;--cf-paper:#f7f7f5;--cf-paper-raised:#ffffff;--cf-sunk:#f0f0ec;--cf-sunk-hover:#e7e6e1;--cf-line:#e2e1da;--cf-line-soft:#ecebe5;--cf-line-strong:#c8c6bc;--cf-ink:#141413;--cf-ink-soft:#3d3c39;--cf-quote:#5e5d57;--cf-placeholder:#686761;--cf-accent:#be3c0c;--cf-accent-hover:#9c2f08;--cf-on-accent:#ffffff;--cf-accent-soft:rgba(190,60,12,.14);--cf-accent-wash:rgba(190,60,12,.075);--cf-blue:#2f65a8;--cf-blue-soft:rgba(47,101,168,.11);--cf-ok:#1c6b42;--cf-ok-soft:#ecf7f1;--cf-ok-line:#bce0cb;--cf-bad:#b42318;--cf-bad-soft:#fef3f2;--cf-bad-line:#f5c2be;--cf-warning:#854d0e;--cf-warning-soft:#fef9e7;--cf-warning-line:#ecd58a;--cf-focus-line:#be3c0c;--cf-focus-ring:rgba(190,60,12,.16);--cf-hover:rgba(20,20,19,.05);--cf-specular:rgba(255,255,255,.92);--cf-glass:rgba(247,247,245,.82);--cf-glass-raised:rgba(255,255,255,.86);--cf-grid-line:rgba(20,20,19,.045);--cf-shadow-float:0 0 0 1px rgba(20,20,19,.05),0 14px 38px -12px rgba(20,20,19,.20),0 4px 12px -4px rgba(20,20,19,.08);--cf-shadow-panel:-1px 0 0 rgba(20,20,19,.06),-20px 0 54px -24px rgba(20,20,19,.24);--cf-shadow-control:0 1px 2px rgba(20,20,19,.06),0 8px 20px -10px rgba(20,20,19,.18);--cf-scroll:#cfcec6;--cf-scroll-hover:#aeada4;--cf-grain:rgba(20,20,19,.028);}
@@ -132,7 +156,7 @@ h1{
     <nav class="policy-nav" aria-label="页面导航">
       <a class="policy-brand" href="https://pengheliu.github.io/ContextFlow/"><span>Context<em>Flow</em></span></a>
       <div class="policy-nav-right">
-        <a class="lang-switch" href="en/" hreflang="en" lang="en" aria-label="English homepage">EN</a>
+        <a class="lang-switch" href="en/privacy.html" hreflang="en" lang="en" aria-label="English privacy policy">EN</a>
         <a class="back" href="https://pengheliu.github.io/ContextFlow/">← 返回 ContextFlow 官网</a>
       </div>
     </nav>
@@ -209,5 +233,9 @@ h1{
       <p>维护者：ContextFlow 笺流项目维护者 PengheLiu。可通过 <a href="https://github.com/PengheLiu/ContextFlow/issues" rel="noreferrer">项目问题反馈页面</a> 或邮箱 <a href="mailto:liupenghe1991@gmail.com">liupenghe1991@gmail.com</a> 联系维护者；请勿公开提交个人笔记、API key、配对码或未经脱敏的日志。若数据处理方式变化，将同步更新本政策和相关产品提示。</p>
     </section>
   </main>
+  <footer style="max-width:840px;margin:0 auto;padding:24px 24px 48px;border-top:1px solid var(--cf-line-soft);font-size:12.5px;color:var(--cf-quote);display:flex;flex-wrap:wrap;gap:12px 18px;justify-content:space-between">
+    <nav aria-label="页脚导航" style="display:flex;flex-wrap:wrap;gap:10px 14px"><a href="./">首页</a><a href="try.html">在线试玩</a><a href="demo.html">互动练习</a><a href="download.html">桌面端</a><a href="obsidian-web-highlighter.html">Obsidian 对比</a><a href="siyuan-web-highlighter.html">思源笔记同步</a><a href="readwise-open-source-alternative.html">Readwise 开源替代</a><a href="arxiv-html-paper-highlighter.html">arXiv 论文批注</a><a href="local-ai-ollama-web-reader.html">本地 AI 与 Ollama</a><a href="feedback.html">反馈与排障</a><a href="en/privacy.html" hreflang="en" lang="en">English</a></nav>
+    <span>© 2026 ContextFlow 笺流 · MIT License</span>
+  </footer>
 </body>
 </html>

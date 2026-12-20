@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Run Claude Code, Codex, Ollama &amp; LM Studio beside any webpage in Safe read-only mode. Cross-check your Obsidian vault with zero cloud lock-in or AI markup.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="Local AI &amp; Ollama Web Reader for Chrome — ContextFlow">
+  <meta property="og:description" content="Run Claude Code, Codex, Ollama &amp; LM Studio beside any webpage in Safe read-only mode. Cross-check your Obsidian vault with zero cloud lock-in or AI markup.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta property="og:image:alt" content="ContextFlow local AI agent and Ollama web reading workbench beside live webpage prose">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Local AI &amp; Ollama Web Reader for Chrome — ContextFlow">
+  <meta name="twitter:description" content="Connect 8 local coding agents, offline Ollama / LM Studio, or BYOK APIs beside any Chrome tab with read-only Safe Mode isolation and zero AI markup.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>Local AI &amp; Ollama Web Reader for Chrome — ContextFlow</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ContextFlow",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "ProductivityApplication",
+        "operatingSystem": "Chrome, Chromium, Edge, Arc, Brave, macOS 13.5+, Windows 10, Windows 11",
+        "softwareVersion": "1.2.0",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html",
+        "downloadUrl": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "description": "Free, MIT open-source local-first Chrome web reading workbench connecting 8 local coding agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi), offline Ollama / LM Studio models, and BYOK APIs with strict Safe Mode isolation."
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "Local AI Agents & Ollama Web Reading Workbench Architecture",
+        "description": "Per-agent Safe Mode isolation matrix, Ollama and LM Studio keyless local inference setup, read/write directory separation, and local loopback key isolation for Chrome.",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html"
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to connect Claude Code, Codex, or Ollama to Chrome with ContextFlow",
+        "description": "Pair the Chrome extension with free Desktop v1.2.0, enable a discovered local agent or Ollama endpoint, and separately authorize a read-only notes folder.",
+        "inLanguage": "en",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Install the Chrome extension and connect Desktop v1.2.0",
+            "text": "Install the free Chrome extension and matching Desktop v1.2.0 app (bundled runtime—no Node.js required). Click Connect Desktop in the extension's Connection & Settings and confirm Allow in the desktop prompt."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Enable a local coding agent or configure Ollama / BYOK LLM",
+            "text": "Test and enable an auto-discovered local agent (Claude Code, Codex, OpenCode, Pi, etc.), or point the OpenAI-compatible LLM endpoint to local Ollama (http://127.0.0.1:11434/v1), LM Studio (http://127.0.0.1:1234/v1), or your own API key. Configure an LLM endpoint if you want inline translation."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Separately authorize a read-only vault and query beside any passage",
+            "text": "Authorize a dedicated read-only notes directory separately from your note sync destination. Return to any article, select a passage, and run Compare with my notes, Explain, or Translate with streaming responses saved right beside the prose."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does inline translation require an LLM endpoint instead of a local coding agent?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Inline translation is latency-sensitive short-text rendering that gains nothing from multi-turn agent tool loops. ContextFlow routes translation strictly to your configured LLM endpoint—either keyless local Ollama / LM Studio or a BYOK OpenAI / Anthropic-compatible API—while local agents handle deep explanations, article overviews, and Compare with my notes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a local agent modify my vault, run shell commands, or invoke personal MCP servers in Safe Mode?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "New local agents default to Safe Mode with transparent per-agent enforcement: Codex runs inside a ContextFlow-managed isolated CODEX_HOME with an allowlisted config.toml (stripping user mcp_servers, global instructions, plugins, and memories) under a read-only sandbox; Claude Code, Antigravity, OpenCode, ZCode, and Pi enforce verified read-only tool allowlists or sandboxes; Kimi Code runs best-effort without auto-approval; and DeepSeek Harness is explicitly blocked in Safe Mode. Sync output folders and read-only vault folders are authorized separately, and revoking read access takes effect immediately."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I run fully offline web reading and translation with Ollama or LM Studio?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Start Ollama or LM Studio locally with your chosen model, open ContextFlow Desktop model settings, select OpenAI-compatible, enter http://127.0.0.1:11434/v1 (Ollama) or http://127.0.0.1:1234/v1 (LM Studio), leave the API key blank, test the connection, and save. Translations, passage explanations, and article overviews then run entirely on local hardware with zero external traffic."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my API keys stored inside the Chrome extension, or exposed to websites?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Never. All model API keys and SiYuan tokens stay exclusively inside the local loopback desktop service (127.0.0.1:7317) and are never written to the Chrome extension or browser JSON backups. The extension communicates through an isolated MV3 Service Worker verified against an exact extension origin allowlist, so webpage JavaScript cannot access your credentials or reading database."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow Home",
+            "item": "https://pengheliu.github.io/ContextFlow/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Local AI & Ollama Web Reader",
+            "item": "https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="local-ai-ollama-web-reader.html" aria-current="page">Local AI &amp; Ollama</a><a href="download.html">Desktop</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../local-ai-ollama-web-reader.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文本地 AI 与 Ollama 阅读指南">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="ai-title">
+      <p class="eyebrow">LOCAL AI AGENTS &amp; OLLAMA WORKBENCH</p>
+      <h1 id="ai-title">Run <span class="ink">local agents &amp; Ollama</span> beside any webpage—zero AI markup.</h1>
+      <p class="download-lead">Stop trapping your research inside single-page cloud chat sidebars. ContextFlow pairs Chrome with a free, MIT open-source local desktop companion to invoke 8 local coding agents, offline Ollama and LM Studio models, or BYOK APIs directly beside live prose—defaulting to read-only Safe Mode with strict read/write directory separation and zero keys in the browser extension.</p>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="download.html">Download Desktop v1.2.0 <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="try.html">Try Interactive Sandbox <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="agent-matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">COMPATIBILITY &amp; SAFE MODE MATRIX</p><h2 id="agent-matrix-title">8 local coding agents, Ollama &amp; BYOK APIs—with exact Safe Mode scope.</h2></div>
+        <p>Security boundaries are documented directly from source code—distinguishing verified sandboxes, best-effort isolation, and unsupported tools honestly.</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Agent / Model Backend</th>
+              <th scope="col">Backend Type</th>
+              <th scope="col" class="col-cf">Safe Mode Isolation</th>
+              <th scope="col">Technical Isolation &amp; Supported Tasks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Codex</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-yes">Verified Safe</span></td>
+              <td>Runs inside a ContextFlow-managed isolated <code>CODEX_HOME</code> (allowlisted <code>config.toml</code> stripping user <code>mcp_servers</code>, global instructions, plugins, hooks &amp; memories; links auth only), enforced <code>read-only</code> sandbox &amp; empty temp cwd. Supports Explain, Overview &amp; Compare with my notes.</td>
+            </tr>
+            <tr>
+              <th scope="row">Claude Code</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-yes">Verified Safe</span></td>
+              <td>Runs in <code>dontAsk</code> mode with strict read-only tool allowlist (Read / Grep / Glob only when a vault folder is authorized; blocks Bash, Edit, Write, MCP, slash commands) in an empty temp cwd with no session persistence. Supports Explain, Overview &amp; Compare with my notes.</td>
+            </tr>
+            <tr>
+              <th scope="row">Antigravity</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-yes">Verified Safe</span></td>
+              <td>Runs under <code>--sandbox</code> with an empty temporary working directory whenever no vault folder is authorized. Supports streaming Explain, Overview &amp; Compare with my notes.</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenCode</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-yes">Verified Safe</span></td>
+              <td>Enforces read-only planning profile (<code>--agent plan</code>) scoped strictly to an empty temp directory or authorized notes folder. Supports streaming Explain &amp; vault cross-checks.</td>
+            </tr>
+            <tr>
+              <th scope="row">ZCode</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-yes">Verified Safe</span></td>
+              <td>Runs in <code>--mode guarded</code> with explicit disallowed write/exec tools (Bash, Edit, Write, MultiEdit, Agent, Task, Skill). Supports GLM streaming Explain &amp; vault cross-checks.</td>
+            </tr>
+            <tr>
+              <th scope="row">Pi</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-yes">Verified Safe</span></td>
+              <td>Enforces <code>--no-session</code>, <code>--no-mcp</code>, <code>--no-extensions</code>, and <code>--no-skills</code>; exposes zero tools (<code>--no-tools</code>) without a vault and only <code>read,grep,find,ls</code> when a read-only folder is authorized.</td>
+            </tr>
+            <tr>
+              <th scope="row">Kimi Code</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-part">Best-Effort Safe</span></td>
+              <td>Omits auto-approval (<code>--yolo</code>) and isolates cwd when no notes directory is granted; exact sandboxing depends on upstream CLI version—validate on a non-sensitive test folder first.</td>
+            </tr>
+            <tr>
+              <th scope="row">DeepSeek Harness</th>
+              <td>Local coding agent</td>
+              <td class="col-cf"><span class="cmp-no">Unsupported in Safe</span></td>
+              <td>Upstream lacks a verifiable read-only sandbox, so Safe Mode intentionally blocks execution. Available only if you explicitly acknowledge Prompt Injection risks and opt into Full access.</td>
+            </tr>
+            <tr>
+              <th scope="row">Ollama / LM Studio</th>
+              <td>Local offline LLM</td>
+              <td class="col-cf"><span class="cmp-yes">Inference only · No tools</span></td>
+              <td>Connects directly to keyless local OpenAI-compatible endpoints (<code>http://127.0.0.1:11434/v1</code> or <code>http://127.0.0.1:1234/v1</code>). 100% on-device inference for <strong>Translation</strong>, Explain, and Overview (does not scan local files).</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenAI / Anthropic BYOK APIs</th>
+              <td>Bring-your-own-key LLM</td>
+              <td class="col-cf"><span class="cmp-yes">Inference only · No tools</span></td>
+              <td>Use your own API key and Base URL (OpenAI, Anthropic, DeepSeek, OpenRouter, or custom gateways) for <strong>Translation</strong>, Explain, and Overview with zero platform markup.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note"><strong>Three explicit operational boundaries:</strong> (1) <strong>Translation always requires an LLM endpoint</strong> (local Ollama / LM Studio or BYOK API); local agents power Explain, Overview, and Compare with my notes but do not replace the translation model. (2) <strong>Strict read/write directory separation</strong>—your Obsidian, Markdown, or SiYuan sync target never automatically grants read access to an agent; revoking or switching the read-only folder invalidates sessions immediately. (3) <strong>Local-first does not automatically mean offline AI</strong>—if you use cloud APIs or cloud-backed agents, only the passages and authorized note snippets you explicitly query are sent to your provider; use Ollama or LM Studio for fully air-gapped inference.</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="security-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ARCHITECTURAL SECURITY BOUNDARIES</p><h2 id="security-title">Four hard guardrails for bridging Chrome to local tools.</h2></div>
+        <p>Untrusted webpages can embed malicious JavaScript or prompt injections—isolation belongs in architecture, not wishful prompts.</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>Zero API Keys Inside the Chrome Extension</h3>
+          <p>Every model API key and SiYuan token lives strictly inside the local desktop service bound to <code>127.0.0.1:7317</code>—never inside extension source, browser storage, or 32 MB JSON backups. The extension communicates through an isolated MV3 Service Worker authenticated against an exact <code>chrome-extension://&lt;id&gt;</code> origin allowlist, completely out of reach of webpage scripts.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Separate Read/Write Grants &amp; Anti-Self-Reference</h3>
+          <p>Where ContextFlow writes synced Markdown and where an agent can read past notes are configured and confirmed independently. Revoking or changing read access invalidates cached sessions immediately so old notes are never echoed back. Queries automatically exclude your sync output folder and the current article so the agent never cites your own draft back at you.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Browser-Supplied Chunked Prose for Lower Latency</h3>
+          <p>Instead of asking a local agent to re-fetch the webpage over the network or prefilling an entire book on turn one, the browser supplies clean normalized prose in ~5,000-character chunks covering your selection plus a concluding tail excerpt—cutting wait time and token spend while preserving up to 5 revision snapshots per note.</p>
+        </article>
+        <article class="fit-card">
+          <h3>MIT Open Source with Zero AI Subscription Markup</h3>
+          <p>ContextFlow is permanently free and open source with no reading cloud account and no bundled AI credit tax. Reuse your existing Claude Code, Codex, OpenCode, or Pi tooling, run zero-cost models on Ollama / LM Studio, or stay extension-only with zero AI configured.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="ai-steps-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP LOCAL AI SETUP</p><h2 id="ai-steps-title">Connect local agents or Ollama in three clean steps.</h2></div>
+        <p>The desktop companion ships with a bundled local runtime—no Node.js installation or manual pairing tokens required.</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>Install extension &amp; connect Desktop</h3><p>Install the Chrome extension and free <a href="download.html">Desktop v1.2.0</a> (macOS ARM64 / Intel and Windows x64 / ARM64). Click <em>Connect Desktop</em> in Connection &amp; Settings and approve <em>Allow</em> in the desktop dialog.</p></li>
+        <li><span>02</span><h3>Enable a local agent or Ollama</h3><p>One-click test and activate an auto-discovered local agent, or configure keyless local Ollama (<code>http://127.0.0.1:11434/v1</code>), LM Studio (<code>http://127.0.0.1:1234/v1</code>), or a BYOK API (configure an LLM endpoint for inline translation).</p></li>
+        <li><span>03</span><h3>Authorize a read-only vault &amp; read</h3><p>Grant a dedicated read-only notes folder (start with a non-sensitive test directory), return to any article, select a sentence, and trigger <em>Compare with my notes</em> or <em>Explain</em> right beside the prose.</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="ai-faq-title">
+      <div>
+        <p class="eyebrow">LOCAL AI &amp; OLLAMA FAQ</p>
+        <h2 id="ai-faq-title">Four questions developers ask before connecting.</h2>
+        <p class="faq-help">Want the full local storage &amp; privacy specification?<br><a class="text-link" href="privacy.html">Read the Privacy Policy <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Why does inline translation require an LLM endpoint instead of a local coding agent?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Inline translation needs fast, single-shot rendering without multi-turn agent tool loops. ContextFlow routes translation strictly to your LLM endpoint—local Ollama / LM Studio or a BYOK OpenAI / Anthropic-compatible API—while local agents power deep explanations, article overviews, and <em>Compare with my notes</em>.</p></div></details>
+        <details><summary>Can a local agent modify my vault, run shell commands, or invoke personal MCP servers in Safe Mode?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>New local agents default to Safe Mode with documented per-agent boundaries: Codex runs inside an isolated <code>CODEX_HOME</code> with a sanitized allowlisted <code>config.toml</code> (stripping personal MCP servers, plugins, hooks, and memories) under a <code>read-only</code> sandbox; Claude Code, Antigravity, OpenCode, ZCode, and Pi enforce verified read-only tool allowlists or sandboxes; Kimi Code runs best-effort without auto-approval; and DeepSeek Harness is blocked in Safe Mode. Sync write destinations and read-only note directories are authorized independently.</p></div></details>
+        <details><summary>How do I run fully offline web reading and translation with Ollama or LM Studio?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Start Ollama or LM Studio on your machine with your preferred model loaded. In ContextFlow Desktop's model panel, pick OpenAI-compatible, enter <code>http://127.0.0.1:11434/v1</code> (Ollama) or <code>http://127.0.0.1:1234/v1</code> (LM Studio), leave the API key blank, fetch or type the model ID, test, and save. Translations, passage explanations, and overviews will then stay 100% on-device.</p></div></details>
+        <details><summary>Are my API keys stored inside the Chrome extension, or exposed to websites?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Never. All model API keys and SiYuan tokens live solely inside the local loopback desktop service (<code>127.0.0.1:7317</code>) and never enter extension code, browser storage, or JSON backups. Communication flows through an isolated MV3 Service Worker checked against an exact extension origin allowlist, keeping credentials inaccessible to any webpage.</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">OWN YOUR MODELS &amp; CONTEXT</p>
+        <h2 id="closing-title">Bring your trusted local models and vault right beside every article.</h2>
+        <div class="actions">
+          <a class="button" href="download.html">Download Desktop v1.2.0 <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Product navigation"><a href="try.html">Sandbox</a><a href="demo.html">Practice</a><a href="download.html">Desktop</a><a href="../feedback.html#in-english">Feedback</a><a href="privacy.html">Privacy Policy</a><a href="../local-ai-ollama-web-reader.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">WORKFLOWS</span>
+      <nav aria-label="Workflow navigation"><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html">SiYuan Sync</a><a href="readwise-open-source-alternative.html">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html">arXiv Papers</a><a href="local-ai-ollama-web-reader.html" aria-current="page">Local AI &amp; Ollama</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Web Reading Workbench for Local Knowledge &amp; Local Agents</span></div>
+  </footer>
+</body>
+</html>

@@ -97,11 +97,17 @@
 
 ---
 
+## 场景指南与生态对比
+
+- [Obsidian 网页高亮与 Web Clipper 对比](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html) · [思源笔记网页高亮与 Kernel API 同步](https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html) · [Readwise / 五彩插件开源免费替代](https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html) · [arXiv HTML 论文网页高亮与公式批注](https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html) · [本地 AI 与 Ollama / Claude Code 阅读工作台](https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html)
+
+---
+
 ## 数据与隐私原则
 
 - **本地优先，无阅读云账号**：阅读记录保存在扩展私有存储与本机服务，不设集中云端账户，不加入广告或遥测。
 - **权限显式分离**：笔记写入目录与 Agent 读取目录分别配置；新 Agent 默认采用 Safe 受限模式，模型费用与数据处理取决于你自行配置的服务。
 
-[隐私政策](https://pengheliu.github.io/ContextFlow/privacy.html) · [反馈与排障](https://pengheliu.github.io/ContextFlow/feedback.html) · [对比指南：与 Obsidian Web Clipper / Readwise 对比](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html) · [完整使用指南](./docs/GETTING_STARTED.md) · [版本更新说明](./docs/UPDATES.md) · [架构与安全设计](./DESIGN.md) · [开发指南](./docs/DEVELOPMENT.md) · [发行记录](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
+[隐私政策](https://pengheliu.github.io/ContextFlow/privacy.html) · [反馈与排障](https://pengheliu.github.io/ContextFlow/feedback.html) · [完整使用指南](./docs/GETTING_STARTED.md) · [版本更新说明](./docs/UPDATES.md) · [架构与安全设计](./DESIGN.md) · [开发指南](./docs/DEVELOPMENT.md) · [发行记录](https://github.com/PengheLiu/ContextFlow/releases) · [MIT License](./LICENSE)
 
 <sub>当前源码、官网桌面端与 Chrome 应用商店公开版本均为 v1.2.0；可安装版本以各分发页面为准。</sub>

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="在网页原文旁直接调用本机 Claude Code、Codex、Ollama 与 LM Studio，只读隔离检索授权笔记库，自带模型零加价，免费开源。">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html">
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ContextFlow 笺流">
+  <meta property="og:title" content="本地 AI 与 Ollama 网页阅读批注工作台 — 笺流">
+  <meta property="og:description" content="在网页原文旁直接调用本机 Claude Code、Codex、Ollama 与 LM Studio，只读隔离检索授权笔记库，自带模型零加价，免费开源。">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta property="og:image:alt" content="ContextFlow 笺流本地 AI Agent 与 Ollama 网页阅读工作台界面">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="本地 AI 与 Ollama 网页阅读批注工作台 — 笺流">
+  <meta name="twitter:description" content="支持 8 款本地 Agent、本机 Ollama / LM Studio 与自有模型接口，Safe 档只读隔离、读写目录分离、密钥绝不进入扩展。">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>本地 AI 与 Ollama 网页阅读批注工作台 — 笺流</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ContextFlow 笺流",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "ProductivityApplication",
+        "operatingSystem": "Chrome, Chromium, Edge, Arc, Brave, macOS 13.5+, Windows 10, Windows 11",
+        "softwareVersion": "1.2.0",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html",
+        "downloadUrl": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "description": "面向本地知识库与本地 Agent 用户的免费开源浏览器深度阅读工作台：直接连接本机 Claude Code、Codex、Antigravity、DeepSeek Harness、OpenCode、Kimi Code、ZCode、Pi 以及 Ollama / LM Studio 和自有模型接口，以 Safe 只读隔离检索授权笔记库。"
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "本地 AI Agent 与 Ollama 网页阅读批注架构及 Safe 档安全边界",
+        "description": "逐项拆解 ContextFlow 笺流兼容的 8 款本地 Agent、Ollama / LM Studio 与 OpenAI / Anthropic 自有接口的 Safe 档隔离机制、读写目录分离与密钥安全边界。",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html"
+      },
+      {
+        "@type": "HowTo",
+        "name": "三步在 Chrome 网页旁接入本地 Agent 或 Ollama",
+        "description": "安装扩展并连接免费桌面端 v1.2.0，一键启用本机 Agent 或填写 Ollama / LM Studio 地址，单独授权只读笔记库即可在原文旁流式追问。",
+        "inLanguage": "zh-CN",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "安装 Chrome 扩展并一键连接桌面端",
+            "text": "安装 ContextFlow Chrome 扩展与对应系统的免费桌面端 v1.2.0（内置运行环境，不要求安装 Node.js）。在扩展「连接与设置」点击「连接桌面端」，在桌面弹窗确认「允许连接」。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "启用本机 Agent 或配置 Ollama / 自有模型接口",
+            "text": "在桌面端自动检测并测试本机已登录的本地 Agent（如 Claude Code、Codex、OpenCode、Pi），或配置免密钥的本机 Ollama / LM Studio 地址与自有 OpenAI / Anthropic 兼容接口；需要划词翻译时请配置模型接口。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "单独授权只读笔记库，回到网页原文旁追问",
+            "text": "在桌面端单独指定「允许读取的笔记库」（与笔记同步写入目录分开确认）。回到任意文章划选正文，点击「对照我的笔记」「解释」或「翻译」，结果实时流式呈现并可增量同步回笔记。"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "zh-CN",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "只启用了 Claude Code 或 Codex 等本地 Agent，为什么不能直接用「划词翻译」？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "划词翻译追求低延迟与短文本直出，不需要检索本地文件或调用多轮工具，因此 ContextFlow 笺流将划词翻译固定走轻量模型接口（本机 Ollama / LM Studio 或自有 OpenAI / Anthropic 兼容接口）。本地 Agent 专用于深度解释、全文速览与「对照我的笔记」。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "在 Safe 模式下，本地 Agent 会不会误改我的笔记、执行终端命令或触发个人 MCP？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "新启用的本地 Agent 默认锁定 Safe 只读受限档，且隔离细则公开透明：Codex 启动 ContextFlow 管理的隔离 CODEX_HOME（清洗 config.toml，剥离用户 mcp_servers、全局指令、插件与记忆，固定 read-only 沙盒）；Claude Code、Antigravity、OpenCode、ZCode 与 Pi 均以实测只读工具白名单或受限沙盒运行；Kimi Code 为尽力隔离；DeepSeek Harness 不支持 Safe 档会被主动拦截。此外，笔记同步写入目录与只读读取目录严格分离，撤销授权后立即生效。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "如何通过 Ollama 或 LM Studio 实现纯本机离线网页阅读与翻译？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "先在本机启动 Ollama 或 LM Studio 并加载本地模型，然后在 ContextFlow 桌面端模型设置中选择 OpenAI 兼容接口，填写本地地址（如 http://127.0.0.1:11434/v1 或 http://127.0.0.1:1234/v1）并留空 API key，获取或填写模型名测试通过后保存，即可实现划词翻译、分段解释与文章速览全链路零云端外发。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "我的模型 API key 会放进 Chrome 扩展吗？恶意网页能偷取密钥或本地笔记吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。所有模型 API key 与思源 token 仅保存在本机桌面端服务（监听 127.0.0.1:7317），绝不写入 Chrome 扩展代码或浏览器本地存储。扩展通信发生在与网页隔离的 Service Worker，服务端严格校验唯一扩展 Origin 白名单与浏览器授权，任意网页脚本都无法访问你的密钥或本地阅读库。"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow 笺流官网",
+            "item": "https://pengheliu.github.io/ContextFlow/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "本地 AI 与 Ollama 阅读指南",
+            "item": "https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="主导航">
+      <a class="brand" href="./" aria-label="ContextFlow 笺流官网首页"><img src="assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a>
+      <div class="nav-links"><a href="./">官网首页</a><a href="try.html">在线试玩</a><a href="local-ai-ollama-web-reader.html" aria-current="page">本地 AI / Ollama</a><a href="download.html">桌面端</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="en/local-ai-ollama-web-reader.html" hreflang="en" lang="en" aria-label="Switch to English Local AI and Ollama web reader guide">EN</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">安装扩展 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="ai-title">
+      <p class="eyebrow">LOCAL AI AGENTS &amp; OLLAMA WORKBENCH</p>
+      <h1 id="ai-title">把本机 <span class="ink">Agent 与 Ollama</span> 搬到网页原文旁边，零云端加价。</h1>
+      <p class="download-lead">不把思考困在单页云端聊天框里。通过免费开源的本地桌面端，ContextFlow 笺流在浏览器原文旁直接调度本机已登录的 8 款本地 Agent、纯离线 Ollama / LM Studio 模型与自有 OpenAI / Anthropic 兼容接口——默认 Safe 只读隔离、读写目录严格分离、密钥永不进入浏览器扩展。</p>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装 · 免费 <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="download.html">下载桌面端 v1.2.0 <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="try.html">免安装在线试玩 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="agent-matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">COMPATIBILITY &amp; SAFE MODE MATRIX</p><h2 id="agent-matrix-title">8 款本地 Agent、Ollama 与自有接口完整兼容与 Safe 档隔离清单。</h2></div>
+        <p>每一款工具的隔离机制与能力边界按源码实测逐项公开，不把尽力隔离或不支持 Safe 档的工具混为一谈。</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">本地 Agent / 模型后端</th>
+              <th scope="col">接入类型</th>
+              <th scope="col" class="col-cf">Safe 档只读隔离状态</th>
+              <th scope="col">隔离机制与适用场景</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Codex</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-yes">已验证 Safe 隔离</span></td>
+              <td>启动 ContextFlow 管理的隔离 <code>CODEX_HOME</code>（白名单清洗 <code>config.toml</code>，彻底剥离用户 <code>mcp_servers</code>、全局规则、插件与记忆，仅软链登录态），固定 <code>read-only</code> 沙盒与空临时目录；支持深度解释、速览与「对照我的笔记」。</td>
+            </tr>
+            <tr>
+              <th scope="row">Claude Code</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-yes">已验证 Safe 隔离</span></td>
+              <td>启用 <code>dontAsk</code> 只读工具白名单（仅在授权目录时放行 Read / Grep / Glob；禁 Bash / Edit / Write / MCP / 斜杠命令），固定空临时工作目录且不持久化会话；支持深度解释、速览与「对照我的笔记」。</td>
+            </tr>
+            <tr>
+              <th scope="row">Antigravity</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-yes">已验证 Safe 隔离</span></td>
+              <td>以 <code>--sandbox</code> 受限沙盒模式运行，未授权笔记目录时固定空临时目录；支持流式解释、速览与只读对照授权笔记库。</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenCode</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-yes">已验证 Safe 隔离</span></td>
+              <td>Safe 档使用只读规划代理（<code>--agent plan</code>），未授权目录时限定空临时目录；支持多模型流式解释与对照笔记。</td>
+            </tr>
+            <tr>
+              <th scope="row">ZCode</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-yes">已验证 Safe 隔离</span></td>
+              <td>Safe 档锁定 <code>guarded</code> 守卫模式并显式禁用 Bash / Edit / Write / MultiEdit / Agent / Skill 等写入与执行工具；支持 GLM 流式解释与对照笔记。</td>
+            </tr>
+            <tr>
+              <th scope="row">Pi</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-yes">已验证 Safe 隔离</span></td>
+              <td>Safe 档开启 <code>--no-session</code>、<code>--no-mcp</code>、<code>--no-extensions</code> 与 <code>--no-skills</code>；未授权目录时零工具（<code>--no-tools</code>），授权后仅放行 <code>read,grep,find,ls</code> 只读检索。</td>
+            </tr>
+            <tr>
+              <th scope="row">Kimi Code</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-part">尽力隔离 (Best-Effort)</span></td>
+              <td>Safe 档不传递自动执行标志（关闭 <code>--yolo</code>），未授权目录时隔离在空临时目录；具体只读边界依赖上游终端工具版本，建议先在测试目录核验。</td>
+            </tr>
+            <tr>
+              <th scope="row">DeepSeek Harness</th>
+              <td>本地编码 Agent</td>
+              <td class="col-cf"><span class="cmp-no">不支持 Safe 档</span></td>
+              <td>上游未提供可验证的独立只读沙盒，Safe 档会主动拦截拒绝执行；仅在用户明确阅读 Prompt Injection 风险说明并手动确认后，方可在 Full 完整权限模式运行。</td>
+            </tr>
+            <tr>
+              <th scope="row">Ollama / LM Studio</th>
+              <td>本机离线模型接口</td>
+              <td class="col-cf"><span class="cmp-yes">纯推理 · 无工具权限</span></td>
+              <td>直连本机 OpenAI 兼容端点（如 <code>http://127.0.0.1:11434/v1</code> 或 <code>http://127.0.0.1:1234/v1</code>），免 API key、数据零离开本机；支持<strong>划词翻译</strong>、分段解释与文章速览（不扫描本地文件）。</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenAI / Anthropic 兼容自有接口</th>
+              <td>自带密钥 (BYOK) 云端模型</td>
+              <td class="col-cf"><span class="cmp-yes">纯推理 · 无工具权限</span></td>
+              <td>填入自己的 API key 与 Base URL（支持 OpenAI、Anthropic、DeepSeek、OpenRouter 等兼容网关）；支持<strong>划词翻译</strong>、分段解释与文章速览，零平台抽成或会员加价。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note"><strong>三项硬边界提醒：</strong>① <strong>划词翻译必须配置模型接口（LLM）</strong>——本机 Ollama / LM Studio 或自有 OpenAI / Anthropic 接口；只配置本地 Agent 仅覆盖解释、速览与「对照我的笔记」，不替代翻译。② <strong>读写目录严格分离</strong>——配置好的 Obsidian / 思源同步写入目标绝不会自动成为 Agent 读取目录，撤销或更换只读目录后立即生效并自动清退会话缓存。③ <strong>本地优先不等于全链路离线</strong>——使用云端模型或云端登录态 Agent 时，仅在你主动提问的当下发送选区与授权笔记片段；需要 100% 离线推理请选择 Ollama / LM Studio。</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="security-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ARCHITECTURAL SECURITY BOUNDARIES</p><h2 id="security-title">把本机能力引入浏览器，必须先守住四道边界。</h2></div>
+        <p>任何网页都可能包含恶意脚本或隐藏的 Prompt Injection，因此安全设计不能只靠提示词约束。</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>密钥绝不进入 Chrome 扩展</h3>
+          <p>所有模型 API key、兼容网关凭据与思源 token 均只保存在本机桌面端配置中，绝不写入扩展代码、页面存储或 32 MB 阅读备份 JSON。本地服务仅绑定回环地址 <code>127.0.0.1:7317</code>，严格校验唯一扩展 Origin 白名单与浏览器授权，杜绝任意网页脚本越权窃取。</p>
+        </article>
+        <article class="fit-card">
+          <h3>读写目录分离与自我引用排除</h3>
+          <p>笔记「写入目标」与 Agent「允许读取的笔记库」在桌面端独立设置、分别确认；撤销或切换只读笔记库后立即失效，不从历史上下文复述被撤销的内容。检索时自动排除当前同步输出目录与正在阅读的本文记录，防止模型把你刚写下的批注当成旧笔记循环引用。</p>
+        </article>
+        <article class="fit-card">
+          <h3>分段按需喂给正文，节省 Token 且更快</h3>
+          <p>不同于把整篇长文一股脑塞进模型等待漫长首字延迟，ContextFlow 笺流由浏览器直接提供结构化正文（无需让 Agent 重复抓网页），按每段约 5,000 字仅覆盖当前选区并附带文末结论节选，兼顾速度与上下文准确度，完整保留最多 5 个历史版本回答回看。</p>
+        </article>
+        <article class="fit-card">
+          <h3>MIT 开源透明，永久零 AI 额度加价</h3>
+          <p>ContextFlow 笺流本身免费开源、不设云端账号、不售卖 Token 订阅包。你既可以复用自己已有的 Claude Code / Codex / OpenCode / Pi 订阅与本机算力，也可以随时切到本机免费的 Ollama / LM Studio，或零 AI 纯本地批注导出 Markdown。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="ai-steps-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP LOCAL AI SETUP</p><h2 id="ai-steps-title">三步接通本机 Agent 或 Ollama，回到网页继续读。</h2></div>
+        <p>桌面端内置完整运行环境，无需最终用户安装 Node.js 或在终端手动敲命令。</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>安装扩展并连接桌面端</h3><p>安装 Chrome 扩展与对应系统的免费<a href="download.html">桌面端 v1.2.0</a>（支持 macOS ARM64 / Intel 与 Windows x64 / ARM64），在扩展「连接与设置」点「连接桌面端」，于桌面弹窗确认「允许连接」。</p></li>
+        <li><span>02</span><h3>启用本地 Agent 或 Ollama 端点</h3><p>在桌面端一键启用并测试已自动发现的本地 Agent；或选择 OpenAI 兼容模式填写 Ollama（<code>http://127.0.0.1:11434/v1</code>）/ LM Studio（<code>http://127.0.0.1:1234/v1</code>）与自有接口（划词翻译需配置模型接口）。</p></li>
+        <li><span>03</span><h3>单独授权只读笔记库并开始追问</h3><p>为本地 Agent 单独指定「允许读取的笔记库」（建议先选测试目录核验），回到任意网页拖选段落，一键点击「对照我的笔记」「通俗解释」或「查证域外资料」，流式结果可直接同步回 Obsidian 或思源。</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="ai-faq-title">
+      <div>
+        <p class="eyebrow">LOCAL AI &amp; OLLAMA FAQ</p>
+        <h2 id="ai-faq-title">接入本地 AI 前最常问的四个问题。</h2>
+        <p class="faq-help">想进一步了解本地数据与隐私边界？<br><a class="text-link" href="privacy.html">阅读完整隐私政策 <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>只启用了 Claude Code 或 Codex 等本地 Agent，为什么不能直接用「划词翻译」？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>划词翻译要求秒级低延迟与纯文本直出，启动多轮工具循环既慢又无额外收益。因此翻译固定由模型接口（本机 Ollama / LM Studio 或自有 OpenAI / Anthropic 兼容接口）执行；本地 Agent 专注深度解释、文章速览与「对照我的笔记」。</p></div></details>
+        <details><summary>在 Safe 模式下，本地 Agent 会不会误改我的笔记、执行终端命令或触发个人 MCP？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>新启用的本地 Agent 默认锁定 Safe 只读模式：Codex 使用由 ContextFlow 管理的隔离 <code>CODEX_HOME</code> 与 <code>read-only</code> 沙盒（清洗配置并彻底剥离用户 MCP、插件与记忆）；Claude Code、Antigravity、OpenCode、ZCode、Pi 均通过验证过的只读工具白名单或受限沙盒运行；Kimi Code 属于尽力隔离；DeepSeek Harness 因无独立只读沙盒会在 Safe 档被主动拒绝执行。所有同步写入目标与读取授权严格分开确认。</p></div></details>
+        <details><summary>如何通过 Ollama 或 LM Studio 实现纯本机离线网页阅读与翻译？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>先在本机启动 Ollama 或 LM Studio 并拉取你偏好的本地模型，然后在桌面端模型配置中选择 OpenAI 兼容接口，填入本机地址（<code>http://127.0.0.1:11434/v1</code> 或 <code>http://127.0.0.1:1234/v1</code>），API key 留空即可点击获取模型并测试连接。保存后，划词翻译、分段解释与文章速览全部在你的本机算力上运行，不向任何第三方云端发送正文。</p></div></details>
+        <details><summary>我的模型 API key 会放进 Chrome 扩展吗？恶意网页能偷取密钥或本地笔记吗？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>不会。所有模型 API key 与思源 token 仅存在本机桌面端服务（监听 <code>127.0.0.1:7317</code>），绝不写入扩展存储或备份文件；扩展仅通过与宿主页面完全隔离的 Service Worker 通信，桌面端只放行已授权的精确扩展 Origin，任何网页脚本都碰不到你的密钥或本地阅读数据。</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">OWN YOUR MODELS &amp; CONTEXT</p>
+        <h2 id="closing-title">用你信任的本地模型与笔记库，在原文旁边完成深度思考。</h2>
+        <div class="actions">
+          <a class="button" href="download.html">下载桌面端 v1.2.0 <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装扩展 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow 笺流官网首页"><img src="assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a>
+      <p>在网页原文旁，带着你的笔记和本地 AI 一起读。</p>
+      <nav aria-label="产品导航"><a href="try.html">在线试玩</a><a href="demo.html">互动练习</a><a href="download.html">桌面端</a><a href="feedback.html">反馈与排障</a><a href="privacy.html">隐私政策</a><a href="en/local-ai-ollama-web-reader.html" hreflang="en" lang="en">English</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">工作流与对比</span>
+      <nav aria-label="工作流导航"><a href="obsidian-web-highlighter.html">Obsidian 对比</a><a href="siyuan-web-highlighter.html">思源笔记同步</a><a href="readwise-open-source-alternative.html">Readwise 开源替代</a><a href="arxiv-html-paper-highlighter.html">arXiv 论文批注</a><a href="local-ai-ollama-web-reader.html" aria-current="page">本地 AI 与 Ollama</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow 笺流 · 维护者 PengheLiu · MIT License</span><span>面向本地知识库与本地 Agent 的浏览器深度阅读工作台</span></div>
+  </footer>
+</body>
+</html>

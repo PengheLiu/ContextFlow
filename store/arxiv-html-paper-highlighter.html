@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="专为 arXiv HTML 与学术网页论文打造的开源高亮批注插件：零侵入四色标记、KaTeX 公式渲染、图表贴图与本地 Agent 对照文献库，同步 Obsidian 与思源。">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html">
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ContextFlow 笺流">
+  <meta property="og:title" content="arXiv HTML 论文网页高亮批注与公式笔记 — 笺流">
+  <meta property="og:description" content="专为 arXiv HTML 与学术网页论文打造的开源高亮批注插件：零侵入四色标记、KaTeX 公式渲染、图表贴图与本地 Agent 对照文献库，同步 Obsidian 与思源。">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta property="og:image:alt" content="ContextFlow 笺流学术论文网页原位高亮、空间细虚线批注与右侧阅读工作台">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="arXiv HTML 论文网页高亮批注与公式笔记 — 笺流">
+  <meta name="twitter:description" content="零 DOM 侵入保真 MathML 公式，内置 KaTeX 离线渲染与 8 MB 图表贴图，一键对照个人文献库并持续单文档同步 Obsidian / 思源。">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>arXiv HTML 论文网页高亮批注与公式笔记 — 笺流</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ContextFlow 笺流",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "ProductivityApplication",
+        "operatingSystem": "Chrome, Chromium, Edge, Arc, Brave, macOS 13.5+, Windows 10, Windows 11",
+        "softwareVersion": "1.2.0",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html",
+        "downloadUrl": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "description": "面向 arXiv HTML 与学术网页论文的免费开源浏览器深度阅读工作台：基于 CSS Custom Highlight API 零侵入高亮，内置 KaTeX 公式渲染与图表贴图，可选联动本机 Agent 对照个人文献库并持续增量同步 Obsidian 与思源笔记。"
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "arXiv HTML 论文网页高亮批注与公式笔记工作流",
+        "description": "为什么用 ContextFlow 笺流在 arxiv.org/html 与 ar5iv 上精读论文优于静态 PDF 高亮：零 DOM 侵入守护公式排版、41 万字长页锚点实测、离线 KaTeX 渲染、8 MB 图表贴图与本地 Agent 文献对照。",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html"
+      },
+      {
+        "@type": "HowTo",
+        "name": "三步在 arXiv HTML 论文正文旁做公式批注并同步文献库",
+        "description": "从 arXiv 摘要或 PDF 链接 1 秒切换到 HTML 正文，完成零侵入四色标记、KaTeX 公式记录、图表贴图与 Obsidian / 思源持续同步。",
+        "inLanguage": "zh-CN",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "1 秒将论文链接切换至 HTML 正文",
+            "text": "打开任意 arXiv 论文时，将网址路径中的 /abs/ 或 /pdf/ 替换为 /html/（历史论文可使用 ar5iv.labs.arxiv.org/html/ 对应路径）。同一论文的摘要页与 HTML 页自动按 arxiv:<id> 归并，不会分裂笔记。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "零侵入四色高亮、写 KaTeX 公式与贴图",
+            "text": "拖选引理、实验结论或方法段落进行四色标记，在原位批注中直接书写 $...$ / $$...$$ LaTeX 公式，并可直接粘贴单张不超过 8 MB 的论文架构图或消融实验表格截图。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "一键对照个人文献库并持续增量同步",
+            "text": "按需连接桌面端 v1.2.0，点击「对照我的笔记」调用本机 Agent 在只读 Safe 模式下检索授权文献库，点击「同步」持续增量写回同一份 Obsidian、思源笔记或本地 Markdown 文档。"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "zh-CN",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "ContextFlow 笺流支持 Chrome 内置 PDF 阅读器吗？遇到 arXiv PDF 链接怎么办？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "暂不支持 Chrome 内置 PDF 阅读器与本地 file:// 文件页面，因为浏览器安全沙盒不允许扩展在内置 PDF 视图中注入高亮与选区脚本。阅读 arXiv 论文时，只需把网址里的 /abs/ 或 /pdf/ 改成 /html/（例如将 arxiv.org/pdf/2508.12345 改为 arxiv.org/html/2508.12345），或在较早论文上改用 ar5iv.labs.arxiv.org/html/，1 秒即可在原生 HTML 正文中完整批注。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "在 40 万字以上的超长 arXiv HTML 论文上标注，会不会弄乱公式或拖慢页面？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。ContextFlow 笺流采用 W3C CSS Custom Highlight API 渲染高亮，绝不向网页插入 span 节点，因此不会破坏 MathML 或 LaTeX 公式树。在超过 41 万字的实际 arXiv HTML 论文测试中，归一化正文索引仅在页面加载时单遍构建复用，侧栏 Push 布局实现 0px 零遮挡，三层降级锚点（TextPosition、TextQuote 与上下文打分模糊匹配）兼顾精准定位与长页流畅度。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "批注和 AI 回答里支持写 LaTeX 数学公式和粘贴论文图表吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支持。解释浮层、侧栏记录与阅读库内置随扩展本地打包的 KaTeX 解析器，通过浏览器原生 MathML 离线渲染行内与块级 LaTeX 公式（无需 CDN 或远程字体），无效公式保留原文且禁用危险宏命令。同时支持直接粘贴单张最高 8 MB 的 PNG、JPEG、WebP 截图（如消融表、架构图），导出 Markdown 或同步至 Obsidian / 思源时保留原始公式文本与本地图片附件。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "如何在读新论文时让本地 Agent 对照我已有的 Obsidian 文献笔记？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "连接免费桌面端 v1.2.0 后，启用本机已登录的 Claude Code、Codex、OpenCode、Pi 等本地 Agent，并单独授权你存放文献笔记的只读目录（写入目录与读取授权分开确认）。阅读论文时划选关键公式假设或实验结果，点击「对照我的笔记」即可在 Safe 只读隔离模式下交叉检索过往论文笔记并给出 [[wikilink]] 引用，且检索会自动排除当前同步目录与本文记录以避免自我引用。"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow 笺流官网",
+            "item": "https://pengheliu.github.io/ContextFlow/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "arXiv HTML 论文批注指南",
+            "item": "https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="主导航">
+      <a class="brand" href="./" aria-label="ContextFlow 笺流官网首页"><img src="assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a>
+      <div class="nav-links"><a href="./">官网首页</a><a href="try.html">在线试玩</a><a href="arxiv-html-paper-highlighter.html" aria-current="page">arXiv 论文批注</a><a href="download.html">桌面端</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="en/arxiv-html-paper-highlighter.html" hreflang="en" lang="en" aria-label="Switch to English arXiv HTML paper highlighter guide">EN</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">安装扩展 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="arxiv-title">
+      <p class="eyebrow">ARXIV HTML &amp; 学术论文精读工作台</p>
+      <h1 id="arxiv-title">在 <span class="ink">arXiv HTML 论文正文旁</span>，保真公式与图表脉络做批注。</h1>
+      <p class="download-lead">在桌面浏览器直接精读 <code>arxiv.org/html/...</code> 与 <code>ar5iv</code> 学术论文：基于 CSS Custom Highlight API 零 DOM 侵入标记，完整保留 MathML / LaTeX 公式结构，内置离线 KaTeX 公式渲染与 8 MB 图表贴图，并可按需调用本机 Agent 一键「对照我的笔记」，把整篇论文推导持续增量写回同一份 Obsidian 或思源文档。</p>
+      <div class="setup-note-box" role="note" aria-label="PDF 边界与 1 秒切换说明">
+        <p><strong>透明能力边界与 1 秒切换技巧：</strong>ContextFlow 笺流专注桌面 Chrome / Chromium 111+ 普通 HTTP/HTTPS 网页，<strong>暂不支持 Chrome 内置 PDF 阅读器</strong>。遇到 arXiv PDF 链接时，直接把地址栏里的 <code>/abs/</code> 或 <code>/pdf/</code> 改成 <code>/html/</code>（例如 <code>arxiv.org/pdf/2508.12345</code> → <code>arxiv.org/html/2508.12345</code>；尚未提供官方 HTML 的历史论文可改用 <code>ar5iv.labs.arxiv.org/html/...</code>）。同一篇论文的不同版本入口会自动归并为统一文献标识，笔记始终汇聚在同一份记录里。</p>
+      </div>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装 · 免费 <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="try.html">免安装在线试玩 <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="download.html">了解桌面端 v1.2.0 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arxiv-matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ACADEMIC WORKFLOW COMPARISON</p><h2 id="arxiv-matrix-title">为什么在 arXiv HTML 精读，比静态 PDF 批注更利于知识沉淀？</h2></div>
+        <p>对照静态双栏 PDF 与通用网页工具，看清公式保真、图表批注、文献对照与持续同步的真实差异。</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">科研精读维度</th>
+              <th scope="col" class="col-cf">ContextFlow 笺流（arXiv HTML / ar5iv）</th>
+              <th scope="col">静态 PDF 阅读器（Zotero / 浏览器 PDF）</th>
+              <th scope="col">网页剪藏插件（Web Clipper）</th>
+              <th scope="col">云端批注工具（Hypothes.is / Readwise）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">MathML / LaTeX 公式完整性</th>
+              <td class="col-cf"><span class="cmp-yes">零 DOM 改写</span><br>基于 CSS Custom Highlight API 直接绘制高亮，不向正文插入 <code>&lt;span&gt;</code>，避免拆碎 MathML / MathJax 节点或触发排版塌陷。</td>
+              <td><span class="cmp-part">固定双栏版面</span><br>印刷级排版稳定，但跨栏拖选公式常复制出乱码字符，窄屏需反复缩放平移。</td>
+              <td><span class="cmp-part">转换依赖规则</span><br>将整页转成静态 Markdown 时，复杂表格与嵌套公式容易丢格式，且脱离原页动态交叉引用。</td>
+              <td><span class="cmp-part">DOM 包裹或重排</span><br>部分工具通过修改 DOM 或转入自家阅读视图渲染，长公式与交互脚注偶发错位。</td>
+            </tr>
+            <tr>
+              <th scope="row">超长论文定位与侧栏避让</th>
+              <td class="col-cf"><span class="cmp-yes">41 万+字实测</span><br>单遍归一化文本索引复用 + 三层降级锚点（位置、上下文引用、打分模糊匹配）；arXiv HTML Push 侧栏实测 0px 遮挡。</td>
+              <td><span class="cmp-yes">页码坐标固定</span><br>按 PDF 页码坐标锚定稳定，但难以按 HTML 语义段落与网页正文双向跳转。</td>
+              <td><span class="cmp-no">一次性剪藏</span><br>偏重整篇存档，不提供回到原网页的双向定位虚线与边缘标尺。</td>
+              <td><span class="cmp-part">长文档开销差异</span><br>超长论文 DOM 注入批注节点增多后，滚动与重绘成本上升。</td>
+            </tr>
+            <tr>
+              <th scope="row">批注与 AI 回答内公式渲染</th>
+              <td class="col-cf"><span class="cmp-yes">内置离线 KaTeX</span><br>随扩展本地打包 KaTeX，以原生 MathML 渲染 <code>$…$</code>、<code>$$…$$</code> 与 <code>math</code> 围栏，无 CDN 依赖，导出保留原始 LaTeX。</td>
+              <td><span class="cmp-part">因软件而异</span><br>多数 PDF 批注气泡仅支持纯文本，需导出到外部编辑器才能看清推导公式。</td>
+              <td><span class="cmp-part">回到笔记库查看</span><br>需切换至 Obsidian 等笔记软件渲染与补写推导过程。</td>
+              <td><span class="cmp-part">支持度不一</span><br>侧重纯文本摘录或云端摘要，较少内置离线安全 MathML 渲染管线。</td>
+            </tr>
+            <tr>
+              <th scope="row">论文架构图与消融表贴图</th>
+              <td class="col-cf"><span class="cmp-yes">单张最高 8 MB</span><br>直接在批注中粘贴 PNG / JPEG / WebP 截图，按本地附件存储，同步 Obsidian / 思源时一并落盘，不依赖失效外链。</td>
+              <td><span class="cmp-yes">区域框选截图</span><br>桌面 PDF 工具普遍支持框选图片区域作为批注附件。</td>
+              <td><span class="cmp-part">依赖外链或全量抓图</span><br>易混入无关网页元素，难以把单张消融实验表精准挂在某条推导思考下。</td>
+              <td><span class="cmp-no">多为纯文字摘录</span><br>难以在原位批注卡片中直接混排高分辨率实验截图与个人推导。</td>
+            </tr>
+            <tr>
+              <th scope="row">一键对照个人文献库</th>
+              <td class="col-cf"><span class="cmp-yes">本地 Agent 只读对照</span><br>连桌面端后点击「对照我的笔记」，调用本机 Claude Code / Codex 等 Agent 在 Safe 沙盒检索授权文献库，支持 <code>[[wikilink]]</code>。</td>
+              <td><span class="cmp-no">需手工切窗检索</span><br>原生侧重文献与引文管理，需自行搜索旧笔记或依赖第三方插件。</td>
+              <td><span class="cmp-no">不介入阅读现场</span><br>仅在剪藏瞬间提取字段，无法在精读某条定理时交叉核对旧笔记。</td>
+              <td><span class="cmp-part">仅限云端当前库</span><br>云端 AI 无法直接只读检索你本机私有 Obsidian 文献库或代码仓。</td>
+            </tr>
+            <tr>
+              <th scope="row">持续单文档写回（不分裂笔记）</th>
+              <td class="col-cf"><span class="cmp-yes">按论文 ID 增量更新</span><br>自动去除 <code>v1/v2</code> 与路径差异归并为同一论文，跨周二刷、追加推导或提问持续更新同一份 Obsidian / 思源文档。</td>
+              <td><span class="cmp-part">定期导出同步</span><br>通常需通过社区桥接插件按模板重新导出整份批注。</td>
+              <td><span class="cmp-part">多次剪藏易重复</span><br>同一篇论文二刷若再剪藏，容易产生多份重复归档。</td>
+              <td><span class="cmp-part">订阅制或社区脚本</span><br>Readwise 同步需付费订阅；Hypothes.is 需借社区插件导入本地库。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">客观边界说明：若论文尚未提供 arXiv HTML 或 ar5iv 渲染版，或你需要管理 BibTeX 引用、给双栏打印版做页码批注，Zotero 等专业 PDF 文献管理器仍是不可替代的主力。ContextFlow 笺流与 Zotero、Obsidian Web Clipper 均属于互补协作关系。</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arxiv-tech-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ENGINEERED FOR LONG RESEARCH PAPERS</p><h2 id="arxiv-tech-title">针对学术长文与公式密集页面的四项底层打磨。</h2></div>
+        <p>读论文最怕页面变卡、公式错位、截图丢失或批注被困在云端——每一处细节都围绕真实精读现场设计。</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>零侵入高亮 + 41 万字长页 0px 遮挡实测</h3>
+          <p>传统插件包裹 <code>&lt;span&gt;</code> 会破坏 arXiv HTML 里的 MathML 节点树并诱发高频重排。ContextFlow 笺流通过 CSS Custom Highlight API 直接绘制四色标记，拉丁词边界自动吸附避免误切首尾字母；针对 41 万+字超长论文验证了单遍文本索引与 0px Push 侧栏零遮挡，且常态零视觉干扰，仅在悬停或跳转时以 1px 避让字形虚线相连原文与想法卡片。</p>
+        </article>
+        <article class="fit-card">
+          <h3>离线 KaTeX 渲染 + 8 MB 实验图表贴图</h3>
+          <p>在批注框或 AI 解释里写下梯度推导与矩阵维度时，随扩展本地打包的 KaTeX 直接以浏览器原生 MathML 离线渲染（无 CDN 与外部字体请求，禁用危险宏命令且隔离单个公式预算）。遇到关键消融表或系统架构图，截图后直接在批注区粘贴（单张上限 8 MB，支持 PNG / JPEG / WebP），导出或同步时原样保存为本地 Markdown 与图片附件。</p>
+        </article>
+        <article class="fit-card">
+          <h3>一键「对照我的笔记」交叉核验假设</h3>
+          <p>读到新论文宣称优于某条经典基线时，不必切出浏览器翻文件夹。连接免费桌面端 v1.2.0 后，划选关键段落点击「对照我的笔记」或「查证域外资料」，即可调用本机已登录的 Claude Code、Codex、OpenCode、Pi 等本地 Agent，在严格只读的 Safe 模式下检索你授权的 Obsidian 文献笔记，把历史实验记录与当前论文摆在同一张桌面上比对。</p>
+        </article>
+        <article class="fit-card">
+          <h3>跨周二刷自动回跳，单文档持续演进</h3>
+          <p>从 Chrome 扩展离线阅读库点击「在原文中查看 ↗」，通过 Text Fragment 与三层锚点精确滚回上次标定的引理并闪烁提示；离开超过 6 小时重开同一篇论文，把手旁会轻柔提示「回到上次位置」。每次补充批注、公式推导或 AI 追问后点击「同步」，始终原地增量更新同一份 Obsidian <code>.md</code>、思源文档块或本地 Markdown，不制造重复碎片。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arxiv-steps-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP RESEARCH LOOP</p><h2 id="arxiv-steps-title">三步跑通 arXiv HTML 精读到文献库闭环。</h2></div>
+        <p>装上扩展即可零配置标注与导出 Markdown；需要本地 Agent 对照文献库或持续同步时再按需连接桌面端。</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>1 秒切到 `/html/` 论文正文</h3><p>打开任意 arXiv 链接时，将路径中的 <code>/abs/</code> 或 <code>/pdf/</code> 改为 <code>/html/</code>（老论文可用 <code>ar5iv.labs.arxiv.org/html/</code>）。安装扩展后刷新页面即可开始，无需注册账号。</p></li>
+        <li><span>02</span><h3>零侵入高亮、写公式并粘贴图表</h3><p>拖选关键定理或实验结论进行四色标记，在原位批注里直接书写 KaTeX 支持的 LaTeX 公式并粘贴消融表截图（≤ 8 MB）；不装桌面端也能一键下载带来源 Markdown 或发送到 Obsidian。</p></li>
+        <li><span>03</span><h3>对照文献库并持续同步回笔记</h3><p>连接桌面端 v1.2.0 后单独授权文献笔记只读目录，随时划选段落点击「对照我的笔记」，确认后点击「同步」持续增量更新同一份 Obsidian、思源笔记或本地 Markdown 文档。</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="arxiv-faq-title">
+      <div>
+        <p class="eyebrow">RESEARCH PAPER FAQ</p>
+        <h2 id="arxiv-faq-title">学术阅读最常问的四个问题。</h2>
+        <p class="faq-help">还想深入了解本地 Agent 与安全边界？<br><a class="text-link" href="local-ai-ollama-web-reader.html">查看本地 AI 与 Ollama 指南 <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>ContextFlow 笺流支持 Chrome 内置 PDF 阅读器吗？遇到 arXiv PDF 链接怎么办？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>暂不支持 Chrome 内置 PDF 阅读器与本地 <code>file://</code> 文件页面，因为浏览器安全机制不允许扩展向内置 PDF 视图注入高亮脚本。阅读 arXiv 论文时，只需把网址里的 <code>/abs/</code> 或 <code>/pdf/</code> 改成 <code>/html/</code>（例如 <code>arxiv.org/pdf/2508.12345</code> → <code>arxiv.org/html/2508.12345</code>），或对较早论文改用 <code>ar5iv.labs.arxiv.org/html/</code>，1 秒即可进入完整 HTML 精读体验。</p></div></details>
+        <details><summary>在 40 万字以上的超长 arXiv HTML 论文上标注，会不会弄乱公式或拖慢页面？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>不会。高亮通过 CSS Custom Highlight API 渲染，绝不改写网页 DOM，因此不会破坏 MathML / LaTeX 公式节点。在 41 万+字的实际 arXiv HTML 论文测试中，归一化正文索引仅在页面加载时单遍构建复用，侧栏 Push 布局实现 0px 零遮挡，三层降级锚点兼顾精确定位与滚动流畅。</p></div></details>
+        <details><summary>批注和 AI 回答里支持写 LaTeX 数学公式和粘贴论文图表吗？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>支持。批注、解释浮层与阅读库内置离线打包的 KaTeX 解析器，以浏览器原生 MathML 渲染 <code>$…$</code>、<code>$$…$$</code>、<code>\(…\)</code>、<code>\[…\]</code> 与 <code>math</code> 围栏，无外部 CDN 请求；同时支持直接粘贴单张最高 8 MB 的 PNG / JPEG / WebP 截图。复制、下载和同步均保留原始 LaTeX 与本地图片附件，完整语法范围见 <a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/MARKDOWN.md">Markdown 兼容说明 ↗</a>。</p></div></details>
+        <details><summary>如何在读新论文时让本地 Agent 对照我已有的 Obsidian 文献笔记？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>下载并连接免费桌面端 v1.2.0 后，一键启用本机已登录的 Claude Code、Codex、OpenCode、Pi 等本地 Agent，并单独授权存放文献笔记的只读目录（同步写入目录与只读读取目录彼此独立）。阅读新论文时划选段落点「对照我的笔记」，Agent 会在 Safe 只读模式下检索你的过往文献并给出 <code>[[wikilink]]</code> 引用，且自动排除当前同步目录与本文记录防止自我引用。</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">START ON YOUR NEXT PAPER</p>
+        <h2 id="closing-title">把下一篇 arXiv HTML 论文的推导与质疑，留在正文旁边。</h2>
+        <div class="actions">
+          <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装 · 免费 <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary" href="try.html">进入免安装交互沙盒 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow 笺流官网首页"><img src="assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a>
+      <p>在网页原文旁，带着你的笔记和本地 AI 一起读。</p>
+      <nav aria-label="产品导航"><a href="try.html">在线试玩</a><a href="demo.html">互动练习</a><a href="download.html">桌面端</a><a href="feedback.html">反馈与排障</a><a href="privacy.html">隐私政策</a><a href="en/arxiv-html-paper-highlighter.html" hreflang="en" lang="en">English</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">工作流与对比</span>
+      <nav aria-label="工作流导航"><a href="obsidian-web-highlighter.html">Obsidian 对比</a><a href="siyuan-web-highlighter.html">思源笔记同步</a><a href="readwise-open-source-alternative.html">Readwise 开源替代</a><a href="arxiv-html-paper-highlighter.html" aria-current="page">arXiv 论文批注</a><a href="local-ai-ollama-web-reader.html">本地 AI 与 Ollama</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow 笺流 · 维护者 PengheLiu · MIT License</span><span>面向本地知识库与本地 Agent 的浏览器深度阅读工作台</span></div>
+  </footer>
+</body>
+</html>

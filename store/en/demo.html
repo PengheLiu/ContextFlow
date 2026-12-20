@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f5">
-  <meta name="description" content="Zero-install interactive reading workbench for ContextFlow: select any sentence to try zero-DOM highlights, 1px glyph-avoiding hairline tethers, hover peek recolor, Compare with my notes, and Markdown / Obsidian export.">
+  <meta name="description" content="Try ContextFlow zero-DOM web highlighting, 1px glyph-avoiding tether, margin notes, Compare with my notes, and Markdown / Obsidian export right in your browser.">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/demo.html">
   <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/demo.html">
   <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/demo.html">
@@ -23,7 +23,31 @@
   <meta name="twitter:title" content="Read More, or Understand Deeper? — ContextFlow Interactive Workbench">
   <meta name="twitter:description" content="Try ContextFlow inline highlights, 1px hairline spatial tethers, hover peek recolor, Compare with my notes, and Markdown / Obsidian export right in your browser.">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
-  <title>Read More, or Understand Deeper? — ContextFlow Interactive Workbench</title>
+  <title>Interactive Web Highlighter Practice Folio — ContextFlow</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ContextFlow Interactive Web Highlighter Practice Folio",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Web Browser",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/demo.html",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ContextFlow", "item": "https://pengheliu.github.io/ContextFlow/en/" },
+          { "@type": "ListItem", "position": 2, "name": "Interactive Practice Folio", "item": "https://pengheliu.github.io/ContextFlow/en/demo.html" }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
 body.demo-page{
   background:var(--cf-paper);
@@ -550,6 +574,7 @@ html[data-cf-real-mode] .demo-stage{
     </nav>
   </header>
 
+  <main id="main">
   <aside class="practice" aria-label="Practice instructions">
     <div class="practice-card">
       <div class="practice-head">
@@ -611,6 +636,16 @@ html[data-cf-real-mode] .demo-stage{
       </div>
     </aside>
   </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Footer navigation"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="download.html">Desktop</a><a href="obsidian-web-highlighter.html">Obsidian Highlighter</a><a href="readwise-open-source-alternative.html">Readwise Alternative</a><a href="siyuan-web-highlighter.html">SiYuan Highlighter</a><a href="arxiv-html-paper-highlighter.html">arXiv HTML Reader</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a><a href="../feedback.html#in-english">Feedback</a><a href="../demo.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>100% local interactive workbench · Zero network calls</span></div>
+  </footer>
 
   <div class="cf-pv-toolbar" id="cf-pv-toolbar" role="toolbar" aria-label="Selection highlight toolbar">
     <div class="cf-pv-swatches" aria-label="Pick highlight color">

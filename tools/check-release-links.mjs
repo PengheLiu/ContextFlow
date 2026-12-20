@@ -15,7 +15,30 @@ export async function checkReleaseLinks(version, fetcher = fetch) {
 }
 
 export async function checkWebsiteLinks(fetcher = fetch) {
-  const urls = ['', 'download.html', 'privacy.html', 'demo.html', 'updates.json'].map(path => `https://pengheliu.github.io/ContextFlow/${path}`);
+  const urls = [
+    '',
+    'en/',
+    'download.html',
+    'en/download.html',
+    'privacy.html',
+    'en/privacy.html',
+    'demo.html',
+    'try.html',
+    'obsidian-web-highlighter.html',
+    'readwise-open-source-alternative.html',
+    'en/readwise-open-source-alternative.html',
+    'siyuan-web-highlighter.html',
+    'en/siyuan-web-highlighter.html',
+    'arxiv-html-paper-highlighter.html',
+    'en/arxiv-html-paper-highlighter.html',
+    'local-ai-ollama-web-reader.html',
+    'en/local-ai-ollama-web-reader.html',
+    'robots.txt',
+    'sitemap.xml',
+    'llms.txt',
+    'llms-full.txt',
+    'updates.json',
+  ].map(path => `https://pengheliu.github.io/ContextFlow/${path}`);
   for (const url of urls) {
     const response = await fetcher(url, { method: 'HEAD', signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`官网公开入口不可用（${response.status}）：${url}。请先部署完整官网，再推广对应安装流程。`);

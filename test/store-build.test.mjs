@@ -63,6 +63,18 @@ try {
   assert.equal(enListingName,enMessages.extName.message,'英文商店名称与 _locales/en 一致');
   assert.equal(listingSummary,zhMessages.extDescription.message,'中文商店简介与 _locales/zh_CN 一致');
   assert.equal(enListingSummary,enMessages.extDescription.message,'英文商店简介与 _locales/en 一致');
+  const CWS_METADATA_BANNED_BRANDS = /Obsidian|SiYuan|思源|Claude|Codex|Ollama|LM Studio|Antigravity|DeepSeek|OpenCode|Kimi|ZCode|ChatGPT|Gemini|Readwise|Glasp|Hypothes\.is|Omnivore|Notion|Roam|Logseq|Web Clipper|五彩|简悦/i;
+  const CWS_LISTING_BANNED_TERMS = /Claude Code|\bClaude\b|Codex|Antigravity|DeepSeek|OpenCode|Kimi|ZCode|Ollama|LM Studio|ChatGPT|Gemini|Readwise|Glasp|Hypothes\.is|Omnivore|Web Clipper|五彩|简悦|Chat2HTML|Chat2Agent/i;
+  for (const [locale, messages] of [['en', enMessages], ['zh_CN', zhMessages]]) {
+    const extName = messages.extName.message;
+    const extDescription = messages.extDescription.message;
+    assert.ok(extName.length <= 75, `${locale} extName 超过 75 字符上限 (${extName.length} > 75)`);
+    assert.ok(extDescription.length <= 132, `${locale} extDescription 超过 132 字符上限 (${extDescription.length} > 132)`);
+    assert.doesNotMatch(extName, CWS_METADATA_BANNED_BRANDS, `${locale} extName 不得包含第三方品牌名（Yellow Argon 合规）`);
+    assert.doesNotMatch(extDescription, CWS_METADATA_BANNED_BRANDS, `${locale} extDescription 不得包含第三方品牌名（Yellow Argon 合规）`);
+  }
+  assert.doesNotMatch(enListing, CWS_LISTING_BANNED_TERMS, 'store/LISTING.en.md 不得包含第三方 AI 品牌列表、竞品名或已淘汰术语');
+  assert.doesNotMatch(listing, CWS_LISTING_BANNED_TERMS, 'store/LISTING.zh-CN.md 不得包含第三方 AI 品牌列表、竞品名或已淘汰术语');
   for(const newline of ['\n','\r\n']) {
     assert.equal(extractListingSummary(listing.replace(/\r\n?/g,'\n').replace(/\n/g,newline)),zhMessages.extDescription.message,'LF / CRLF 商店简介均须与 _locales/zh_CN 一致');
     assert.equal(extractSectionSummary(enListing.replace(/\r\n?/g,'\n').replace(/\n/g,newline),'Summary'),enMessages.extDescription.message,'LF / CRLF 英文商店简介均须与 _locales/en 一致');

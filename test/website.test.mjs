@@ -43,7 +43,13 @@ const verifyLinksAndMeta = (document, directory, expectedCanonical, expectedAlte
   }
   const ids = Array.from(document.querySelectorAll('[id]'), element => element.id);
   assert.equal(ids.length, new Set(ids).size, `${label}: 不应有重复的锚点 ID`);
-  assert.ok(document.querySelector('meta[name="description"]')?.content?.trim(), `${label}: 缺少 meta description`);
+  assert.equal(document.querySelectorAll('main').length, 1, `${label}: 必须包含单个 <main> 语义地标`);
+  assert.equal(document.querySelector('meta[name="theme-color"]')?.content, LIGHT.paper, `${label}: theme-color 须与共享纸色一致`);
+  const description = document.querySelector('meta[name="description"]')?.content?.trim();
+  assert.ok(description, `${label}: 缺少 meta description`);
+  const isEnglish = document.documentElement.lang === 'en';
+  assert.ok(document.title.length <= (isEnglish ? 66 : 38), `${label}: <title> 过长 (${document.title.length})：${document.title}`);
+  assert.ok(description.length <= (isEnglish ? 165 : 108), `${label}: meta description 过长 (${description.length})`);
   assert.equal(document.querySelector('link[rel="canonical"]')?.href, expectedCanonical, `${label}: canonical 不一致`);
   assert.ok(document.querySelector('meta[property="og:title"]')?.content?.trim(), `${label}: 缺少 og:title`);
   assert.ok(document.querySelector('meta[property="og:description"]')?.content?.trim(), `${label}: 缺少 og:description`);
@@ -96,9 +102,25 @@ const pageSeoMap = {
     canonical: `${base}obsidian-web-highlighter.html`,
     alternates: { 'zh-CN': `${base}obsidian-web-highlighter.html`, en: `${base}en/obsidian-web-highlighter.html`, 'x-default': `${base}en/obsidian-web-highlighter.html` },
   },
+  'readwise-open-source-alternative.html': {
+    canonical: `${base}readwise-open-source-alternative.html`,
+    alternates: { 'zh-CN': `${base}readwise-open-source-alternative.html`, en: `${base}en/readwise-open-source-alternative.html`, 'x-default': `${base}en/readwise-open-source-alternative.html` },
+  },
+  'siyuan-web-highlighter.html': {
+    canonical: `${base}siyuan-web-highlighter.html`,
+    alternates: { 'zh-CN': `${base}siyuan-web-highlighter.html`, en: `${base}en/siyuan-web-highlighter.html`, 'x-default': `${base}en/siyuan-web-highlighter.html` },
+  },
+  'arxiv-html-paper-highlighter.html': {
+    canonical: `${base}arxiv-html-paper-highlighter.html`,
+    alternates: { 'zh-CN': `${base}arxiv-html-paper-highlighter.html`, en: `${base}en/arxiv-html-paper-highlighter.html`, 'x-default': `${base}en/arxiv-html-paper-highlighter.html` },
+  },
+  'local-ai-ollama-web-reader.html': {
+    canonical: `${base}local-ai-ollama-web-reader.html`,
+    alternates: { 'zh-CN': `${base}local-ai-ollama-web-reader.html`, en: `${base}en/local-ai-ollama-web-reader.html`, 'x-default': `${base}en/local-ai-ollama-web-reader.html` },
+  },
   'privacy.html': {
     canonical: `${base}privacy.html`,
-    alternates: { 'zh-CN': `${base}privacy.html`, 'x-default': `${base}privacy.html` },
+    alternates: { 'zh-CN': `${base}privacy.html`, en: `${base}en/privacy.html`, 'x-default': `${base}en/privacy.html` },
   },
   'en/index.html': {
     canonical: `${base}en/`,
@@ -120,6 +142,26 @@ const pageSeoMap = {
     canonical: `${base}en/obsidian-web-highlighter.html`,
     alternates: { 'zh-CN': `${base}obsidian-web-highlighter.html`, en: `${base}en/obsidian-web-highlighter.html`, 'x-default': `${base}en/obsidian-web-highlighter.html` },
   },
+  'en/readwise-open-source-alternative.html': {
+    canonical: `${base}en/readwise-open-source-alternative.html`,
+    alternates: { 'zh-CN': `${base}readwise-open-source-alternative.html`, en: `${base}en/readwise-open-source-alternative.html`, 'x-default': `${base}en/readwise-open-source-alternative.html` },
+  },
+  'en/siyuan-web-highlighter.html': {
+    canonical: `${base}en/siyuan-web-highlighter.html`,
+    alternates: { 'zh-CN': `${base}siyuan-web-highlighter.html`, en: `${base}en/siyuan-web-highlighter.html`, 'x-default': `${base}en/siyuan-web-highlighter.html` },
+  },
+  'en/arxiv-html-paper-highlighter.html': {
+    canonical: `${base}en/arxiv-html-paper-highlighter.html`,
+    alternates: { 'zh-CN': `${base}arxiv-html-paper-highlighter.html`, en: `${base}en/arxiv-html-paper-highlighter.html`, 'x-default': `${base}en/arxiv-html-paper-highlighter.html` },
+  },
+  'en/local-ai-ollama-web-reader.html': {
+    canonical: `${base}en/local-ai-ollama-web-reader.html`,
+    alternates: { 'zh-CN': `${base}local-ai-ollama-web-reader.html`, en: `${base}en/local-ai-ollama-web-reader.html`, 'x-default': `${base}en/local-ai-ollama-web-reader.html` },
+  },
+  'en/privacy.html': {
+    canonical: `${base}en/privacy.html`,
+    alternates: { 'zh-CN': `${base}privacy.html`, en: `${base}en/privacy.html`, 'x-default': `${base}en/privacy.html` },
+  },
 };
 try {
   stageWebsite(directory);
@@ -128,7 +170,17 @@ try {
     assert.ok(existsSync(join(directory, target)), `发布资源缺失：${target}`);
     assert.ok(!relative(directory, resolve(directory, target)).startsWith('..'));
   }
-  for (const file of ['index.html', 'download.html', 'privacy.html', 'demo.html', 'obsidian-web-highlighter.html']) {
+  for (const file of [
+    'index.html',
+    'download.html',
+    'privacy.html',
+    'demo.html',
+    'obsidian-web-highlighter.html',
+    'readwise-open-source-alternative.html',
+    'siyuan-web-highlighter.html',
+    'arxiv-html-paper-highlighter.html',
+    'local-ai-ollama-web-reader.html',
+  ]) {
     const html = readFileSync(join(directory, file), 'utf8');
     assert.doesNotMatch(html, /\/Users\/|__CONTEXTFLOW_TOKEN__|cf-test-token-/);
     const dom = new JSDOM(html, { url: new URL(file, base).href });
@@ -162,7 +214,8 @@ try {
         '连接要求必须在对应桌面下载行动之前可读');
     }
     if (file === 'index.html') {
-      assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage') && jsonLd.types.has('VideoObject'), '中文首页 JSON-LD 须含 SoftwareApplication、FAQPage 与 VideoObject');
+      assert.ok(jsonLd.types.has('WebSite') && jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage') && jsonLd.types.has('VideoObject') && jsonLd.types.has('HowTo'), '中文首页 JSON-LD 须含 WebSite、SoftwareApplication、FAQPage、VideoObject 与 HowTo');
+      assert.ok(document.querySelector('meta[name="google-site-verification"]')?.content?.trim(), '首页应包含 Google Search Console 所有权验证标签');
       const posterPreload = document.querySelector('link[rel="preload"][as="image"][href="assets/promo-poster.jpg"]');
       assert.equal(posterPreload?.getAttribute('fetchpriority'), 'high', '首页应预加载首屏宣传海报');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), 'en/');
@@ -173,6 +226,10 @@ try {
       assert.equal(heroActions.length, 2, '首屏 CTA 应收敛为 2 个主次清晰按钮（扩展优先 + 在线试玩）');
       assert.ok(document.querySelector('.hero-copy a[href="try.html"]'), '首页首屏应提供免安装交互沙盒入口');
       assert.ok(document.querySelector('footer a[href="obsidian-web-highlighter.html"]'), '首页页脚应链接到 Obsidian 对比页');
+      assert.ok(document.querySelector('footer a[href="readwise-open-source-alternative.html"]'), '首页页脚应链接到 Readwise 开源替代页');
+      assert.ok(document.querySelector('footer a[href="siyuan-web-highlighter.html"]'), '首页页脚应链接到思源笔记同步页');
+      assert.ok(document.querySelector('footer a[href="arxiv-html-paper-highlighter.html"]'), '首页页脚应链接到 arXiv 论文批注页');
+      assert.ok(document.querySelector('footer a[href="local-ai-ollama-web-reader.html"]'), '首页页脚应链接到本地 AI 阅读页');
       assert.ok(document.querySelector('footer a[href="feedback.html"]'), '首页页脚应链接到反馈与排障页');
       assert.ok(document.querySelector('a[href="demo.html"]'));
       assert.ok(document.querySelector('a[href="privacy.html"]'));
@@ -192,6 +249,8 @@ try {
       assert.match(document.querySelector('.product-figure figcaption').textContent, /实际阅读界面/);
       const promoVideo = document.querySelector('.product-figure video.product-video');
       assert.ok(promoVideo, '首页主展示区应包含原生宣传视频');
+      assert.equal(promoVideo.hasAttribute('autoplay'), false, '首屏宣传视频不应自动下载播放以免拖慢 LCP');
+      assert.equal(promoVideo.getAttribute('preload'), 'none', '首屏宣传视频应设置 preload="none" 保护 LCP');
       assert.equal(promoVideo.getAttribute('poster'), 'assets/promo-poster.jpg');
       assert.equal(promoVideo.querySelector('source[type="video/mp4"]')?.getAttribute('src'), 'assets/promo.mp4');
       assert.doesNotMatch(document.body.textContent, /目前通过终端安装和启动|本地服务需要 Node.js 22.13\+/,'CLI 不再是普通用户默认路径');
@@ -311,6 +370,13 @@ try {
       assert.ok(document.querySelector('a[href="try.html"]'));
       assert.ok(document.querySelector(`a[href="${store}"]`));
     }
+    if (['readwise-open-source-alternative.html', 'siyuan-web-highlighter.html', 'arxiv-html-paper-highlighter.html', 'local-ai-ollama-web-reader.html'].includes(file)) {
+      assert.ok(jsonLd.types.has('FAQPage') && jsonLd.types.has('BreadcrumbList'), `${file}: JSON-LD 须含 FAQPage 与 BreadcrumbList`);
+      assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), `en/${file}`);
+      assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/);
+      assert.ok(document.querySelector('a[href="try.html"]'), `${file}: 应链接到交互沙盒`);
+      assert.ok(document.querySelector(`a[href="${store}"]`), `${file}: 应包含 Chrome 商店安装 CTA`);
+    }
     dom.window.close();
   }
   {
@@ -344,7 +410,17 @@ try {
     }
     feedbackDom.window.close();
   }
-  for (const file of ['en/index.html', 'en/download.html', 'en/demo.html', 'en/obsidian-web-highlighter.html']) {
+  for (const file of [
+    'en/index.html',
+    'en/download.html',
+    'en/privacy.html',
+    'en/demo.html',
+    'en/obsidian-web-highlighter.html',
+    'en/readwise-open-source-alternative.html',
+    'en/siyuan-web-highlighter.html',
+    'en/arxiv-html-paper-highlighter.html',
+    'en/local-ai-ollama-web-reader.html',
+  ]) {
     const html = readFileSync(join(directory, file), 'utf8');
     assert.doesNotMatch(html, /\/Users\/|__CONTEXTFLOW_TOKEN__|cf-test-token-/);
     const dom = new JSDOM(html, { url: new URL(file, base).href });
@@ -353,6 +429,7 @@ try {
     assert.ok(document.title, `${file}: 缺少 title`);
     assert.equal(document.querySelector('meta[name="theme-color"]')?.content, LIGHT.paper, `${file}: theme-color 须与共享纸色一致`);
     assert.doesNotMatch(document.body.textContent, /arrive in 1\.2|available from 1\.2/i, `${file}: 1.2.0 同步后不应残留旧版过渡提示`);
+    assert.doesNotMatch(document.body.textContent, /连接与设置|连接桌面端|允许连接/, `${file}: 英文页不应泄露中文 UI 按钮文案`);
     const jsonLd = verifyLinksAndMeta(
       document,
       directory,
@@ -362,7 +439,8 @@ try {
       { allowInlineSandboxScript: file === 'en/demo.html' },
     );
     if (file === 'en/index.html') {
-      assert.ok(jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage') && jsonLd.types.has('VideoObject'), '英文首页 JSON-LD 须含 SoftwareApplication、FAQPage 与 VideoObject');
+      assert.ok(jsonLd.types.has('WebSite') && jsonLd.types.has('SoftwareApplication') && jsonLd.types.has('FAQPage') && jsonLd.types.has('VideoObject') && jsonLd.types.has('HowTo'), '英文首页 JSON-LD 须含 WebSite、SoftwareApplication、FAQPage、VideoObject 与 HowTo');
+      assert.ok(document.querySelector('meta[name="google-site-verification"]')?.content?.trim(), '英文首页应包含 Google Search Console 所有权验证标签');
       const posterPreload = document.querySelector('link[rel="preload"][as="image"][href="../assets/promo-poster-en.jpg"]');
       assert.equal(posterPreload?.getAttribute('fetchpriority'), 'high', '英文首页应预加载首屏宣传海报');
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), '../');
@@ -372,9 +450,13 @@ try {
       assert.equal(heroActions.length, 2, '英文首屏 CTA 应收敛为 2 个主次清晰按钮');
       assert.ok(document.querySelector('.hero-copy a[href="try.html"]'), '英文首页首屏应提供交互沙盒入口');
       assert.ok(document.querySelector('footer a[href="obsidian-web-highlighter.html"]'), '英文首页页脚应链接到 Obsidian 对比页');
+      assert.ok(document.querySelector('footer a[href="readwise-open-source-alternative.html"]'), '英文首页页脚应链接到 Readwise 开源替代页');
+      assert.ok(document.querySelector('footer a[href="siyuan-web-highlighter.html"]'), '英文首页页脚应链接到 SiYuan 高亮页');
+      assert.ok(document.querySelector('footer a[href="arxiv-html-paper-highlighter.html"]'), '英文首页页脚应链接到 arXiv 论文页');
+      assert.ok(document.querySelector('footer a[href="local-ai-ollama-web-reader.html"]'), '英文首页页脚应链接到 Local AI 页');
       assert.ok(document.querySelector('a[href="download.html"]'));
       assert.ok(document.querySelector('a[href="demo.html"]'));
-      assert.ok(document.querySelector('a[href="../privacy.html"]'));
+      assert.ok(document.querySelector('a[href="privacy.html"]'));
       assert.equal(document.querySelectorAll('details > summary').length, 6);
       const releaseNotice = document.querySelector('.hero-copy .release-notice');
       assert.equal(releaseNotice.dataset.desktopVersion, desktopRelease.version);
@@ -386,6 +468,8 @@ try {
       assert.match(tiers.textContent, /Claude Code.*Codex.*Antigravity.*DeepSeek Harness.*OpenCode.*Kimi Code.*ZCode.*Pi/);
       const promoVideo = document.querySelector('.product-figure video.product-video');
       assert.ok(promoVideo);
+      assert.equal(promoVideo.hasAttribute('autoplay'), false, '英文首屏宣传视频不应自动下载播放以免拖慢 LCP');
+      assert.equal(promoVideo.getAttribute('preload'), 'none', '英文首屏宣传视频应设置 preload="none" 保护 LCP');
       assert.equal(promoVideo.getAttribute('poster'), '../assets/promo-poster-en.jpg');
       assert.equal(promoVideo.querySelector('source[type="video/mp4"]')?.getAttribute('src'), '../assets/promo-en.mp4');
       const requirement = document.querySelector('#desktop-extension-requirement');
@@ -465,6 +549,18 @@ try {
       assert.ok(document.querySelector('a[href="try.html"]'));
       assert.ok(document.querySelector(`a[href="${store}"]`));
     }
+    if (file === 'en/privacy.html') {
+      assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), '../privacy.html');
+      assert.match(document.body.textContent, /local-first|local storage/i);
+      assert.match(document.body.textContent, /GitHub Pages/);
+    }
+    if (['en/readwise-open-source-alternative.html', 'en/siyuan-web-highlighter.html', 'en/arxiv-html-paper-highlighter.html', 'en/local-ai-ollama-web-reader.html'].includes(file)) {
+      assert.ok(jsonLd.types.has('FAQPage') && jsonLd.types.has('BreadcrumbList'), `${file}: JSON-LD 须含 FAQPage 与 BreadcrumbList`);
+      assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), `../${file.slice(3)}`);
+      assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/);
+      assert.ok(document.querySelector('a[href="try.html"]'), `${file}: 应链接到交互沙盒`);
+      assert.ok(document.querySelector(`a[href="${store}"]`), `${file}: 应包含 Chrome 商店安装 CTA`);
+    }
     dom.window.close();
   }
   for (const [file, expectedLang, expectedSwitch, expectedDesktopBadge] of [
@@ -503,16 +599,35 @@ try {
     `${base}en/`,
     `${base}en/try.html`,
     `${base}en/obsidian-web-highlighter.html`,
+    `${base}en/readwise-open-source-alternative.html`,
+    `${base}en/siyuan-web-highlighter.html`,
+    `${base}en/arxiv-html-paper-highlighter.html`,
+    `${base}en/local-ai-ollama-web-reader.html`,
     `${base}en/download.html`,
+    `${base}en/privacy.html`,
     `${base}try.html`,
     `${base}obsidian-web-highlighter.html`,
+    `${base}readwise-open-source-alternative.html`,
+    `${base}siyuan-web-highlighter.html`,
+    `${base}arxiv-html-paper-highlighter.html`,
+    `${base}local-ai-ollama-web-reader.html`,
     `${base}download.html`,
+    `${base}llms-full.txt`,
   ]) {
     assert.ok(llmsTxt.includes(url), `llms.txt 缺少公开页面链接：${url}`);
   }
+  const llmsFullTxt = readFileSync(join(directory, 'llms-full.txt'), 'utf8');
+  assert.match(llmsFullTxt, /^# ContextFlow/m);
+  assert.ok(llmsFullTxt.length > 3500, 'llms-full.txt 应提供面向 AI 搜索引擎的完整产品与技术参考');
+  assert.doesNotMatch(llmsFullTxt, /Chat2HTML|Chat2Agent/);
+  assert.ok(llmsFullTxt.includes('SiYuan') || llmsFullTxt.includes('思源'));
+  assert.ok(llmsFullTxt.includes('Ollama'));
   const robots = readFileSync(join(directory, 'robots.txt'), 'utf8');
   assert.match(robots, /^User-agent:\s*\*/m);
   assert.match(robots, /^Allow:\s*\//m);
+  assert.match(robots, /^User-agent:\s*OAI-SearchBot/m);
+  assert.match(robots, /^User-agent:\s*ClaudeBot/m);
+  assert.match(robots, /^User-agent:\s*PerplexityBot/m);
   assert.match(robots, /^Sitemap:\s*https:\/\/pengheliu\.github\.io\/ContextFlow\/sitemap\.xml$/m);
   const sitemapXml = readFileSync(join(directory, 'sitemap.xml'), 'utf8');
   assert.doesNotMatch(sitemapXml, /feedback\.html/, 'noindex 的 feedback.html 不应纳入 sitemap.xml');
@@ -523,6 +638,8 @@ try {
   const expectedSitemapUrls = Object.values(pageSeoMap).map(row => row.canonical).sort();
   const actualSitemapUrls = urlNodes.map(node => node.getElementsByTagName('loc')[0]?.textContent?.trim()).sort();
   assert.deepEqual(actualSitemapUrls, expectedSitemapUrls, 'sitemap.xml 必须覆盖全部中英文公开页面');
+  const videoNodes = [...sitemapDoc.getElementsByTagNameNS('http://www.google.com/schemas/sitemap-video/1.1', 'video')];
+  assert.equal(videoNodes.length, 2, 'sitemap.xml 应为中英文首页配置 2 条 Video Sitemap 条目');
   for (const node of urlNodes) {
     const loc = node.getElementsByTagName('loc')[0].textContent.trim();
     const seoEntry = Object.values(pageSeoMap).find(row => row.canonical === loc);
@@ -571,7 +688,7 @@ try {
   assert.match(englishReadme, /https:\/\/pengheliu\.github\.io\/ContextFlow\/en\/download\.html/, 'README.en.md 桌面入口应指向英文版 /en/download.html');
   assert.match(englishReadme, /https:\/\/pengheliu\.github\.io\/ContextFlow\/en\/demo\.html/, 'README.en.md 练习文章应指向英文版 /en/demo.html');
   assert.match(englishReadme, /ContextFlow Chrome extension 1\.1\.0 or later/);
-  assert.match(englishReadme, /Before downloading.*连接桌面端/);
+  assert.match(englishReadme, /Before downloading.*Connect Desktop/);
   assert.match(englishReadme, /do not uninstall the extension/);
   assert.doesNotMatch(englishReadme, /#版本与发行记录/, '英文入口也应使用指南当前锚点');
   console.log('官网：扩展优先、中英双语站点、桌面下载状态、robots/sitemap/hreflang/JSON-LD、系统架构、无假下载、站内链接/资源、无遥测与兼容路径检查通过');

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Annotate arXiv HTML &amp; ar5iv research papers beside the prose. Zero-DOM highlights, KaTeX math rendering, figure screenshots &amp; Obsidian Markdown sync.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="arXiv HTML Paper Highlighter &amp; Margin Notes — ContextFlow">
+  <meta property="og:description" content="Annotate arXiv HTML &amp; ar5iv research papers beside the prose. Zero-DOM highlights, KaTeX math rendering, figure screenshots &amp; Obsidian Markdown sync.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta property="og:image:alt" content="ContextFlow inline annotation workspace on a technical webpage with spatial hairlines and margin cards">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="arXiv HTML Paper Highlighter &amp; Margin Notes — ContextFlow">
+  <meta name="twitter:description" content="Zero-DOM CSS Custom Highlight API preserves MathML equations on arxiv.org/html &amp; ar5iv, with bundled KaTeX math, 8 MB figure screenshots, and Obsidian sync.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>arXiv HTML Paper Highlighter &amp; Margin Notes — ContextFlow</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ContextFlow",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "ProductivityApplication",
+        "operatingSystem": "Chrome, Chromium, Edge, Arc, Brave, macOS 13.5+, Windows 10, Windows 11",
+        "softwareVersion": "1.2.0",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html",
+        "downloadUrl": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "description": "Free, MIT open-source Chrome web reading workbench for arXiv HTML and ar5iv research papers: zero-DOM highlights that preserve MathML equations, bundled offline KaTeX math rendering, figure screenshots up to 8 MB, read-only local agent literature cross-checks, and continuous single-file Obsidian or SiYuan sync."
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "arXiv HTML Paper Highlighter & Margin Notes Workflow",
+        "description": "Why reading arxiv.org/html and ar5iv with zero-DOM CSS Custom Highlight API, bundled offline KaTeX, figure screenshots, and local coding agents beats static PDF highlighters for literature synthesis.",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html"
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to annotate arXiv HTML papers and sync notes to Obsidian in three steps",
+        "description": "Switch an arXiv URL to /html/ in one second, capture zero-DOM highlights, KaTeX math, and figure screenshots, then cross-check your literature vault and sync one living Markdown file.",
+        "inLanguage": "en",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Switch any arXiv URL to /html/ in one second",
+            "text": "Replace /abs/ or /pdf/ with /html/ in the browser address bar (for example, arxiv.org/pdf/2508.12345 to arxiv.org/html/2508.12345), or open the paper on ar5iv.labs.arxiv.org/html/. ContextFlow normalizes versions and entry paths to one canonical arxiv:<id> key."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Highlight inline, write KaTeX equations, and paste figure screenshots",
+            "text": "Select lemmas, method assumptions, or ablation claims for four-color zero-DOM highlights. Write inline or display LaTeX ($...$ / $$...$$) rendered offline via KaTeX, and paste PNG, JPEG, or WebP figure screenshots up to 8 MB directly into margin cards."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Cross-check your literature vault and sync one living document",
+            "text": "Optionally connect Desktop v1.2.0, authorize a read-only literature folder, click Compare with my notes to invoke Claude Code, Codex, OpenCode, or Pi in Safe Mode, and click Sync to incrementally update one Obsidian, SiYuan, or local Markdown note."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does ContextFlow work inside Chrome's built-in PDF viewer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Chrome's built-in PDF viewer and local file:// URLs block content-script highlight injection by design. For arXiv papers, swap /abs/ or /pdf/ to /html/ in the address bar (for example, arxiv.org/pdf/2508.12345 to arxiv.org/html/2508.12345), or use ar5iv.labs.arxiv.org/html/ for older preprints. ContextFlow merges annotations from /abs/ and /html/ under one canonical arxiv:<id> record."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will highlighting break MathML equations or slow down 400k+ character arXiv HTML papers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. ContextFlow renders highlights via the W3C CSS Custom Highlight API without injecting span tags into the host DOM, so MathML and LaTeX trees remain untouched. Verified on 410k+ character arXiv HTML papers, the normalized text index builds once per load, the push sidebar achieves 0px content overlap, and three-tier fallback anchoring (TextPosition, TextQuote, and context-scored fuzzy matching) keeps highlights anchored smoothly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I write LaTeX math and paste charts or ablation tables into my notes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Margin notes, AI explanations, and the offline Reading Library share a bundled offline KaTeX parser that renders $...$, $$...$$, \\(...\\), \\[...\\], and math code fences as native browser MathML with zero CDN requests. You can also paste local PNG, JPEG, or WebP screenshots up to 8 MB per image; Markdown exports and vault sync preserve raw LaTeX alongside your local image attachments."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Compare with my notes cross-check my Obsidian literature vault safely?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When connected to the free optional Desktop v1.2.0 app, you enable a local coding agent (such as Claude Code, Codex, OpenCode, or Pi) and explicitly authorize a separate read-only notes directory. Clicking Compare with my notes runs the agent in Safe Mode against only that authorized folder, returning grounded comparisons with [[wikilink]] citations while excluding your sync output folder and current article to avoid self-reference."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow Home",
+            "item": "https://pengheliu.github.io/ContextFlow/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "arXiv HTML Paper Highlighter",
+            "item": "https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="arxiv-html-paper-highlighter.html" aria-current="page">arXiv Papers</a><a href="download.html">Desktop</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../arxiv-html-paper-highlighter.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文 arXiv 论文批注指南">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="arxiv-title">
+      <p class="eyebrow">ARXIV HTML &amp; RESEARCH READING WORKBENCH</p>
+      <h1 id="arxiv-title">Annotate <span class="ink">arXiv HTML &amp; ar5iv papers</span> beside the equations—not buried in PDFs.</h1>
+      <p class="download-lead">Read <code>arxiv.org/html/...</code> and <code>ar5iv</code> natively in Chrome with zero-DOM highlights that never shatter MathML trees, offline KaTeX rendering inside your margin notes, pasted figure and ablation screenshots up to 8 MB, and one-click local agent cross-checks against your Obsidian literature vault.</p>
+      <div class="setup-note-box" role="note" aria-label="PDF scope and 1-second URL switch">
+        <p><strong>Honest scope &amp; 1-second URL switch:</strong> ContextFlow runs on standard HTTP/HTTPS webpages in desktop Chrome / Chromium 111+ and <strong>does not support Chrome's built-in PDF viewer</strong>. Whenever you land on an arXiv PDF or abstract link, swap <code>/abs/</code> or <code>/pdf/</code> to <code>/html/</code> in the URL bar (e.g., <code>arxiv.org/pdf/2508.12345</code> → <code>arxiv.org/html/2508.12345</code>, or <code>ar5iv.labs.arxiv.org/html/...</code> for older preprints). All entry paths normalize to one canonical <code>arxiv:&lt;id&gt;</code> key so notes never fragment across versions.</p>
+      </div>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="try.html">Try Interactive Sandbox <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="download.html">Explore Desktop v1.2.0 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arxiv-matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ACADEMIC WORKFLOW COMPARISON</p><h2 id="arxiv-matrix-title">Why reading arXiv HTML beats static PDF highlighters for synthesis.</h2></div>
+        <p>A grounded comparison across equation integrity, long-paper performance, figure capture, vault cross-checks, and continuous sync.</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Research Capability</th>
+              <th scope="col" class="col-cf">ContextFlow (arXiv HTML / ar5iv)</th>
+              <th scope="col">Static PDF Tools (Zotero / Built-in PDF)</th>
+              <th scope="col">Web Clippers (Obsidian Web Clipper)</th>
+              <th scope="col">Cloud Readers (Hypothes.is / Readwise)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">MathML / LaTeX Equation Integrity</th>
+              <td class="col-cf"><span class="cmp-yes">Zero DOM mutation</span><br>CSS Custom Highlight API paints highlights without wrapping <code>&lt;span&gt;</code> tags—leaving MathML and MathJax DOM trees intact.</td>
+              <td><span class="cmp-part">Fixed two-column layout</span><br>Print typography stays rigid, but copying multi-line formulas often yields garbled glyphs and constant zoom-panning.</td>
+              <td><span class="cmp-part">Static conversion</span><br>Converting live HTML into static Markdown can drop nested table alignment and interactive citation hover previews.</td>
+              <td><span class="cmp-part">DOM wrappers or re-render</span><br>Injected spans or hosted reader re-layouts can distort complex math blocks and footnotes.</td>
+            </tr>
+            <tr>
+              <th scope="row">Long-Paper Anchoring &amp; Sidebar Fit</th>
+              <td class="col-cf"><span class="cmp-yes">Verified 410k+ chars</span><br>Single-pass normalized text index reused across every highlight, 0px push-sidebar overlap on arXiv HTML, and 3-tier fallback anchoring.</td>
+              <td><span class="cmp-yes">Page coordinates</span><br>Stable fixed coordinates per PDF page, though decoupled from semantic HTML hyperlinks and references.</td>
+              <td><span class="cmp-no">Snapshot only</span><br>Designed for archival full-page clips rather than live spatial margin tethers and edge minimaps.</td>
+              <td><span class="cmp-part">Heavy DOM overhead</span><br>Dense highlight nodes on book-length papers can slow scrolling and reflow.</td>
+            </tr>
+            <tr>
+              <th scope="row">Math Rendering Inside Notes &amp; AI</th>
+              <td class="col-cf"><span class="cmp-yes">Bundled offline KaTeX</span><br>Renders <code>$…$</code>, <code>$$…$$</code>, and <code>math</code> fences as native browser MathML with zero CDN calls while exporting raw LaTeX verbatim.</td>
+              <td><span class="cmp-part">Mostly plain text</span><br>Standard PDF comment bubbles display raw LaTeX text until exported to an external Markdown editor.</td>
+              <td><span class="cmp-part">Inside note app</span><br>Requires switching windows to Obsidian to author and view rendered derivations.</td>
+              <td><span class="cmp-part">Varies by viewer</span><br>Built primarily around prose excerpts and cloud summaries rather than offline math notation.</td>
+            </tr>
+            <tr>
+              <th scope="row">Figure &amp; Ablation Table Screenshots</th>
+              <td class="col-cf"><span class="cmp-yes">Up to 8 MB per image</span><br>Paste PNG, JPEG, or WebP screenshots directly into any margin card; saved locally and bundled on Markdown export or vault sync.</td>
+              <td><span class="cmp-yes">Area snapshot</span><br>Desktop PDF readers support rectangular area selection for figures and tables.</td>
+              <td><span class="cmp-part">Full-page images / links</span><br>Harder to attach a cropped ablation table directly beneath a specific mathematical critique.</td>
+              <td><span class="cmp-no">Text-centric</span><br>Limited support for mixing high-resolution local figure crops with inline prose critiques.</td>
+            </tr>
+            <tr>
+              <th scope="row">One-Click Literature Vault Cross-Check</th>
+              <td class="col-cf"><span class="cmp-yes">Local Agents in Safe Mode</span><br>Click <em>Compare with my notes</em> to run Claude Code, Codex, OpenCode, or Pi read-only across your authorized Obsidian vault with <code>[[wikilink]]</code> citations.</td>
+              <td><span class="cmp-no">Manual window switching</span><br>Excels at bibliographic metadata, but cross-checking personal synthesis notes happens manually or via extra plugins.</td>
+              <td><span class="cmp-no">Clip-time only</span><br>Interpreter prompts extract metadata during clipping rather than querying past vault notes beside a theorem.</td>
+              <td><span class="cmp-part">Cloud silo only</span><br>Cloud AI cannot run read-only queries against your private local Obsidian vault or codebases.</td>
+            </tr>
+            <tr>
+              <th scope="row">Continuous Single-File Sync</th>
+              <td class="col-cf"><span class="cmp-yes">Canonical arXiv ID sync</span><br>Strips version suffixes (<code>v1/v2</code>) and path variants; revisiting a paper weeks later updates the exact same Obsidian, SiYuan, or Markdown file.</td>
+              <td><span class="cmp-part">Re-export via plugins</span><br>Typically relies on third-party export bridges and template re-runs to update notes.</td>
+              <td><span class="cmp-part">Duplicate clip risk</span><br>Re-clipping a paper after a second pass can create duplicate files unless manually merged.</td>
+              <td><span class="cmp-part">Paid or community sync</span><br>Readwise Obsidian sync requires a paid subscription; Hypothes.is needs community plugins.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">Honest scope note: For legacy papers without arXiv HTML or ar5iv builds, print-accurate page numbering, or BibTeX bibliography management, Zotero and dedicated PDF tools remain essential. ContextFlow is designed to complement Zotero and Obsidian Web Clipper during active HTML paper reading.</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arxiv-tech-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ENGINEERED FOR LONG RESEARCH PAPERS</p><h2 id="arxiv-tech-title">Four architectural choices built for dense, equation-heavy papers.</h2></div>
+        <p>Every layer is tested against real long-form arXiv HTML documents so your reading focus never breaks.</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>Zero-DOM Highlights &amp; Verified 410k-Char Stability</h3>
+          <p>Injecting <code>&lt;span&gt;</code> wrappers into MathML breaks rendered equations and triggers layout thrashing. ContextFlow draws four-color marks through the W3C CSS Custom Highlight API with Latin word-boundary snapping, builds a single-pass normalized text index verified on 410k+ character arXiv HTML papers with 0px push-sidebar overlap, and connects passage to card on hover via a 1px glyph-avoiding Bézier hairline.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Bundled Offline KaTeX &amp; 8 MB Figure Screenshots</h3>
+          <p>Write derivations in margin notes or inspect AI math breakdowns rendered through a locally bundled KaTeX parser outputting native browser MathML—zero remote scripts, zero CDN font fetches, and sandboxed macro budgets. Paste architecture diagrams or ablation tables (up to 8 MB PNG, JPEG, or WebP per image) directly from your clipboard so every visual stays bound to your raw Markdown.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Compare with My Notes Against Your Literature Vault</h3>
+          <p>When a paper claims a tighter bound or stronger baseline, select the passage and click <em>Compare with my notes</em>. With optional Desktop v1.2.0 connected, ContextFlow invokes your local Claude Code, Codex, OpenCode, or Pi agent strictly inside your explicitly authorized read-only notes directory—returning grounded comparisons with Obsidian <code>[[wikilink]]</code> pointers while automatically excluding the sync output directory and current paper.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Frictionless Second Pass &amp; Living Document Sync</h3>
+          <p>Jump straight back to any lemma from the offline Reading Library using Text Fragment plus three-tier anchor flashing; return after 6+ hours and pick up right where you stopped with a discreet resume banner. Click Sync anytime to update one living Obsidian <code>.md</code> file, local Markdown file, or SiYuan document block—no duplicate clips, no cloud account.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arxiv-steps-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP RESEARCH LOOP</p><h2 id="arxiv-steps-title">From arXiv HTML paper to Obsidian literature note in three steps.</h2></div>
+        <p>Start immediately with the Chrome extension alone; add the free Desktop companion only when you want local agents or auto-sync.</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>Switch to `/html/` in one second</h3><p>Change <code>/abs/</code> or <code>/pdf/</code> in any arXiv URL to <code>/html/</code> (or open the paper on <code>ar5iv.labs.arxiv.org/html/</code>). Refresh after installing the extension—no sign-up or setup needed.</p></li>
+        <li><span>02</span><h3>Annotate math &amp; paste figures inline</h3><p>Capture four-color zero-DOM highlights, author KaTeX-rendered derivations, and paste figure screenshots up to 8 MB. Export clean source-linked Markdown or send directly via <code>obsidian://new</code> even without the desktop app.</p></li>
+        <li><span>03</span><h3>Cross-check vault &amp; sync continuously</h3><p>Connect Desktop v1.2.0, authorize your read-only literature directory separately from your sync destination, run <em>Compare with my notes</em> via local agents, and click Sync to keep one living file up to date.</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="arxiv-faq-title">
+      <div>
+        <p class="eyebrow">RESEARCH PAPER FAQ</p>
+        <h2 id="arxiv-faq-title">Four questions researchers ask before switching.</h2>
+        <p class="faq-help">Want full details on local agents &amp; Ollama?<br><a class="text-link" href="local-ai-ollama-web-reader.html">Read the Local AI &amp; Ollama guide <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Does ContextFlow work inside Chrome's built-in PDF viewer?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>No. Chrome's built-in PDF viewer and local <code>file://</code> pages prevent browser extensions from injecting highlight scripts. For arXiv papers, replace <code>/abs/</code> or <code>/pdf/</code> with <code>/html/</code> in the URL bar (e.g., <code>arxiv.org/pdf/2508.12345</code> → <code>arxiv.org/html/2508.12345</code>), or use <code>ar5iv.labs.arxiv.org/html/</code> for older papers. Annotations across <code>/abs/</code> and <code>/html/</code> merge automatically under one canonical <code>arxiv:&lt;id&gt;</code> key.</p></div></details>
+        <details><summary>Will highlighting break MathML equations or slow down 400k+ character arXiv HTML papers?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>No. ContextFlow uses the W3C CSS Custom Highlight API rather than mutating DOM nodes with <code>&lt;span&gt;</code> wrappers, leaving MathML and MathJax intact. Verified on 410k+ character arXiv HTML papers, the normalized text index runs in a single pass on load, the push sidebar maintains 0px content overlap, and three-tier fallback anchoring preserves exact highlight positions cleanly.</p></div></details>
+        <details><summary>Can I write LaTeX math and paste charts or ablation tables into my notes?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Yes. Notes, AI explanations, and the offline Reading Library render <code>$…$</code>, <code>$$…$$</code>, <code>\(…\)</code>, <code>\[…\]</code>, and <code>math</code> fences via a locally bundled KaTeX engine outputting native MathML with zero CDN dependencies. You can also paste local PNG, JPEG, or WebP screenshots up to 8 MB per image, and exports preserve raw LaTeX alongside local image files.</p></div></details>
+        <details><summary>How does Compare with my notes cross-check my Obsidian literature vault safely?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>With optional Desktop v1.2.0 connected, you enable a local coding agent (Claude Code, Codex, OpenCode, Pi, etc.) and separately authorize a read-only notes folder. Clicking <em>Compare with my notes</em> executes in Safe Mode scoped strictly to that authorized directory, producing grounded comparisons with <code>[[wikilink]]</code> citations while excluding your sync target folder and current article from lookup.</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">START ON YOUR NEXT PAPER</p>
+        <h2 id="closing-title">Keep your derivations and questions right beside the paper.</h2>
+        <div class="actions">
+          <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary" href="try.html">Launch Interactive Sandbox <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Product navigation"><a href="try.html">Sandbox</a><a href="demo.html">Practice</a><a href="download.html">Desktop</a><a href="../feedback.html#in-english">Feedback</a><a href="privacy.html">Privacy Policy</a><a href="../arxiv-html-paper-highlighter.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">WORKFLOWS</span>
+      <nav aria-label="Workflow navigation"><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html">SiYuan Sync</a><a href="readwise-open-source-alternative.html">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html" aria-current="page">arXiv Papers</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Web Reading Workbench for Local Knowledge &amp; Local Agents</span></div>
+  </footer>
+</body>
+</html>
