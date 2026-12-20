@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f5">
-  <meta name="description" content="已安装 ContextFlow 笺流 Chrome 扩展？下载 v1.2.0 桌面端独立安装包（macOS Apple Silicon / Intel、Windows x64 / ARM64），连接桌面端解锁本机 8 款 Agent 对照历史笔记与 Obsidian 单文件持续同步。">
+  <meta name="description" content="下载 ContextFlow 笺流 v1.2.0 桌面端（macOS / Windows 四端独立包与 SHA-256），连接解锁 8 款本地 Agent 与 Obsidian / 思源笔记同步。">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/download.html">
   <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/download.html">
   <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/download.html">
@@ -24,34 +24,47 @@
   <meta name="twitter:title" content="ContextFlow 笺流桌面端下载 — macOS &amp; Windows 本地 AI Agent 与 Obsidian 同步">
   <meta name="twitter:description" content="下载 v1.2.0 独立安装包（macOS ARM64 / Intel、Windows x64 / ARM64），连接桌面端解锁 8 款本地 Agent 与 Obsidian 单文件持续同步。">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg">
-  <title>ContextFlow 笺流桌面端下载 — macOS &amp; Windows 本地 Agent 与 Obsidian 同步客户端</title>
+  <title>笺流桌面端下载 — macOS / Windows 本地同步安装包</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "ContextFlow 笺流桌面端",
-    "alternateName": "ContextFlow Desktop",
-    "applicationCategory": "ProductivityApplication",
-    "operatingSystem": "macOS 13.5+ (ARM64, Intel x64), Windows 10, Windows 11 (x64, ARM64)",
-    "softwareVersion": "1.2.0",
-    "inLanguage": "zh-CN",
-    "url": "https://pengheliu.github.io/ContextFlow/download.html",
-    "downloadUrl": "https://pengheliu.github.io/ContextFlow/download.html#platforms",
-    "releaseNotes": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
-    "image": "https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg",
-    "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "author": {
-      "@type": "Person",
-      "name": "PengheLiu",
-      "url": "https://github.com/PengheLiu"
-    },
-    "description": "ContextFlow 笺流桌面配套客户端独立分发包（v1.2.0），支持 macOS ARM64 / Intel 与 Windows x64 / ARM64，连接桌面端即可调用本机 8 款本地 Agent 检索历史笔记与域外资料，并持续增量写回 Obsidian / Markdown / 思源笔记。"
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://pengheliu.github.io/ContextFlow/download.html#desktop",
+        "name": "ContextFlow 笺流桌面端",
+        "alternateName": "ContextFlow Desktop",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "macOS 13.5+ (ARM64, Intel x64), Windows 10, Windows 11 (x64, ARM64)",
+        "softwareVersion": "1.2.0",
+        "dateModified": "2026-12-20",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/download.html",
+        "downloadUrl": "https://pengheliu.github.io/ContextFlow/download.html#platforms",
+        "releaseNotes": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/promo-poster.jpg",
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "description": "ContextFlow 笺流桌面配套客户端独立分发包（v1.2.0），支持 macOS ARM64 / Intel 与 Windows x64 / ARM64，连接桌面端即可调用本机 8 款本地 Agent 检索历史笔记与域外资料，并持续增量同步 Obsidian / 思源笔记 / 本地 Markdown。"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ContextFlow 笺流", "item": "https://pengheliu.github.io/ContextFlow/" },
+          { "@type": "ListItem", "position": 2, "name": "桌面端下载", "item": "https://pengheliu.github.io/ContextFlow/download.html" }
+        ]
+      }
+    ]
   }
   </script>
 </head>
@@ -162,6 +175,6 @@
       <details open id="win-open-guide"><summary>Windows 首次安装出现“Windows 已保护你的电脑”三步放行<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>1. <strong>核对 SHA-256 完整性：</strong>在 PowerShell 运行 <code>Get-FileHash ContextFlow-1.2.0-win-*.exe -Algorithm SHA256</code>，确认输出与上方对应下载卡的 SHA-256 摘要完全一致。</p><p>2. <strong>SmartScreen 点「仍要运行」：</strong>因未购买商业代码签名证书，Windows SmartScreen 首次拦截属正常现象；核对摘要无误后，点「更多信息」→「仍要运行」。<strong>切勿关闭系统保护或 Windows Defender。</strong></p><p>3. <strong>完成当前用户目录安装：</strong>按向导完成安装（仅写入当前用户目录，不需要管理员权限）；遇到问题可查看<a href="https://github.com/PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md">完整使用指南 ↗</a>或前往<a href="feedback.html">反馈与排障</a>。</p></div></details>
     </section>
   </main>
-  <footer class="site-footer"><div class="container footer-main"><a class="brand" href="./"><img src="assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a><p>在网页原文旁，带着你的笔记和本地 AI 一起读。</p><nav aria-label="页脚导航"><a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">安装扩展</a><a href="feedback.html">反馈与排障</a><a href="en/download.html" hreflang="en" lang="en">English</a><a href="privacy.html">隐私政策</a><a href="https://github.com/PengheLiu/ContextFlow/releases">发行记录 ↗</a></nav></div><div class="container footer-bottom"><span>© 2026 ContextFlow 笺流 · 免费开源</span><span>macOS &amp; Windows v1.2.0 四端独立分发 · 未签名</span></div></footer>
+  <footer class="site-footer"><div class="container footer-main"><a class="brand" href="./"><img src="assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a><p>在网页原文旁，带着你的笔记和本地 AI 一起读。</p><nav aria-label="页脚导航"><a href="try.html">在线试玩</a><a href="demo.html">互动练习</a><a href="obsidian-web-highlighter.html">Obsidian 对比</a><a href="siyuan-web-highlighter.html">思源笔记同步</a><a href="readwise-open-source-alternative.html">Readwise 开源替代</a><a href="arxiv-html-paper-highlighter.html">arXiv 论文批注</a><a href="local-ai-ollama-web-reader.html">本地 AI 与 Ollama</a><a href="feedback.html">反馈与排障</a><a href="privacy.html">隐私政策</a><a href="en/download.html" hreflang="en" lang="en">English</a><a href="https://github.com/PengheLiu/ContextFlow/releases">发行记录 ↗</a></nav></div><div class="container footer-bottom"><span>© 2026 ContextFlow 笺流 · 免费开源</span><span>macOS &amp; Windows v1.2.0 四端独立分发 · 未签名</span></div></footer>
 </body>
 </html>

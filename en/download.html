@@ -24,34 +24,47 @@
   <meta name="twitter:title" content="Download ContextFlow Desktop — macOS &amp; Windows">
   <meta name="twitter:description" content="Download Desktop v1.2.0 (macOS ARM64 / Intel, Windows x64 / ARM64) with SHA-256 verification to connect 8 local AI agents and Obsidian sync.">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/promo-poster-en.jpg">
-  <title>Download ContextFlow Desktop — macOS &amp; Windows Local AI Agent &amp; Obsidian Sync</title>
+  <title>Download ContextFlow Desktop — macOS &amp; Windows Local Sync</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "ContextFlow Desktop",
-    "alternateName": "ContextFlow Desktop Companion",
-    "applicationCategory": "ProductivityApplication",
-    "operatingSystem": "macOS 13.5+ (ARM64, Intel x64), Windows 10, Windows 11 (x64, ARM64)",
-    "softwareVersion": "1.2.0",
-    "inLanguage": "en",
-    "url": "https://pengheliu.github.io/ContextFlow/en/download.html",
-    "downloadUrl": "https://pengheliu.github.io/ContextFlow/en/download.html#platforms",
-    "releaseNotes": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
-    "image": "https://pengheliu.github.io/ContextFlow/assets/promo-poster-en.jpg",
-    "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "author": {
-      "@type": "Person",
-      "name": "PengheLiu",
-      "url": "https://github.com/PengheLiu"
-    },
-    "description": "Independent ContextFlow Desktop v1.2.0 installers for macOS (ARM64 / Intel) and Windows (x64 / ARM64) with bundled runtime, connecting 8 local AI agents and Obsidian / Markdown / SiYuan sync."
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://pengheliu.github.io/ContextFlow/en/download.html#desktop",
+        "name": "ContextFlow Desktop",
+        "alternateName": "ContextFlow Desktop Companion",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "macOS 13.5+ (ARM64, Intel x64), Windows 10, Windows 11 (x64, ARM64)",
+        "softwareVersion": "1.2.0",
+        "dateModified": "2026-12-20",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/download.html",
+        "downloadUrl": "https://pengheliu.github.io/ContextFlow/en/download.html#platforms",
+        "releaseNotes": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/promo-poster-en.jpg",
+        "license": "https://github.com/PengheLiu/ContextFlow/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "description": "Independent ContextFlow Desktop v1.2.0 installers for macOS (ARM64 / Intel) and Windows (x64 / ARM64) with bundled runtime, connecting 8 local AI agents, Obsidian, Markdown, and SiYuan Notes sync."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ContextFlow", "item": "https://pengheliu.github.io/ContextFlow/en/" },
+          { "@type": "ListItem", "position": 2, "name": "Desktop Downloads", "item": "https://pengheliu.github.io/ContextFlow/en/download.html" }
+        ]
+      }
+    ]
   }
   </script>
 </head>
@@ -81,7 +94,7 @@
         <details class="inline-disclosure">
           <summary>Extension version requirement &amp; unsigned installer notice<span aria-hidden="true">+</span></summary>
           <div class="disclosure-copy">
-            <p id="desktop-extension-requirement"><strong>Extension requirement:</strong> One-click desktop connection requires ContextFlow Chrome extension 1.1.0 or later. Before downloading, open the extension's settings (连接与设置) and confirm the Connect Desktop (连接桌面端) button is present; check the live Chrome Web Store listing for the published version. If the entry is not yet visible, continue highlighting, annotating, and exporting Markdown and do not uninstall the extension.</p>
+            <p id="desktop-extension-requirement"><strong>Extension requirement:</strong> One-click desktop connection requires ContextFlow Chrome extension 1.1.0 or later. Before downloading, open the extension's Connection &amp; Settings and confirm the Connect Desktop button is present; check the live Chrome Web Store listing for the published version. If the entry is not yet visible, continue highlighting, annotating, and exporting Markdown and do not uninstall the extension.</p>
             <p><strong>Signing notice:</strong> Current macOS packages are distributed independently—not signed with an Apple Developer ID and not notarized by Apple. Windows installers do not carry a commercial code-signing certificate. SHA-256 digests verify file integrity only and do not represent Apple or Microsoft security endorsement. Follow the official macOS “Open Anyway” or Windows SmartScreen “Run anyway” steps below—never disable Gatekeeper or system protection.</p>
           </div>
         </details>
@@ -154,7 +167,7 @@
       <div class="download-section-heading"><div><p class="eyebrow">READY IN ONE MINUTE</p><h2 id="connect-title">Connect Desktop once, stay in flow.</h2></div><p>Works with Chrome, Edge, Arc, Brave, Dia, and Tabbit—no pairing codes to copy.</p></div>
       <ol class="journey-steps">
         <li><span>01</span><h3>Install &amp; launch</h3><p>On macOS, drag ContextFlow into Applications; on Windows, run the user-scope installer and launch.</p></li>
-        <li><span>02</span><h3>Connect Desktop</h3><p>In the extension's settings (连接与设置), click Connect Desktop (连接桌面端), then approve Allow Connection (允许连接) in the desktop window.</p></li>
+        <li><span>02</span><h3>Connect Desktop</h3><p>In the extension's Connection &amp; Settings, click Connect Desktop, then approve Allow Connection in the desktop window.</p></li>
         <li><span>03</span><h3>Enable an agent &amp; authorize a read-only vault</h3><p>After enabling an agent, choose “Allowed read-only notes folder” so it can cross-check your past notes. Sync write destinations and agent read authorization are confirmed separately.</p></li>
         <li><span>04</span><h3>Return to reading</h3><p>Ask local agents with your vault beside the prose and sync source-linked Markdown straight into one living file.</p></li>
       </ol>
@@ -181,7 +194,7 @@
     <div class="container footer-main">
       <a class="brand" href="./"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>ContextFlow</span></a>
       <p>Read the web with your notes and local AI beside every passage.</p>
-      <nav aria-label="Footer navigation"><a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Install Extension</a><a href="../feedback.html#in-english">Feedback</a><a href="../download.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="../privacy.html">Privacy Policy</a><a href="https://github.com/PengheLiu/ContextFlow/releases">Releases ↗</a></nav>
+      <nav aria-label="Footer navigation"><a href="try.html">Sandbox</a><a href="demo.html">Practice</a><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html">SiYuan Sync</a><a href="readwise-open-source-alternative.html">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html">arXiv Papers</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a><a href="../feedback.html#in-english">Feedback</a><a href="privacy.html">Privacy Policy</a><a href="../download.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow/releases">Releases ↗</a></nav>
     </div>
     <div class="container footer-bottom"><span>© 2026 ContextFlow · Free &amp; Open Source</span><span>macOS &amp; Windows v1.2.0 · Independent Unsigned Installers</span></div>
   </footer>

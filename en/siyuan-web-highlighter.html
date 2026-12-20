@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Highlight &amp; annotate web pages into SiYuan Notes. Auto-detects local Kernel API (127.0.0.1:6806) for idempotent single-doc sync, images &amp; daily index.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="SiYuan Notes Web Highlighter &amp; Kernel API Sync — ContextFlow">
+  <meta property="og:description" content="Auto-probes local SiYuan Kernel API (127.0.0.1:6806) for one-article-one-doc idempotent block updates, screenshot uploads to /assets/, and local-only token storage.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SiYuan Notes Web Highlighter &amp; Kernel API Sync — ContextFlow">
+  <meta name="twitter:description" content="No more duplicate clipped docs: zero-DOM Chrome highlights synced incrementally into one SiYuan Notes document via local Kernel API.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>SiYuan Notes Web Highlighter &amp; Kernel API Sync — ContextFlow</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "SiYuan Notes Web Highlighter & Kernel API Sync — ContextFlow",
+        "description": "Highlight & annotate web pages into SiYuan Notes. Auto-detects local Kernel API (127.0.0.1:6806) for idempotent single-doc sync, images & daily index.",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html",
+        "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "about": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "publisher": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to sync Chrome web highlights to SiYuan Notes via local Kernel API",
+        "description": "Auto-detect SiYuan on 127.0.0.1:6806, keep your API token inside the local desktop service, and sync one living document per article.",
+        "inLanguage": "en",
+        "tool": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Launch SiYuan Notes and copy your API Token",
+            "text": "Start the local SiYuan desktop app (listening on 127.0.0.1:6806 by default) and copy your Kernel API Token from SiYuan Settings -> About."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Configure your notebook in ContextFlow Desktop",
+            "text": "Open ContextFlow Desktop v1.2.0 and navigate to Note Sync. It automatically probes 127.0.0.1:6806/api/system/version. Paste your API Token and choose your target notebook and document path prefix."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Annotate inline and click Sync SiYuan",
+            "text": "Authorize the Chrome extension once via local Native Messaging, capture zero-DOM highlights, margin notes, or screenshots, and click the dynamic Sync SiYuan button in the sidebar footer to update one SiYuan document incrementally."
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow",
+            "item": "https://pengheliu.github.io/ContextFlow/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "SiYuan Notes Web Highlighter & Kernel API Sync",
+            "item": "https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is my SiYuan API Token stored inside the Chrome extension?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Your SiYuan API Token stays strictly inside the local ContextFlow desktop companion, encrypted with a master key protected by OS credential storage. Only the local loopback service sends authenticated calls to SiYuan Kernel API; the Chrome extension never stores the token or exposes secrets to web pages."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if I rename the note or manually delete a synced block in SiYuan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ContextFlow tags every article document with the custom-contextflow-urlkey attribute and strictly queries document blocks (type='d') if local cache is rebuilt, so renaming a note never triggers duplicate documents. If you delete a synced block manually inside SiYuan, the next sync detects the failed updateBlock call and cleanly re-inserts it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a custom local port, and what if SiYuan is closed when I click Sync?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. While ContextFlow probes 127.0.0.1:6806 by default, you can configure any local loopback origin (127.0.0.1 or localhost with your chosen port). If SiYuan is closed—or returns an empty-body auth rejection for an invalid token—the sidebar shows a clear message while keeping pending annotations safely stored locally."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can ContextFlow work alongside the official SiYuan browser clipper? Do I need the desktop app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "They complement each other cleanly. The official SiYuan clipper excels at full-page archival snapshots, while ContextFlow focuses on zero-DOM margin annotations, pasted screenshots, and local AI analysis synced incrementally by block. Without the desktop app, the Chrome extension alone still lets you highlight, annotate, and copy or download clean Markdown into SiYuan."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="siyuan-web-highlighter.html" aria-current="page">SiYuan Sync</a><a href="download.html">Desktop</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../siyuan-web-highlighter.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文思源笔记指南">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="compare-title">
+      <p class="eyebrow">SIYUAN NOTES KERNEL API SYNC</p>
+      <h1 id="compare-title">Web highlighter built for SiYuan Notes: <span class="ink">one living document, idempotent block sync</span>.</h1>
+      <p class="download-lead">Conventional clippers create a brand-new duplicate document every time you revisit an article, scattering multi-day reading across separate daily notes. ContextFlow auto-probes your local SiYuan Kernel API (<code>127.0.0.1:6806</code>), normalizes each page into a stable <code>urlKey</code>, updates edited blocks in place via <code>updateBlock</code>, uploads pasted screenshots to <code>/assets/</code>, and keeps your API token strictly inside the local desktop service.</p>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="download.html">Download Desktop v1.2.0 <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="try.html">Try Interactive Sandbox <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">SYNC ARCHITECTURE COMPARISON</p><h2 id="matrix-title">Why deep reading in SiYuan needs block-level idempotent sync.</h2></div>
+        <p>Compare ContextFlow's Kernel API sync against standard clippers and manual Markdown copy-paste.</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col" class="col-cf">ContextFlow (Kernel API)</th>
+              <th scope="col">Standard SiYuan Clippers</th>
+              <th scope="col">Manual Markdown Paste</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Multi-Day Reading &amp; Idempotency</th>
+              <td class="col-cf"><span class="cmp-yes">One doc · In-place updates</span><br>Normalized <code>urlKey</code> (stripping utm/spm params and unifying arXiv IDs) maps to one <code>docId</code>. Edited summaries or comments call <code>updateBlock</code> in place with zero duplicate blocks.</td>
+              <td><span class="cmp-no">Duplicate clipped docs</span><br>Re-clipping an essay days later usually creates a separate copy, splitting notes across files.</td>
+              <td><span class="cmp-no">Manual diffing</span><br>Requires finding the old note and manually reconciling new highlights every session.</td>
+            </tr>
+            <tr>
+              <th scope="row">Follow-Up Comment Placement</th>
+              <td class="col-cf"><span class="cmp-yes">Anchored under parent highlight</span><br>Tracks each highlight's <code>siyuanBlockId</code> locally; adding a comment days later inserts directly after that highlight via <code>previousID</code> instead of drifting to the bottom.</td>
+              <td><span class="cmp-part">Static full-page snapshot</span><br>Great for archival capture, not built for iterative passage-level commentary.</td>
+              <td><span class="cmp-no">Easy context drift</span><br>Pasted thoughts easily lose alignment with their original quoted passage.</td>
+            </tr>
+            <tr>
+              <th scope="row">Single-Block Integrity &amp; Daily Index</th>
+              <td class="col-cf"><span class="cmp-yes">1-to-1 blocks + daily index</span><br>Each record renders as exactly one top-level list block so tracked IDs never drift; articles stay under their first-read date with a deduplicated <code>custom-contextflow-idx</code> daily index link.</td>
+              <td><span class="cmp-part">Multi-block page dump</span><br>Imports full page chrome and prose, leaving cleanup work before synthesis.</td>
+              <td><span class="cmp-part">Fragmented blocks</span><br>Blank lines and blockquotes split unpredictably into separate SiYuan blocks.</td>
+            </tr>
+            <tr>
+              <th scope="row">Screenshot &amp; Image Upload</th>
+              <td class="col-cf"><span class="cmp-yes">Auto-upload to /assets/</span><br>Pasted annotation screenshots upload through <code>/api/asset/upload</code> and cache local asset references so re-syncing never duplicates image files.</td>
+              <td><span class="cmp-part">Page images only</span><br>Downloads embedded webpage media rather than custom inline margin screenshots.</td>
+              <td><span class="cmp-no">Manual drag-and-drop</span><br>Clipboard images frequently break or require manual re-insertion.</td>
+            </tr>
+            <tr>
+              <th scope="row">SiYuan API Token Boundary</th>
+              <td class="col-cf"><span class="cmp-yes">Local desktop only</span><br>Encrypted with OS credential protection inside the local desktop service—never stored in Chrome extension storage and never exposed to web pages.</td>
+              <td><span class="cmp-part">Stored in extension</span><br>Typically keeps your SiYuan API Token inside browser extension settings.</td>
+              <td><span class="cmp-yes">No token needed</span><br>No local API connection, sacrificing automated incremental sync.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">ContextFlow complements the official SiYuan browser clipper: use the clipper for archival full-page snapshots, and ContextFlow for zero-DOM margin annotations, pasted screenshots, and local AI research synced incrementally by block. See <a href="download.html">Desktop Downloads</a> for platform and unsigned-installer details.</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arch-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">UNDER THE HOOD · SERVER/SIYUAN</p><h2 id="arch-title">Four engineering details built specifically for SiYuan's block kernel.</h2></div>
+        <p>Designed around real SiYuan kernel behavior—leaf headings, SQL indexing lag, and block-level cursor chains.</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>Auto-probe 127.0.0.1:6806 &amp; dynamic "Sync SiYuan" button</h3>
+          <p>When you open Note Sync in the desktop app, ContextFlow runs a read-only loopback probe against <code>127.0.0.1:6806/api/system/version</code> (restricted strictly to <code>127.0.0.1</code> / <code>localhost</code> / <code>::1</code>, sending zero credentials) to show whether SiYuan is running and its version. Once active, the Chrome sidebar footer switches dynamically to <strong>Sync SiYuan</strong> for one-click incremental updates.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Four-layer idempotency &amp; self-healing recovery</h3>
+          <p>Because SiYuan's SQL index lags briefly right after document creation and headings are leaf blocks that cannot hold child blocks, ContextFlow combines a local article-doc table, category heading cursors chained via <code>previousID</code>, content hashing, and custom attribute reverse lookup (<code>custom-contextflow-urlkey</code> constrained to <code>type='d'</code>). Even after rebuilding local cache or manually deleting a block inside SiYuan, sync heals cleanly without duplicates.</p>
+        </article>
+        <article class="fit-card">
+          <h3>First-read date archive + living daily index</h3>
+          <p>Every article lives at <code>{prefix}/{firstDay}/{title}</code> so reading across multiple days always updates the exact same <code>docId</code> and never breaks your block backlinks. The parent date document serves as a clean daily reading index, appending a single deduplicated <code>siyuan://blocks/...</code> entry keyed by <code>custom-contextflow-idx</code>.</p>
+        </article>
+        <article class="fit-card">
+          <h3>API Token never enters Chrome extension storage</h3>
+          <p>Your SiYuan API Token is encrypted with OS credential protection inside the local ContextFlow desktop companion and transmitted only over local loopback requests to SiYuan. The Chrome extension talks to the local desktop bridge via authenticated Chrome Native Messaging, keeping SiYuan credentials isolated from browser storage and page scripts.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="workflow-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP SIYUAN SETUP</p><h2 id="workflow-title">Connect SiYuan Kernel API in three steps.</h2></div>
+        <p>No hand-edited config files—discover the running kernel and pick your notebook directly from the UI.</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>Start SiYuan &amp; copy your API Token</h3><p>Launch the local SiYuan desktop app (listening on <code>127.0.0.1:6806</code> by default) and copy your Kernel API Token from SiYuan Settings → About.</p></li>
+        <li><span>02</span><h3>Configure notebook &amp; path in ContextFlow Desktop</h3><p>Open the MIT-licensed <a href="download.html">ContextFlow Desktop v1.2.0</a> and go to Note Sync, where the running SiYuan kernel is detected automatically. Paste your API Token and choose a notebook and path prefix fetched live via <code>/api/notebook/lsNotebooks</code>.</p></li>
+        <li><span>03</span><h3>Annotate inline &amp; click "Sync SiYuan"</h3><p>Pair the Chrome extension once with a local confirmation dialog, highlight or paste screenshots beside any webpage, and click the dynamic <strong>Sync SiYuan</strong> button in the sidebar footer to keep one SiYuan document updated.</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="eyebrow">SIYUAN SYNC FAQ</p>
+        <h2 id="faq-title">Four questions SiYuan users ask first.</h2>
+        <p class="faq-help">Also comparing Obsidian or Ollama workflows?<br><a class="text-link" href="obsidian-web-highlighter.html">Read the Obsidian comparison <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Is my SiYuan API Token stored inside the Chrome extension?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>No. Your SiYuan API Token stays strictly inside the local ContextFlow desktop companion, encrypted with a master key protected by OS credential storage. Only the local loopback service sends authenticated calls to SiYuan Kernel API; the Chrome extension never stores the token or exposes secrets to web pages. See our <a href="privacy.html">Privacy Policy</a> for full local boundary details.</p></div></details>
+        <details><summary>What happens if I rename the note or manually delete a synced block in SiYuan?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>ContextFlow tags every article document with the <code>custom-contextflow-urlkey</code> attribute and strictly queries document blocks (<code>type='d'</code>) if local cache is rebuilt, so renaming a note never triggers duplicate documents. If you delete a synced block manually inside SiYuan, the next sync detects the failed <code>updateBlock</code> call and cleanly re-inserts it.</p></div></details>
+        <details><summary>Can I use a custom local port, and what if SiYuan is closed when I click Sync?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Yes. While ContextFlow probes <code>127.0.0.1:6806</code> by default, you can configure any local loopback origin (<code>127.0.0.1</code> or <code>localhost</code> with your chosen port). If SiYuan is closed—or returns an empty-body auth rejection for an invalid token—the sidebar shows a clear message while keeping pending annotations safely stored locally.</p></div></details>
+        <details><summary>Can ContextFlow work alongside the official SiYuan browser clipper? Do I need the desktop app?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>They complement each other cleanly. The official SiYuan clipper excels at full-page archival snapshots, while ContextFlow focuses on zero-DOM margin annotations, pasted screenshots, and local AI analysis synced incrementally by block. Without the desktop app, the Chrome extension alone still lets you highlight, annotate, and copy or download clean Markdown into SiYuan; see also our <a href="readwise-open-source-alternative.html">open-source Readwise &amp; Glasp comparison</a>.</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">IDEMPOTENT BLOCK SYNC</p>
+        <h2 id="closing-title">Turn multi-day web reading into one clean living SiYuan document.</h2>
+        <div class="actions">
+          <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary" href="download.html">Download Desktop v1.2.0 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Product navigation"><a href="try.html">Sandbox</a><a href="demo.html">Practice</a><a href="download.html">Desktop</a><a href="../feedback.html#in-english">Feedback</a><a href="privacy.html">Privacy</a><a href="../siyuan-web-highlighter.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">WORKFLOWS</span>
+      <nav aria-label="Workflow navigation"><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html" aria-current="page">SiYuan Sync</a><a href="readwise-open-source-alternative.html">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html">arXiv Papers</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Web Reading Workbench for Local Knowledge &amp; Local Agents</span></div>
+  </footer>
+</body>
+</html>

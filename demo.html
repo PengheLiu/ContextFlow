@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ContextFlow 笺流免安装互动阅读工作台：打开即可拖选正文体验零侵入高亮、原位批注、1px 避让虚线、悬停换色微卡、对照我的笔记示例与带来源 Markdown 导出，安装扩展后自动切换为真实模式。">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="ContextFlow 笺流免安装互动网页高亮练习页：拖选正文体验零侵入高亮、原位批注、1px 避让虚线、对照笔记示例与 Markdown / Obsidian 导出。">
   <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/demo.html">
   <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/demo.html">
   <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/demo.html">
@@ -21,7 +22,31 @@
   <meta name="twitter:title" content="让过去的理解，参与此刻的阅读 — ContextFlow 笺流互动体验">
   <meta name="twitter:description" content="免安装在线体验 ContextFlow 笺流原位批注、1px 避让虚线、悬停微卡换色、对照笔记示例与带来源 Markdown / Obsidian 导出。">
   <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
-  <title>让过去的理解，参与此刻的阅读 — ContextFlow 笺流互动体验</title>
+  <title>网页高亮批注互动体验 — ContextFlow 笺流练习页</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ContextFlow 笺流网页高亮批注互动体验页",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Web Browser",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/demo.html",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ContextFlow 笺流", "item": "https://pengheliu.github.io/ContextFlow/" },
+          { "@type": "ListItem", "position": 2, "name": "网页高亮互动体验", "item": "https://pengheliu.github.io/ContextFlow/demo.html" }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
 /* ContextFlow shared tokens — generated; edit src/core/design-tokens.js */
 :root{color-scheme:light;--cf-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--cf-font-serif:Georgia,"New York","Songti SC","Noto Serif CJK SC",serif;--cf-font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--cf-radius-control:8px;--cf-radius-card:12px;--cf-radius-panel:16px;--cf-motion-spring:cubic-bezier(.3,1.38,.48,1);--cf-motion-ease-out:cubic-bezier(.16,1,.3,1);--cf-motion-press-ease:cubic-bezier(.2,.8,.2,1);--cf-motion-return-ease:cubic-bezier(.2,.9,.34,1.16);--cf-inverse-paper:#0c0c0e;--cf-inverse-surface:#151518;--cf-inverse-ink:#f4f4f6;--cf-inverse-muted:#9d9da8;--cf-inverse-line:#27272e;--cf-inverse-accent:#ff7238;--cf-paper:#f7f7f5;--cf-paper-raised:#ffffff;--cf-sunk:#f0f0ec;--cf-sunk-hover:#e7e6e1;--cf-line:#e2e1da;--cf-line-soft:#ecebe5;--cf-line-strong:#c8c6bc;--cf-ink:#141413;--cf-ink-soft:#3d3c39;--cf-quote:#5e5d57;--cf-placeholder:#686761;--cf-accent:#be3c0c;--cf-accent-hover:#9c2f08;--cf-on-accent:#ffffff;--cf-accent-soft:rgba(190,60,12,.14);--cf-accent-wash:rgba(190,60,12,.075);--cf-blue:#2f65a8;--cf-blue-soft:rgba(47,101,168,.11);--cf-ok:#1c6b42;--cf-ok-soft:#ecf7f1;--cf-ok-line:#bce0cb;--cf-bad:#b42318;--cf-bad-soft:#fef3f2;--cf-bad-line:#f5c2be;--cf-warning:#854d0e;--cf-warning-soft:#fef9e7;--cf-warning-line:#ecd58a;--cf-focus-line:#be3c0c;--cf-focus-ring:rgba(190,60,12,.16);--cf-hover:rgba(20,20,19,.05);--cf-specular:rgba(255,255,255,.92);--cf-glass:rgba(247,247,245,.82);--cf-glass-raised:rgba(255,255,255,.86);--cf-grid-line:rgba(20,20,19,.045);--cf-shadow-float:0 0 0 1px rgba(20,20,19,.05),0 14px 38px -12px rgba(20,20,19,.20),0 4px 12px -4px rgba(20,20,19,.08);--cf-shadow-panel:-1px 0 0 rgba(20,20,19,.06),-20px 0 54px -24px rgba(20,20,19,.24);--cf-shadow-control:0 1px 2px rgba(20,20,19,.06),0 8px 20px -10px rgba(20,20,19,.18);--cf-scroll:#cfcec6;--cf-scroll-hover:#aeada4;--cf-grain:rgba(20,20,19,.028);}
@@ -559,6 +584,26 @@ html[data-cf-real-mode] .demo-stage{
   .demo-stage{margin:28px auto 72px}
   h1{font-size:30px}
 }
+.demo-footer{
+  border-top:1px solid var(--cf-line-soft);background:var(--cf-paper);
+  padding:28px 28px 34px;font:12.5px/1.65 var(--cf-font-sans);color:var(--cf-quote);
+}
+.demo-footer-inner{
+  max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;
+}
+.demo-footer-nav{display:flex;flex-wrap:wrap;gap:8px 16px}
+.demo-footer-nav a{color:var(--cf-quote);font-weight:520}
+.demo-footer-nav a:hover{color:var(--cf-accent)}
+.demo-footer-meta{
+  max-width:1180px;margin:14px auto 0;padding-top:14px;border-top:1px solid var(--cf-line-soft);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;font-size:12px;color:var(--cf-placeholder);
+}
+html[data-contextflow-installed] .demo-footer-inner,
+html[data-contextflow-loaded] .demo-footer-inner,
+html[data-cf-real-mode] .demo-footer-inner,
+html[data-contextflow-installed] .demo-footer-meta,
+html[data-contextflow-loaded] .demo-footer-meta,
+html[data-cf-real-mode] .demo-footer-meta{max-width:780px}
 @media(prefers-reduced-motion:reduce){
   a,.cf-pv-tether-layer,.cf-pv-tether-curve,.cf-pv-stream-cursor{transition:none!important;animation:none!important}
 }
@@ -576,6 +621,7 @@ html[data-cf-real-mode] .demo-stage{
     </nav>
   </header>
 
+  <main id="main">
   <aside class="practice" aria-label="体验步骤">
     <div class="practice-card">
       <div class="practice-head">
@@ -637,6 +683,15 @@ html[data-cf-real-mode] .demo-stage{
       </div>
     </aside>
   </div>
+  </main>
+
+  <footer class="demo-footer">
+    <div class="demo-footer-inner">
+      <a class="demo-brand" href="./"><img src="assets/mark.svg" alt="" width="22" height="22"><span>Context<em>Flow</em> 笺流</span></a>
+      <nav class="demo-footer-nav" aria-label="页脚导航"><a href="./">官网首页</a><a href="try.html">沙盒试玩</a><a href="download.html">桌面端</a><a href="obsidian-web-highlighter.html">Obsidian 网页高亮</a><a href="readwise-open-source-alternative.html">Readwise 开源替代</a><a href="siyuan-web-highlighter.html">思源笔记网页高亮</a><a href="arxiv-html-paper-highlighter.html">arXiv 论文精读</a><a href="local-ai-ollama-web-reader.html">本地 AI 阅读工作台</a><a href="feedback.html">反馈与排障</a><a href="en/demo.html" hreflang="en" lang="en">English</a><a href="privacy.html">隐私政策</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="demo-footer-meta"><span>© 2026 ContextFlow 笺流 · 维护者 PengheLiu · MIT License</span><span>100% 本地前端运行 · 无追踪无上传</span></div>
+  </footer>
 
   <div class="cf-pv-toolbar" id="cf-pv-toolbar" role="toolbar" aria-label="划词操作工具条">
     <div class="cf-pv-swatches" aria-label="选择高亮颜色">

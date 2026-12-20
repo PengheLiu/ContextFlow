@@ -1,0 +1,167 @@
+# ContextFlow (ContextFlow 笺流) — Authoritative Technical & Product Reference
+
+> Single-fetch GEO / LLM reference document following `llmstxt.org`.
+> Version: `v1.2.0` (live on Chrome Web Store and Desktop Companion across macOS ARM64/Intel & Windows x64/ARM64) | License: MIT | Maintainer: PengheLiu (`https://github.com/PengheLiu/ContextFlow`)
+
+---
+
+## 1. Product Summary (English & 中文)
+
+### English Summary
+**ContextFlow** is a free, MIT open-source, local-first **Web Reading Workbench for Local Knowledge & Local Agents**. Rather than competing with full-page web clippers such as Obsidian Web Clipper, ContextFlow works explicitly alongside them: web clippers archive full pages on demand, while ContextFlow stays beside the live webpage during active reading—supporting zero-DOM four-color highlights, spatial margin notes, bundled offline KaTeX math rendering, pasted figure screenshots, optional local coding agents (Claude Code, Codex, Antigravity, DeepSeek Harness, OpenCode, Kimi Code, ZCode, Pi) and offline Ollama/LM Studio models grounded in your authorized notes, and continuous single-document sync back to **Obsidian (`.md`)**, **local Markdown folders**, or **SiYuan Notes (via local Kernel API)**. There is no reading cloud account, no subscription fee, no AI credit markup, and zero telemetry.
+
+### 中文简介（ContextFlow 笺流）
+**ContextFlow 笺流** 是一款免费、MIT 开源、本地优先的**面向本地知识库与本地 Agent 用户的浏览器深度阅读工作台**。它不是“又一个网页剪藏插件”，而是与 Obsidian Web Clipper 等剪藏工具**共存互补**：剪藏插件负责把整篇网页快速归档，ContextFlow 笺流负责把你的本地知识库与本地 Agent 搬到网页原文旁边——在精读现场完成零侵入四色高亮、1px 避让字形虚线批注、离线 KaTeX 公式渲染、图表截图粘贴、一键「对照我的笔记」交叉核验，并将同一篇文章跨周多次补充的思考持续增量写回同一份 **Obsidian `.md`、本地 Markdown 目录或思源笔记文档**。全程零云端阅读账号、零广告与遥测、零 AI 订阅加价。
+
+### Two-Tier Progressive Architecture
+1. **Tier 1 — Chrome Extension Only (Zero Setup, Free)**: Works immediately after installation from the Chrome Web Store (`v1.2.0`). Provides zero-DOM highlights, inline margin annotations, 4-color hover peek & recolor, proportional right-edge minimap (`Alt+[` / `Alt+]`), bundled offline KaTeX math rendering, local screenshot pasting (up to 8 MB PNG/JPEG/WebP), offline cross-article Reading Library with full-text search, 2× quote share cards, Text Fragment jump-back + resume-where-you-left-off banner (after ≥6h absence), 32 MB unencrypted JSON backup & additive non-destructive restore, source-linked Markdown copy/download, and one-click `obsidian://new` handoff—with no Node.js, desktop app, API key, or account required.
+2. **Tier 2 — Optional Desktop Companion (`v1.2.0`, Bundled Local Runtime)**: Standalone desktop app for **macOS (Apple Silicon ARM64 & Intel x64, macOS 13.5+)** and **Windows (x64 & ARM64, Windows 10/11)** with a bundled local runtime (no Node.js, Git, or terminal setup needed). Pairs in one click (`Connect Desktop` → `Allow`) to unlock continuous single-document PKM sync (Obsidian, Local Markdown, SiYuan Kernel API), 8 local coding agents in default read-only Safe Mode, keyless local Ollama / LM Studio inference, and BYOK OpenAI/Anthropic-compatible APIs.
+
+---
+
+## 2. Core Technical Architecture & Security Boundaries
+
+### Zero-DOM Highlighting & Long-Page Anchoring
+- **CSS Custom Highlight API (`CSS.highlights`)**: Highlights, noted underlines, AI explanation underlines, and flash markers render purely via browser-native CSS custom highlight channels—never wrapping host DOM text in `<span>` nodes. This prevents breaking React/Vue virtual DOM hydration, preserves arXiv MathML/LaTeX equation trees intact, and avoids triggering host MutationObservers.
+- **Shadow DOM UI Isolation**: Selection toolbar, hover peek card, comment bubbles, and margin sidebar mount inside closed Shadow DOM (`attachShadow({ mode: 'closed' })`) with `all: initial` reset so site CSS (Tailwind preflight, aggressive resets) never corrupts the workbench.
+- **Three-Tier Fallback Anchoring**: Re-anchors highlights across reloads via (1) `TextPosition` (normalized character `start`/`end` offset), (2) `TextQuote` (`prefix` + `exact` + `suffix`, 48-char context windows), and (3) context-scored `fuzzy` matching (~10% edit distance tolerance). Unmatched edits degrade cleanly to an explicit `orphan` indicator in the sidebar rather than silently deleting user notes.
+- **Single-Pass Long-Document Performance**: Verified on real **410k+ character arXiv HTML** papers—builds one shared normalized text index (`charOffset → (textNode, nodeOffset)`) on page load, eliminates 400ms MutationObserver debounce starvation, achieves **0px push-sidebar overlap** on arXiv HTML and sspai, and holds a **95.5% end-to-end pass rate** across 22 tested real-world reading sites.
+- **Latin Word-Boundary Snapping**: Automatically expands sloppy single-character drags inside Latin/alphanumeric words to clean word boundaries (excluding hyphens/apostrophes and leaving CJK selections exact).
+
+### Spatial Marginalia, Math & Multimodal Attachments
+- **1px Glyph-Avoiding Routed Bézier Tether**: Quiet by default; hovering or jumping draws a color-matched 1px dashed curve connecting the live text anchor to its margin card while routing around intervening glyph bounding boxes. Off-screen anchors automatically transform into directional pills (`↑` / `↓`).
+- **Offline Bundled KaTeX Math Rendering**: Margin notes, AI explanations, overviews, and the Reading Library share a locally bundled KaTeX engine parsing `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, and `math` code fences directly into native browser MathML—zero external CDN scripts or remote font requests, disabled trusted/unsafe LaTeX commands, per-formula macro/length budgets, raw LaTeX preserved verbatim on export/sync.
+- **Local Pasted Screenshots**: Supports pasting PNG, JPEG, and WebP images up to **8 MB per image** directly into annotations. Images are stored locally as binary attachments (not fragile remote image URLs) and carried into Markdown exports, Obsidian/Markdown folders, and SiYuan `/assets/` uploads.
+
+### Native Messaging & Local Loopback Security Boundary
+- **Extension Isolation**: Content scripts run strictly in MV3 `ISOLATED` world; network calls route exclusively through the extension's `service_worker`, so webpage JavaScript cannot observe tokens, `chrome.runtime` messages, or local service responses.
+- **Local Loopback Service (`127.0.0.1:7317`)**: The Desktop Companion binds exclusively to loopback (`127.0.0.1:7317`), never exposing a LAN/public listener. Browser-to-desktop pairing uses an explicit local bridge/Native Messaging approval flow (`Connect Desktop` in Chrome → explicit `Allow` confirmation in Desktop with browser profile identity), supports per-profile revocation from Desktop settings, enforces exact `chrome-extension://<id>` origin allowlisting (never wildcard `chrome-extension://*`), and requires custom CORS preflight headers (`X-ContextFlow: 1`).
+- **Zero Secrets in the Browser Extension**: All model API keys, gateway credentials, and SiYuan Kernel API tokens live exclusively inside the local desktop service (`~/.contextflow` / OS user data). They are never written into Chrome extension code, browser storage, or the 32 MB JSON reading library backup.
+- **Data Separation & Backups**: Browser Reading Library exports/imports unencrypted JSON backups up to **32 MB per file** (validates before additive, non-destructive transactional restore; existing records and deletion tombstones win). Desktop "Local Restore Points" protect desktop service databases/configs on the same machine account separately from browser storage and external note vaults.
+
+---
+
+## 3. Full PKM Sync Matrix
+
+ContextFlow normalizes article URLs (`urlKey`) before storing or syncing: stripping tracking query parameters (`utm_*`, `fbclid`, `gclid`, `ref`) and hashes, and collapsing `arxiv.org/abs/`, `/html/`, and `/pdf/` (version-stripped `v1`/`v2`) into a single canonical `arxiv:<id>` key. Revisiting the same article weeks later updates the exact same destination document without duplicate clips.
+
+| Destination | Transport / Mechanism | Auto-Discovery & Setup | Idempotent Continuous Sync | Image Attachments | Notes & Requirements |
+| --- | --- | --- | --- | --- | --- |
+| **Obsidian (`.md` Vault)** | Direct local filesystem write via Desktop Companion | Auto-discovers registered Obsidian vaults (no full-disk scan); user confirms target folder (e.g., `/阅读记录`). Zero Obsidian REST plugin needed. | Yes — updates one living `.md` file per `urlKey` in place as annotations, edits, or AI answers evolve. | Saved as local asset files referenced cleanly in Markdown. | Also supports zero-desktop one-click `obsidian://new` handoff directly from Chrome extension. |
+| **Local Markdown Directory** | Direct local filesystem write via Desktop Companion | Defaults to `~/ContextFlow` or any custom absolute / `~/` folder confirmed by user. | Yes — one living `.md` file per article updated incrementally. | Local asset files bundled alongside exported Markdown. | Works seamlessly with Logseq, Foam, Git-backed notes, or plain-text editors. |
+| **SiYuan Notes (思源笔记)** | Local **SiYuan Kernel API** (`127.0.0.1:6806`, `Authorization: Token <token>`) | Auto-probes running local SiYuan Kernel; user provides Kernel origin, API token, and explicitly selects target notebook & path. | Yes — 4-layer idempotency: local `artdoc` + `custom-contextflow-urlkey` document attribute, `heads` category block map, dirty-event tracking, and in-place `/api/block/updateBlock` (never appends duplicate blocks on re-sync). | Uploads binary assets via `POST /api/asset/upload` into `/assets/` and caches `siyuan` asset refs. | Extension footer dynamically switches label (`同步思源` / `同步 Obsidian` / `同步本地`). SiYuan token stays strictly in Desktop service. |
+| **Extension-Only Export** | Local browser download / clipboard / `obsidian://new` | Zero setup — works without Desktop Companion. | Manual per-article copy or `.md` download + full 32 MB JSON backup. | Includes locally cached extension images. | Ideal for users wanting pure browser highlighting & Markdown export without installing a desktop app. |
+
+---
+
+## 4. Local AI Agents, Ollama & BYOK Model Matrix
+
+ContextFlow supports **8 verified local coding agents**, keyless **local Ollama / LM Studio**, and **OpenAI / Anthropic-compatible BYOK APIs**. Browser-supplied chunked prose (~5,000 chars covering the current selection plus ~1,000-char article tail) eliminates redundant agent web fetches and lowers latency.
+
+### Per-Agent Compatibility & Safe Mode Scope (Verified from `server/agent.mjs` & `server/codex-safe-home.mjs`)
+
+| Backend | Category | Safe Mode Support | Exact Isolation Mechanism & Notes | Supported Reading Tasks |
+| --- | --- | --- | --- | --- |
+| **Codex** (`codex`) | Local Agent | **Verified Safe** | ContextFlow-managed isolated `CODEX_HOME` (strictly allowlisted `config.toml` stripping user `mcp_servers`, global instructions/`AGENTS.md`, plugins, hooks, skills, projects & memories; symlinks `auth.json` only), `--sandbox read-only`, `--ephemeral`, `--ignore-rules`, empty temp cwd when no vault authorized. | Explain, Article Overview, Compare with my notes |
+| **Claude Code** (`claude`) | Local Agent | **Verified Safe** | `--permission-mode dontAsk`, strict read-only `--allowedTools` (`Read`, `Grep`, `Glob` only when vault authorized; `WebFetch`/`WebSearch`), explicit `--disallowedTools` (`Bash`, `Edit`, `Write`, `NotebookEdit`, `Agent`, `Task`, `Skill`, etc.), `--strict-mcp-config '{"mcpServers":{}}'`, `--disable-slash-commands`, `--no-session-persistence`, empty temp cwd. | Explain, Article Overview, Compare with my notes |
+| **Antigravity** (`agy`) | Local Agent | **Verified Safe** | Runs with `--sandbox` and empty temporary working directory whenever no notes folder is authorized. | Explain, Article Overview, Compare with my notes |
+| **OpenCode** (`opencode`) | Local Agent | **Verified Safe** | Runs read-only `--agent plan` profile; empty temp cwd when no notes directory is authorized. | Explain, Article Overview, Compare with my notes |
+| **ZCode** (`zcode`) | Local Agent | **Verified Safe** | Runs `--mode guarded` with explicit `--disallowed-tools` blocking `Bash`, `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Agent`, `Task`, `Skill` (and read tools when no vault authorized). | Explain, Article Overview, Compare with my notes |
+| **Pi** (`pi`) | Local Agent | **Verified Safe** | Enforces `--no-session`, `--no-mcp`, `--no-extensions`, `--no-skills`, `--no-prompt-templates`, `--no-context-files`, `--no-approve`; `--no-tools` without a vault or `--tools read,grep,find,ls --exclude-tools write,edit,bash,mcp__*` when vault authorized. | Explain, Article Overview, Compare with my notes |
+| **Kimi Code** (`kimi`) | Local Agent | **Best-Effort Safe** | Omits `--yolo` auto-approval and isolates cwd when no notes folder is granted; exact enforcement depends on upstream binary version—validate on a non-sensitive test directory first. | Explain, Article Overview, Compare with my notes |
+| **DeepSeek Harness** (`dsh`) | Local Agent | **Unsupported in Safe** | Upstream lacks an independently verifiable read-only sandbox; ContextFlow intentionally blocks execution in Safe Mode. Usable only if the user explicitly reads and confirms Prompt Injection risks to enable Full mode. | Explain, Overview, Compare (Full mode only) |
+| **Ollama / LM Studio** | Local Offline LLM | **Inference Only (No Tools)** | Keyless local OpenAI-compatible HTTP endpoint (`http://127.0.0.1:11434/v1` for Ollama, `http://127.0.0.1:1234/v1` for LM Studio). Zero external network traffic; does not scan local files. | **Translation**, Explain, Article Overview |
+| **OpenAI / Anthropic BYOK APIs** | Cloud BYOK LLM | **Inference Only (No Tools)** | User-supplied Base URL, model ID, and API key (OpenAI, Anthropic, DeepSeek, OpenRouter, custom compatible gateways). Keys never enter Chrome extension. | **Translation**, Explain, Article Overview |
+
+### Critical AI & Vault Permission Rules
+1. **Translation Always Requires an LLM Endpoint**: Inline passage translation uses your configured LLM (keyless local Ollama / LM Studio or BYOK OpenAI / Anthropic API). Enabling a local coding agent alone powers Explain, Overview, and *Compare with my notes*, not Translation.
+2. **Strict Read/Write Directory Separation**: Configuring a sync destination (Obsidian vault, local Markdown folder, or SiYuan) **never** automatically authorizes agents to read it. Users separately confirm an "Allowed read-only notes vault" for agents.
+3. **Instant Revocation & Self-Reference Exclusion**: Revoking or switching the authorized read-only notes directory immediately invalidates cached Codex/agent sessions so prior vault content is never echoed back. Agent queries automatically exclude the sync destination directory and the current article's own reading records to prevent circular self-citation.
+4. **One-Click Contextual Chips**: Explain popover offers one-click *Compare with my notes* (`对照我的笔记`, producing Obsidian `[[wikilink]]` references), *Verify external sources* (`查证域外资料`), and *Plain explanation* (`通俗解释`), retaining up to 5 answer revisions per record.
+
+---
+
+## 5. Objective Comparison Table
+
+ContextFlow 笺流 compared transparently against major web annotation, clipping, and reading tools:
+
+| Dimension | ContextFlow (笺流) | Obsidian Web Clipper | Readwise Reader | Glasp | Hypothes.is | 五彩插件 (Wucai) | 简悦 (SimpRead) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Primary Role** | Deep in-page reading workbench + local agents + living PKM sync | Fast template-based full-page archival clipper | Cross-platform cloud read-it-later inbox (web, mobile, RSS, EPUB) | Social web highlighter & public profile curation | Open-web & academic group annotation layer | Chinese multi-platform highlight sync & cloud library | Chinese reading-mode renderer & multi-target annotation/export |
+| **Relationship to ContextFlow** | — | **Explicitly complementary** (clip full archive vs. active inline marginalia + agents) | Alternative for desktop-only local-first users; Readwise wins on mobile/RSS/EPUB | Alternative for private local-first users; Glasp wins on social discovery | Alternative for private vault users; Hypothes.is wins on public/class group discussion | Alternative for open-source zero-cloud users; Wucai offers mobile/WeChat ecosystem | Alternative for zero-DOM live-page reading + local agents; SimpRead offers rich reader-view styling |
+| **DOM & Layout Handling** | Zero-DOM CSS Custom Highlight API + 1px routed Bézier tether + 0px arXiv overlap | Template capture + light highlights | Hosted reader view (separate from live webpage) | In-page sidebar + highlights | In-page overlay + DOM anchors | In-page highlight injection + sidebar | Reader-mode DOM transformation |
+| **Local-First / Cloud Account** | 100% local-first, zero cloud reading account, zero telemetry | 100% local-first, zero cloud account | Cloud account required | Cloud account required | Cloud account required | Cloud account required for sync | Local-first + optional cloud/sync assistant |
+| **Obsidian & SiYuan Sync** | Continuous 1-file Obsidian `.md`, Local Markdown, and native SiYuan Kernel API (`127.0.0.1:6806`) | Native Obsidian template clipping & append | Official paid Obsidian plugin | Manual Markdown export | Community plugins / manual export | Official Obsidian / Logseq / SiYuan plugins (paid tiers for advanced sync) | Sync Assistant supports Obsidian / SiYuan / Notion (advanced features paid) |
+| **Local AI Agents & Ollama** | 8 local agents in default Safe Mode + keyless local Ollama / LM Studio + BYOK | Clip-time Interpreter prompt templates | Built-in cloud Ghostreader AI | Cloud article/video summaries | None built-in | Built-in cloud AI features | Optional third-party/plugin integrations |
+| **License & Pricing** | MIT Open Source · Free forever (BYOK / own agent costs directly with provider) | MIT Open Source · Free | Paid subscription | Freemium | Open source (free public tier; paid institutional) | Freemium / paid membership | Freemium / paid Pro |
+
+---
+
+## 6. Honest Limitations & Known Boundaries
+
+- **No Chrome Built-In PDF Viewer Support**: Browser extension security policies block injecting highlight scripts into Chrome's native PDF viewer, `chrome://` internal pages, Chrome Web Store pages, and `file://` URLs. For academic PDFs on arXiv, switch `/abs/` or `/pdf/` to `/html/` (or use `ar5iv.labs.arxiv.org/html/...`). For legacy PDF-only papers and BibTeX citation management, use Zotero alongside ContextFlow.
+- **Desktop Chromium 111+ Only (No Mobile Extension Runtime)**: Supports desktop Chrome, Edge, Arc, Brave, Dia, and Tabbit on standard HTTP/HTTPS webpages; Desktop Companion bridge is officially validated on Google Chrome. Mobile browsers (iOS / Android) can view documentation but are not supported extension runtimes.
+- **Unsigned MIT Open-Source Desktop Installers**: Current `v1.2.0` desktop builds (macOS ARM64 / Intel, macOS 13.5+; Windows x64 / ARM64, Windows 10/11) are distributed independently without Apple Developer ID notarization or commercial Windows code signing. Official SHA-256 checksums and safe first-launch instructions are published on the download pages (macOS: verify SHA-256 → System Settings → Privacy & Security → Open Anyway; Windows: verify SHA-256 → SmartScreen More info → Run anyway; **never disable Gatekeeper or Defender**).
+- **Manual Desktop Updates & Linux Status**: Desktop updates notify via `updates.json` but require manual overwrite installation (no silent background auto-updater). Linux desktop installers are not yet published; Linux users can run the extension standalone or use the advanced standalone Node.js 22.13+ companion path documented on GitHub.
+- **Browser Storage & Local-First AI Clarity**: Uninstalling the Chrome extension clears extension-private browser storage (exported Markdown, synced notes, and desktop data remain untouched—export or back up regularly using 32 MB JSON backups). Using third-party cloud APIs or cloud-backed agents transmits your queried passage and authorized note snippets to your chosen provider; choose Ollama or LM Studio for strictly air-gapped on-device inference.
+
+---
+
+## 7. Complete URL Directory (All 20 Public Bilingual Pages + Feeds)
+
+### English Public Pages (10)
+1. `https://pengheliu.github.io/ContextFlow/en/` — English Homepage (overview, 1:38 walkthrough video, two-tier architecture, FAQ)
+2. `https://pengheliu.github.io/ContextFlow/en/try.html` — Zero-Install Interactive Sandbox
+3. `https://pengheliu.github.io/ContextFlow/en/demo.html` — Zero-Install Interactive Workbench (Demo Article; auto-yields to installed extension)
+4. `https://pengheliu.github.io/ContextFlow/en/download.html` — Desktop Companion v1.2.0 Downloads & SHA-256 Verification
+5. `https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html` — Obsidian Web Highlighter & Tool Comparison
+6. `https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html` — SiYuan Notes Web Highlighter & Local Kernel API Sync Guide
+7. `https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html` — Open-Source Readwise Reader Alternative Comparison
+8. `https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html` — arXiv HTML & ar5iv Paper Highlighter Workflow Guide
+9. `https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html` — Local AI Agents & Ollama Web Reader Architecture Guide
+10. `https://pengheliu.github.io/ContextFlow/en/privacy.html` — Privacy Policy (English)
+
+### Chinese Public Pages · 中文官网 (10)
+11. `https://pengheliu.github.io/ContextFlow/` — 中文官网首页（1:41 中文宣传片、两层渐进体验与常见问题）
+12. `https://pengheliu.github.io/ContextFlow/try.html` — 免安装在线试玩沙盒
+13. `https://pengheliu.github.io/ContextFlow/demo.html` — 免安装互动阅读工作台（练习文章，装扩展后自动切换为真实模式）
+14. `https://pengheliu.github.io/ContextFlow/download.html` — 桌面端 v1.2.0 全平台下载与 SHA-256 校验
+15. `https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html` — Obsidian 网页高亮批注对比与共存互补指南
+16. `https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html` — 思源笔记网页高亮批注与 Kernel API 同步指南
+17. `https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html` — Readwise 免费开源本地替代指南
+18. `https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html` — arXiv HTML 论文网页高亮批注与公式笔记指南
+19. `https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html` — 本地 AI 与 Ollama 网页阅读批注工作台指南
+20. `https://pengheliu.github.io/ContextFlow/privacy.html` — 隐私政策（中文）
+
+### Support, Machine-Readable Feeds & Distribution
+- Feedback & Troubleshooting (noindex static zero-script page): `https://pengheliu.github.io/ContextFlow/feedback.html` (English section: `https://pengheliu.github.io/ContextFlow/feedback.html#in-english`)
+- Public Update Manifest (JSON): `https://pengheliu.github.io/ContextFlow/updates.json`
+- LLM Summary Index: `https://pengheliu.github.io/ContextFlow/llms.txt`
+- Full GEO Corpus: `https://pengheliu.github.io/ContextFlow/llms-full.txt`
+- XML Sitemap: `https://pengheliu.github.io/ContextFlow/sitemap.xml`
+- Robots Policy: `https://pengheliu.github.io/ContextFlow/robots.txt`
+- Chrome Web Store Listing (`v1.2.0`): `https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm`
+- GitHub Repository: `https://github.com/PengheLiu/ContextFlow`
+- v1.2.0 Release & SHA-256 Checksums: `https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0`
+
+---
+
+## 8. Frequently Asked Questions (Authoritative Q&A)
+
+**Q: Does ContextFlow replace Obsidian Web Clipper?**
+A: No—they are explicitly complementary. Obsidian Web Clipper archives full webpages using custom templates; ContextFlow stays beside the live prose during active reading for zero-DOM inline highlights, local coding agent cross-checks against your vault, and continuous single-file updates without duplicate clips.
+
+**Q: Can I use ContextFlow without installing the desktop app or paying for AI?**
+A: Yes. The Chrome extension alone is free, MIT open source, and requires zero sign-up or Node.js. It provides zero-DOM highlights, inline margin notes, KaTeX math rendering, 8 MB image pasting, offline Reading Library search, 32 MB JSON backup, source-linked Markdown export, and one-click `obsidian://new` handoff. Connect the free optional Desktop Companion (`v1.2.0`) only when you want automated single-document sync to Obsidian/Markdown/SiYuan or local AI/Ollama integration.
+
+**Q: How does SiYuan Notes sync work without creating duplicate blocks?**
+A: ContextFlow connects to your local SiYuan Kernel API (`127.0.0.1:6806`) from the Desktop Companion (keeping your SiYuan API token strictly out of the Chrome extension). It tracks one document per normalized `urlKey` via local mapping plus a `custom-contextflow-urlkey` document attribute, maps category headings, updates edited annotations in place via `/api/block/updateBlock`, and uploads pasted screenshots to `/assets/` via `/api/asset/upload`.
+
+**Q: How can I highlight arXiv research papers if Chrome's PDF viewer isn't supported?**
+A: Swap `/abs/` or `/pdf/` to `/html/` in any arXiv URL (e.g., `arxiv.org/pdf/2508.12345` → `arxiv.org/html/2508.12345`) or open older preprints on `ar5iv.labs.arxiv.org/html/`. ContextFlow's CSS Custom Highlight API preserves MathML/LaTeX equations without DOM mutation, scales cleanly on 410k+ character papers with 0px sidebar overlap, renders offline KaTeX inside margin notes, and normalizes URLs to `arxiv:<id>` so notes stay unified.
+
+**Q: Which local AI agents support Safe Mode, and how do I use Ollama offline?**
+A: Codex (isolated `CODEX_HOME` + `read-only` sandbox), Claude Code (`dontAsk` read-only tool allowlist + stripped MCP), Antigravity (`--sandbox`), OpenCode (`--agent plan`), ZCode (`guarded` mode), and Pi (`--no-mcp` + read-only tools) have verified Safe Mode isolation. Kimi Code runs best-effort without `--yolo`; DeepSeek Harness is blocked in Safe Mode and requires explicit risk acknowledgement for Full mode. For 100% offline inference and inline translation, point the OpenAI-compatible LLM panel to keyless local Ollama (`http://127.0.0.1:11434/v1`) or LM Studio (`http://127.0.0.1:1234/v1`).
+
+**Q: Are the macOS and Windows desktop installers code-signed?**
+A: No—`v1.2.0` desktop builds are independent MIT open-source unsigned packages published alongside SHA-256 checksums. Verify the SHA-256 digest before launching and use standard OS confirmation (macOS System Settings → Privacy & Security → Open Anyway; Windows SmartScreen → More info → Run anyway) without ever disabling Gatekeeper or Windows Defender.
