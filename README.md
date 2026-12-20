@@ -6,7 +6,7 @@
 
 <h3>在网页原文旁，带着你的笔记和本地 AI 一起读。</h3>
 
-<p>面向本地知识库与本地 Agent 用户的浏览器深度阅读工作台。不是“又一个剪藏插件”，而是与 Obsidian Web Clipper 共存互补：装上扩展即可零侵入原位批注与导出 Markdown；按需连接桌面端即可调用本机 Claude Code、Codex 等 8 款 Agent 检索历史笔记与域外资料，并将思考持续增量写回 Obsidian / Markdown / 思源笔记。</p>
+<p>面向本地知识库与本地 Agent 用户的浏览器深度阅读工作台。不是“又一个网页剪藏插件”，而是与各类网页剪藏工具共存互补：装上扩展即可零侵入原位批注与导出 Markdown；按需连接桌面端即可调用本机 Claude Code、Codex 等 8 款 Agent 检索历史笔记与域外资料，并将同一篇文章的批注持续增量同步到 <strong>Obsidian、思源笔记（Kernel API）或本地 Markdown 目录</strong>。</p>
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>从 Chrome 商店安装 · 免费</strong></a>
@@ -17,16 +17,16 @@
   · <a href="./README.en.md">English</a>
 </p>
 
-<p><sub>开源免费 · 本地优先 · 与 Web Clipper 共存 · 8 款本地 Agent · 单文件持续同步 Obsidian / Markdown / 思源</sub></p>
+<p><sub>开源免费 · 本地优先 · 与网页剪藏共存互补 · 8 款本地 Agent · 持续增量同步 Obsidian / 思源笔记 / Markdown</sub></p>
 
 </div>
 
-> **两层体验，按需开启。** 装上 Chrome 扩展即可原位批注、检索阅读库与导出 Markdown（零配置）；需要调用本机 Agent 对照历史笔记或持续同步 Obsidian 时，再按需连接桌面端，无需折腾终端。
+> **两层体验，按需开启。** 装上 Chrome 扩展即可原位批注、检索阅读库与导出 Markdown（零配置）；需要调用本机 Agent 对照历史笔记或持续同步 **Obsidian、思源笔记与本地 Markdown** 时，再按需连接桌面端，无需折腾终端。
 
 ## 产品演示
 
 <a href="https://pengheliu.github.io/ContextFlow/#promo-video">
-  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 笺流 v1.2 产品宣传片（1:41）：与 Web Clipper 共存互补，在网页原文旁原位批注、一键「对照我的笔记」、8 款本地 Agent Safe 档只读隔离，以及单文件增量写回 Obsidian" width="100%">
+  <img src="./assets/promo/readme-video-cover.jpg" alt="ContextFlow 笺流 v1.2 产品宣传片（1:41）：在网页原文旁原位批注、一键「对照我的笔记」、8 款本地 Agent，以及持续增量同步 Obsidian、思源笔记与本地 Markdown" width="100%">
 </a>
 
 <p align="center">
@@ -34,13 +34,13 @@
   · <a href="https://pengheliu.github.io/ContextFlow/assets/promo.mp4">直接播放 MP4 原片</a>
 </p>
 
-<p align="center"><sub>完整演示 ContextFlow 笺流 v1.2：与网页剪藏共存互补定位、免账号原位批注与直发 Obsidian、一键「对照我的笔记」、Claude Code / Codex / Antigravity / DeepSeek Harness / OpenCode / Kimi Code / ZCode / Pi 八款本地 Agent Safe 档只读隔离，以及同一文章持续增量写回 Obsidian 与离线阅读库回跳。</sub></p>
+<p align="center"><sub>完整演示 ContextFlow 笺流 v1.2：与网页剪藏共存互补定位、免账号原位批注、一键「对照我的笔记」、Claude Code / Codex / Antigravity / DeepSeek Harness / OpenCode / Kimi Code / ZCode / Pi 八款本地 Agent，以及同一文章持续增量同步 Obsidian / 思源笔记 / 本地 Markdown 与离线阅读库回跳。</sub></p>
 
 ---
 
 ## 为什么是 ContextFlow 笺流？
 
-### 1. 与 Web Clipper 共存互补的原位阅读工作台
+### 1. 与网页剪藏共存互补的原位阅读工作台
 - **零 DOM 侵入高亮**：基于 CSS Custom Highlight API 渲染，不破坏任何网页或 React / Vue 排版。
 - **按需连线与清晰记录卡片**：常态零干扰；悬停或双向跳转瞬间以柔和细虚线相连原文锚点与侧栏卡片，滚出视口自动切换为方向胶囊（`↑ 原文在上方` / `↓ 原文在下方`）。
 - **悬停查看与原地换色**：收起侧栏也能在正文上悬停速览想法、四色即点即换、一键发起 AI 追问。
@@ -57,7 +57,7 @@
 
 ### 3. 持续增量写回同一份本地笔记
 - **跨文章阅读库**：按原文、问题或笔记全文检索并高亮定位，离线可用、无需云端账号。
-- **持续单文件同步与自由导出**：Web Clipper 负责快速剪藏存档，ContextFlow 笺流负责精读沉淀——装扩展即可复制 / 下载带来源的 Markdown；连接桌面端后直接写入 **Obsidian、Markdown 目录或思源笔记**，同一篇文章多次补批注继续更新同一份文件。
+- **持续单文档同步与自由导出**：网页剪藏工具负责整篇存档，ContextFlow 笺流负责精读沉淀——装扩展即可复制 / 下载带来源的 Markdown；连接桌面端后原生同步到 **Obsidian（本地 `.md`）、思源笔记（自动探活本机 Kernel API 持续更新同一文档块）或本地 Markdown 目录**，同一篇文章多次补批注始终更新同一份文档。
 
 <img src="./assets/readme/reading-library.png" alt="我的阅读库：跨文章检索、实时预览、Markdown 下载与完整备份" width="100%">
 
@@ -75,7 +75,7 @@
 
 1. 前往[官网下载页](https://pengheliu.github.io/ContextFlow/download.html)下载对应系统的 **桌面端 v1.2.0**（支持 **macOS Apple Silicon / Intel** 与 **Windows x64 / ARM64**，内置运行环境，无需 Node.js、Git 或终端）。
 2. 打开桌面端后，在扩展「连接与设置」点击「连接桌面端」，于桌面弹窗点击「允许连接」。
-3. 一键启用本机发现的 Agent / 模型或 Obsidian 笔记库，回到网页即可流式追问与同步笔记。
+3. 一键启用本机发现的 Agent / 模型或 **Obsidian Vault / 思源笔记 / 本地 Markdown 目录**，回到网页即可流式追问与同步笔记。
 
 | 能力 | 需要准备 |
 | --- | --- |

@@ -6,7 +6,7 @@
 
 <h3>Read the web with your notes and local AI beside every passage.</h3>
 
-<p>A local-first <strong>Web Reading Workbench for Local Knowledge &amp; Local Agents</strong>—designed to work alongside Obsidian Web Clipper, not replace it. Annotate inline with zero setup, optionally call local coding agents (Claude Code, Codex, and 6 more) against your own vault and external sources, and sync evolving notes continuously back to Obsidian, Markdown, or SiYuan.</p>
+<p>A local-first <strong>Web Reading Workbench for Local Knowledge &amp; Local Agents</strong>—designed to work alongside web clippers, not replace them. Annotate inline with zero setup, optionally call local coding agents (Claude Code, Codex, and 6 more) against your own notes and external sources, and sync evolving notes continuously back to <strong>Obsidian, SiYuan Notes (via local Kernel API), or local Markdown folders</strong>.</p>
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Add to Chrome · Free</strong></a>
@@ -17,11 +17,11 @@
   · <a href="./README.md">中文（笺流）</a>
 </p>
 
-<p><sub>Open Source · Local-First · Complementary to Web Clipper · 8 Local Agents · Continuous Obsidian / Markdown / SiYuan Sync</sub></p>
+<p><sub>Open Source · Local-First · Complementary to Web Clippers · 8 Local Agents · Continuous Sync to Obsidian, SiYuan Notes &amp; Markdown</sub></p>
 
 </div>
 
-> **Two progressive tiers, zero bloat.** Install the Chrome extension to start highlighting, annotating inline, and exporting Markdown immediately; connect the optional desktop companion whenever you want local AI agents grounded in your vault or continuous single-file Obsidian sync—no terminal setup required.
+> **Two progressive tiers, zero bloat.** Install the Chrome extension to start highlighting, annotating inline, and exporting Markdown immediately; connect the optional desktop companion whenever you want local AI agents grounded in your notes or continuous single-document sync to **Obsidian, SiYuan Notes, or local Markdown**—no terminal setup required.
 
 ## Product Demo
 
@@ -57,7 +57,7 @@
 
 ### 3. Continuous Single-File Sync Back to Your Local Vault
 - **Cross-Article Reading Library**: Search across saved passages, questions, and notes with instant keyword highlighting—offline and account-free.
-- **Work Alongside Obsidian Web Clipper**: Web Clipper excels at fast full-page archival snapshots; ContextFlow handles ongoing marginalia and continuous sync—updating one living file per article in **Obsidian, a local Markdown folder, or SiYuan**, or exporting source-linked Markdown directly from the extension anytime.
+- **Work Alongside Web Clippers**: Web clippers excel at fast full-page archival snapshots; ContextFlow handles ongoing marginalia and continuous sync—updating one living `.md` file per article in **Obsidian or a local Markdown folder**, or continuously updating one document in **SiYuan Notes via its local Kernel API**, plus source-linked Markdown export directly from the extension anytime.
 
 <img src="./assets/readme/reading-library.png" alt="Actual reading library with search, preview, export and backup" width="100%">
 
