@@ -1,6 +1,6 @@
 # ContextFlow Chrome Web Store Listing (English)
 
-Source draft for the 1.2 line (current source version **1.2.1**; desktop companion **v1.2.0**). As of 2026-12-20, the verified live Chrome Web Store release remains **1.2.0** (matching `product/release.json` and `store/updates.json`), while **1.2.1** (ASO metadata/listing refresh, GSC-verified official URL binding, and PLG updates; SHA-256 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`) was submitted for review on 2026-12-20T13:32:32Z and is currently **Pending review**. The optional desktop companion is distributed separately from the website; the Chrome extension is reviewed and delivered through the Chrome Web Store.
+Source draft for the 1.2 line (current source & Chrome Web Store version **1.2.1**; desktop companion **v1.2.0**). As of 2026-12-21, the published Chrome Web Store version is verified live as **1.2.1** (submitted 2026-12-20T13:32:32Z and published; SHA-256 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`, with bilingual ASO titles/listings, GSC-verified official URL binding, and PLG updates live), and `product/release.json` plus `store/updates.json` are synced to **1.2.1**. The optional desktop companion (`v1.2.0`) is distributed separately from the website; the Chrome extension is reviewed and delivered through the Chrome Web Store.
 
 ## Name
 

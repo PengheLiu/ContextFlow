@@ -3,10 +3,15 @@
   "candidateVersion": "1.2.1",
   "channel": "preview",
   "publishedExtension": {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "status": "published",
-    "checkedAt": "2026-12-19",
-    "storeId": "aemncphfnlpbhlddifhohpgegejjejfm"
+    "checkedAt": "2026-12-21",
+    "storeId": "aemncphfnlpbhlddifhohpgegejjejfm",
+    "highlights": [
+      "英文界面完整本地化 Markdown 导出与 obsidian://new 发送格式，默认自动适配浏览器语言",
+      "阅读金句分享卡片新增「笺流」角标与品牌文案，并支持从「我的阅读库」一键生成分享卡片",
+      "新增首次高亮轻引导提示与成功同步里程碑回馈入口，全面升级商店中英双语检索元数据"
+    ]
   },
   "publishedGithub": {
     "version": "1.2.0",
