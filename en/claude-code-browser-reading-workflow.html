@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Pair Chrome with local Claude Code, Codex &amp; your Obsidian vault in read-only Safe Mode. Cross-check past notes beside live prose and sync one living file.">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:site_name" content="ContextFlow">
+  <meta property="og:title" content="Claude Code Browser Reading for Obsidian — ContextFlow">
+  <meta property="og:description" content="Your browser is missing an agent that has read your notes. Bridge Chrome to local Claude Code, Codex &amp; 6 more agents in read-only Safe Mode, then sync incrementally back to Obsidian or SiYuan.">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Claude Code Browser Reading for Obsidian — ContextFlow">
+  <meta name="twitter:description" content="End single-page AI amnesia and scattered highlights: run local Claude Code &amp; Codex in Safe Mode beside any webpage and sync one living note to Obsidian or SiYuan.">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>Claude Code Browser Reading for Obsidian — ContextFlow</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Claude Code Browser Reading for Obsidian — ContextFlow",
+        "description": "Pair Chrome with local Claude Code, Codex & your Obsidian vault in read-only Safe Mode. Cross-check past notes beside live prose and sync one living file.",
+        "inLanguage": "en",
+        "url": "https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html",
+        "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "datePublished": "2026-12-23",
+        "dateModified": "2026-12-23",
+        "about": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "publisher": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to connect local Claude Code or Codex to Chrome and your Obsidian vault",
+        "description": "Pair the ContextFlow Chrome extension with free Desktop v1.2.0 (127.0.0.1:7317), enable Safe Mode read-only vault access, and sync annotations incrementally into Obsidian or SiYuan.",
+        "inLanguage": "en",
+        "tool": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Install the Chrome extension and pair Desktop v1.2.0",
+            "text": "Install the ContextFlow Chrome extension and the free MIT-licensed Desktop v1.2.0 companion (bundled local runtime—no Node.js needed). Open Connection & Settings, click Connect Desktop, and approve Allow in the native desktop dialog to pair over 127.0.0.1:7317."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Enable Claude Code or Codex and authorize read/write folders separately",
+            "text": "Test and activate your local Claude Code, Codex, OpenCode, Antigravity, ZCode, or Pi installation (locked to read-only Safe Mode by default). Authorize a dedicated read-only notes folder independently from your Obsidian, SiYuan, or Markdown sync destination, and optionally add Ollama, LM Studio, or a BYOK API for inline translation."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Run Compare with my notes beside any passage and sync one living file",
+            "text": "Select a passage on any article or technical doc, click Compare with my notes or Explain for streaming vault-grounded analysis and external verification, then click Sync to merge highlights, margin notes, screenshots, and answers incrementally into one living note."
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow",
+            "item": "https://pengheliu.github.io/ContextFlow/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Claude Code & Obsidian Browser Reading Workflow",
+            "item": "https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can a prompt injection hidden on a webpage make Claude Code or Codex edit my files or invoke personal MCP servers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "New local agents default to hardened Safe Mode. Claude Code runs under --permission-mode dontAsk with a strict read-only tool allowlist (Read, Grep, and Glob only when a vault folder is authorized, plus WebFetch and WebSearch for external checks; Bash, Edit, Write, Agent, and Skill are explicitly disallowed), combined with --strict-mcp-config and an empty MCP config, disabled slash commands, no session persistence, and an empty temp working directory. Codex runs inside a ContextFlow-managed isolated CODEX_HOME (allowlisted config.toml stripping user mcp_servers, global instructions, plugins, and memories) under a read-only sandbox."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ContextFlow charge AI fees on top of Claude Code or Codex? Why is Desktop v1.2.0 unsigned?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ContextFlow is MIT open source and free—no cloud reading account, no seat fees, and zero AI credit markup. You reuse your existing local Claude Code or Codex setup, keyless local Ollama / LM Studio, or BYOK APIs (any provider usage is billed directly by your provider). Desktop v1.2.0 builds are currently unsigned independent MIT packages; every macOS and Windows installer publishes an official SHA-256 checksum and transparent first-launch steps."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does inline translation require Ollama, LM Studio, or a BYOK API instead of Claude Code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Inline translation is latency-sensitive single-shot output that gains nothing from multi-turn agent tool loops. ContextFlow routes translation strictly to a lightweight LLM endpoint—keyless local Ollama / LM Studio or a BYOK OpenAI / Anthropic-compatible API—while local coding agents handle Compare with my notes, deep explanations, external verification, and article overviews."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will Claude Code accidentally read my sync output folder and quote my own half-finished highlights back at me?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Your note sync destination (Obsidian, SiYuan, or Markdown) and the agent's read-only vault directory are authorized independently—configuring a sync target never grants read access automatically. ContextFlow also excludes the sync output directory and the current article record from vault retrieval to prevent self-reference loops, and revoking read access takes effect immediately."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary navigation">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span></span></a>
+      <div class="nav-links"><a href="./">Home</a><a href="try.html">Sandbox</a><a href="claude-code-browser-reading-workflow.html" aria-current="page">Claude Code Workflow</a><a href="download.html">Desktop</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="../claude-code-browser-reading-workflow.html" hreflang="zh-CN" lang="zh-CN" aria-label="切换至中文 Claude Code 浏览器阅读工作流">中文</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="compare-title">
+      <p class="eyebrow">CLAUDE CODE &amp; CODEX BROWSER READING WORKFLOW</p>
+      <h1 id="compare-title">Your browser is missing an agent that has <span class="ink">read your notes</span>.</h1>
+      <p class="download-lead">Deep reading on the web breaks in two predictable places: ordinary browser AI sidebars are trapped inside the single page in front of you—unable to check external facts or consult years of notes in your Obsidian or SiYuan vault—and the highlights, margin notes, and follow-ups you capture stay stranded in browser silos instead of flowing back into your vault. ContextFlow pairs Chrome with a free local desktop companion (<code>127.0.0.1:7317</code>) to invoke <strong>Claude Code, Codex, OpenCode, Antigravity, ZCode, Pi</strong>, and keyless <strong>Ollama / LM Studio</strong> in read-only Safe Mode beside live prose, then syncs every insight incrementally into one living file.</p>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="download.html">Download Desktop v1.2.0 <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="try.html">Try Interactive Sandbox <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">WORKFLOW COMPARISON</p><h2 id="matrix-title">Solving single-page AI amnesia and scattered reading notes.</h2></div>
+        <p>How ContextFlow + local Claude Code / Codex compares with cloud AI sidebars, manual terminal copy-paste, and web clippers.</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Reading Stage</th>
+              <th scope="col" class="col-cf">ContextFlow + Claude Code / Codex</th>
+              <th scope="col">Generic Browser AI Sidebars</th>
+              <th scope="col">Manual Copy-Paste to Terminal</th>
+              <th scope="col">Web Clippers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Pain 1: Vault Memory &amp; External Checks</th>
+              <td class="col-cf"><span class="cmp-yes">One-click vault + web check</span><br>Click <em>Compare with my notes</em> beside any sentence to query your authorized read-only Obsidian or Markdown vault and verify claims externally without leaving the page.</td>
+              <td><span class="cmp-no">Single-page amnesia</span><br>Trapped inside the current tab's text; cannot consult your personal Markdown vault or local coding agents.</td>
+              <td><span class="cmp-part">High context friction</span><br>Copying quotes, URLs, and surrounding context into a terminal window breaks reading flow every few minutes.</td>
+              <td><span class="cmp-no">Archive only</span><br>Captures clean static snapshots into your vault but provides no live passage-level interrogation.</td>
+            </tr>
+            <tr>
+              <th scope="row">Pain 2: Incremental Write-Back to Vault</th>
+              <td class="col-cf"><span class="cmp-yes">Living single-file sync</span><br>Four-color highlights, margin notes, pasted screenshots, and up to 5 AI answer versions sync incrementally into one file in Obsidian, SiYuan (<code>127.0.0.1:6806</code>), or Markdown.</td>
+              <td><span class="cmp-no">Stranded in chat history</span><br>Follow-up insights stay buried inside proprietary cloud chat logs disconnected from your local notes.</td>
+              <td><span class="cmp-no">Ephemeral scrollback</span><br>Terminal answers vanish in session history with no spatial link back to the highlighted passage.</td>
+              <td><span class="cmp-part">Duplicate snapshots</span><br>Re-clipping an article days later creates extra copies instead of evolving one living document.</td>
+            </tr>
+            <tr>
+              <th scope="row">Safe Mode Isolation &amp; Key Boundary</th>
+              <td class="col-cf"><span class="cmp-yes">Verified read-only sandboxes</span><br>Claude Code enforces <code>dontAsk</code> allowlist + <code>--strict-mcp-config</code> empty MCP; Codex runs inside isolated <code>CODEX_HOME</code> + <code>read-only</code> sandbox. Separate read/write grants; zero keys in Chrome.</td>
+              <td><span class="cmp-part">Full page sent to cloud</span><br>Streams webpage prose to a third-party cloud vendor tied to an external account.</td>
+              <td><span class="cmp-no">Broad shell privileges</span><br>Interactive terminal agents often run with write permissions and personal MCP tools enabled by default.</td>
+              <td><span class="cmp-yes">No agent surface</span><br>Static file capture carries no agent tool execution risk.</td>
+            </tr>
+            <tr>
+              <th scope="row">In-Page Experience &amp; Pricing</th>
+              <td class="col-cf"><span class="cmp-yes">Zero-DOM + MIT free</span><br>CSS Custom Highlight API preserves layouts with a 1px glyph-avoiding tether; reuse existing agent setups or free Ollama / LM Studio with zero tool markup.</td>
+              <td><span class="cmp-no">Monthly AI add-on</span><br>Typically bundles proprietary cloud AI credits behind recurring monthly plans.</td>
+              <td><span class="cmp-part">No inline anchors</span><br>No persistent highlights or visual tethers when you revisit the webpage later.</td>
+              <td><span class="cmp-yes">Complements ContextFlow</span><br>Tools like Obsidian Web Clipper archive full pages cleanly alongside ContextFlow's live reading workbench.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">ContextFlow works alongside Obsidian Web Clipper and the official SiYuan clipper: clippers archive static full pages, while ContextFlow powers live margin annotations, local agent cross-checks, and incremental living-note updates.</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arch-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ARCHITECTURE &amp; SAFE MODE ISOLATION</p><h2 id="arch-title">Process-level Safe Mode guardrails, documented straight from source.</h2></div>
+        <p>Bridging untrusted webpages to local developer agents demands hard sandbox constraints—not prompt-only promises.</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>Claude Code Safe Mode: dontAsk + --strict-mcp-config</h3>
+          <p>In Safe Mode, ContextFlow launches local <strong>Claude Code</strong> with <code>--permission-mode dontAsk</code>, <code>--strict-mcp-config</code>, and an empty <code>{"mcpServers":{}}</code> config, disabling slash commands and session persistence inside an empty temporary working directory. Only when you explicitly authorize a read-only notes folder does ContextFlow pass <code>--add-dir</code> with <code>Read / Grep / Glob</code> alongside external checks (<code>WebFetch / WebSearch</code>), explicitly blocking <code>Bash / Edit / Write / Agent / Skill</code>.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Codex Isolated CODEX_HOME + 8 Local Agents &amp; Ollama</h3>
+          <p><strong>Codex</strong> runs inside a ContextFlow-managed isolated <code>CODEX_HOME</code> (allowlist-sanitized <code>config.toml</code> stripping personal <code>mcp_servers</code>, global instructions, plugins, and memories; auth symlinked only) under a <code>read-only</code> sandbox. ContextFlow covers 6 Verified Safe Mode agents (Codex, Claude Code, Antigravity, OpenCode, ZCode, Pi), 1 Best-Effort agent (Kimi Code), 1 Full-mode-only agent (DeepSeek Harness), plus keyless <strong>Ollama / LM Studio</strong> and BYOK APIs (see the full <a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama Safe Mode matrix</a>).</p>
+        </article>
+        <article class="fit-card">
+          <h3>Loopback 127.0.0.1:7317 Bridge &amp; Separate Read/Write Grants</h3>
+          <p>Desktop v1.2.0 listens strictly on loopback <code>127.0.0.1:7317</code>, pairs once through an explicit MV3 Native Messaging confirmation dialog, and validates an exact extension origin allowlist—API keys and SiYuan tokens never enter Chrome. Your sync write destination and your agent's read-only vault directory are authorized independently, revoking read access takes effect immediately, and queries automatically exclude your sync output folder and current article to prevent self-reference.</p>
+        </article>
+        <article class="fit-card">
+          <h3>Chunked Prose Context + Honest Platform Boundaries</h3>
+          <p>Chrome feeds clean structured prose in ~5,000-character chunks around your selection plus a concluding excerpt, sparing the agent from re-fetching pages and trimming latency. Sync updates one living file in <a href="obsidian-web-highlighter.html">Obsidian</a>, <a href="siyuan-web-highlighter.html">SiYuan Notes</a>, or Markdown. Honest limits: desktop Chrome and Chromium 111+ standard HTTP/HTTPS web pages (including <a href="arxiv-html-paper-highlighter.html">arXiv HTML papers</a>) only—no Chrome built-in PDF viewer and no mobile extension.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="workflow-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP AGENT READING SETUP</p><h2 id="workflow-title">Wire Claude Code or Codex to Chrome and Obsidian in three steps.</h2></div>
+        <p>Bundled desktop runtime—no Node.js installation or manual pairing tokens required.</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>Install Chrome extension &amp; pair Desktop v1.2.0</h3><p>Install the Chrome extension and MIT-licensed <a href="download.html">Desktop v1.2.0</a> (unsigned macOS ARM64/Intel &amp; Windows x64/ARM64 builds with official SHA-256 digests). Open Connection &amp; Settings, click <em>Connect Desktop</em>, and approve <em>Allow</em>.</p></li>
+        <li><span>02</span><h3>Enable local agent &amp; separate vault grants</h3><p>Activate your local Claude Code, Codex, OpenCode, Antigravity, ZCode, or Pi in default read-only Safe Mode, authorize a dedicated read-only vault independently from your sync target, and optionally add Ollama / LM Studio or a BYOK API for translation.</p></li>
+        <li><span>03</span><h3>Cross-check beside prose &amp; sync one living note</h3><p>Select any passage in an essay, spec, or arXiv HTML paper, trigger <em>Compare with my notes</em> or <em>Explain</em>, and click Sync to evolve one living Obsidian, SiYuan, or Markdown document across sessions.</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="eyebrow">AGENT WORKFLOW FAQ</p>
+        <h2 id="faq-title">Four questions developers ask before connecting Claude Code.</h2>
+        <p class="faq-help">Want the full per-agent isolation table?<br><a class="text-link" href="local-ai-ollama-web-reader.html">Inspect all 8 agents &amp; Ollama <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Can a prompt injection hidden on a webpage make Claude Code or Codex edit my files or invoke personal MCP servers?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>New local agents default to hardened Safe Mode. Claude Code runs under <code>--permission-mode dontAsk</code> with a strict read-only tool allowlist (<code>Read</code>, <code>Grep</code>, and <code>Glob</code> only when a vault folder is authorized, plus <code>WebFetch</code> and <code>WebSearch</code> for external checks; <code>Bash</code>, <code>Edit</code>, <code>Write</code>, <code>Agent</code>, and <code>Skill</code> are explicitly disallowed), combined with <code>--strict-mcp-config</code> and an empty MCP config, disabled slash commands, no session persistence, and an empty temp working directory. Codex runs inside a ContextFlow-managed isolated <code>CODEX_HOME</code> (allowlisted <code>config.toml</code> stripping user <code>mcp_servers</code>, global instructions, plugins, and memories) under a <code>read-only</code> sandbox.</p></div></details>
+        <details><summary>Does ContextFlow charge AI fees on top of Claude Code or Codex? Why is Desktop v1.2.0 unsigned?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>ContextFlow is MIT open source and free—no cloud reading account, no seat fees, and zero AI credit markup. You reuse your existing local Claude Code or Codex setup, keyless local Ollama / LM Studio, or BYOK APIs (any provider usage is billed directly by your provider). Desktop v1.2.0 builds are currently unsigned independent MIT packages; every macOS and Windows installer on our <a href="download.html">Desktop Downloads page</a> publishes an official SHA-256 checksum and transparent first-launch steps.</p></div></details>
+        <details><summary>Why does inline translation require Ollama, LM Studio, or a BYOK API instead of Claude Code?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Inline translation is latency-sensitive single-shot output that gains nothing from multi-turn agent tool loops. ContextFlow routes translation strictly to a lightweight LLM endpoint—keyless local Ollama / LM Studio or a BYOK OpenAI / Anthropic-compatible API—while local coding agents handle <em>Compare with my notes</em>, deep explanations, external verification, and article overviews.</p></div></details>
+        <details><summary>Will Claude Code accidentally read my sync output folder and quote my own half-finished highlights back at me?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>No. Your note sync destination (Obsidian, SiYuan, or Markdown) and the agent's read-only vault directory are authorized independently—configuring a sync target never grants read access automatically. ContextFlow also excludes the sync output directory and the current article record from vault retrieval to prevent self-reference loops, and revoking read access takes effect immediately. See our <a href="privacy.html">Privacy Policy</a> for exact boundaries.</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">READ WITH YOUR VAULT &amp; LOCAL AGENTS</p>
+        <h2 id="closing-title">Turn every deep web reading session into compound vault knowledge.</h2>
+        <div class="actions">
+          <a class="button" href="download.html">Download Desktop v1.2.0 <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">Add to Chrome · Free <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow English homepage"><img src="../assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span></span></a>
+      <p>Read the web with your notes and local AI beside every passage.</p>
+      <nav aria-label="Product navigation"><a href="try.html">Sandbox</a><a href="demo.html">Practice</a><a href="download.html">Desktop</a><a href="../feedback.html#in-english">Feedback</a><a href="privacy.html">Privacy</a><a href="../claude-code-browser-reading-workflow.html" hreflang="zh-CN" lang="zh-CN">中文</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">WORKFLOWS</span>
+      <nav aria-label="Workflow navigation"><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html">SiYuan Sync</a><a href="readwise-open-source-alternative.html">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html">arXiv Papers</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a><a href="chrome-web-highlighter-no-account.html">No-Account Highlighter</a><a href="claude-code-browser-reading-workflow.html" aria-current="page">Claude Code Workflow</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Web Reading Workbench for Local Knowledge &amp; Local Agents</span></div>
+  </footer>
+</body>
+</html>

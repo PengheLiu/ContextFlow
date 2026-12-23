@@ -31,3 +31,4 @@ User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://pengheliu.github.io/ContextFlow/sitemap.xml
+Sitemap: https://pengheliu.github.io/ContextFlow/sitemap-pages.xml

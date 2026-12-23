@@ -4,7 +4,7 @@
         xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/" />
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/" />
@@ -40,7 +40,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html" />
@@ -49,7 +49,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html" />
@@ -58,7 +58,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html" />
@@ -67,7 +67,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html" />
@@ -76,7 +76,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html" />
@@ -85,7 +85,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html" />
@@ -94,7 +94,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html" />
@@ -103,7 +103,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html" />
@@ -112,7 +112,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html" />
@@ -121,7 +121,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html" />
@@ -129,8 +129,44 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html" />
   </url>
   <url>
+    <loc>https://pengheliu.github.io/ContextFlow/chrome-web-highlighter-no-account.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/chrome-web-highlighter-no-account.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html" />
+  </url>
+  <url>
+    <loc>https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/chrome-web-highlighter-no-account.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html" />
+  </url>
+  <url>
+    <loc>https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html" />
+  </url>
+  <url>
+    <loc>https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html" />
+  </url>
+  <url>
     <loc>https://pengheliu.github.io/ContextFlow/try.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/try.html" />
@@ -139,7 +175,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/try.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/try.html" />
@@ -148,7 +184,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/download.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/download.html" />
@@ -157,7 +193,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/download.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/download.html" />
@@ -166,7 +202,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/demo.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/demo.html" />
@@ -175,7 +211,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/demo.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/demo.html" />
@@ -184,7 +220,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/privacy.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/privacy.html" />
@@ -193,7 +229,7 @@
   </url>
   <url>
     <loc>https://pengheliu.github.io/ContextFlow/en/privacy.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/privacy.html" />

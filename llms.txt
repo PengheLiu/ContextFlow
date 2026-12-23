@@ -23,26 +23,30 @@
 
 - [Complete GEO Corpus (llms-full.txt)](https://pengheliu.github.io/ContextFlow/llms-full.txt): Single-fetch Markdown reference covering architecture, PKM sync matrix, local AI/Ollama Safe Mode table, objective tool comparisons, honest limitations, full URL directory, and FAQ.
 
-## Public Bilingual Pages — English (10 Pages)
+## Public Bilingual Pages — English (12 Pages)
 
 - [English Homepage](https://pengheliu.github.io/ContextFlow/en/): Product overview, 1:38 English walkthrough film, two-tier workbench architecture, and FAQ.
 - [Zero-Install Interactive Sandbox](https://pengheliu.github.io/ContextFlow/en/try.html): Client-side live sandbox with drag-selection highlights, 1px spatial tethers, a Desktop-unlocked local agent vault example, and Markdown / Obsidian export.
 - [Zero-Install Interactive Workbench (Demo Article)](https://pengheliu.github.io/ContextFlow/en/demo.html): Zero-install interactive reading workbench article with live zero-DOM highlights, 1px glyph-avoiding Bézier tethers, hover recolor, and Obsidian handoff—automatically hands over cleanly when the Chrome extension is installed.
 - [Desktop Companion Downloads (v1.2.0)](https://pengheliu.github.io/ContextFlow/en/download.html): macOS (ARM64 / Intel) and Windows (x64 / ARM64) installers, SHA-256 digests, trust card, first-launch steps, and Connect Desktop guide.
 - [Obsidian Web Highlighter & Comparison](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html): Why ContextFlow complements Obsidian Web Clipper, plus fair comparison vs. Readwise Reader, Glasp, and Hypothes.is.
+- [Claude Code & Obsidian Browser Reading Workflow](https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html): Bring local Claude Code or Codex (read-only Safe Mode) beside live web pages to cross-check your Obsidian vault and sync back continuously.
+- [Chrome Web Highlighter with No Account or Login](https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html): Local-first Chrome highlighter with zero sign-up, zero cloud reading account, 32 MB JSON backup, and clean Markdown export.
 - [SiYuan Notes Web Highlighter & Sync Guide](https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html): Local SiYuan Kernel API (`127.0.0.1:6806`) integration for idempotent single-document block updates, pasted image uploads, and dynamic sync switching.
 - [Open-Source Readwise Reader Alternative](https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html): Honest comparison for local-first desktop readers seeking zero-subscription, zero-cloud-account Markdown annotation vs. Readwise Reader, Glasp, and Hypothes.is.
 - [arXiv HTML Paper Highlighter & Margin Notes](https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html): Research workflow for `arxiv.org/html` and `ar5iv`—zero-DOM MathML preservation, 410k-char verified stability, offline KaTeX math, 8 MB figure screenshots, and 1-second `/pdf/` → `/html/` switch.
 - [Local AI & Ollama Web Reader](https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html): Compatibility and Safe Mode isolation guide for 8 local coding agents, keyless Ollama / LM Studio, and BYOK APIs beside any webpage.
 - [Privacy Policy (English)](https://pengheliu.github.io/ContextFlow/en/privacy.html): Local-first storage boundaries, API key isolation, backup scope, and revocation controls.
 
-## Public Bilingual Pages — 中文 · ContextFlow 笺流 (10 Pages)
+## Public Bilingual Pages — 中文 · ContextFlow 笺流 (12 Pages)
 
 - [中文官网首页](https://pengheliu.github.io/ContextFlow/): 在网页原文旁，带着你的笔记和本地 AI 一起读——两层渐进体验、1:41 中文宣传片与常见问题。
 - [免安装在线试玩](https://pengheliu.github.io/ContextFlow/try.html): 零安装试玩原位高亮批注、连桌面端解锁的本地 Agent 对照笔记示例，以及 Markdown / Obsidian 导出。
 - [免安装互动阅读工作台](https://pengheliu.github.io/ContextFlow/demo.html): 打开即可体验的免安装互动阅读工作台文章，完整呈现零侵入高亮、1px 避让虚线、悬停换色微卡与 Obsidian 发送；安装扩展后自动无缝切回真实扩展模式。
 - [桌面端全平台下载 (v1.2.0)](https://pengheliu.github.io/ContextFlow/download.html): macOS (ARM64 / Intel) 与 Windows (x64 / ARM64) 安装包、SHA-256 校验、透明放行步骤与一键连接桌面端指引。
 - [Obsidian 网页高亮批注对比](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html): 阐明与 Obsidian Web Clipper 的共存互补关系，并客观对比 Readwise Reader、Glasp 与 Hypothes.is。
+- [Claude Code 联动 Obsidian 浏览器深度阅读指南](https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html): 解决普通网页 AI 只看当前单页且笔记散落的痛点，用默认 Safe 只读沙箱把 Claude Code / Codex 与历史笔记库搬到原文旁。
+- [免账号 Chrome 网页高亮批注插件指南](https://pengheliu.github.io/ContextFlow/chrome-web-highlighter-no-account.html): 零登录、零云端账户的纯本地 Chrome 网页高亮方案，详解浏览器私有存储、32 MB JSON 备份与 Markdown 导出。
 - [思源笔记网页高亮批注与同步指南](https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html): 详解本机思源 Kernel API（`127.0.0.1:6806`）自动探活、一文一档幂等更新文档块、本地图片上传与扩展底栏动态切换同步目标。
 - [Readwise 开源免费本地替代指南](https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html): 面向桌面深度阅读者的零订阅、零云端账号开源替代对比（覆盖 Readwise Reader、Glasp、Hypothes.is 与本土插件边界）。
 - [arXiv HTML 论文网页高亮批注指南](https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html): 专为 `arxiv.org/html` 与 `ar5iv` 论文打造的零侵入高亮、41 万字长页 0px 遮挡实测、离线 KaTeX 公式渲染、8 MB 图表贴图与 1 秒切 HTML 正文技巧。
@@ -51,7 +55,7 @@
 
 ## Distribution, Feeds & Source
 
-- [Chrome Web Store Listing (v1.2.0)](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm)
+- [Chrome Web Store Listing (v1.2.1)](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm)
 - [GitHub Repository](https://github.com/PengheLiu/ContextFlow)
 - [English README](https://github.com/PengheLiu/ContextFlow/blob/main/README.en.md)
 - [Release v1.2.0 (Installers & SHA-256)](https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0)
