@@ -118,6 +118,14 @@ const pageSeoMap = {
     canonical: `${base}local-ai-ollama-web-reader.html`,
     alternates: { 'zh-CN': `${base}local-ai-ollama-web-reader.html`, en: `${base}en/local-ai-ollama-web-reader.html`, 'x-default': `${base}en/local-ai-ollama-web-reader.html` },
   },
+  'chrome-web-highlighter-no-account.html': {
+    canonical: `${base}chrome-web-highlighter-no-account.html`,
+    alternates: { 'zh-CN': `${base}chrome-web-highlighter-no-account.html`, en: `${base}en/chrome-web-highlighter-no-account.html`, 'x-default': `${base}en/chrome-web-highlighter-no-account.html` },
+  },
+  'claude-code-browser-reading-workflow.html': {
+    canonical: `${base}claude-code-browser-reading-workflow.html`,
+    alternates: { 'zh-CN': `${base}claude-code-browser-reading-workflow.html`, en: `${base}en/claude-code-browser-reading-workflow.html`, 'x-default': `${base}en/claude-code-browser-reading-workflow.html` },
+  },
   'privacy.html': {
     canonical: `${base}privacy.html`,
     alternates: { 'zh-CN': `${base}privacy.html`, en: `${base}en/privacy.html`, 'x-default': `${base}en/privacy.html` },
@@ -158,6 +166,14 @@ const pageSeoMap = {
     canonical: `${base}en/local-ai-ollama-web-reader.html`,
     alternates: { 'zh-CN': `${base}local-ai-ollama-web-reader.html`, en: `${base}en/local-ai-ollama-web-reader.html`, 'x-default': `${base}en/local-ai-ollama-web-reader.html` },
   },
+  'en/chrome-web-highlighter-no-account.html': {
+    canonical: `${base}en/chrome-web-highlighter-no-account.html`,
+    alternates: { 'zh-CN': `${base}chrome-web-highlighter-no-account.html`, en: `${base}en/chrome-web-highlighter-no-account.html`, 'x-default': `${base}en/chrome-web-highlighter-no-account.html` },
+  },
+  'en/claude-code-browser-reading-workflow.html': {
+    canonical: `${base}en/claude-code-browser-reading-workflow.html`,
+    alternates: { 'zh-CN': `${base}claude-code-browser-reading-workflow.html`, en: `${base}en/claude-code-browser-reading-workflow.html`, 'x-default': `${base}en/claude-code-browser-reading-workflow.html` },
+  },
   'en/privacy.html': {
     canonical: `${base}en/privacy.html`,
     alternates: { 'zh-CN': `${base}privacy.html`, en: `${base}en/privacy.html`, 'x-default': `${base}en/privacy.html` },
@@ -180,6 +196,8 @@ try {
     'siyuan-web-highlighter.html',
     'arxiv-html-paper-highlighter.html',
     'local-ai-ollama-web-reader.html',
+    'chrome-web-highlighter-no-account.html',
+    'claude-code-browser-reading-workflow.html',
   ]) {
     const html = readFileSync(join(directory, file), 'utf8');
     assert.doesNotMatch(html, /\/Users\/|__CONTEXTFLOW_TOKEN__|cf-test-token-/);
@@ -230,6 +248,8 @@ try {
       assert.ok(document.querySelector('footer a[href="siyuan-web-highlighter.html"]'), '首页页脚应链接到思源笔记同步页');
       assert.ok(document.querySelector('footer a[href="arxiv-html-paper-highlighter.html"]'), '首页页脚应链接到 arXiv 论文批注页');
       assert.ok(document.querySelector('footer a[href="local-ai-ollama-web-reader.html"]'), '首页页脚应链接到本地 AI 阅读页');
+      assert.ok(document.querySelector('footer a[href="chrome-web-highlighter-no-account.html"]'), '首页页脚应链接到免账号高亮页');
+      assert.ok(document.querySelector('footer a[href="claude-code-browser-reading-workflow.html"]'), '首页页脚应链接到 Claude Code 阅读页');
       assert.ok(document.querySelector('footer a[href="feedback.html"]'), '首页页脚应链接到反馈与排障页');
       assert.ok(document.querySelector('a[href="demo.html"]'));
       assert.ok(document.querySelector('a[href="privacy.html"]'));
@@ -370,7 +390,7 @@ try {
       assert.ok(document.querySelector('a[href="try.html"]'));
       assert.ok(document.querySelector(`a[href="${store}"]`));
     }
-    if (['readwise-open-source-alternative.html', 'siyuan-web-highlighter.html', 'arxiv-html-paper-highlighter.html', 'local-ai-ollama-web-reader.html'].includes(file)) {
+    if (['readwise-open-source-alternative.html', 'siyuan-web-highlighter.html', 'arxiv-html-paper-highlighter.html', 'local-ai-ollama-web-reader.html', 'chrome-web-highlighter-no-account.html', 'claude-code-browser-reading-workflow.html'].includes(file)) {
       assert.ok(jsonLd.types.has('FAQPage') && jsonLd.types.has('BreadcrumbList'), `${file}: JSON-LD 须含 FAQPage 与 BreadcrumbList`);
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), `en/${file}`);
       assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/);
@@ -420,6 +440,8 @@ try {
     'en/siyuan-web-highlighter.html',
     'en/arxiv-html-paper-highlighter.html',
     'en/local-ai-ollama-web-reader.html',
+    'en/chrome-web-highlighter-no-account.html',
+    'en/claude-code-browser-reading-workflow.html',
   ]) {
     const html = readFileSync(join(directory, file), 'utf8');
     assert.doesNotMatch(html, /\/Users\/|__CONTEXTFLOW_TOKEN__|cf-test-token-/);
@@ -454,6 +476,8 @@ try {
       assert.ok(document.querySelector('footer a[href="siyuan-web-highlighter.html"]'), '英文首页页脚应链接到 SiYuan 高亮页');
       assert.ok(document.querySelector('footer a[href="arxiv-html-paper-highlighter.html"]'), '英文首页页脚应链接到 arXiv 论文页');
       assert.ok(document.querySelector('footer a[href="local-ai-ollama-web-reader.html"]'), '英文首页页脚应链接到 Local AI 页');
+      assert.ok(document.querySelector('footer a[href="chrome-web-highlighter-no-account.html"]'), '英文首页页脚应链接到免账号高亮页');
+      assert.ok(document.querySelector('footer a[href="claude-code-browser-reading-workflow.html"]'), '英文首页页脚应链接到 Claude Code 阅读页');
       assert.ok(document.querySelector('a[href="download.html"]'));
       assert.ok(document.querySelector('a[href="demo.html"]'));
       assert.ok(document.querySelector('a[href="privacy.html"]'));
@@ -554,7 +578,7 @@ try {
       assert.match(document.body.textContent, /local-first|local storage/i);
       assert.match(document.body.textContent, /GitHub Pages/);
     }
-    if (['en/readwise-open-source-alternative.html', 'en/siyuan-web-highlighter.html', 'en/arxiv-html-paper-highlighter.html', 'en/local-ai-ollama-web-reader.html'].includes(file)) {
+    if (['en/readwise-open-source-alternative.html', 'en/siyuan-web-highlighter.html', 'en/arxiv-html-paper-highlighter.html', 'en/local-ai-ollama-web-reader.html', 'en/chrome-web-highlighter-no-account.html', 'en/claude-code-browser-reading-workflow.html'].includes(file)) {
       assert.ok(jsonLd.types.has('FAQPage') && jsonLd.types.has('BreadcrumbList'), `${file}: JSON-LD 须含 FAQPage 与 BreadcrumbList`);
       assert.equal(document.querySelector('.lang-switch')?.getAttribute('href'), `../${file.slice(3)}`);
       assert.doesNotMatch(document.body.textContent, /Chat2HTML|Chat2Agent/);
@@ -603,6 +627,8 @@ try {
     `${base}en/siyuan-web-highlighter.html`,
     `${base}en/arxiv-html-paper-highlighter.html`,
     `${base}en/local-ai-ollama-web-reader.html`,
+    `${base}en/chrome-web-highlighter-no-account.html`,
+    `${base}en/claude-code-browser-reading-workflow.html`,
     `${base}en/download.html`,
     `${base}en/privacy.html`,
     `${base}try.html`,
@@ -611,6 +637,8 @@ try {
     `${base}siyuan-web-highlighter.html`,
     `${base}arxiv-html-paper-highlighter.html`,
     `${base}local-ai-ollama-web-reader.html`,
+    `${base}chrome-web-highlighter-no-account.html`,
+    `${base}claude-code-browser-reading-workflow.html`,
     `${base}download.html`,
     `${base}llms-full.txt`,
   ]) {
@@ -650,6 +678,15 @@ try {
     assert.deepEqual(mapAlternates, seoEntry.alternates, `sitemap.xml 中 ${loc} 的 hreflang 互指必须与页面一致`);
   }
   sitemapDom.window.close();
+  const sitemapPagesXml = readFileSync(join(directory, 'sitemap-pages.xml'), 'utf8');
+  const sitemapPagesDom = new JSDOM(sitemapPagesXml, { contentType: 'text/xml' });
+  const sitemapPagesDoc = sitemapPagesDom.window.document;
+  assert.equal(sitemapPagesDoc.querySelector('parsererror'), null, 'sitemap-pages.xml 必须为合法 XML');
+  const actualPagesUrls = [...sitemapPagesDoc.getElementsByTagName('url')]
+    .map(node => node.getElementsByTagName('loc')[0]?.textContent?.trim())
+    .sort();
+  assert.deepEqual(actualPagesUrls, expectedSitemapUrls, 'sitemap-pages.xml 必须覆盖全部 24 个中英文公开页面');
+  sitemapPagesDom.window.close();
   const css = readFileSync(join(directory, 'site.css'), 'utf8');
   assert.doesNotMatch(css, /@import|url\(\s*['"]?https?:/i, '无第三方字体、追踪或外部样式依赖');
   assert.match(css, /prefers-reduced-motion/);

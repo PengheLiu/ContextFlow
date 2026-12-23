@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="在 Chrome 网页原文旁用本机 Claude Code、Codex 只读对照 Obsidian 与思源笔记，外部查证并将批注持续增量写回同一份本地文档，免费开源。">
+  <link rel="canonical" href="https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html">
+  <link rel="alternate" hreflang="en" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html">
+  <link rel="alternate" hreflang="x-default" href="https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html">
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="ContextFlow 笺流">
+  <meta property="og:title" content="Claude Code 联动 Obsidian 浏览器深度阅读 — 笺流">
+  <meta property="og:description" content="打破单页 AI 失忆与批注四散：通过本机桌面端（127.0.0.1:7317）把 Claude Code、Codex 与 6 款本地 Agent 带到 Chrome 原文旁，Safe 档只读对照历史笔记并增量写回 Obsidian / 思源。">
+  <meta property="og:url" content="https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html">
+  <meta property="og:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Claude Code 联动 Obsidian 浏览器深度阅读 — 笺流">
+  <meta name="twitter:description" content="你的浏览器缺一个读过你笔记的本地 Agent：Safe 档只读隔离 Claude Code / Codex，在网页原文旁一键对照笔记并持续写回 Obsidian 与思源。">
+  <meta name="twitter:image" content="https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png">
+  <title>Claude Code 联动 Obsidian 浏览器深度阅读 — 笺流</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Claude Code 联动 Obsidian 浏览器深度阅读 — 笺流",
+        "description": "在 Chrome 网页原文旁用本机 Claude Code、Codex 只读对照 Obsidian 与思源笔记，外部查证并将批注持续增量写回同一份本地文档，免费开源。",
+        "inLanguage": "zh-CN",
+        "url": "https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html",
+        "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html",
+        "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
+        "datePublished": "2026-12-23",
+        "dateModified": "2026-12-23",
+        "about": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        },
+        "publisher": {
+          "@type": "Person",
+          "name": "PengheLiu",
+          "url": "https://github.com/PengheLiu"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "三步在 Chrome 网页旁联动本机 Claude Code / Codex 与 Obsidian 笔记库",
+        "description": "通过 ContextFlow Chrome 扩展与免费桌面端 v1.2.0（127.0.0.1:7317）启用 Safe 档只读隔离的本地 Agent，独立授权读取目录并增量写回本地知识库。",
+        "inLanguage": "zh-CN",
+        "tool": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "安装 Chrome 扩展并一键授权连接桌面端 v1.2.0",
+            "text": "安装 ContextFlow Chrome 扩展与对应平台的免费桌面端 v1.2.0（内置运行环境，不要求安装 Node.js）。在扩展「连接与设置」点击「连接桌面端」，在桌面确认弹窗点击「允许连接」完成本机 127.0.0.1:7317 配对。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "启用 Claude Code / Codex 并分别确认只读库与写入目标",
+            "text": "在桌面端一键测试并启用本机已登录的 Claude Code、Codex、OpenCode、Antigravity、ZCode 或 Pi（默认锁定 Safe 只读档），单独授权「允许读取的笔记库」，并与 Obsidian / 思源笔记 / Markdown 写入目标分开确认；如需划词翻译，再配置 Ollama / LM Studio 或自有模型接口。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "在网页原文旁一键「对照我的笔记」，增量写回同一文档",
+            "text": "回到任意技术文档或长文，划选段落高亮并点击「对照我的笔记」或深度解释，实时获得结合历史笔记与外部查证的流式回答；点击同步即可按一文一文档持续增量写回 Obsidian、思源笔记或本地 Markdown。"
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ContextFlow 笺流",
+            "item": "https://pengheliu.github.io/ContextFlow/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Claude Code 与 Codex 浏览器深度阅读工作流",
+            "item": "https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "inLanguage": "zh-CN",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "在浏览器里调用本机 Claude Code 或 Codex，网页隐藏的 Prompt Injection 会误改我的本地文件或触发个人 MCP 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "新启用的本地 Agent 默认锁定 Safe 只读受限档。Claude Code 运行在 dontAsk 只读工具白名单（仅授权笔记目录后才放行 Read / Grep / Glob 及外部查证 WebFetch / WebSearch，显式禁用 Bash / Edit / Write / Agent / Skill），叠加 --strict-mcp-config 与空 MCP 配置、禁斜杠命令、禁持久化会话并固定空临时目录；Codex 运行在 ContextFlow 管理的隔离 CODEX_HOME（白名单清洗 config.toml，剥离个人 mcp_servers、全局规则、插件与记忆）与 read-only 沙盒中。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "使用 Claude Code、Codex 或 Ollama 需要向 ContextFlow 额外付月费吗？为什么桌面端提示未签名？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ContextFlow 笺流采用 MIT 开源协议，扩展与桌面端工具本身完全免费、不设云端账号、不收任何 AI 抽成或加价；你直接复用本机已有的 Agent 订阅、免密钥 Ollama / LM Studio 或自有接口（对应模型费用由所选服务商计费）。当前桌面端 v1.2.0 尚未购买商业代码签名证书，因此首次打开会出现系统常规确认提示，官网提供每份安装包的官方 SHA-256 校验与透明放行步骤。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么启用了 Claude Code / Codex 后，「划词翻译」还需要配置 Ollama 或模型接口？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "划词翻译追求秒级低延迟与短句直出，不需要多轮 Agent 检索工具循环，因此 ContextFlow 将划词翻译固定路由到轻量模型接口（免密钥本机 Ollama / LM Studio 或自有 OpenAI / Anthropic 兼容接口）；本地 Agent 专注深度解释、文章速览、外部查证与「对照我的笔记」。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "笔记同步写入目录与 Agent 读取目录会互相污染，或者让 Agent 反复引用刚写下的批注吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。桌面端强制将笔记「写入目标」与 Agent「允许读取的笔记库」分开授权确认；配置好 Obsidian 或思源同步路径并不会自动赋予 Agent 读取权限。此外，检索上下文时会自动排除同步输出目录与当前正在阅读的本文记录，撤销或更换只读目录后立即生效并清退会话缓存。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <nav class="container nav" aria-label="主导航">
+      <a class="brand" href="./" aria-label="ContextFlow 笺流官网首页"><img src="assets/mark.svg" alt="" width="30" height="30"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a>
+      <div class="nav-links"><a href="./">官网首页</a><a href="try.html">在线试玩</a><a href="claude-code-browser-reading-workflow.html" aria-current="page">Claude Code 阅读</a><a href="download.html">桌面端</a><a href="https://github.com/PengheLiu/ContextFlow" class="github-link">GitHub <span aria-hidden="true">↗</span></a></div>
+      <a class="lang-switch" href="en/claude-code-browser-reading-workflow.html" hreflang="en" lang="en" aria-label="Switch to English Claude Code browser reading workflow">EN</a>
+      <a class="button button-small" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">安装扩展 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="compare-hero container" aria-labelledby="compare-title">
+      <p class="eyebrow">CLAUDE CODE &amp; CODEX BROWSER READING WORKBENCH</p>
+      <h1 id="compare-title">你的浏览器缺一个<span class="ink">读过你笔记的本地 Agent</span>。</h1>
+      <p class="download-lead">深度阅读网页时总卡在两道断层：一是普通浏览器 AI 侧边栏被困在当前单页里，既读不到你积累在 Obsidian / 思源里的历史笔记，也难以就地外部查证；二是读完后散落在扩展里的划线、批注和 AI 追问无法持续增量回流到既有笔记库。ContextFlow 笺流通过 Chrome 扩展与免费桌面端 v1.2.0（本机 <code>127.0.0.1:7317</code>），把 <strong>Claude Code、Codex、OpenCode、Antigravity、ZCode、Pi</strong> 与免密钥 <strong>Ollama / LM Studio</strong> 直接带到原文旁边——Safe 档只读对照历史笔记，一键将整篇思考增量写回同一份本地文档。</p>
+      <div class="actions">
+        <a class="button" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装 · 免费 <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="download.html">下载桌面端 v1.2.0 <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="try.html">免安装在线试玩 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="matrix-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">WORKFLOW COMPARISON</p><h2 id="matrix-title">打破「单页失忆」与「批注四散」：四种浏览器深度阅读方案对比。</h2></div>
+        <p>对照普通云端 AI 侧边栏、手工复制进终端和传统剪藏插件，看清本地 Agent 阅读工作台的闭环差异。</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">核心阅读环节</th>
+              <th scope="col" class="col-cf">ContextFlow + 本机 Claude Code / Codex</th>
+              <th scope="col">普通浏览器 AI 侧边栏</th>
+              <th scope="col">手动复制段落进终端提问</th>
+              <th scope="col">传统网页剪藏插件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">痛点一：对照历史笔记与外部查证</th>
+              <td class="col-cf"><span class="cmp-yes">原文旁一键对照 + 核验</span><br>在网页旁一键「对照我的笔记」，以 Safe 只读档检索你授权的 Obsidian / Markdown 历史笔记，同时支持外部资料查证，无需离开当前段落。</td>
+              <td><span class="cmp-no">困在当前单页</span><br>仅围绕眼前这一页正文做泛泛摘要，读不到你的个人历史知识库，也无法直连本机 Agent。</td>
+              <td><span class="cmp-part">上下文全靠手工搬运</span><br>每次都要复制选区、切窗口、贴背景说明，来回切换迅速打断深度阅读流。</td>
+              <td><span class="cmp-no">只存不问</span><br>负责把网页正文整篇存档进仓库，不提供阅读现场的跨笔记追问。</td>
+            </tr>
+            <tr>
+              <th scope="row">痛点二：批注与追问回流知识库</th>
+              <td class="col-cf"><span class="cmp-yes">一文一文档持续增量写回</span><br>四色高亮、原位评论、贴图与最多 5 版 AI 历史回答统一按稳定文章键写回 Obsidian、思源笔记（<code>127.0.0.1:6806</code>）或本地 Markdown，隔周补读依然原地更新。</td>
+              <td><span class="cmp-no">锁在云端对话框</span><br>追问历史散落在侧栏云端记录里，很难和原句高亮一起沉淀进本地笔记。</td>
+              <td><span class="cmp-no">终端输出难归档</span><br>回答留在终端滚屏中，往往忘了对应原文哪一段，事后极难整理合并。</td>
+              <td><span class="cmp-part">一次性全文快照</span><br>重复剪藏同一篇文章常留下多份副本，缺少按高亮持续演进的批注层。</td>
+            </tr>
+            <tr>
+              <th scope="row">安全隔离与权限边界</th>
+              <td class="col-cf"><span class="cmp-yes">Safe 档只读隔离 + 读写分离</span><br>Claude Code 启用 <code>dontAsk</code> 只读白名单与 <code>--strict-mcp-config</code> 空 MCP；Codex 启用隔离 <code>CODEX_HOME</code> 与 <code>read-only</code> 沙盒；读写目录独立授权、密钥不进扩展。</td>
+              <td><span class="cmp-part">正文全量传云端</span><br>将当前浏览内容发送至第三方商业云端服务，依赖平台账号与隐私条款。</td>
+              <td><span class="cmp-no">默认权限偏高</span><br>直接在个人目录运行终端 Agent 时，往往带着完整读写与个人 MCP 权限，面对外部网页文本风险更高。</td>
+              <td><span class="cmp-yes">无 Agent 风险</span><br>仅执行静态抓取与本地文件写入，不涉及工具执行权限。</td>
+            </tr>
+            <tr>
+              <th scope="row">原页零侵入与长期成本</th>
+              <td class="col-cf"><span class="cmp-yes">零 DOM 高亮 · MIT 免费</span><br>CSS Custom Highlight API 零修改宿主 DOM + 1px 避让字形细虚线；复用本机已登录 Agent 或免费 Ollama / LM Studio，工具零加价。</td>
+              <td><span class="cmp-no">按月付费订阅</span><br>往往需要为侧边栏包装的云端 Token 额度单独支付月费。</td>
+              <td><span class="cmp-part">无原位高亮层</span><br>不保留网页原位四色划线与 1px 空间连线，重访网页无法还原思考锚点。</td>
+              <td><span class="cmp-yes">与本工具互补</span><br>如 Obsidian Web Clipper 适合快速全文归档，与 ContextFlow 共存互补、互不冲突。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note">注：ContextFlow 笺流与 Obsidian Web Clipper、思源官方剪藏是互补而非互斥关系——剪藏负责全文静态存档，ContextFlow 专注在原网页旁用本地 Agent 与历史笔记一起精读，并持续增量写回同一份笔记文件。</p>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="arch-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">ARCHITECTURE &amp; SAFE MODE ISOLATION</p><h2 id="arch-title">把本机 Claude Code 与 Codex 接进浏览器，工程细节必须透明可验证。</h2></div>
+        <p>面向外部不可信网页，安全隔离绝不只靠一句提示词——每一项沙盒参数、目录授权与数据边界都直接落到进程级约束。</p>
+      </div>
+      <div class="fit-grid">
+        <article class="fit-card fit-cf">
+          <h3>Claude Code Safe 档：dontAsk 白名单 + --strict-mcp-config</h3>
+          <p>在 Safe 档启动本机 <strong>Claude Code</strong> 时，桌面端强制附加 <code>--permission-mode dontAsk</code>、<code>--strict-mcp-config</code> 与空 <code>{"mcpServers":{}}</code>，同时关闭斜杠命令与会话持久化、固定空临时工作目录；仅在用户单独授权只读笔记库后通过 <code>--add-dir</code> 放行 <code>Read / Grep / Glob</code> 及外部核验 <code>WebFetch / WebSearch</code>，显式封锁 <code>Bash / Edit / Write / Agent / Skill</code> 等写入执行能力。</p>
+        </article>
+        <article class="fit-card">
+          <h3>Codex 隔离 CODEX_HOME + 全家桶 8 款本地 Agent 与 Ollama</h3>
+          <p><strong>Codex</strong> 在 Safe 档启动 ContextFlow 管理的隔离 <code>CODEX_HOME</code>（白名单清洗 <code>config.toml</code>，彻底剥离用户 <code>mcp_servers</code>、全局规则、插件与记忆，仅软链登录态）与 <code>read-only</code> 沙盒。同时支持 6 款已验证 Safe 隔离 Agent（Codex、Claude Code、Antigravity、OpenCode、ZCode、Pi）、尽力隔离的 Kimi Code、仅限确认风险后 Full 档运行的 DeepSeek Harness，以及免密钥 <strong>Ollama / LM Studio</strong> 与自有接口（完整隔离表见<a href="local-ai-ollama-web-reader.html">本地 AI 与 Ollama 指南</a>）。</p>
+        </article>
+        <article class="fit-card">
+          <h3>本机回环 127.0.0.1:7317 + 严格读写目录分离</h3>
+          <p>桌面端仅监听本机回环 <code>127.0.0.1:7317</code>，通过 Chrome Native Messaging 弹窗一次性授权，校验精确扩展 Origin 白名单，密钥与思源 Token 绝不进入浏览器扩展。笔记同步的「写入目标」与 Agent「允许读取的笔记库」分开授权、独立确认；检索时自动排除同步输出目录与正在阅读的当前文章，防止自我引用，撤销授权立刻生效。</p>
+        </article>
+        <article class="fit-card">
+          <h3>分段按需喂给原文，再持续写回 Obsidian / 思源 / Markdown</h3>
+          <p>浏览器直接把清洗后的正文按每段约 5,000 字（覆盖当前选区并附文末结论节选）喂给本地 Agent，免去重复抓网页的延迟并节省上下文。精读产生的四色高亮、原位评论、粘贴截图与 AI 回答一键增量写回 <a href="obsidian-web-highlighter.html">Obsidian</a>、<a href="siyuan-web-highlighter.html">思源笔记</a>或本地 Markdown。坦诚边界：专注桌面 Chrome / Chromium 111+ 普通网页（含 <a href="arxiv-html-paper-highlighter.html">arXiv HTML</a>），暂不支持手机端与 Chrome 内置 PDF 阅读器。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="compare-section container" aria-labelledby="workflow-title">
+      <div class="download-section-heading">
+        <div><p class="eyebrow">3-STEP AGENT READING SETUP</p><h2 id="workflow-title">三步搭好 Claude Code / Codex + 本地知识库阅读工作台。</h2></div>
+        <p>桌面端内置独立运行环境，不要求安装 Node.js，也无需手动复制配对码。</p>
+      </div>
+      <ol class="workflow-steps">
+        <li><span>01</span><h3>安装扩展并一键连接桌面端 v1.2.0</h3><p>安装 Chrome 扩展与免费开源的<a href="download.html">桌面端 v1.2.0</a>（macOS ARM64/Intel 与 Windows x64/ARM64，未签名分发包均附 SHA-256 校验）。在扩展「连接与设置」点「连接桌面端」，在桌面弹窗确认「允许连接」。</p></li>
+        <li><span>02</span><h3>启用本地 Agent 并独立授权读写目录</h3><p>在桌面端一键检测并启用本机 Claude Code、Codex、OpenCode、Antigravity、ZCode 或 Pi（默认锁定 Safe 档），单独指定「允许读取的笔记库」并与同步写入目标分开确认；如需划词翻译再配置 Ollama / LM Studio 或自有模型接口。</p></li>
+        <li><span>03</span><h3>回到网页对照笔记追问，增量写回</h3><p>打开长文、技术文档或 arXiv HTML 论文，划选段落点击「对照我的笔记」或深度解释；在原文旁完成消化后点击同步，所有高亮、批注与回答原地合入同一份 Obsidian / 思源 / Markdown 文档。</p></li>
+      </ol>
+    </section>
+
+    <section class="faq-section container section-space" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="eyebrow">AGENT WORKFLOW FAQ</p>
+        <h2 id="faq-title">用本地 Agent 读网页前最常问的 4 个问题。</h2>
+        <p class="faq-help">想逐项核对 8 款本地 Agent 的隔离参数？<br><a class="text-link" href="local-ai-ollama-web-reader.html">查看完整 Safe 档隔离清单 <span aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="faq-list">
+        <details><summary>在浏览器里调用本机 Claude Code 或 Codex，网页隐藏的 Prompt Injection 会误改我的本地文件或触发个人 MCP 吗？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>新启用的本地 Agent 默认锁定 Safe 只读受限档。Claude Code 运行在 <code>dontAsk</code> 只读工具白名单（仅授权笔记目录后才放行 Read / Grep / Glob 及外部查证 WebFetch / WebSearch，显式禁用 Bash / Edit / Write / Agent / Skill），叠加 <code>--strict-mcp-config</code> 与空 MCP 配置、禁斜杠命令、禁持久化会话并固定空临时目录；Codex 运行在 ContextFlow 管理的隔离 <code>CODEX_HOME</code>（白名单清洗 <code>config.toml</code>，剥离个人 <code>mcp_servers</code>、全局规则、插件与记忆）与 <code>read-only</code> 沙盒中。</p></div></details>
+        <details><summary>使用 Claude Code、Codex 或 Ollama 需要向 ContextFlow 额外付月费吗？为什么桌面端提示未签名？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>ContextFlow 笺流采用 MIT 开源协议，扩展与桌面端工具本身完全免费、不设云端账号、不收任何 AI 抽成或加价；你直接复用本机已有的 Agent 订阅、免密钥 Ollama / LM Studio 或自有接口（对应模型费用由所选服务商计费）。当前桌面端 v1.2.0 尚未购买商业代码签名证书，因此首次打开会出现系统常规确认提示，我们在<a href="download.html">桌面端下载页</a>公开了每份安装包的官方 SHA-256 校验与透明放行步骤。</p></div></details>
+        <details><summary>为什么启用了 Claude Code / Codex 后，「划词翻译」还需要配置 Ollama 或模型接口？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>划词翻译追求秒级低延迟与短句直出，不需要多轮 Agent 检索工具循环，因此 ContextFlow 将划词翻译固定路由到轻量模型接口（免密钥本机 Ollama / LM Studio 或自有 OpenAI / Anthropic 兼容接口）；本地 Agent 专注深度解释、文章速览、外部查证与「对照我的笔记」。</p></div></details>
+        <details><summary>笔记同步写入目录与 Agent 读取目录会互相污染，或者让 Agent 反复引用刚写下的批注吗？<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>不会。桌面端强制将笔记「写入目标」与 Agent「允许读取的笔记库」分开授权确认；配置好 Obsidian 或思源同步路径并不会自动赋予 Agent 读取权限。此外，检索上下文时会自动排除同步输出目录与当前正在阅读的本文记录，撤销或更换只读目录后立即生效并清退会话缓存，详见<a href="privacy.html">隐私政策</a>。</p></div></details>
+      </div>
+    </section>
+
+    <section class="closing container" aria-labelledby="closing-title">
+      <div class="closing-card">
+        <p class="eyebrow">READ WITH YOUR VAULT &amp; LOCAL AGENTS</p>
+        <h2 id="closing-title">让每一篇值得精读的网页，直接长进你的本地知识库。</h2>
+        <div class="actions">
+          <a class="button" href="download.html">下载桌面端 v1.2.0 <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm">从 Chrome 商店安装扩展 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand" href="./" aria-label="ContextFlow 笺流官网首页"><img src="assets/mark.svg" alt="" width="28" height="28"><span>Context<span class="accent">Flow</span><span class="brand-zh">笺流</span></span></a>
+      <p>在网页原文旁，带着你的笔记和本地 AI 一起读。</p>
+      <nav aria-label="产品导航"><a href="try.html">在线试玩</a><a href="demo.html">互动练习</a><a href="download.html">桌面端</a><a href="feedback.html">反馈与排障</a><a href="privacy.html">隐私政策</a><a href="en/claude-code-browser-reading-workflow.html" hreflang="en" lang="en">English</a><a href="https://github.com/PengheLiu/ContextFlow">GitHub ↗</a></nav>
+    </div>
+    <div class="container footer-main footer-workflows">
+      <span class="eyebrow">工作流与对比</span>
+      <nav aria-label="工作流导航"><a href="obsidian-web-highlighter.html">Obsidian 对比</a><a href="siyuan-web-highlighter.html">思源笔记同步</a><a href="readwise-open-source-alternative.html">Readwise 开源替代</a><a href="arxiv-html-paper-highlighter.html">arXiv 论文批注</a><a href="local-ai-ollama-web-reader.html">本地 AI 与 Ollama</a><a href="chrome-web-highlighter-no-account.html">免账号高亮插件</a><a href="claude-code-browser-reading-workflow.html" aria-current="page">Claude Code 阅读</a></nav>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 ContextFlow 笺流 · 维护者 PengheLiu · MIT License</span><span>面向本地知识库与本地 Agent 的浏览器深度阅读工作台</span></div>
+  </footer>
+</body>
+</html>

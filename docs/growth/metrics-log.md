@@ -10,6 +10,7 @@
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: | --- | --- | --- | --- | --- |
 | 2026-12-19 | 1.2.0 | 4 | 0/5 (0) | 4 | 0 | 1 | 0 | v1.2.0 | 30 | 1/1 | 230/111 | none | /PengheLiu/ContextFlow (1/1) | Wave 1A: XHS + Zhihu(1+2) + X(ZH+EN) + demo.html P0 + 6 GH ecosystem |
 | 2026-12-20 | 1.2.0 | 6 | 0/5 (0) | 4 | 0 | 1 | n/a | v1.2.0 | 48 | 5/4 | 315/136 | none | /PengheLiu/ContextFlow (5/4) | Day 1 evening pulse (19:20) |
+| 2026-12-23 | 1.2.1 | 8 | 0/5 (0) | 5 | 0 | 1 | 0 | v1.2.0 | 83 | 13/12 | 409/162 | github.com (3/3), Google (2/2), pengheliu.github.io (1/1) | /PengheLiu/ContextFlow (11/10), /PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md (1/1) | SEO R1 audit (GSC 5 indexed, 10 impr, readwise alternative; Bing 20/20) + R2 launch (24 pages) |
 
 ## Column Legend
 

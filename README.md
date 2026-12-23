@@ -99,7 +99,7 @@
 
 ## 场景指南与生态对比
 
-- [Obsidian 网页高亮与 Web Clipper 对比](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html) · [思源笔记网页高亮与 Kernel API 同步](https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html) · [Readwise / 五彩插件开源免费替代](https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html) · [arXiv HTML 论文网页高亮与公式批注](https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html) · [本地 AI 与 Ollama / Claude Code 阅读工作台](https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html)
+- [Obsidian 网页高亮与 Web Clipper 对比](https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html) · [Claude Code 联动 Obsidian 深度阅读](https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html) · [免账号纯本地网页高亮插件](https://pengheliu.github.io/ContextFlow/chrome-web-highlighter-no-account.html) · [思源笔记网页高亮与 Kernel API 同步](https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html) · [Readwise / 五彩插件开源免费替代](https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html) · [arXiv HTML 论文网页高亮与公式批注](https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html) · [本地 AI 与 Ollama / Claude Code 阅读工作台](https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html)
 
 ---
 

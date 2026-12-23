@@ -107,31 +107,35 @@ ContextFlow 笺流 compared transparently against major web annotation, clipping
 
 ---
 
-## 7. Complete URL Directory (All 20 Public Bilingual Pages + Feeds)
+## 7. Complete URL Directory (All 24 Public Bilingual Pages + Feeds)
 
-### English Public Pages (10)
+### English Public Pages (12)
 1. `https://pengheliu.github.io/ContextFlow/en/` — English Homepage (overview, 1:38 walkthrough video, two-tier architecture, FAQ)
 2. `https://pengheliu.github.io/ContextFlow/en/try.html` — Zero-Install Interactive Sandbox
 3. `https://pengheliu.github.io/ContextFlow/en/demo.html` — Zero-Install Interactive Workbench (Demo Article; auto-yields to installed extension)
 4. `https://pengheliu.github.io/ContextFlow/en/download.html` — Desktop Companion v1.2.0 Downloads & SHA-256 Verification
 5. `https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html` — Obsidian Web Highlighter & Tool Comparison
-6. `https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html` — SiYuan Notes Web Highlighter & Local Kernel API Sync Guide
-7. `https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html` — Open-Source Readwise Reader Alternative Comparison
-8. `https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html` — arXiv HTML & ar5iv Paper Highlighter Workflow Guide
-9. `https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html` — Local AI Agents & Ollama Web Reader Architecture Guide
-10. `https://pengheliu.github.io/ContextFlow/en/privacy.html` — Privacy Policy (English)
+6. `https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html` — Claude Code & Obsidian Browser Reading Workflow (Safe Mode vault cross-checks + continuous sync)
+7. `https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html` — Chrome Web Highlighter with No Account or Login (100% local storage, 32 MB JSON backup, Markdown export)
+8. `https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html` — SiYuan Notes Web Highlighter & Local Kernel API Sync Guide
+9. `https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html` — Open-Source Readwise Reader Alternative Comparison
+10. `https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html` — arXiv HTML & ar5iv Paper Highlighter Workflow Guide
+11. `https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html` — Local AI Agents & Ollama Web Reader Architecture Guide
+12. `https://pengheliu.github.io/ContextFlow/en/privacy.html` — Privacy Policy (English)
 
-### Chinese Public Pages · 中文官网 (10)
-11. `https://pengheliu.github.io/ContextFlow/` — 中文官网首页（1:41 中文宣传片、两层渐进体验与常见问题）
-12. `https://pengheliu.github.io/ContextFlow/try.html` — 免安装在线试玩沙盒
-13. `https://pengheliu.github.io/ContextFlow/demo.html` — 免安装互动阅读工作台（练习文章，装扩展后自动切换为真实模式）
-14. `https://pengheliu.github.io/ContextFlow/download.html` — 桌面端 v1.2.0 全平台下载与 SHA-256 校验
-15. `https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html` — Obsidian 网页高亮批注对比与共存互补指南
-16. `https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html` — 思源笔记网页高亮批注与 Kernel API 同步指南
-17. `https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html` — Readwise 免费开源本地替代指南
-18. `https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html` — arXiv HTML 论文网页高亮批注与公式笔记指南
-19. `https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html` — 本地 AI 与 Ollama 网页阅读批注工作台指南
-20. `https://pengheliu.github.io/ContextFlow/privacy.html` — 隐私政策（中文）
+### Chinese Public Pages · 中文官网 (12)
+13. `https://pengheliu.github.io/ContextFlow/` — 中文官网首页（1:41 中文宣传片、两层渐进体验与常见问题）
+14. `https://pengheliu.github.io/ContextFlow/try.html` — 免安装在线试玩沙盒
+15. `https://pengheliu.github.io/ContextFlow/demo.html` — 免安装互动阅读工作台（练习文章，装扩展后自动切换为真实模式）
+16. `https://pengheliu.github.io/ContextFlow/download.html` — 桌面端 v1.2.0 全平台下载与 SHA-256 校验
+17. `https://pengheliu.github.io/ContextFlow/obsidian-web-highlighter.html` — Obsidian 网页高亮批注对比与共存互补指南
+18. `https://pengheliu.github.io/ContextFlow/claude-code-browser-reading-workflow.html` — Claude Code 联动 Obsidian 浏览器深度阅读指南（Safe 只读沙箱核验历史笔记 + 持续写回）
+19. `https://pengheliu.github.io/ContextFlow/chrome-web-highlighter-no-account.html` — 免账号 Chrome 网页高亮批注插件指南（零登录、本地存储、32 MB JSON 备份）
+20. `https://pengheliu.github.io/ContextFlow/siyuan-web-highlighter.html` — 思源笔记网页高亮批注与 Kernel API 同步指南
+21. `https://pengheliu.github.io/ContextFlow/readwise-open-source-alternative.html` — Readwise 免费开源本地替代指南
+22. `https://pengheliu.github.io/ContextFlow/arxiv-html-paper-highlighter.html` — arXiv HTML 论文网页高亮批注与公式笔记指南
+23. `https://pengheliu.github.io/ContextFlow/local-ai-ollama-web-reader.html` — 本地 AI 与 Ollama 网页阅读批注工作台指南
+24. `https://pengheliu.github.io/ContextFlow/privacy.html` — 隐私政策（中文）
 
 ### Support, Machine-Readable Feeds & Distribution
 - Feedback & Troubleshooting (noindex static zero-script page): `https://pengheliu.github.io/ContextFlow/feedback.html` (English section: `https://pengheliu.github.io/ContextFlow/feedback.html#in-english`)
@@ -140,7 +144,7 @@ ContextFlow 笺流 compared transparently against major web annotation, clipping
 - Full GEO Corpus: `https://pengheliu.github.io/ContextFlow/llms-full.txt`
 - XML Sitemap: `https://pengheliu.github.io/ContextFlow/sitemap.xml`
 - Robots Policy: `https://pengheliu.github.io/ContextFlow/robots.txt`
-- Chrome Web Store Listing (`v1.2.0`): `https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm`
+- Chrome Web Store Listing (`v1.2.1`): `https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm`
 - GitHub Repository: `https://github.com/PengheLiu/ContextFlow`
 - v1.2.0 Release & SHA-256 Checksums: `https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0`
 

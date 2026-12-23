@@ -99,7 +99,7 @@
 
 ## Workflow guides & comparisons
 
-- [Obsidian Web Highlighter vs Web Clipper](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [SiYuan Notes Web Highlighter & Kernel API Sync](https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html) · [Free Open-Source Readwise & Glasp Alternative](https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html) · [arXiv HTML Paper Highlighter & KaTeX Notes](https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html) · [Local AI, Ollama & Claude Code Web Reader](https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html)
+- [Obsidian Web Highlighter vs Web Clipper](https://pengheliu.github.io/ContextFlow/en/obsidian-web-highlighter.html) · [Claude Code & Obsidian Browser Reading](https://pengheliu.github.io/ContextFlow/en/claude-code-browser-reading-workflow.html) · [No-Account Chrome Web Highlighter](https://pengheliu.github.io/ContextFlow/en/chrome-web-highlighter-no-account.html) · [SiYuan Notes Web Highlighter & Kernel API Sync](https://pengheliu.github.io/ContextFlow/en/siyuan-web-highlighter.html) · [Free Open-Source Readwise & Glasp Alternative](https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html) · [arXiv HTML Paper Highlighter & KaTeX Notes](https://pengheliu.github.io/ContextFlow/en/arxiv-html-paper-highlighter.html) · [Local AI, Ollama & Claude Code Web Reader](https://pengheliu.github.io/ContextFlow/en/local-ai-ollama-web-reader.html)
 
 ---
 

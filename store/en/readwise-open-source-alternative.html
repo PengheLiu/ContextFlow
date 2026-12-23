@@ -37,7 +37,7 @@
         "mainEntityOfPage": "https://pengheliu.github.io/ContextFlow/en/readwise-open-source-alternative.html",
         "image": "https://pengheliu.github.io/ContextFlow/assets/inline-annotation.png",
         "datePublished": "2026-12-20",
-        "dateModified": "2026-12-20",
+        "dateModified": "2026-12-23",
         "about": {
           "@id": "https://pengheliu.github.io/ContextFlow/#software"
         },
@@ -51,6 +51,35 @@
           "name": "PengheLiu",
           "url": "https://github.com/PengheLiu"
         }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to switch from Readwise or Glasp to local-first web highlighting in three steps",
+        "description": "Install the free ContextFlow Chrome extension, back up highlights locally as 32 MB JSON, and optionally connect Desktop v1.2.0 for living Obsidian or SiYuan sync.",
+        "inLanguage": "en",
+        "tool": {
+          "@id": "https://pengheliu.github.io/ContextFlow/#software"
+        },
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Highlight and annotate with zero account",
+            "text": "Install the Chrome extension and capture four-color highlights, margin notes, and screenshots on any webpage. Copy or download clean source-linked Markdown immediately without Node.js, an API key, or sign-up."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Back up everything as readable 32 MB JSON",
+            "text": "Search all saved highlights offline in the built-in Reading Library and export full JSON backups (including referenced images) with non-destructive additive restore whenever you move machines."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Pair Desktop v1.2.0 for living vault sync and local AI",
+            "text": "Connect the optional MIT-licensed desktop companion to sync one living note per article to Obsidian or SiYuan Notes, and unlock Ollama and 8 local coding agents."
+          }
+        ]
       },
       {
         "@type": "BreadcrumbList",
@@ -104,6 +133,22 @@
               "@type": "Answer",
               "text": "Yes. ContextFlow renders highlights via the CSS Custom Highlight API without mutating host webpage DOM nodes, so it avoids layout clashes and coexists cleanly with Obsidian Web Clipper and other extensions. You can keep historical Markdown exports from Readwise or Glasp inside your vault and sync new articles incrementally with ContextFlow."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I migrate highlights from Readwise or Glasp to Obsidian + ContextFlow?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Export your existing highlights from Readwise (via its Markdown export or official Obsidian sync plugin) or Glasp (as Markdown) directly into your Obsidian vault or local Markdown folder so your historical archive remains intact. Then use ContextFlow for new desktop web reading: it syncs one living Markdown file per new article and lets local coding agents read your existing vault in read-only Safe Mode, so old exports and new highlights live side by side with zero migration scripts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ContextFlow work completely without a Readwise or cloud account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ContextFlow requires zero sign-up, zero Readwise account, and zero cloud reading profile. Four-color highlights, margin notes, pasted screenshots, and full-text Reading Library search stay inside extension-private IndexedDB right after install, with instant Markdown copy/download, obsidian://new, 32 MB readable JSON backups, and optional local desktop sync to Obsidian, SiYuan Notes, or Markdown folders."
+            }
           }
         ]
       }
@@ -133,6 +178,13 @@
         <a class="text-link" href="download.html">Explore Desktop v1.2.0 <span aria-hidden="true">→</span></a>
       </div>
     </section>
+
+    <aside class="container" aria-label="Quick answer">
+      <div class="setup-note-box">
+        <p><strong>TL;DR — What is the best free open-source Readwise alternative for Obsidian &amp; SiYuan?</strong></p>
+        <p>ContextFlow is a free, MIT-licensed Chrome web highlighter that replaces Readwise for desktop reading without cloud accounts or monthly fees. It captures zero-DOM CSS highlights, 1px margin notes, and 32 MB JSON backups, and pairs with an optional local desktop companion for continuous single-file Obsidian, SiYuan, or Markdown sync.</p>
+      </div>
+    </aside>
 
     <section class="compare-section container" aria-labelledby="matrix-title">
       <div class="download-section-heading">
@@ -246,7 +298,7 @@
     <section class="faq-section container section-space" id="faq" aria-labelledby="faq-title">
       <div>
         <p class="eyebrow">ALTERNATIVE FAQ</p>
-        <h2 id="faq-title">Four questions readers ask before switching.</h2>
+        <h2 id="faq-title">Six questions readers ask before switching.</h2>
         <p class="faq-help">Want to test the margin tether first?<br><a class="text-link" href="try.html">Open the zero-install sandbox <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq-list">
@@ -254,6 +306,8 @@
         <details><summary>Without a cloud account, how do I back up highlights or move to a new computer?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>In-browser highlights live in extension-private IndexedDB. Because uninstalling a browser extension clears browser storage, ContextFlow gives you two local safety nets: a built-in 32 MB readable JSON backup (covering active highlights, past answers, and referenced images) with non-destructive additive restore, plus optional continuous single-file sync directly into your Obsidian vault, SiYuan Notes, or local Markdown folder. See our <a href="privacy.html">Privacy Policy</a> for exact storage boundaries.</p></div></details>
         <details><summary>Where does Readwise Reader still beat ContextFlow?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Readwise Reader remains stronger if you rely on native iOS and Android offline reading, an all-in-one RSS and email newsletter inbox, EPUB books, built-in PDF annotation, or spaced-repetition daily review synced across every device. ContextFlow is purpose-built for deep desktop web reading in Chrome and Chromium 111+ alongside your local Markdown vault and local AI agents—for research papers, see our <a href="arxiv-html-paper-highlighter.html">arXiv HTML paper annotation guide</a>.</p></div></details>
         <details><summary>Can ContextFlow run alongside Obsidian Web Clipper, Readwise, or Glasp while I migrate?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Yes. ContextFlow renders highlights via the CSS Custom Highlight API without mutating host webpage DOM nodes, so it avoids layout clashes and coexists cleanly with Obsidian Web Clipper and other extensions. You can keep historical Markdown exports from Readwise or Glasp inside your vault and sync new articles incrementally with ContextFlow.</p></div></details>
+        <details><summary>How do I migrate highlights from Readwise or Glasp to Obsidian + ContextFlow?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Export your existing highlights from Readwise (via its Markdown export or official Obsidian sync plugin) or Glasp (as Markdown) directly into your Obsidian vault or local Markdown folder so your historical archive remains intact. Then use ContextFlow for new desktop web reading: it syncs one living Markdown file per new article and lets local coding agents read your existing vault in read-only Safe Mode (see our <a href="claude-code-browser-reading-workflow.html">Claude Code &amp; Obsidian reading workflow</a>), so old exports and new highlights live side by side with zero migration scripts.</p></div></details>
+        <details><summary>Does ContextFlow work completely without a Readwise or cloud account?<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>Yes. ContextFlow requires zero sign-up, zero Readwise account, and zero cloud reading profile. Four-color highlights, margin notes, pasted screenshots, and full-text Reading Library search stay inside extension-private IndexedDB right after install, with instant Markdown copy/download, <code>obsidian://new</code>, 32 MB readable JSON backups, and optional local desktop sync to Obsidian, SiYuan Notes, or Markdown folders. See our <a href="chrome-web-highlighter-no-account.html">no-account Chrome web highlighter guide</a> for full privacy details.</p></div></details>
       </div>
     </section>
 
@@ -277,7 +331,7 @@
     </div>
     <div class="container footer-main footer-workflows">
       <span class="eyebrow">WORKFLOWS</span>
-      <nav aria-label="Workflow navigation"><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html">SiYuan Sync</a><a href="readwise-open-source-alternative.html" aria-current="page">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html">arXiv Papers</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a></nav>
+      <nav aria-label="Workflow navigation"><a href="obsidian-web-highlighter.html">Obsidian Guide</a><a href="siyuan-web-highlighter.html">SiYuan Sync</a><a href="readwise-open-source-alternative.html" aria-current="page">Readwise Alternative</a><a href="arxiv-html-paper-highlighter.html">arXiv Papers</a><a href="local-ai-ollama-web-reader.html">Local AI &amp; Ollama</a><a href="chrome-web-highlighter-no-account.html">No-Account Highlighter</a><a href="claude-code-browser-reading-workflow.html">Claude Code Workflow</a></nav>
     </div>
     <div class="container footer-bottom"><span>© 2026 ContextFlow · Maintainer PengheLiu · MIT License</span><span>Web Reading Workbench for Local Knowledge &amp; Local Agents</span></div>
   </footer>
