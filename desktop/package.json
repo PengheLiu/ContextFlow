@@ -21,6 +21,7 @@
     "productName": "ContextFlow",
     "icon": "../assets/icon-512.png",
     "beforePack": "./build-guard.cjs",
+    "afterAllArtifactBuild": "../tools/after-all-artifacts.cjs",
     "artifactName": "ContextFlow-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "../release/.desktop-build.noindex"
@@ -82,6 +83,7 @@
         "zip"
       ],
       "hardenedRuntime": true,
+      "notarize": true,
       "entitlements": "entitlements.mac.plist",
       "entitlementsInherit": "entitlements.mac.plist",
       "binaries": [

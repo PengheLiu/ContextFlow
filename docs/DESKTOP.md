@@ -12,10 +12,10 @@
 
 | 目标 | 当前发布边界（v1.2.0） |
 | --- | --- |
-| macOS Apple Silicon (ARM64) | 官网提供 `ContextFlow-1.2.0-mac-arm64.dmg` + `.sha256`（SHA-256：`aca39c7012baa8827d2d8d2d873455a19c3133f5f21edfa00cb58b5ae37d62b0`，macOS 13.5+）；已完成本机与隔离包验证，未签名、未公证 |
-| macOS Intel (x64) | 官网提供 `ContextFlow-1.2.0-mac-x64.dmg` + `.sha256`（SHA-256：`501bea8836a3aa137562ee5c92e5bca82df4a173f68eb39216d078cd615e691d`，macOS 13.5+）；独立未签名构建，不以 Apple Silicon 结果替代目标机全面验收 |
-| Windows x64 | 官网提供 `ContextFlow-1.2.0-win-x64.exe` + `.sha256`（SHA-256：`918a636c7cff1e4adb3e6ff297462bbbe9876e3e75483cf85e5d5471d5324177`，Windows 10 / 11）；独立未签名构建，首次运行可能触发 SmartScreen |
-| Windows ARM64 | 官网提供 `ContextFlow-1.2.0-win-arm64.exe` + `.sha256`（SHA-256：`4136ea1e60586a142789cef4ec70e621c25d77ff90fb6832dd3fe496bc733aa4`，Windows 11 ARM）；独立未签名构建，首次运行可能触发 SmartScreen |
+| macOS Apple Silicon (ARM64) | 官网提供 `ContextFlow-1.2.0-mac-arm64.dmg` + `.sha256`（SHA-256：`b56e136ea4e47d589eebe02223eff9e0a1bf1290343fdcdc826d65bdfaccc8ff`，macOS 13.5+）；已完成本机与隔离包验证，未签名、未公证；另提供 [Homebrew Tap](https://github.com/PengheLiu/homebrew-tap) |
+| macOS Intel (x64) | 官网提供 `ContextFlow-1.2.0-mac-x64.dmg` + `.sha256`（SHA-256：`615e0e63c557d72b0f34dc80c37a4ac0d33158aa383134607c38d9e9968ac315`，macOS 13.5+）；独立未签名构建，不以 Apple Silicon 结果替代目标机全面验收 |
+| Windows x64 | 官网提供 `ContextFlow-1.2.0-win-x64.exe` + `.sha256`（SHA-256：`35e3539acac82bdc241e07591b0925c2ed1bdb20386dea5cd805a3726436ef4d`，Windows 10 / 11）；独立未签名构建，首次运行可能触发 SmartScreen |
+| Windows ARM64 | 官网提供 `ContextFlow-1.2.0-win-arm64.exe` + `.sha256`（SHA-256：`fc8b6d8d4630160afb6c4789af4d31248e923570d219c2943cbc2a9180f72b73`，Windows 11 ARM）；独立未签名构建，首次运行可能触发 SmartScreen |
 
 发行记录：桌面四端安装包与同版本配套包统一发布在 [GitHub v1.2.0](https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0)，版本与校验和登记于 `product/release.json` 及官网 `updates.json`；后续正式签名发行将使用新版本号。截至 2026-12-18，Chrome 商店公开扩展版本为 1.1.7（1.2.0 即将提交审核，商店可安装版本以实际页面为准）；Native Messaging 一键连接需匹配扩展版本（1.1.0 或更高），保留原扩展和数据，不通过卸载更新。
 
@@ -142,7 +142,7 @@ npm run desktop:prepare -- --platform darwin --arch x64
 npm --prefix desktop run dist -- --mac --x64
 ```
 
-通过 `--release` 准备正式资源会关闭开发扩展 ID。该标志不代替签名、公证与验收。证书和密码应由安全的 CI 配置提供，不写入仓库。双平台流程见 `.github/workflows/desktop.yml`；PR 构建只能生成预览产物，不公开发布。
+通过 `--release` 准备正式资源会关闭开发扩展 ID。该标志不代替签名、公证与验收。证书和密码应由安全的 CI 配置提供，不写入仓库。双平台预览流程见 `.github/workflows/desktop.yml`，正式签名公证发布流与 Apple Developer / SignPath 配置说明见 [macOS 签名公证与发布指南](MACOS_SIGNING_RELEASE.md) 与 `.github/workflows/release-desktop.yml`。
 
 ## 必须在目标系统验证
 

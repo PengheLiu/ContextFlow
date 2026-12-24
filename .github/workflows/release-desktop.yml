@@ -1,0 +1,166 @@
+name: Signed desktop release (macOS notarized + Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_mac:
+        description: 'Build signed, notarized, and stapled macOS ARM64 + Intel installers'
+        type: boolean
+        default: true
+      build_win:
+        description: 'Build Windows x64 + ARM64 installers (unsigned unless SignPath / Authenticode is configured)'
+        type: boolean
+        default: false
+      release_note:
+        description: 'Optional label for this build run (never auto-publishes without manual review)'
+        type: string
+        default: 'signed-release-candidate'
+
+permissions:
+  contents: read
+
+jobs:
+  mac-signed:
+    if: ${{ inputs.build_mac }}
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+            app_dir: mac-arm64
+          - os: macos-15-intel
+            arch: x64
+            app_dir: mac
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify required macOS signing and notarization secrets
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY_B64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          missing=()
+          for var in CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_B64 APPLE_API_KEY_ID APPLE_API_ISSUER; do
+            if [ -z "${!var}" ]; then missing+=("$var"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing required secrets in GitHub Environment 'release': ${missing[*]}"
+            echo "Follow docs/MACOS_SIGNING_RELEASE.md to configure Apple Developer ID & App Store Connect API Key."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+
+      - run: npm ci
+      - run: npm run desktop:install
+      - run: npm run test:desktop
+      - run: npm run desktop:prepare -- --release --platform darwin --arch ${{ matrix.arch }}
+      - run: npm run test:desktop:smoke
+
+      - name: Decode App Store Connect API Key to runner temp
+        shell: bash
+        env:
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY_B64 }}
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$APPLE_API_KEY_B64" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "APPLE_API_KEY=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Build, sign, notarize, and staple macOS installers
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'true'
+        run: npm --prefix desktop run dist -- --mac --${{ matrix.arch }}
+
+      - name: Verify shipped runtime, codesign, Gatekeeper spctl, and stapled notarization ticket
+        shell: bash
+        run: |
+          APP_PATH="release/.desktop-build.noindex/${{ matrix.app_dir }}/ContextFlow.app"
+          DMG_PATH=$(ls release/desktop/ContextFlow-*-mac-${{ matrix.arch }}.dmg | head -n 1)
+          node tools/check-desktop-package.mjs "$APP_PATH"
+          node tools/notarize-mac.mjs --verify "$APP_PATH" --dmg "$DMG_PATH"
+
+      - name: Remove temporary API key material
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contextflow-desktop-signed-darwin-${{ matrix.arch }}
+          path: |
+            release/desktop/*.dmg
+            release/desktop/*.zip
+            release/desktop/*.blockmap
+            release/desktop/*.yml
+            release/desktop/*.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  win-release:
+    if: ${{ inputs.build_win }}
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm run desktop:install
+      - run: npm run test:desktop
+      - run: npm run desktop:prepare -- --release --platform win32 --arch ${{ matrix.arch }}
+      - run: npm run test:desktop:smoke
+      - name: Build Windows installer
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: npm --prefix desktop run dist -- --win --${{ matrix.arch }}
+      - run: node tools/check-desktop-package.mjs
+      - name: Upload Windows installer artifact (ready for SignPath Foundation submission)
+        id: upload-win
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: contextflow-desktop-release-win32-${{ matrix.arch }}
+          path: |
+            release/desktop/*.exe
+            release/desktop/*.blockmap
+            release/desktop/*.yml
+            release/desktop/*.sha256
+          if-no-files-found: error
+          retention-days: 30

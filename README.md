@@ -73,7 +73,7 @@
 
 ### 开启 AI 与笔记同步（可选桌面端）
 
-1. 前往[官网下载页](https://pengheliu.github.io/ContextFlow/download.html)下载对应系统的 **桌面端 v1.2.0**（支持 **macOS Apple Silicon / Intel** 与 **Windows x64 / ARM64**，内置运行环境，无需 Node.js、Git 或终端）。
+1. 前往[官网下载页](https://pengheliu.github.io/ContextFlow/download.html)下载对应系统的 **桌面端 v1.2.0**（支持 **macOS Apple Silicon / Intel** 与 **Windows x64 / ARM64**，内置运行环境，无需 Node.js、Git 或终端）；macOS 开发者也可通过 [Homebrew Tap](https://github.com/PengheLiu/homebrew-tap) 安装：`brew tap pengheliu/tap && brew trust pengheliu/tap && brew install --cask pengheliu/tap/contextflow`。
 2. 打开桌面端后，在扩展「连接与设置」点击「连接桌面端」，于桌面弹窗点击「允许连接」。
 3. 一键启用本机发现的 Agent / 模型或 **Obsidian Vault / 思源笔记 / 本地 Markdown 目录**，回到网页即可流式追问与同步笔记。
 

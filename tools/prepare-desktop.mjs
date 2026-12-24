@@ -87,8 +87,8 @@ const desktopSources = readdirSync(join(root, 'desktop')).filter(file => /\.(?:m
   .map(file => `desktop/${file}`);
 writeFileSync(join(build, 'target.json'), JSON.stringify({ platform, arch, node: VERSION, sha256: hashes[target],
   sources: Object.fromEntries([...runtimeFiles, 'package.json', 'desktop/package.json', ...desktopSources,
-    'desktop/ui/index.html', 'desktop/ui/styles.css', 'desktop/native/menu-bar.m', 'tools/prepare-desktop.mjs', 'tools/node-license.mjs',
-    'tools/package-desktop.mjs', 'tools/artifact-output.mjs',
+    'desktop/ui/index.html', 'desktop/ui/styles.css', 'desktop/native/menu-bar.m', 'desktop/entitlements.mac.plist', 'tools/prepare-desktop.mjs', 'tools/node-license.mjs',
+    'tools/package-desktop.mjs', 'tools/artifact-output.mjs', 'tools/notarize-mac.mjs', 'tools/after-all-artifacts.cjs',
     'assets/trayTemplate.svg', 'assets/trayTemplate.png', 'assets/trayTemplate@2x.png',
     ...Object.keys(uiBuild.metafile.inputs).map(file => relative(root, file))]
     .map(file => [file.replaceAll('\\', '/'), createHash('sha256').update(readFileSync(join(root, file))).digest('hex')])),

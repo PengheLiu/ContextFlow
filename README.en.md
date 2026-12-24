@@ -73,7 +73,7 @@
 
 ### Add AI & note sync (Optional desktop app)
 
-1. Download **Desktop v1.2.0** (**macOS Apple Silicon / Intel** and **Windows x64 / ARM64**) from the [desktop download page](https://pengheliu.github.io/ContextFlow/en/download.html) (bundled runtime—no Node.js, Git, or terminal needed).
+1. Download **Desktop v1.2.0** (**macOS Apple Silicon / Intel** and **Windows x64 / ARM64**) from the [desktop download page](https://pengheliu.github.io/ContextFlow/en/download.html) (bundled runtime—no Node.js, Git, or terminal needed). On macOS, developers can also install via [Homebrew Tap](https://github.com/PengheLiu/homebrew-tap): `brew tap pengheliu/tap && brew trust pengheliu/tap && brew install --cask pengheliu/tap/contextflow`.
 2. Open the desktop app, click **Connect Desktop** in the extension's **Connection & Settings**, and confirm **Allow** in the desktop prompt.
 3. Enable a discovered local agent, model, Obsidian vault, or SiYuan workspace in one click and return to reading.
 
