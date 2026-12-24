@@ -62,7 +62,7 @@
 - 每次发新版桌面端，只需更新 `Casks/contextflow.rb` 中的 `version` 与两个架构的 `sha256`（与 GitHub Release `.sha256` 完全一致）。
 
 ### 2. Windows 免费开源代码签名：SignPath Foundation（\$0）
-ContextFlow 为 MIT 开源项目且构建全在 GitHub Actions 公开执行，已满足 [SignPath Foundation](https://signpath.org/open-source) 免费 EV 证书签名条件。提交申请时可直接参考以下信息：
+ContextFlow 为 MIT 开源项目且构建全在 GitHub Actions 公开执行，已满足 [SignPath Foundation](https://signpath.org/apply) 免费 EV 证书签名条件。提交申请时可直接参考以下信息：
 - **Repository**：`https://github.com/PengheLiu/ContextFlow`
 - **License**：MIT（OSI-approved, no commercial dual-licensing, no proprietary code）
 - **Build System**：GitHub Actions（`.github/workflows/desktop.yml` & `.github/workflows/release-desktop.yml`, GitHub-hosted runners only）
