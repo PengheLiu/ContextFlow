@@ -41,6 +41,7 @@ import { summarizeArticleCounts, formatArticleCounts } from '../core/reading-rec
 import { companionInfo, desktopDownloadUrl } from '../core/companion-info.js';
 import { shouldShowRevisitBanner, normalizeProgressEntry } from '../core/reading-progress.js';
 import { buildObsidianNewUri, openObsidianUri } from '../core/obsidian-uri.js';
+import { formatVaultContextForPrompt } from '../core/vault-radar.js';
 import { isEnglishLocale, t } from '../core/i18n.js';
 import { assetIds, inlineAssetTokens, splitAssetDocument } from '../core/assets.js';
 import { urlKey, articleIdentity, eventIdentityKey } from '../core/urlkey.js';
@@ -129,6 +130,11 @@ export class App {
     // 覆盖上传正文到轮询完成的整个提交窗口，避免连点重复排队。
     this.explainSubmissions = new Map();
     this.translationSubmissions = new Map();
+    // v2.0 免桌面端直连能力快照与 Vault Radar 共鸣缓存
+    this.directCaps = null;
+    this.vaultRadarMatches = [];
+    this._vaultRadarQuerySeq = 0;
+    this._vaultRadarLoadedFor = '';
   }
 
   async start() {
@@ -206,6 +212,7 @@ export class App {
     // Local records are ready independently of a slow/offline companion. A
     // route switch must never wait for network reconciliation or asset upload.
     this.sync().then(() => { if (this.isCurrentArticle() && this.panel.open) this.autoSummarize(); }).catch(() => {});
+    this.refreshCapabilities().catch(() => {});
     if (this.identityMigration?.ambiguous) this.panel.syncMsg('部分历史记录的文章归属无法确认，已原样保留在阅读库；不会自动合并或删除。');
     console.log('[ContextFlow] 就绪', { key: this.key, n: this.items.length, online: this.online });
   }
@@ -256,6 +263,7 @@ export class App {
 
   deactivate() {
     this.retired = true; this.suspended = true;
+    this._vaultRadarQuerySeq++;
     this.observer?.disconnect(); clearTimeout(this.timer); clearTimeout(this.maxWaitTimer); clearTimeout(this.autoSyncTimer); clearTimeout(this._jumpHoverTimer); clearTimeout(this._progressSaveTimer);
     this.timer = null; this.maxWaitTimer = null; this._progressSaveTimer = null;
     const cancelRaf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
@@ -279,7 +287,7 @@ export class App {
     this.assetUrls?.clear?.();
     // Background callbacks may persist their own article, but cannot repaint or
     // restore the root margin of a new page. This is not a canceled AI request.
-    this.panel = { render() {}, renderStatus() {}, renderBrief() {}, renderLookupPreview() {}, syncMsg() {} };
+    this.panel = { render() {}, renderStatus() {}, renderBrief() {}, renderLookupPreview() {}, syncMsg() {}, setVaultRadarMatches() {}, setVaultRadarReauth() {} };
   }
 
   /**
@@ -309,6 +317,10 @@ export class App {
       getStats: () => this.stats,
       getNote: () => this.noteDraft ?? this.noteItem()?.value ?? '',
       isOnline: () => this.online,
+      getDirectCapabilities: () => this.directCaps,
+      onAskWithVault: (matches) => this.askWithVaultRadar(matches),
+      onReauthVault: () => this.reauthAndRefreshVault(),
+      onConnectVault: () => this.openConnectionSettings?.(),
       canConnectNative: () => typeof this.connectDesktopNative === 'function',
       onConnectNative: async () => { await this.connectDesktopNative?.(); await this.refreshConnection(); },
       canConnectService: () => typeof this.openConnectionSettings === 'function',
@@ -372,7 +384,7 @@ export class App {
       onFlushEdits: () => this.flushInlineEdits(),
       // Panel 构造时会恢复“上次保持展开”的状态；把速览放到微任务，
       // 等 this.panel 完成赋值后再执行，避免刷新时访问尚未挂载的 panel。
-      onOpen: () => queueMicrotask(() => this.autoSummarize()),
+      onOpen: () => queueMicrotask(() => { this.autoSummarize(); void this.refreshVaultRadar(); }),
       onSummarize: (fresh) => this.autoSummarize(fresh),
       onRetryLookup: (id) => this.retryLookup(id),
       onCopyMarkdown: () => this.copyMarkdown(),
@@ -381,6 +393,9 @@ export class App {
       onReviewAction: (action) => this.onReviewAction?.(action),
       getSyncBackend: () => this.online ? (this.serviceConfig?.sync?.backend || '') : '',
       onSync: async () => {
+        if (!this.online && this.hasDirectSync()) {
+          return this.syncDirect();
+        }
         await this.flushInlineEdits();
         await api.flushAssets();
         // Another autosave may already hold a queue lease. Wait for its ack,
@@ -439,8 +454,12 @@ export class App {
     for (const ctl of this.lookupRuns.values()) ctl.abort();
     this.lookupRuns.clear();
     this.briefController?.abort();
-    for (const run of this.translationSubmissions.values()) run.canceled = true;
+    for (const run of this.translationSubmissions.values()) {
+      run.canceled = true;
+      run.controller?.abort();
+    }
     this.translationSubmissions.clear();
+    this._vaultRadarQuerySeq++;
     this.unsubscribeTheme?.(); this.unsubscribeTheme = null;
     for (const [target, type, listener, options] of this.pageListeners || []) target.removeEventListener(type, listener, options);
     this.pageListeners = [];
@@ -471,17 +490,255 @@ export class App {
   }
 
   // ---------- 服务对账 ----------
+  hasDirectLlm() {
+    return !this.online && Boolean(this.directCaps?.directLlmReady) && typeof this.streamDirectLlm === 'function';
+  }
+
+  hasDirectAi() {
+    return this.online || this.hasDirectLlm();
+  }
+
+  hasDirectVaultSync() {
+    return !this.online
+      && Boolean(this.directCaps?.vaultReady || this.directCaps?.vaultNeedsReauth)
+      && typeof this.syncDirectVault === 'function';
+  }
+
+  hasDirectSiYuanSync() {
+    return !this.online
+      && Boolean(this.directCaps?.directSiYuanReady)
+      && typeof this.syncDirectSiYuan === 'function';
+  }
+
+  hasDirectSync() {
+    return this.hasDirectVaultSync() || this.hasDirectSiYuanSync();
+  }
+
+  articleExcerpt(maxChars = 6000) {
+    if (typeof document === 'undefined' || !document.body) return '';
+    if (!this.index) {
+      try { this.index = buildTextIndex(document.body); } catch { /* ignore */ }
+    }
+    const indexed = this.index?.text || '';
+    if (indexed) return indexed.slice(0, maxChars);
+    return String(document.body?.innerText || document.body?.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, maxChars);
+  }
+
+  directConversationHistory(maxTurns = 6) {
+    const turns = [];
+    const doneItems = this.items
+      .filter((e) => !e.deletedAt && e.value && (e.action === 'summary' || e.action === 'explain'))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+      .slice(-maxTurns);
+    for (const ev of doneItems) {
+      if (ev.action === 'summary') {
+        turns.push({ role: 'user', content: '请总结这篇文章的核心内容。' });
+        turns.push({ role: 'assistant', content: String(ev.value).slice(0, 1200) });
+      } else {
+        const q = ev.extra?.question ? `${ev.text ? `「${String(ev.text).slice(0, 200)}」` : ''} ${ev.extra.question}` : String(ev.text || '').slice(0, 240);
+        if (q.trim()) {
+          turns.push({ role: 'user', content: q.trim() });
+          turns.push({ role: 'assistant', content: String(ev.value).slice(0, 1200) });
+        }
+      }
+    }
+    return turns;
+  }
+
+  async refreshCapabilities() {
+    if (this.retired || this.stopped || typeof this.getCapabilities !== 'function') return null;
+    try {
+      const caps = await this.getCapabilities();
+      if (!this.isCurrentArticle()) return null;
+      this.directCaps = caps && typeof caps === 'object' ? caps : null;
+      this.panel?.renderStatus?.();
+      if (this.directCaps?.vaultReady || this.directCaps?.vaultNeedsReauth) {
+        void this.refreshVaultRadar();
+      } else {
+        this.vaultRadarMatches = [];
+        this.panel?.setVaultRadarMatches?.([], { configured: false, needsReauth: false });
+      }
+      if (this.panel?.open && !this.briefBusy) {
+        const hasBrief = this.items.some((e) => e.action === 'summary' && e.value && !e.deletedAt);
+        if (!hasBrief && this.hasDirectLlm()) {
+          this.panel.renderBrief({
+            state: 'idle',
+            text: t('cf_brief_on_demand', '按需生成文章要点。生成时会发送正文给你配置的模型或 Agent，可能产生费用。'),
+            retry: true,
+            initial: true,
+          });
+        }
+      }
+      return this.directCaps;
+    } catch {
+      return null;
+    }
+  }
+
+  async refreshVaultRadar({ force = false } = {}) {
+    if (this.retired || this.stopped || typeof this.queryVaultRadar !== 'function') return null;
+    const caps = this.directCaps;
+    if (!caps) return null;
+    if (caps.vaultNeedsReauth && !caps.vaultReady) {
+      this.vaultRadarMatches = [];
+      this.panel?.setVaultRadarReauth?.(caps.vaultName || '');
+      return null;
+    }
+    if (!caps.vaultReady) {
+      this.vaultRadarMatches = [];
+      this.panel?.setVaultRadarMatches?.([], { configured: false, needsReauth: false });
+      return null;
+    }
+    if (!force && this._vaultRadarLoadedFor === this.key && this.vaultRadarMatches.length) {
+      return this.vaultRadarMatches;
+    }
+    const seq = ++this._vaultRadarQuerySeq;
+    const mode = caps.vaultMode === 'markdown' ? 'markdown' : 'obsidian';
+    try {
+      const res = await this.queryVaultRadar({
+        mode,
+        title: this.articleTitle || document.title || '',
+        url: this.articleUrl || location.href,
+        urlKey: this.key,
+        text: this.articleExcerpt(6000),
+        limit: 5,
+      });
+      if (!this.isCurrentArticle() || seq !== this._vaultRadarQuerySeq) return null;
+      if (!res || typeof res !== 'object') return null;
+      if (res.needsReauth && (!Array.isArray(res.matches) || !res.matches.length)) {
+        this.vaultRadarMatches = [];
+        this.panel?.setVaultRadarReauth?.(res.vaultName || caps.vaultName || '');
+        return null;
+      }
+      const matches = Array.isArray(res.matches) ? res.matches : [];
+      this.vaultRadarMatches = matches;
+      this._vaultRadarLoadedFor = this.key;
+      this.panel?.setVaultRadarMatches?.(matches, {
+        configured: res.configured !== false,
+        needsReauth: Boolean(res.needsReauth),
+      });
+      return matches;
+    } catch {
+      return null;
+    }
+  }
+
+  async reauthAndRefreshVault() {
+    if (typeof this.reauthDirectVault !== 'function') {
+      this.openConnectionSettings?.();
+      return null;
+    }
+    const mode = this.directCaps?.vaultMode === 'markdown' ? 'markdown' : 'obsidian';
+    const res = await this.reauthDirectVault({ mode, intent: 'reauth' });
+    await this.refreshCapabilities();
+    if (res?.ok) {
+      await this.refreshVaultRadar({ force: true });
+    }
+    return res;
+  }
+
+  async syncDirect() {
+    await this.flushInlineEdits();
+    if (this.localSaves?.size) await Promise.all(this.localSaves);
+
+    if (this.hasDirectVaultSync()) {
+      const mode = this.directCaps?.vaultMode === 'markdown' ? 'markdown' : 'obsidian';
+      const includeCleanArticle = Boolean(this.directCaps?.includeCleanArticle);
+      const syncPayload = {
+        urlKey: this.key,
+        mode,
+        includeCleanArticle,
+        article: {
+          urlKey: this.key,
+          title: this.articleTitle,
+          url: this.articleUrl,
+          ...(includeCleanArticle ? { text: this.articleExcerpt(50000) } : {}),
+        },
+        locale: isEnglishLocale() ? 'en' : 'zh',
+      };
+
+      if (this.directCaps?.vaultNeedsReauth && !this.directCaps?.vaultReady) {
+        if (typeof this.reauthDirectVault !== 'function') {
+          throw Object.assign(new Error('文件夹授权已失效，请在扩展设置页重新授权'), { code: 'NEEDS_REAUTH' });
+        }
+        const reauth = await this.reauthDirectVault({ mode, intent: 'reauth' });
+        if (!reauth?.ok) {
+          return { cancelled: true, backend: mode, articles: 0, inserted: 0, updated: 0 };
+        }
+        await this.refreshCapabilities();
+      }
+
+      const invokeVaultSync = async () => {
+        try {
+          return await this.syncDirectVault(syncPayload);
+        } catch (err) {
+          if (err?.code === 'NEEDS_REAUTH') {
+            return { ok: false, code: 'NEEDS_REAUTH', error: err.message };
+          }
+          throw err;
+        }
+      };
+
+      let res = await invokeVaultSync();
+      if (res && res.ok === false && res.code === 'NEEDS_REAUTH' && typeof this.reauthDirectVault === 'function') {
+        const reauth = await this.reauthDirectVault({ mode, intent: 'reauth' });
+        if (!reauth?.ok) {
+          return { cancelled: true, backend: mode, articles: 0, inserted: 0, updated: 0 };
+        }
+        await this.refreshCapabilities();
+        res = await invokeVaultSync();
+      }
+
+      if (res && res.ok === false) {
+        throw Object.assign(new Error(res.error || '同步到笔记库失败'), { code: res.code || 'VAULT_SYNC_ERROR' });
+      }
+
+      const normalized = {
+        ...(res || {}),
+        backend: res?.backend || mode,
+        articles: res?.articles ?? 1,
+        files: res?.files?.length ? res.files : [res?.fileName].filter(Boolean),
+      };
+      if (normalized.inserted || normalized.updated || normalized.clipChanged) {
+        this.noteExportSuccess();
+      }
+      void this.refreshVaultRadar({ force: true });
+      return normalized;
+    }
+
+    if (this.hasDirectSiYuanSync()) {
+      const res = await this.syncDirectSiYuan(this.key);
+      const normalized = {
+        ...(res || {}),
+        backend: 'siyuan',
+        articles: res?.articles ?? 1,
+        docs: res?.docs?.length ? res.docs : (res?.docId ? [this.articleTitle || res.docId] : []),
+      };
+      if (normalized.inserted || normalized.updated) {
+        this.noteExportSuccess();
+      }
+      return normalized;
+    }
+
+    throw Object.assign(new Error('尚未配置免桌面端同步目标'), { code: 'NO_VAULT_TARGET' });
+  }
+
   async refreshConnection() {
     if (this.stopped) return;
-    await this.sync();
-    if (this.stopped || this.briefBusy) return;
+    await Promise.all([this.sync(), this.refreshCapabilities()]);
+    if (this.stopped) return;
+    void this.refreshVaultRadar({ force: true });
+    if (this.briefBusy) return;
     const hasBrief = this.items.some((event) => event.action === 'summary' && event.value && !event.deletedAt);
-    if (!hasBrief && this.online) this.panel.renderBrief({
-      state: 'idle', text: this.serviceInfo?.explainConfigured === false
+    if (!hasBrief && (this.online || this.hasDirectLlm())) this.panel.renderBrief({
+      state: 'idle', text: this.online && this.serviceInfo?.explainConfigured === false
         ? '服务已连接。可先同步笔记，需要 AI 时再配置模型。'
         : '连接与配置已更新。需要时点击生成速览，不会因重新连接自动调用模型。',
-      configure: this.serviceInfo?.explainConfigured === false,
-      retry: this.serviceInfo?.explainConfigured !== false, initial: true,
+      configure: this.online && this.serviceInfo?.explainConfigured === false,
+      retry: !this.online || this.serviceInfo?.explainConfigured !== false, initial: true,
     });
   }
 
@@ -1606,6 +1863,31 @@ export class App {
   syncExplainQuickChips(pop = this.pops?.explain) {
     if (!pop?.setQuickPromptState) return;
     if (!this.online) {
+      if (this.hasDirectLlm()) {
+        if (this.directCaps?.vaultReady) {
+          pop.setQuickPromptState(0, null);
+        } else if (this.directCaps?.vaultNeedsReauth) {
+          pop.setQuickPromptState(0, {
+            label: t('cf_chip_reauth_vault', '重新授权笔记库'),
+            title: t('cf_chip_reauth_vault_tip', '一键重新授权本地笔记库后即可对照旧笔记'),
+            needsAuth: true,
+            featured: false,
+            onAction: () => { void this.reauthAndRefreshVault(); },
+          });
+        } else {
+          pop.setQuickPromptState(0, {
+            label: t('cf_chip_bind_vault', '先绑定笔记库'),
+            title: t('cf_chip_bind_vault_tip', '在设置页选择本地 Obsidian / Markdown 文件夹后即可免桌面端对照旧笔记'),
+            needsAuth: true,
+            featured: false,
+            onAction: () => {
+              pop?.close?.();
+              this.openConnectionSettings?.();
+            },
+          });
+        }
+        return;
+      }
       pop.setQuickPromptState(0, null);
       return;
     }
@@ -1779,7 +2061,7 @@ export class App {
     const pop = this.tipFor('translate');
     this.hideTbSoon();
     pop.open(range.getBoundingClientRect()).foot('');
-    if (!this.online) {
+    if (!this.hasDirectAi()) {
       this.showUnpairedAiHint(pop, { kind: 'translate', range });
       return;
     }
@@ -1793,10 +2075,44 @@ export class App {
     }
     const run = { token: Symbol('translation'), pop };
     this.translationSubmissions.set(subject, run); pop.articleTranslationToken = run.token;
-    const tk = ticker(pop, '翻译中');
+    const tk = ticker(pop, t('cf_direct_translating', '翻译中'));
     const visible = () => this.isCurrentArticle() && run.pop?.open$ && run.pop.articleTranslationToken === run.token;
     run.promise = (async () => {
     try {
+      if (!this.online && this.hasDirectLlm()) {
+        const ctl = new AbortController();
+        run.controller = ctl;
+        const res = await this.streamDirectLlm(
+          {
+            kind: 'translate',
+            text,
+            urlKey: this.key,
+            articleTitle: this.articleTitle,
+            articleUrl: this.articleUrl,
+            articleText: this.articleExcerpt(6000),
+            target: this.target || '',
+            locale: isEnglishLocale() ? 'en' : 'zh',
+          },
+          (_delta, fullText) => {
+            if (!run.canceled && !this.stopped && visible()) {
+              run.pop.preview?.(fullText, t('cf_direct_translating', '翻译中'));
+            }
+          },
+          ctl.signal,
+        );
+        if (run.canceled || this.stopped) return;
+        const ms = tk.stop();
+        if (visible()) {
+          run.pop.answer(res.text).foot(this.meta({ model: res.model, ms }));
+        }
+        this.saveLookup('translate', {
+          text,
+          value: res.text,
+          anchor,
+          extra: { target: this.target || '', model: res.model || '', via: 'direct-llm' },
+        });
+        return;
+      }
       await this.uploadArticle();      // 按需：只为真正查过的页面存正文
       if (run.canceled || this.stopped) return;
       const { translation, cached, usage, model, truncated, target, ctx } =
@@ -1812,7 +2128,7 @@ export class App {
     } catch (e) {
       tk.stop();
       if (run.canceled || this.stopped) return;
-      const status = this.online && e.status ? 'error' : 'deferred';
+      const status = (this.online && e.status) || (!this.online && this.hasDirectLlm()) ? 'error' : 'deferred';
       this.saveLookup('translate', {
         text, value: null, anchor,
         extra: { target: this.target || '', offset, status, error: e.message,
@@ -1848,25 +2164,26 @@ export class App {
       || b.index - a.index)[0]?.e;
     const question = cleanQuestion(prev?.extra?.question);
     const questionDisplay = displayQuestion(prev?.extra) || question;
+    const aiReady = this.hasDirectAi();
     if (prev) pop.supplement?.(prev.id, prev.extra?.supplement || '');
     if (prev?.value) {
-      pop.setQuickPromptsVisible?.(this.online);
+      pop.setQuickPromptsVisible?.(aiReady);
       this.syncExplainQuickChips(pop);
       pop.answer(prev.value).foot('本地已有回答 · 点击上方重新解释，或修改问题后提问').showRefresh(true);
-      this.attachNotesAuthActionIfNeeded(pop, prev.value);
+      if (this.online) this.attachNotesAuthActionIfNeeded(pop, prev.value);
     } else if (prev?.extra?.status === 'running') {
-      pop.setQuickPromptsVisible?.(this.online);
+      pop.setQuickPromptsVisible?.(aiReady);
       this.syncExplainQuickChips(pop);
       pop.body(prev.extra.progress || '这段正在解释中…', 'prog');
     } else if (prev?.extra?.status === 'deferred') {
-      pop.setQuickPromptsVisible?.(this.online);
+      pop.setQuickPromptsVisible?.(aiReady);
       this.syncExplainQuickChips(pop);
       pop.body('当前离线，记录已保留', 'bad');
     } else if (prev?.extra?.status === 'error') {
-      pop.setQuickPromptsVisible?.(this.online);
+      pop.setQuickPromptsVisible?.(aiReady);
       this.syncExplainQuickChips(pop);
       pop.body(`解释失败：${prev.extra.error || '未知错误'}`, 'bad');
-    } else if (!this.online) {
+    } else if (!aiReady) {
       void this.showUnpairedAiHint(pop, { kind: 'explain', range });
       this.syncExplainSubmit(pop);
       return;
@@ -1899,7 +2216,7 @@ export class App {
       pop.body('选区已丢失，请重新划选后再提问。', 'bad').foot('');
       return;
     }
-    if (!this.online && typeof this.openConnectionSettings === 'function') {
+    if (!this.hasDirectAi() && typeof this.openConnectionSettings === 'function') {
       void this.showUnpairedAiHint(pop, { kind: 'explain', range: ctx.range || null });
       return;
     }
@@ -1920,6 +2237,39 @@ export class App {
     try {
       const draft = { text: ctx.text, question, questionLabel, anchor: ctx.anchor, offset: ctx.offset };
       const { id, jobId } = this.beginLookup(draft);
+      if (!this.online && this.hasDirectLlm()) {
+        if (!this.items.some((e) => e.id === id && e.extra?.status === 'running')) return;
+        if (tk.current && pop.open$) {
+          pop.supplement?.(id, this.items.find((e) => e.id === id)?.extra?.supplement || '');
+        }
+        const compareNotes = meta?.chipId === 'check-notes';
+        let vaultContext = null;
+        if (compareNotes) {
+          let matches = this.vaultRadarMatches;
+          if (typeof this.queryVaultRadar === 'function' && this.directCaps?.vaultReady) {
+            const mode = this.directCaps?.vaultMode === 'markdown' ? 'markdown' : 'obsidian';
+            const queried = await this.queryVaultRadar({
+              mode,
+              title: this.articleTitle || document.title || '',
+              url: this.articleUrl || location.href,
+              urlKey: this.key,
+              text: this.articleExcerpt(6000),
+              selection: ctx.text,
+              limit: 5,
+            }).catch(() => null);
+            if (Array.isArray(queried?.matches) && queried.matches.length) matches = queried.matches;
+          }
+          vaultContext = formatVaultContextForPrompt(matches, { locale: isEnglishLocale() ? 'en' : 'zh' }) || null;
+        }
+        tk.label(compareNotes ? t('cf_direct_comparing', '正在对照笔记库生成回答…') : t('cf_direct_streaming', '正在生成回答…'));
+        await this.streamDirectExplain(id, draft, {
+          kind: compareNotes ? 'compare-notes' : 'explain',
+          vaultContext,
+          pop,
+          tk,
+        });
+        return;
+      }
       await this.uploadArticle();
       if (!this.items.some(e => e.id === id && e.extra?.status === 'running')) return;
       if (tk.current && pop.open$) {
@@ -1940,6 +2290,137 @@ export class App {
       if (this.explainSubmissions.get(key) === submission) this.explainSubmissions.delete(key);
       this.syncExplainSubmit(pop);
       if (pop !== this.pops?.explain) this.syncExplainSubmit();
+    }
+  }
+
+  /** Vault Radar 侧栏一键「对照这些旧笔记问 AI」：复用标准 explain 记录落库、渲染与同步。 */
+  async askWithVaultRadar(matches = null) {
+    if (!this.isCurrentArticle()) return;
+    if (!this.hasDirectAi()) {
+      this.panel?.showToast?.(
+        t('cf_vault_ask_need_ai', '请先在设置页配置免桌面端 AI 模型或连接桌面端，即可对照旧笔记提问。'),
+        {
+          duration: 4500,
+          actionLabel: t('cf_vault_open_settings', '配置 AI'),
+          onAction: () => this.openConnectionSettings?.(),
+        },
+      );
+      return;
+    }
+    const noteList = Array.isArray(matches) && matches.length ? matches : this.vaultRadarMatches;
+    const locale = isEnglishLocale() ? 'en' : 'zh';
+    const vaultContext = formatVaultContextForPrompt(noteList, { locale });
+    let text = this.articleTitle || this.articleUrl || this.key;
+    let anchor = null;
+    let offset;
+    try {
+      const sel = globalThis.getSelection?.();
+      if (sel && !sel.isCollapsed && sel.rangeCount) {
+        const range = sel.getRangeAt(0);
+        const container = range.commonAncestorContainer;
+        const el = container?.nodeType === 1 ? container : container?.parentElement;
+        if (!el?.closest?.('[data-contextflow]')) {
+          const picked = String(range).trim();
+          if (picked.length >= 2) {
+            text = picked;
+            ({ anchor, offset } = this.snapshot(range));
+          }
+        }
+      }
+    } catch { /* fall back to article title */ }
+
+    const question = t(
+      'cf_prompt_compare_vault_notes',
+      '请对照我笔记库中这些相关旧笔记，指出当前文章与旧笔记的呼应、延伸或观点冲突，并用 [[笔记标题]] 注明出处。',
+    );
+    const questionLabel = t('cf_chip_check_notes', '对照我的笔记');
+    const draft = { text, question, questionLabel, anchor, offset };
+    const { id } = this.beginLookup(draft);
+    this.panel?.toggle?.(true);
+    this.panel?.select?.('records');
+    this.panel?.focusLookup?.('explain', id);
+
+    if (!this.online && this.hasDirectLlm()) {
+      await this.streamDirectExplain(id, draft, {
+        kind: 'compare-notes',
+        vaultContext: vaultContext || null,
+      });
+      return;
+    }
+    await this.uploadArticle();
+    await this.pollExplain(id, {
+      ...draft,
+      question: vaultContext ? `${question}\n\n${vaultContext}` : question,
+    }, { fresh: true });
+  }
+
+  /** 免桌面端直连 LLM 流式解释/笔记对照：实时写入浮层与侧栏预览，完成后落盘标准 explain 记录。 */
+  async streamDirectExplain(id, draft, { kind = 'explain', vaultContext = null, pop = null, tk = null } = {}) {
+    const live = () => pop && pop.open$ && this.watching === id && tk?.current !== false;
+    const ctl = new AbortController();
+    this.lookupRuns.get(id)?.abort();
+    this.lookupRuns.set(id, ctl);
+    const alive = () => !ctl.signal.aborted && this.items.some((e) => e.id === id);
+    if (tk?.current !== false) this.watching = id;
+    const progressLabel = kind === 'compare-notes'
+      ? t('cf_direct_comparing', '正在对照笔记库生成回答…')
+      : t('cf_direct_streaming', '正在生成回答…');
+    this.patchLookup(id, { status: 'running', progress: progressLabel, error: '' });
+    try {
+      const res = await this.streamDirectLlm(
+        {
+          kind,
+          text: draft.text,
+          question: draft.question,
+          urlKey: this.key,
+          articleTitle: this.articleTitle,
+          articleUrl: this.articleUrl,
+          articleText: this.articleExcerpt(14000),
+          history: this.directConversationHistory(),
+          vaultContext,
+          locale: isEnglishLocale() ? 'en' : 'zh',
+        },
+        (_delta, fullText) => {
+          if (!alive()) return;
+          this.panel.renderLookupPreview?.(id, fullText);
+          if (live()) {
+            tk?.label(progressLabel);
+            pop.preview?.(fullText, progressLabel);
+          }
+        },
+        ctl.signal,
+      );
+      if (!alive()) { tk?.stop(); return; }
+      const ms = tk?.stop() ?? 0;
+      this.saveLookup('explain', {
+        text: draft.text,
+        value: res.text,
+        anchor: draft.anchor,
+        extra: {
+          question: draft.question || '',
+          ...(draft.questionLabel ? { questionLabel: draft.questionLabel } : {}),
+          model: res.model || '',
+          via: 'direct-llm',
+          ...(kind === 'compare-notes' ? { kind: 'compare-notes' } : {}),
+        },
+      });
+      if (live()) {
+        pop.answer(res.text).foot(this.meta({ model: res.model, ms })).showRefresh(true);
+      }
+    } catch (e) {
+      tk?.stop();
+      if (ctl.signal.aborted || !this.items.some((x) => x.id === id)) return;
+      const status = e.code === 'ABORTED' || e.code === 'LLM_ABORTED' ? 'canceled' : 'error';
+      this.patchLookup(id, { status, error: e.message, progress: '' });
+      if (live()) pop.body(`解释失败：${e.message}`, 'bad').foot(this.hintFor(e));
+    } finally {
+      tk?.stop();
+      if (!this.lookupRuns.has(id) || this.lookupRuns.get(id) === ctl) this.panel.renderLookupPreview?.(id, '');
+      if (this.lookupRuns.get(id) === ctl) {
+        this.lookupRuns.delete(id);
+        if (this.watching === id) this.watching = null;
+      }
+      this.syncExplainSubmit();
     }
   }
 
@@ -2113,7 +2594,7 @@ export class App {
     // 展开侧栏只是查看记录，不代表同意上传正文或调用付费模型。
     // 只有明确点击「生成速览 / 重新生成」才继续下面的网络路径。
     if (!fresh) {
-      if (!this.online) {
+      if (!this.hasDirectAi()) {
         this.panel.renderBrief({
           state: 'idle',
           text: t('cf_brief_need_desktop', '连接桌面端后，可以一键生成文章要点。现在可直接划词批注或写下自己的笔记。'),
@@ -2121,12 +2602,12 @@ export class App {
         });
         return;
       }
-      this.panel.renderBrief(this.serviceInfo?.explainConfigured === false
+      this.panel.renderBrief(this.online && this.serviceInfo?.explainConfigured === false
         ? { state: 'idle', text: t('cf_brief_ai_unconfigured', 'AI 尚未配置，可先写批注与自己的笔记。需要时再配置模型或 Agent。'), configure: true }
         : { state: 'idle', text: t('cf_brief_on_demand', '按需生成文章要点。生成时会发送正文给你配置的模型或 Agent，可能产生费用。'), retry: true, initial: true });
       return;
     }
-    if (!this.online) {
+    if (!this.hasDirectAi()) {
       this.panel.renderBrief({
         state: 'idle',
         text: t('cf_brief_need_desktop', '连接桌面端后，可以一键生成文章要点。现在可直接划词批注或写下自己的笔记。'),
@@ -2134,7 +2615,7 @@ export class App {
       });
       return;
     }
-    if (this.serviceInfo?.explainConfigured === false) {
+    if (this.online && this.serviceInfo?.explainConfigured === false) {
       if (fresh) {
         try { this.serviceInfo = await api.health(); } catch { /* normal request reports connectivity */ }
       }
@@ -2159,8 +2640,50 @@ export class App {
     const controller = new AbortController();
     this.briefController = controller;
     const t0 = performance.now();
-    this.panel.renderBrief({ state: 'run', text: '正在生成速览…', previous: has?.value });
+    this.panel.renderBrief({ state: 'run', text: t('cf_direct_brief_generating', '正在生成速览…'), previous: has?.value });
     try {
+      if (!this.online && this.hasDirectLlm()) {
+        const locale = isEnglishLocale() ? 'en' : 'zh';
+        const vaultContext = this.vaultRadarMatches.length
+          ? formatVaultContextForPrompt(this.vaultRadarMatches, { locale })
+          : null;
+        const r = await this.streamDirectLlm(
+          {
+            kind: 'summary',
+            urlKey: this.key,
+            articleTitle: this.articleTitle,
+            articleUrl: this.articleUrl,
+            articleText: text.slice(0, 16000),
+            vaultContext,
+            locale,
+          },
+          (_delta, fullText) => {
+            if (!controller.signal.aborted && !this.stopped) {
+              this.panel.renderBrief({
+                state: 'run',
+                text: t('cf_direct_brief_generating', '正在生成速览…'),
+                partialAnswer: fullText,
+              });
+            }
+          },
+          controller.signal,
+        );
+        if (controller.signal.aborted || this.stopped) return;
+        const ms = (performance.now() - t0).toFixed(0);
+        this.saveLookup('summary', {
+          text: '',
+          value: r.text,
+          anchor: null,
+          extra: { model: r.model || '', via: 'direct-llm' },
+        });
+        this.panel.renderBrief({
+          state: 'ok',
+          text: r.text,
+          retry: true,
+          meta: this.meta({ model: r.model, ms }),
+        });
+        return;
+      }
       await this.uploadArticle();
       if (controller.signal.aborted) return;
       const r = await api.summarize({
@@ -2182,7 +2705,7 @@ export class App {
       });
     } catch (e) {
       if (controller.signal.aborted || this.stopped) return;
-      if (!has && (!this.online || !e.status)) {
+      if (!has && ((!this.online && !this.hasDirectLlm()) || (!this.hasDirectLlm() && !e.status))) {
         this.saveLookup('summary', { text: '', value: null, anchor: null,
           extra: { status: 'deferred', error: e.message } });
       }
@@ -2221,6 +2744,30 @@ export class App {
       const alive = () => !controller.signal.aborted && this.items.some(e => e.id === id);
       this.patchLookup(id, { status: 'running', progress: '重新提交…', error: '' });
       try {
+        if (!this.online && this.hasDirectLlm()) {
+          const r = await this.streamDirectLlm(
+            {
+              kind: 'translate',
+              text: ev.text,
+              urlKey: this.key,
+              articleTitle: this.articleTitle,
+              articleUrl: this.articleUrl,
+              articleText: this.articleExcerpt(6000),
+              target: ev.extra?.target || this.target || '',
+              locale: isEnglishLocale() ? 'en' : 'zh',
+            },
+            (_delta, fullText) => { if (alive()) this.panel.renderLookupPreview?.(id, fullText); },
+            controller.signal,
+          );
+          if (!alive()) return;
+          this.saveLookup('translate', {
+            text: ev.text,
+            value: r.text,
+            anchor: ev.anchor,
+            extra: { target: ev.extra?.target || this.target || '', model: r.model || '', via: 'direct-llm' },
+          });
+          return;
+        }
         await this.uploadArticle();
         if (!alive()) return;
         const r = await api.translate(ev.text, ev.extra?.target, this.key, ev.extra?.offset);
@@ -2229,13 +2776,30 @@ export class App {
           extra: { target: r.target || ev.extra?.target || '' } });
       } catch (e) {
         if (!alive()) return;
-        const status = this.online && e.status ? 'error' : 'deferred';
+        const status = (this.online && e.status) || (!this.online && this.hasDirectLlm()) ? 'error' : 'deferred';
         this.patchLookup(id, { status, error: e.message,
           progress: status === 'deferred' ? '离线，已保存；联网后手动重试' : '' });
-      } finally { if (this.lookupRuns.get(id) === controller) this.lookupRuns.delete(id); }
+      } finally {
+        if (!this.lookupRuns.has(id) || this.lookupRuns.get(id) === controller) this.panel.renderLookupPreview?.(id, '');
+        if (this.lookupRuns.get(id) === controller) this.lookupRuns.delete(id);
+      }
       return;
     }
     this.patchLookup(id, { status: 'running', progress: '重新提交…', error: '' });
+    if (!this.online && this.hasDirectLlm()) {
+      const kind = ev.extra?.kind === 'compare-notes' ? 'compare-notes' : 'explain';
+      const vaultContext = kind === 'compare-notes' && this.vaultRadarMatches.length
+        ? formatVaultContextForPrompt(this.vaultRadarMatches, { locale: isEnglishLocale() ? 'en' : 'zh' })
+        : null;
+      await this.streamDirectExplain(id, {
+        text: ev.text,
+        question: ev.extra?.question || '',
+        questionLabel: ev.extra?.questionLabel || '',
+        anchor: ev.anchor,
+        offset: ev.extra?.offset,
+      }, { kind, vaultContext });
+      return;
+    }
     await this.pollExplain(id, {
       text: ev.text, question: ev.extra?.question || '',
       anchor: ev.anchor, offset: ev.extra?.offset,
@@ -2467,7 +3031,13 @@ export class App {
     if (['AGENT_EMPTY', 'AGENT_ERROR', 'AGENT_PARSE'].includes(e.code)) return legacy
       ? 'agent 返回异常，看服务端日志'
       : t('cf_hint_agent_err', 'Agent 没有返回可用结果。可在桌面端「数据与恢复 → 运行日志」查看详情');
-    if (['NO_API_KEY', 'NO_MODEL', 'NO_BASEURL'].includes(e.code)) return t('cf_hint_model_cfg', '在设置里补齐模型连接配置');
+    if (['NO_API_KEY', 'NO_MODEL', 'NO_BASEURL', 'LLM_NO_API_KEY', 'LLM_NO_MODEL', 'LLM_NO_BASEURL'].includes(e.code)) return t('cf_hint_model_cfg', '在设置里补齐模型连接配置');
+    if (e.code === 'NEEDS_REAUTH') return t('cf_hint_direct_reauth', '请一键重新授权本地笔记库文件夹');
+    if (e.code === 'NO_VAULT_TARGET') return t('cf_hint_direct_no_vault', '请先在扩展设置页选择 Obsidian / Markdown 笔记库文件夹');
+    if (e.code === 'DIRECT_LLM_NOT_CONFIGURED') return t('cf_hint_direct_llm_unconf', '请先在扩展设置页配置免桌面端 AI 模型或本机 Ollama');
+    if (e.code === 'HOST_PERMISSION_REQUIRED') return t('cf_hint_host_perm', '请先在扩展设置页点击测试或保存以授予模型域名权限');
+    if (e.code === 'LLM_LOCAL_UNAVAILABLE') return t('cf_hint_direct_local_llm', '请确认本机 Ollama 或 LM Studio 正在运行后重试');
+    if (e.code === 'LLM_AUTH') return t('cf_hint_direct_llm_auth', '请检查扩展设置页中的模型密钥');
     if (e.status) return t('cf_hint_http_status', '桌面端处理失败（错误 $1）。可在「帮助与诊断」复制报告反馈', e.status);
     return legacy
       ? '本地服务未启动？npm run server'
@@ -2532,7 +3102,7 @@ const PANEL_TOGGLE_EVENT = 'contextflow:toggle-panel';
  * @param {{initialPanelOpen?: boolean|null, toggleExisting?: boolean}} options
  * @returns {App|null} 首次启动返回实例；已有实例时返回 null
  */
-export function boot({ initialPanelOpen = null, toggleExisting = false, forceQuiet = false } = {}) {
+export function boot({ initialPanelOpen = null, toggleExisting = false, forceQuiet = false, hooks = null } = {}) {
   // 停用名单优先于一切：不建 UI、不订阅、不上传正文，页面上不留任何痕迹。
   const blocked = blockedScope();
   if (blocked) {
@@ -2565,7 +3135,11 @@ export function boot({ initialPanelOpen = null, toggleExisting = false, forceQui
   let navigationNotice;
   const clearNavigationNotice = () => { releaseThemeHost(navigationNotice); navigationNotice?.host?.remove(); navigationNotice = null; };
   const app = articleSession({
-    create: options => new App(options || { initialPanelOpen }), keyOf: urlKey,
+    create: options => {
+      const instance = new App(options || { initialPanelOpen });
+      if (hooks && typeof hooks === 'object') Object.assign(instance, hooks);
+      return instance;
+    }, keyOf: urlKey,
     href: () => location.href,
     onTransition: clearNavigationNotice,
     onError: (error, retry, previous, phase) => {

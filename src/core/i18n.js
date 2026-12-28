@@ -27,9 +27,39 @@ export function isEnglishLocale() {
   }
 }
 
+const EN_FALLBACKS = {
+  // v2.0 Reading Workbench Direct AI / Vault Radar / Direct Sync
+  cf_direct_streaming: 'Streaming answer…',
+  cf_direct_comparing: 'Comparing with your past notes…',
+  cf_direct_translating: 'Translating…',
+  cf_direct_brief_generating: 'Generating summary…',
+  cf_direct_ready_tip: 'Zero-Desktop direct mode active ($1)',
+  cf_direct_sync_cancelled: 'Vault authorization cancelled.',
+  cf_direct_sync_reauth_tip: 'Click to re-authorize your local vault folder and sync.',
+  cf_vault_ask_need_ai: 'Configure Direct AI or connect Desktop Companion to ask AI with your past notes.',
+  cf_vault_open_settings: 'Configure AI',
+  cf_prompt_compare_vault_notes: 'Compare this reading passage with the related past notes from my vault, highlighting connections, extensions, or contradictions, and cite sources inline with [[Note Title]].',
+  cf_chip_bind_vault: 'Connect vault first',
+  cf_chip_reauth_vault: 'Re-authorize vault',
+  cf_chip_bind_vault_tip: 'Bind a local Obsidian / Markdown folder in settings to compare against your past notes.',
+  cf_chip_reauth_vault_tip: 'Click once to restore local vault folder permission.',
+  cf_hint_direct_reauth: 'Click once to re-authorize your local vault folder.',
+  cf_hint_direct_no_vault: 'Choose an Obsidian / Markdown folder in Extension Settings first.',
+  cf_hint_direct_llm_unconf: 'Configure Direct AI or Ollama in Extension Settings first.',
+  cf_hint_host_perm: 'Grant model domain permission in Extension Settings before running Direct AI.',
+  cf_hint_direct_local_llm: 'Start Ollama or LM Studio on this computer and try again.',
+  cf_hint_direct_llm_auth: 'Check your model key in Extension Settings.',
+};
+
+/** 供仅在扩展设置页加载的模块注册英文回退文案，避免污染公开 userscript 产物。 */
+export function registerEnFallbacks(entries) {
+  if (!entries || typeof entries !== 'object') return;
+  Object.assign(EN_FALLBACKS, entries);
+}
+
 /**
  * 读取本地化字符串。
- * 非中文 Chrome 环境下从 _locales 取值，其余环境使用 fallbackZh 并支持 $1/$2 占位替换。
+ * 非中文 Chrome 环境下从 _locales 取值，未收录键回退到 EN_FALLBACKS，其余环境使用 fallbackZh 并支持 $1/$2 占位替换。
  */
 export function t(key, fallbackZh, ...subs) {
   if (isEnglishLocale()) {
@@ -37,7 +67,10 @@ export function t(key, fallbackZh, ...subs) {
       const args = subs.length ? subs.map((v) => String(v ?? '')) : undefined;
       const msg = globalThis.chrome.i18n.getMessage(key, args);
       if (msg) return msg;
-    } catch { /* fallback to Chinese */ }
+    } catch { /* fallback to EN_FALLBACKS / Chinese */ }
+    if (Object.prototype.hasOwnProperty.call(EN_FALLBACKS, key)) {
+      return substitute(EN_FALLBACKS[key], subs);
+    }
   }
   return substitute(fallbackZh, subs);
 }

@@ -74,7 +74,68 @@ const startup=createContentStartup({
   start:({explicit=false}={})=>{
   const shouldOpen = pendingOpen;
   pendingOpen = false;
-  app = boot({ initialPanelOpen: shouldOpen ? true : null, forceQuiet: Boolean(explicit || shouldOpen) });
+  const directHooks = {
+    getCapabilities: () => request({ type: 'cf-capabilities' }).catch(() => null),
+    queryVaultRadar: (payload = {}) => request({ type: 'cf-vault-radar-query', ...payload }).catch(() => null),
+    syncDirectVault: (payload = {}) => request({ type: 'cf-vault-sync', ...payload }),
+    reauthDirectVault: (payload = {}) => request({ type: 'cf-vault-open-reauth', ...payload }),
+    syncDirectSiYuan: (urlKey) => request({ type: 'cf-direct-siyuan-sync', urlKey }),
+    streamDirectLlm: (payload, onDelta, signal) => new Promise((resolve, reject) => {
+      let port, done = false, timer, fullText = '';
+      const finish = (error, value) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', abort);
+        try { port?.disconnect(); } catch { /* Extension may have been reloaded. */ }
+        if (error) reject(error);
+        else resolve(value);
+      };
+      const abort = () => {
+        try { port?.postMessage({ type: 'cancel' }); } catch { /* ignore */ }
+        finish(Object.assign(new Error('已取消'), { code: 'ABORTED' }));
+      };
+      const arm = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => finish(Object.assign(new Error('AI 流式响应超时'), { code: 'LLM_TIMEOUT' })), 90000);
+      };
+      if (signal?.aborted) { abort(); return; }
+      signal?.addEventListener('abort', abort, { once: true });
+      try {
+        const runtime = extensionRuntime('connect');
+        port = runtime.connect({ name: 'cf-direct-llm-stream' });
+        port.onMessage.addListener((message) => {
+          if (done) return;
+          arm();
+          if (message?.type === 'delta') {
+            fullText = typeof message.fullText === 'string'
+              ? message.fullText
+              : (fullText + String(message.text || ''));
+            try { onDelta?.(String(message.text || ''), fullText); } catch { /* ignore */ }
+          } else if (message?.type === 'done') {
+            finish(null, {
+              text: typeof message.text === 'string' ? message.text : fullText,
+              model: message.model || '',
+              provider: message.provider || '',
+              usage: message.usage || null,
+            });
+          } else if (message?.type === 'error') {
+            finish(Object.assign(new Error(message.error || 'AI 直连调用失败'), { code: message.code || 'LLM_ERROR' }));
+          }
+        });
+        port.onDisconnect.addListener(() => {
+          if (done) return;
+          try {
+            extensionRuntime('connect');
+            finish(runtimeFailure(runtime.lastError || 'AI 流式通道断开'));
+          } catch (error) { finish(runtimeFailure(error)); }
+        });
+        arm();
+        port.postMessage(payload || {});
+      } catch (error) { finish(runtimeFailure(error)); }
+    }),
+  };
+  app = boot({ initialPanelOpen: shouldOpen ? true : null, forceQuiet: Boolean(explicit || shouldOpen), hooks: directHooks });
   if (app) {
     app.extensionVersion = typeof chrome.runtime?.getManifest === 'function' ? (chrome.runtime.getManifest()?.version || '') : '';
     app.probeDesktopNative = (force = false) => request({ type: 'cf-probe-native', force });
@@ -88,10 +149,12 @@ const startup=createContentStartup({
     app.consumePendingJump = (key) => request({ type: 'cf-consume-pending-jump', urlKey: key });
     app.getReadingProgress = (key) => request({ type: 'cf-reading-progress-get', urlKey: key });
     app.saveReadingProgress = (key, entry) => request({ type: 'cf-reading-progress-save', urlKey: key, entry });
+    Object.assign(app, directHooks);
     app.getExtensionUpdates = () => updates;
     request({ type: 'cf-update-status' }).then(value => {
       updates = value; app?.panel?.renderUpdates?.();
     }).catch(() => {});
+    app.refreshCapabilities?.();
     app.panel?.renderStatus();
     if (shouldOpen) app.togglePanel?.(true);
   }
