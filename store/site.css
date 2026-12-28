@@ -81,7 +81,7 @@ button,a,summary{-webkit-tap-highlight-color:transparent}
     linear-gradient(90deg,var(--cf-grid-line) 1px,transparent 1px);
   background-size:100% 100%,25% 100%;
 }
-.hero-masthead{max-width:820px;margin:0 auto 30px;text-align:center}
+.hero-masthead{max-width:880px;margin:0 auto 30px;text-align:center}
 .hero-pill{
   padding:5px 13px;border-radius:999px;border:1px solid var(--cf-accent-soft);
   background:var(--card);box-shadow:inset 0 1px 0 var(--cf-specular),0 2px 10px -4px rgba(190,60,12,.16);
@@ -518,8 +518,8 @@ details[open] summary>span{transform:rotate(45deg);color:var(--accent)}
 @media(max-width:350px){.download-hero h1{font-size:31px}.journey-steps{grid-template-columns:1fr}.platform-heading{display:block}.platform-heading>span{display:block;text-align:left;margin-top:7px}}
 
 /* English hero proportions & comparison landing pages */
-html[lang="en"] .hero-masthead{max-width:920px}
-html[lang="en"] .hero h1{font-size:clamp(36px,4.3vw,58px);line-height:1.2}
+html[lang="en"] .hero-masthead{max-width:960px}
+html[lang="en"] .hero h1{font-size:clamp(34px,4.1vw,54px);line-height:1.2}
 .compare-hero{
   padding-top:46px;padding-bottom:54px;
   background-image:
@@ -588,6 +588,7 @@ html[lang="en"] .hero h1{font-size:clamp(36px,4.3vw,58px);line-height:1.2}
 .tier-desktop .tier-badge{background:var(--cf-accent-wash);border-color:var(--cf-accent-soft);color:var(--accent)}
 .tier-card h2{font:600 16px/1.4 var(--sans);letter-spacing:-.015em;color:var(--ink);margin:0 0 6px}
 .tier-card p{font-size:13px;line-height:1.78;color:var(--muted)}
+.tier-card code{font:550 11.5px/1.3 var(--cf-font-mono);padding:1px 5px;border-radius:5px;background:var(--soft);border:1px solid var(--cf-line-soft);color:var(--cf-ink-soft)}
 .tier-link{font:580 12px/1.2 var(--sans);color:var(--accent);white-space:nowrap}
 .tier-link:hover{text-decoration:underline}
 

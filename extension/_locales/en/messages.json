@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "ContextFlow: Web Highlighter, Markdown Notes & Local AI Reader",
+    "message": "ContextFlow: Web Highlighter & Markdown Notes",
     "description": "Extension name shown in Chrome Web Store and Chrome Extensions."
   },
   "extDescription": {
-    "message": "Highlight & annotate web pages with margin notes, offline reading library & Markdown export. Optional local AI & vault sync.",
+    "message": "Stop hoarding unread clips. Highlight the web into local Markdown notes—margin comments, offline library, optional local AI.",
     "description": "Short summary shown in Chrome Web Store search and extension details."
   },
   "actionTitle": {
