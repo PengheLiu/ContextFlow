@@ -1,0 +1,32 @@
+{
+  "name": "obsidian-contextflow",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Review web highlights, margin notes, and AI insights captured with ContextFlow inside Obsidian.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "test": "node --test test/parser.test.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "contextflow",
+    "web-highlighter",
+    "reading-notes",
+    "spaced-review"
+  ],
+  "author": "PengheLiu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PengheLiu/obsidian-contextflow.git"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.7.2",
+    "typescript": "^5.7.3"
+  }
+}
