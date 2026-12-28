@@ -35,7 +35,7 @@ globalThis.fetch = async (url, init) => {
   lastFetch = { url, init };
   return { status: 200, json: async () => ({ ok: true, extensionPaired: true, serviceVersion: '0.3.3', capabilities: ['llm.draft'] }) };
 };
-await import('../extension/sw.js');
+const sw = await import('../extension/sw.js');
 
 const send = async (message, sender = pageSender) => {
   const encoded = await encodeMessage(message);
@@ -56,18 +56,30 @@ chrome.tabs.sendMessage = async () => { throw new Error('No receiver'); };
 await listeners.action({ id: 43 });
 assert.equal(settingsTab.url, `chrome-extension://${id}/options.html#reading-help`);
 assert.equal(optionsOpened, 0, '受限或尚未就绪的页面应解释如何继续，不强制配对');
-let injectedArgs;
+let injectedArgs, lastTogglePayload;
 chrome.scripting = {
   executeScript: async (args) => {
     injectedArgs = args;
-    chrome.tabs.sendMessage = async (tab) => { toggledTab = tab; };
+    chrome.tabs.sendMessage = async (tab, msg) => { toggledTab = tab; lastTogglePayload = msg; };
   },
 };
 await listeners.action({ id: 44, url: 'https://example.org/preexisting-article' });
 assert.deepEqual(injectedArgs, { target: { tabId: 44 }, files: ['app.js'] }, '存量网页点扩展图标应动态注入脚本');
 assert.equal(toggledTab, 44, '注入后应立即展开面板');
+assert.deepEqual(lastTogglePayload, { type: 'cf-toggle', open: true }, '动态注入后的首点应携带 open:true 确保一次展开');
 delete chrome.scripting;
 chrome.tabs.sendMessage = originalTabMessage;
+// arXiv PDF 一键切换官方 HTML 正文版，不再跳转冷冰冰的帮助页
+assert.equal(sw.arxivPdfToHtmlUrl('https://arxiv.org/pdf/2401.12345'), 'https://arxiv.org/html/2401.12345');
+assert.equal(sw.arxivPdfToHtmlUrl('https://arxiv.org/pdf/2401.12345v2.pdf'), 'https://arxiv.org/html/2401.12345v2');
+assert.equal(sw.arxivPdfToHtmlUrl('https://export.arxiv.org/pdf/2503.01234.pdf#page=2'), 'https://arxiv.org/html/2503.01234');
+assert.equal(sw.arxivPdfToHtmlUrl('https://arxiv.org/abs/2401.12345'), '');
+assert.equal(sw.arxivPdfToHtmlUrl('https://example.org/pdf/2401.12345.pdf'), '');
+let arxivNavigated = null;
+chrome.tabs.update = async (tabId, props) => { arxivNavigated = { tabId, props }; };
+await listeners.action({ id: 45, url: 'https://arxiv.org/pdf/2401.12345v2.pdf' });
+assert.deepEqual(arxivNavigated, { tabId: 45, props: { url: 'https://arxiv.org/html/2401.12345v2' } }, 'arXiv PDF 页点击扩展图标应直接切换到 HTML 精读版');
+delete chrome.tabs.update;
 assert.equal((await send({ type: 'cf-open-settings' })).ok, true);
 assert.equal(settingsTab.url, `chrome-extension://${id}/options.html#connect`);
 assert.equal((await send({type:'cf-open-settings',view:'support'})).ok,true);
@@ -178,6 +190,24 @@ assert.equal(stored.connection.baseUrl, 'http://127.0.0.1:49152');
 await send({ type: 'cf-fetch', path: '/health' });
 assert.equal(lastFetch.url, 'http://127.0.0.1:49152/health', '已绑定的动态回环端口应用于后续服务请求');
 await send({ type: 'cf-disconnect' }, settingsSender);
+
+// Native probe parses { ok: true, type: 'probe', version } properly
+chrome.runtime.connectNative = () => {
+  const msgListeners = [];
+  return {
+    onMessage: { addListener: fn => msgListeners.push(fn) },
+    onDisconnect: { addListener: () => {} },
+    postMessage: (req) => {
+      assert.equal(req.type, 'probe');
+      queueMicrotask(() => msgListeners.forEach(fn => fn({ ok: true, type: 'probe', version: '1.2.1' })));
+    },
+    disconnect: () => {},
+  };
+};
+const probeRes = await send({ type: 'cf-probe-native', force: true }, pageSender);
+assert.equal(probeRes.ok, true);
+assert.equal(probeRes.value.installed, true);
+assert.equal(probeRes.value.serviceVersion, '1.2.1');
 
 setOfflineTransport(async (method, args) => ({ method, args }));
 assert.equal(available(), true);

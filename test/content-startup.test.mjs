@@ -83,3 +83,59 @@ test('actual extension entry reports failed flush honestly, routes help safely, 
     assert.equal(win.document.querySelector('#draft').textContent,'host draft is retained');assert.equal(win.location.href,'https://entry.test/article');
   }finally{dom.window.close();}
 });
+
+test('preexisting tab first-click race: cf-toggle during pending initializePrivateStorage opens sidebar immediately once ready',async()=>{
+  const result=await build({entryPoints:[fileURLToPath(new URL('../src/ext/app.js',import.meta.url))],bundle:true,write:false,
+    format:'iife',platform:'browser',target:'chrome111',plugins:[{name:'preexisting-race-fixture',setup(builder){
+      builder.onResolve({filter:/\/skill\/main\.js$/},()=>({path:'fake-reading-app',namespace:'fixture'}));
+      builder.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`export function boot(opts){window.boots++;window.bootOpts.push(opts);return {get ready(){return Promise.resolve(true)},togglePanel(forceOpen){window.toggles.push(forceOpen)},panel:{renderStatus(){}}}}`,loader:'js'}));
+    }}]});
+  const dom=new JSDOM('<!doctype html><body><article><p>Existing tab article</p></article></body>',
+    {url:'https://entry.test/preexisting',pretendToBeVisual:true,runScripts:'outside-only'});
+  const win=dom.window;let handler,replySnapshot;
+  Object.assign(win,{boots:0,bootOpts:[],toggles:[],chrome:{runtime:{lastError:null,
+    sendMessage(message,reply){
+      if(message.type==='cf-ui-snapshot'){replySnapshot=()=>reply({ok:true,value:{}});}
+      else reply({ok:true,value:true});
+    },
+    onMessage:{addListener(fn){handler=fn;}}}}});
+  try{
+    win.eval(result.outputFiles[0].text);
+    // initializePrivateStorage is still in flight when sw.js sends cf-toggle right after executeScript('app.js')
+    assert.equal(win.boots,0);
+    let ack;handler({type:'cf-toggle',open:true},{},r=>{ack=r;});
+    assert.deepEqual(JSON.parse(JSON.stringify(ack)),{ok:true});
+    await tick();
+    assert.equal(win.boots,0,'must wait for private storage init');
+    assert.equal(typeof replySnapshot,'function','cf-ui-snapshot request should be in flight');
+    replySnapshot();await tick();
+    assert.equal(win.boots,1,'boots once storage is ready');
+    assert.equal(win.bootOpts[0]?.initialPanelOpen,true,'passes initialPanelOpen:true so panel opens on first click');
+    assert.deepEqual(Array.from(win.toggles),[true],'first click opens panel without requiring a second click');
+  }finally{dom.window.close();}
+});
+
+test('quiet office host stays silent on automatic load and wakes on demand on first toolbar click',async()=>{
+  const result=await build({entryPoints:[fileURLToPath(new URL('../src/ext/app.js',import.meta.url))],bundle:true,write:false,
+    format:'iife',platform:'browser',target:'chrome111',plugins:[{name:'quiet-host-fixture',setup(builder){
+      builder.onResolve({filter:/\/skill\/main\.js$/},()=>({path:'fake-reading-app',namespace:'fixture'}));
+      builder.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`export function boot(opts){window.boots++;window.bootOpts.push(opts);return {get ready(){return Promise.resolve(true)},togglePanel(forceOpen){window.toggles.push(forceOpen)},panel:{renderStatus(){}}}}`,loader:'js'}));
+    }}]});
+  const dom=new JSDOM('<!doctype html><body><div contenteditable="true">Compose mail</div></body>',
+    {url:'https://mail.google.com/mail/u/0/#inbox',pretendToBeVisual:true,runScripts:'outside-only'});
+  const win=dom.window;let handler;
+  Object.assign(win,{boots:0,bootOpts:[],toggles:[],chrome:{runtime:{lastError:null,
+    sendMessage(message,reply){reply({ok:true,value:message.type==='cf-ui-snapshot'?{}:true});},
+    onMessage:{addListener(fn){handler=fn;}}}}});
+  try{
+    win.eval(result.outputFiles[0].text);await tick();
+    assert.equal(win.boots,0,'DEFAULT_QUIET_HOSTS must stay silent on load');
+    let flushed;handler({type:'cf-flush-edits'},{},r=>{flushed=r;});
+    assert.equal(flushed.ok,true,'quiet host without unsaved edits does not block backups');
+    handler({type:'cf-toggle'});await tick();
+    assert.equal(win.boots,1,'explicit toolbar click wakes quiet host on demand');
+    assert.equal(win.bootOpts[0]?.forceQuiet,true);
+    assert.equal(win.bootOpts[0]?.initialPanelOpen,true);
+    assert.deepEqual(Array.from(win.toggles),[true]);
+  }finally{dom.window.close();}
+});

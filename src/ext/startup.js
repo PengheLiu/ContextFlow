@@ -4,19 +4,21 @@ import { t } from '../core/i18n.js';
 // Preference access is also what tells us whether this origin was disabled.
 // If it fails on first load, fail closed. Only an explicit toolbar click may
 // reveal recovery UI until the user's suppression rules are known again.
-export function createContentStartup({ initialize, start, supported, blocked, showBlocked, showError, clearError }) {
+export function createContentStartup({ initialize, start, supported, blocked, quiet = () => false, showBlocked, showError, clearError }) {
   let pending=null,known=false,failed=false,requested=false,started=false;
   const attempt=(explicit=false)=>{
     if(!supported())return Promise.resolve(null);
     requested ||= explicit;
     if(pending)return pending;
     if(started)return Promise.resolve(null);
-    pending=Promise.resolve().then(initialize).then(()=>{
+    const run=known ? Promise.resolve() : Promise.resolve().then(initialize);
+    pending=run.then(()=>{
       known=true;failed=false;
       const scope=blocked();
       clearError();
       if(scope){if(requested)showBlocked(scope);return null;}
-      const app=start();started=!!app;return app;
+      if(!requested && quiet())return null;
+      const app=start({explicit:requested});started=!!app;return app;
     }).catch(()=>{
       failed=true;
       if((requested || known) && !blocked())showError();

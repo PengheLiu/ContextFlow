@@ -53,3 +53,21 @@ test('a missing child URL can follow its proven parent, but conflicting parent e
   const blocked=identity.planArticleIdentityMigration([parent,conflict]);
   assert.equal(blocked.moves.length,0);assert.equal(blocked.ambiguous.length,2);
 });
+
+test('WeChat and Zhihu volatile sharing/tracking parameters are stripped without breaking article identity', () => {
+  const wxBase = 'https://mp.weixin.qq.com/s?__biz=MzA1&mid=2650&idx=1&sn=AbCd123';
+  const wxDirty = `${wxBase}&chksm=abc&scene=21&mpshare=1&srcid=0101&sharer_shareinfo=aaa&sharer_shareinfo_first=bbb&poc_token=tok&wx_header=0&subscene=126&clicktime=1700000000&enterid=1700000001&ascene=1&devicetype=iOS&exportkey=ek&pass_ticket=pt&wx_co=1&rd2werd=1#wechat_redirect`;
+  assert.equal(identity.urlKey(wxDirty), wxBase);
+  assert.equal(identity.urlKey('https://mp.weixin.qq.com/s/ShortIdAbC?chksm=999&scene=126&poc_token=xyz'), 'https://mp.weixin.qq.com/s/ShortIdAbC');
+
+  const zhBase = 'https://zhuanlan.zhihu.com/p/123456789';
+  const zhDirty = `${zhBase}?share_code=sc1&source=home&s_r=0&utm_psn=111&utm_oi=222&utm_id=333&utm_division=hot&hybrid_search_source=ENTITY&hybrid_search_extra=abc`;
+  assert.equal(identity.urlKey(zhDirty), zhBase);
+  assert.equal(
+    identity.urlKey('https://www.zhihu.com/question/100/answer/200?share_code=x&source=feed&s_r=1&utm_psn=9'),
+    'https://www.zhihu.com/question/100/answer/200',
+  );
+
+  // Generic hosts retain meaningful scene/source query params
+  assert.equal(identity.urlKey('https://viewer.example.test/doc?scene=2&source=docs'), 'https://viewer.example.test/doc?scene=2&source=docs');
+});

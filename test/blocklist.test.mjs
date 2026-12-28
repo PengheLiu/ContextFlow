@@ -175,4 +175,55 @@ await t('扩展载体：停用页面上实例为 null 时图标点击走恢复�
   assert.ok(document.querySelector('[data-contextflow="unblock-chip"]'));
 });
 
+console.log('\nDEFAULT_QUIET_HOSTS：办公/编辑站点默认静默');
+
+await t('DEFAULT_QUIET_HOSTS 覆盖常见办公与 AI 对话站点且不误伤普通域名', () => {
+  const quietUrls = [
+    'https://mail.google.com/mail/u/0/#inbox',
+    'https://docs.google.com/document/d/123/edit',
+    'https://sheets.google.com/spreadsheets/d/123',
+    'https://slides.google.com/presentation/d/123',
+    'https://figma.com/file/abc',
+    'https://www.figma.com/design/abc',
+    'https://notion.so/workspace',
+    'https://www.notion.so/page-123',
+    'https://acme.feishu.cn/docx/123',
+    'https://team.larksuite.com/wiki/456',
+    'https://chatgpt.com/c/abc',
+    'https://claude.ai/chat/xyz',
+  ];
+  for (const url of quietUrls) {
+    assert.equal(blocklist.isQuietHost(url), true, `应默认静默：${url}`);
+  }
+  const activeUrls = [
+    'https://example.com/article',
+    'https://arxiv.org/html/2401.12345',
+    'https://evilfeishu.cn/post',
+    'https://notlarksuite.com/post',
+    'https://google.com/search?q=test',
+  ];
+  for (const url of activeUrls) {
+    assert.equal(blocklist.isQuietHost(url), false, `不应静默：${url}`);
+  }
+  assert.equal(blocklist.DEFAULT_QUIET_HOSTS.length, 12);
+});
+
+await t('默认静默站点不污染用户 blocklist 存储，boot() 自动加载静默、forceQuiet 可按需唤醒', () => {
+  clean();
+  const prevHref = location.href;
+  dom.reconfigure({ url: 'https://docs.google.com/document/d/abc/edit' });
+  try {
+    assert.equal(blocklist.blockedScope(), null, '静默站点不应写入或冒充用户 blocklist');
+    assert.equal(blocklist.blocklistEntries().site, false);
+    assert.equal(boot(), null, '默认启动在静默站点应直接静默返回 null');
+    assert.equal(document.documentElement.dataset.contextflowLoaded, undefined, '静默跳过不得锁死后续按需唤醒');
+    const woken = boot({ initialPanelOpen: true, forceQuiet: true });
+    assert.ok(woken, '用户主动点击图标（forceQuiet）应可按需唤醒');
+    woken.disposeSession?.();
+  } finally {
+    clean();
+    dom.reconfigure({ url: prevHref });
+  }
+});
+
 console.log(`\n${pass} 项通过`);

@@ -320,7 +320,7 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
     animation:cf-toast-in .2s ${T.easeOut};
   }
   .revisit-banner{
-    position:fixed;z-index:24;top:73px;right:40px;
+    position:fixed;z-index:24;top:101px;right:40px;
     display:inline-flex;align-items:center;gap:8px;max-width:min(420px,calc(100vw - 56px));
     padding:7px 10px 7px 12px;border:1px solid ${T.line};border-radius:999px;
     background:${T.glassRaised};backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
@@ -361,7 +361,7 @@ ${Object.entries(MARKS).map(([k, m]) => `  .item.k-${k} .src.lk{text-decoration-
 
   /* 展开与收起共用同一个固定按钮。手势过程中不替换命中目标，避免 pointerdown
      收起后新出现的展开按钮接到同一次手势，造成面板闪一下又展开。 */
-  .panel-toggle{position:fixed;z-index:5;top:68px;right:0;width:32px;height:46px;padding:0;display:grid;place-items:center;
+  .panel-toggle{position:fixed;z-index:5;top:96px;right:0;width:32px;height:46px;padding:0;display:grid;place-items:center;
         color:${T.inkSoft};border:1px solid ${T.line};border-right:none;border-radius:10px 0 0 10px;
         background:${T.glassRaised};backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
         box-shadow:inset 0 1px 0 ${T.specular},${T.shadowControl};
@@ -556,16 +556,19 @@ export class Panel {
       await this.flushEdits();
       const res = await this.h.onCopyMarkdown();
       this.notifyAction(res);
+      this.maybeShowReviewBar();
     });
     this.$('downloadMd').onclick = this.guard(async () => {
       await this.flushEdits();
       const res = await this.h.onDownloadMarkdown();
       this.notifyAction(res);
+      this.maybeShowReviewBar();
     });
     this.$('obsidianMd').onclick = this.guard(async () => {
       await this.flushEdits();
       const res = await this.h.onSendToObsidian?.();
       this.notifyAction(res);
+      this.maybeShowReviewBar();
     });
     // 齿轮永远在侧栏内打开设置，不跳新标签页。
     this.$('cfg').onclick = this.guard(() => this.toggleSettings());
@@ -748,9 +751,20 @@ export class Panel {
     if (this.disposed) return;
     const el = this.$('reviewBar');
     if (!el) return;
+    this._reviewBarShown = true;
     el.hidden = false;
     const toast = this.$('toast');
     if (toast && !toast.hidden) toast.style.bottom = this.toastBottomPx();
+  }
+
+  maybeShowReviewBar() {
+    if (this.disposed || this._reviewBarShown || typeof this.h.getReviewEligibility !== 'function') return;
+    Promise.resolve()
+      .then(() => this.h.getReviewEligibility())
+      .then((eligible) => {
+        if (eligible && !this.disposed && !this._reviewBarShown) this.showReviewBar();
+      })
+      .catch(() => {});
   }
 
   hideReviewBar() {
@@ -915,6 +929,7 @@ export class Panel {
             : t('cf_toast_synced', '已同步到 $1 · $2 篇 → $3', backend, r.articles, where))
           : t('cf_toast_sync_noop', '$1 已是最新，没有需要新增或改写的内容。', backend), { duration: 3000 });
       }
+      if (r && (r.inserted || r.updated)) this.maybeShowReviewBar();
     } catch (e) {
       label.textContent = t('cf_sync_failed', '同步失败');
       const legacy = this.h.isLegacyService?.() === true;
@@ -1043,7 +1058,7 @@ export class Panel {
       }
     }
 
-    const candidates = [...document.querySelectorAll('article, main, [role="main"]')]
+    const candidates = [...document.querySelectorAll('article, main, [role="main"], #img-content')]
       .filter((el) => !el.closest?.('[data-contextflow]'));
     let mainEl = null;
     for (const el of candidates) {
@@ -1112,6 +1127,34 @@ export class Panel {
   }
 
   /**
+   * 动态避让页面 fixed / sticky 顶栏（知乎 / GitHub / MDN 等右上角操作区），
+   * 最低保留 96px，确保右缘把手不再压住顶栏按钮。
+   */
+  computeHandleTop(viewport = this.viewportWidth()) {
+    const MIN_TOP = 96;
+    const vh = globalThis.innerHeight || document.documentElement?.clientHeight || 800;
+    const MAX_TOP = Math.min(220, Math.max(MIN_TOP, Math.round(vh * 0.32)));
+    if (typeof document.querySelectorAll !== 'function' || typeof getComputedStyle !== 'function') {
+      return MIN_TOP;
+    }
+    let maxBottom = 0;
+    const candidates = document.querySelectorAll('header, nav, [role="banner"], [role="navigation"], body > div, body > section');
+    for (const el of candidates) {
+      if (!el || el.closest?.('[data-contextflow]')) continue;
+      let cs;
+      try { cs = getComputedStyle(el); } catch { continue; }
+      if (!cs || cs.display === 'none' || cs.visibility === 'hidden') continue;
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+      const r = el.getBoundingClientRect?.();
+      if (!r || r.width <= 0 || r.height <= 0) continue;
+      if (r.top > 24 || r.bottom <= 0 || r.bottom > 200) continue;
+      if (r.right < viewport - 64 && r.width < viewport * 0.4) continue;
+      if (r.bottom > maxBottom) maxBottom = r.bottom;
+    }
+    return Math.min(MAX_TOP, Math.max(MIN_TOP, maxBottom > 0 ? Math.ceil(maxBottom) + 12 : MIN_TOP));
+  }
+
+  /**
    * push 模式给 <html> 加 margin-right，使正文与面板完全不重叠。
    * 对 body 绝对定位或定宽 Grid 无视 html.marginRight 的站点，自动执行 applyPushFit 约束，
    * 关闭或切到 float 时 100% 恢复原页面内联样式。
@@ -1135,12 +1178,17 @@ export class Panel {
     grab.setAttribute('aria-valuetext', t('cf_width_px', '$1 像素', w));
     // 同一按钮始终存在：收起时贴视口右缘，展开时贴面板左缘。
     // 它是 wrap 的兄弟，既不会被 overflow 裁切，也不会在手势中换成另一个元素。
+    const handleTop = this.computeHandleTop(viewport);
+    this.$('panelToggle').style.top = `${handleTop}px`;
     this.$('panelToggle').style.right = this.open ? `${w}px` : '0px';
     this.$('panelToggle').style.left = `${Math.max(0, viewport - (this.open ? w : 0) - 31)}px`;
     const toast = this.$('toast');
     if (toast && !toast.hidden) toast.style.bottom = this.toastBottomPx();
     const revisit = this.$('revisitBanner');
-    if (revisit) revisit.style.right = `${(this.open ? w : 0) + 40}px`;
+    if (revisit) {
+      revisit.style.right = `${(this.open ? w : 0) + 40}px`;
+      revisit.style.top = `${handleTop + 5}px`;
+    }
 
     const root = document.documentElement;
     if (this.open && !float) {

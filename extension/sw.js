@@ -9,6 +9,7 @@ import {
   recordExportMilestone, snoozeReviewPrompt, dismissReviewPrompt,
 } from '../src/core/review-prompt.js';
 import { eventIdentityKey } from '../src/core/urlkey.js';
+import { summarizeArticleCounts } from '../src/core/reading-records.js';
 import {
   PROGRESS_STORAGE_KEY, normalizeProgressEntry, pruneProgressMap,
 } from '../src/core/reading-progress.js';
@@ -38,6 +39,18 @@ export function validLoopbackBaseUrl(raw) {
     const port = Number(u.port || 80);
     if (!Number.isInteger(port) || port < 1024 || port > 65535) return '';
     return `http://127.0.0.1:${port}`;
+  } catch { return ''; }
+}
+
+/** 将 arXiv PDF 页面链接转换为对应的官方 HTML 精读版链接。 */
+export function arxivPdfToHtmlUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  try {
+    const u = new URL(rawUrl);
+    if (!/^https?:$/.test(u.protocol) || !/(^|\.)arxiv\.org$/i.test(u.hostname)) return '';
+    const m = u.pathname.match(/^\/pdf\/(\d{4}\.\d{4,5}(?:v\d+)?)(?:\.pdf)?\/?$/i);
+    if (!m) return '';
+    return `https://arxiv.org/html/${m[1]}`;
   } catch { return ''; }
 }
 
@@ -208,9 +221,11 @@ async function probeNativeDesktop({ force = false } = {}) {
       return;
     }
     port.onMessage.addListener((response) => {
-      const ver = typeof response?.serviceVersion === 'string'
+      const ver = typeof response?.serviceVersion === 'string' && response.serviceVersion
         ? response.serviceVersion
-        : (typeof response?.desktopVersion === 'string' ? response.desktopVersion : '');
+        : (typeof response?.desktopVersion === 'string' && response.desktopVersion
+          ? response.desktopVersion
+          : (typeof response?.version === 'string' ? response.version : ''));
       if (ver) {
         const info = companionInfo({ serviceVersion: ver, capabilities: ['llm.draft'] }, { extensionVersion: extVer });
         finish({
@@ -286,29 +301,40 @@ async function connectNativeDesktop({ consent = true } = {}) {
   return { paired: true, baseUrl, updateRequired: service.updateRequired, service };
 }
 
-async function countAnnotatedArticlesSafe() {
+async function countReviewUsageSafe() {
   try {
     const snap = await offline.readingLibrarySnapshot();
-    const keys = new Set();
+    const byArticle = new Map();
     for (const ev of snap?.events || []) {
-      if (!ev?.deletedAt) {
-        const key = eventIdentityKey(ev);
-        if (key) keys.add(key);
+      if (!ev || ev.deletedAt) continue;
+      const key = eventIdentityKey(ev);
+      if (!key) continue;
+      let list = byArticle.get(key);
+      if (!list) { list = []; byArticle.set(key, list); }
+      list.push(ev);
+    }
+    let annotatedArticles = 0;
+    let recordsCount = 0;
+    for (const list of byArticle.values()) {
+      const c = summarizeArticleCounts(list);
+      if (c.units > 0) {
+        annotatedArticles++;
+        recordsCount += c.units;
       }
     }
-    return keys.size;
+    return { annotatedArticles, recordsCount };
   } catch {
-    return 0;
+    return { annotatedArticles: 0, recordsCount: 0 };
   }
 }
 
 async function isReviewEligible(state) {
   const normalized = normalizeReviewState(state);
-  if (shouldShowReviewPrompt({ ...normalized, annotatedArticles: 0 })) return true;
-  if (normalized.exportsCount < 1) return false;
-  if (!shouldShowReviewPrompt({ ...normalized, annotatedArticles: 3 })) return false;
-  const annotatedArticles = await countAnnotatedArticlesSafe();
-  return shouldShowReviewPrompt({ ...normalized, annotatedArticles });
+  if (!shouldShowReviewPrompt({ ...normalized, annotatedArticles: 2, recordsCount: 5, exportsCount: 1 })) {
+    return false;
+  }
+  const { annotatedArticles, recordsCount } = await countReviewUsageSafe();
+  return shouldShowReviewPrompt({ ...normalized, annotatedArticles, recordsCount });
 }
 
 async function openOrFocusOptions(hash = '') {
@@ -521,7 +547,8 @@ async function handleMessage(message, sender, kind) {
       installedAt = Date.now();
       await chrome.storage.local.set({ [INSTALLED_AT_KEY]: installedAt });
     }
-    return normalizeReviewState({ ...stored[REVIEW_STORAGE_KEY], installedAt });
+    const { recordsCount } = await countReviewUsageSafe();
+    return normalizeReviewState({ ...stored[REVIEW_STORAGE_KEY], installedAt, recordsCount });
   }
   if (message.type === 'cf-flush-reading') return flushReadingTabs();
   if (message.type === 'cf-configuration-changed') { nativeProbeCache = null; await notifyConnectionChanged(); return true; }
@@ -592,13 +619,20 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
 
 chrome.action.onClicked.addListener(async (tab) => {
   if (tab?.id == null) return;
+  const arxivHtml = arxivPdfToHtmlUrl(tab.url || '');
+  if (arxivHtml && typeof chrome.tabs?.update === 'function') {
+    try {
+      await chrome.tabs.update(tab.id, { url: arxivHtml });
+      return;
+    } catch { /* fall through to content toggle / help */ }
+  }
   try {
     await chrome.tabs.sendMessage(tab.id, { type: 'cf-toggle' });
   } catch {
     if (/^https?:\/\//.test(tab.url || '') && typeof chrome.scripting?.executeScript === 'function') {
       try {
         await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['app.js'] });
-        await chrome.tabs.sendMessage(tab.id, { type: 'cf-toggle' });
+        await chrome.tabs.sendMessage(tab.id, { type: 'cf-toggle', open: true });
         return;
       } catch { /* Restricted web store or browser page; fall back to reading-help. */ }
     }

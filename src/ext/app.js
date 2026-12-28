@@ -10,7 +10,7 @@ import { initializePrivateStorage } from './storage.js';
 import { request, sendRuntimeMessage, extensionRuntime, runtimeFailure } from './rpc.js';
 import { setTransport, setStreamTransport } from '../core/api.js';
 import { boot } from '../skill/main.js';
-import { blockedScope, showUnblockChip } from '../skill/blocklist.js';
+import { blockedScope, isQuietHost, showUnblockChip } from '../skill/blocklist.js';
 import { createContentStartup, startupFailureNotice } from './startup.js';
 
 /**
@@ -61,14 +61,20 @@ if (location.hostname === 'pengheliu.github.io' && /^\/ContextFlow(\/|$)/.test(l
   document.documentElement?.setAttribute('data-contextflow-installed', '1');
 }
 
-let app, updates;
+let app, updates, pendingOpen = false;
 const notice=startupFailureNotice({retry:()=>startup.retry(),help:()=>request({type:'cf-open-settings',view:'support'})});
 const startup=createContentStartup({
   initialize:initializePrivateStorage,
   supported:()=>/^https?:$/.test(location.protocol) && window===window.top,
-  blocked:blockedScope,showBlocked:showUnblockChip,showError:notice.show,clearError:notice.clear,
-  start:()=>{
-  app = boot();
+  blocked:blockedScope,
+  quiet:()=>isQuietHost(),
+  showBlocked:(scope)=>{pendingOpen=false;showUnblockChip(scope);},
+  showError:()=>{pendingOpen=false;notice.show();},
+  clearError:notice.clear,
+  start:({explicit=false}={})=>{
+  const shouldOpen = pendingOpen;
+  pendingOpen = false;
+  app = boot({ initialPanelOpen: shouldOpen ? true : null, forceQuiet: Boolean(explicit || shouldOpen) });
   if (app) {
     app.extensionVersion = typeof chrome.runtime?.getManifest === 'function' ? (chrome.runtime.getManifest()?.version || '') : '';
     app.probeDesktopNative = (force = false) => request({ type: 'cf-probe-native', force });
@@ -87,6 +93,7 @@ const startup=createContentStartup({
       updates = value; app?.panel?.renderUpdates?.();
     }).catch(() => {});
     app.panel?.renderStatus();
+    if (shouldOpen) app.togglePanel?.(true);
   }
   return app;
   },
@@ -115,10 +122,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     return;
   }
   if (msg?.type !== 'cf-toggle') return;
-  if (app) app.togglePanel();
-  else {
-    const scope = blockedScope();
-    if (scope) showUnblockChip(scope);
-    else startup.show();
+  if (app) {
+    app.togglePanel(msg.open === true ? true : undefined);
+  } else if (startup.ready && blockedScope()) {
+    showUnblockChip(blockedScope());
+  } else {
+    if (!startup.failed) pendingOpen = true;
+    startup.show();
   }
+  reply?.({ ok: true });
 });

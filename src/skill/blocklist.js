@@ -23,6 +23,44 @@ import { t } from '../core/i18n.js';
 
 const KEY = 'contextflow:blocklist';
 
+/**
+ * 办公 / 编辑器类 Web App 默认静默列表：
+ * 不自动挂载右缘把手与划词浮条，避免日常编辑与协作中频繁误触；
+ * 与用户手动配置的 blocklist 存储契约解耦，用户点击工具栏图标时仍可在当前标签页按需唤醒。
+ */
+export const DEFAULT_QUIET_HOSTS = Object.freeze([
+  'mail.google.com',
+  'docs.google.com',
+  'sheets.google.com',
+  'slides.google.com',
+  'figma.com',
+  'www.figma.com',
+  'notion.so',
+  'www.notion.so',
+  '*.feishu.cn',
+  '*.larksuite.com',
+  'chatgpt.com',
+  'claude.ai',
+]);
+
+export function isQuietHost(href = globalThis.location?.href || '') {
+  let host = '';
+  try {
+    host = new URL(href).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (!host) return false;
+  return DEFAULT_QUIET_HOSTS.some((pattern) => {
+    if (pattern.startsWith('*.')) {
+      const suffix = pattern.slice(1);
+      const bare = pattern.slice(2);
+      return host === bare || host.endsWith(suffix);
+    }
+    return host === pattern;
+  });
+}
+
 const read = () => {
   try { const value = JSON.parse(browserStorage().getItem(KEY)); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; }
 };

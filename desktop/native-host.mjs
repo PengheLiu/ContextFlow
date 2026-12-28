@@ -24,6 +24,24 @@ export async function runNativeHost({ app, paths, development = false, input = p
       const decoded = decodeNative(buffer); if (!decoded) return;
       used = true; buffer = null;
       const request = decoded.value;
+      if (request?.type === 'probe' && request.protocolVersion === 1) {
+        clearTimeout(timer);
+        let version = typeof app.getVersion === 'function' ? String(app.getVersion() || '') : '';
+        if (!version) {
+          try {
+            const bridgeState = JSON.parse(readFileSync(paths.bridge, 'utf8'));
+            if (typeof bridgeState?.version === 'string') version = bridgeState.version;
+          } catch { /* bridge may not exist when desktop is closed */ }
+        }
+        finish({
+          ok: true,
+          type: 'probe',
+          protocolVersion: 1,
+          version,
+          ...(version ? { desktopVersion: version, serviceVersion: version } : {}),
+        });
+        return;
+      }
       if (request?.type !== 'pair' || request.protocolVersion !== 1 || request.consent !== true ||
         !/^[A-Za-z0-9_-]{16,80}$/.test(request.instanceId || '')) throw new Error('无效的连接请求');
       let started = false;

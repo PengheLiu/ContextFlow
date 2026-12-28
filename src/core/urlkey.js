@@ -16,14 +16,34 @@ const articleKey = (key) => /^https?:\/\//.test(String(key || '')) || /^arxiv:\d
 // fragment still points into the same document; hash / hashbang routes do not.
 const routeFragment = (hash) => /^#!?\//.test(hash) ? hash : '';
 
+const TRACKING_PARAMS = new Set([
+  // 微信公众号易变参数（跨分享/重开漂移）
+  'chksm', 'mpshare', 'sharer_shareinfo', 'sharer_shareinfo_first',
+  'poc_token', 'wx_header', 'subscene', 'clicktime', 'enterid',
+  'ascene', 'devicetype', 'exportkey', 'pass_ticket', 'wx_co', 'rd2werd',
+  // 知乎易变参数（utm_psn / utm_oi / utm_id / utm_division 同时被 utm_ 前缀覆盖）
+  'share_code', 'hybrid_search_source', 'hybrid_search_extra',
+]);
+const WEIXIN_ONLY_PARAMS = new Set(['scene', 'srcid']);
+const ZHIHU_ONLY_PARAMS = new Set(['source', 's_r']);
+
 export function urlKey(href = globalThis.location?.href || '') {
   if (/^arxiv:\d{4}\.\d{4,5}$/.test(String(href))) return href;
   const u = webURL(href);
   if (!u) return href;
   const m = u.pathname.match(/\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5})/);
   if (/(^|\.)arxiv\.org$/.test(u.hostname) && m) return `arxiv:${m[1]}`;
+  const isWeixin = /(^|\.)weixin\.qq\.com$/i.test(u.hostname);
+  const isZhihu = /(^|\.)zhihu\.com$/i.test(u.hostname);
   for (const p of [...u.searchParams.keys()]) {
-    if (/^(utm_|fbclid|gclid|ref|spm|from)/.test(p)) u.searchParams.delete(p);
+    if (
+      /^(utm_|fbclid|gclid|ref|spm|from)/.test(p)
+      || TRACKING_PARAMS.has(p)
+      || (isWeixin && WEIXIN_ONLY_PARAMS.has(p))
+      || (isZhihu && ZHIHU_ONLY_PARAMS.has(p))
+    ) {
+      u.searchParams.delete(p);
+    }
   }
   // URL already normalizes the scheme/host. Paths, query names/values and
   // application routes are case-sensitive and must not be lowercased.

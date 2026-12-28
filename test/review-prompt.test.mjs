@@ -1,19 +1,22 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import 'fake-indexeddb/auto';
 import { JSDOM } from 'jsdom';
 import {
   REVIEW_URL,
   GITHUB_REPO_URL,
+  MIN_INSTALL_AGE_DAYS,
   normalizeReviewState,
   shouldShowReviewPrompt,
   recordExportMilestone,
   snoozeReviewPrompt,
   dismissReviewPrompt,
 } from '../src/core/review-prompt.js';
+import { saveOfflineEvents } from '../src/core/offline-store.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 6, 1, 12, 0, 0);
-const INSTALLED_8D = NOW - 8 * DAY_MS;
+const INSTALLED_3D = NOW - 3 * DAY_MS;
 
 const dom = new JSDOM('<!doctype html><html><body><div id="lib"></div></body></html>', { pretendToBeVisual: true });
 for (const key of ['window', 'document', 'HTMLElement', 'Node', 'Event']) {
@@ -31,35 +34,36 @@ test('REVIEW_URL 与 GITHUB_REPO_URL 指向官方评价页与仓库', () => {
   assert.equal(GITHUB_REPO_URL, 'https://github.com/PengheLiu/ContextFlow');
 });
 
-test('未达到真实价值里程碑或安装不满 7 天时不展示评价邀请', () => {
+test('未达到真实价值里程碑或安装不满 2 天时不展示评价邀请', () => {
+  assert.equal(MIN_INSTALL_AGE_DAYS, 2);
   assert.equal(shouldShowReviewPrompt(null, NOW), false);
   assert.equal(shouldShowReviewPrompt({}, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 0, exportsCount: 0 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 2, exportsCount: 1 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 3, exportsCount: 0 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 1, exportsCount: 2 }, NOW), false);
-  // P2-7：安装不满 7 天即使达成里程碑也不展示
-  assert.equal(shouldShowReviewPrompt({ installedAt: NOW, annotatedArticles: 5, exportsCount: 5 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 6 * DAY_MS, annotatedArticles: 5, exportsCount: 5 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 7 * DAY_MS + 1, annotatedArticles: 5, exportsCount: 5 }, NOW), false);
-  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 5, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_3D, annotatedArticles: 0, recordsCount: 0, exportsCount: 0 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_3D, annotatedArticles: 1, recordsCount: 10, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_3D, annotatedArticles: 2, recordsCount: 4, exportsCount: 0 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_3D, annotatedArticles: 0, recordsCount: 0, exportsCount: 3 }, NOW), false);
+  // 安装不满 2 天即使达成里程碑也不展示
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW, annotatedArticles: 5, recordsCount: 10, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - DAY_MS, annotatedArticles: 5, recordsCount: 10, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 2 * DAY_MS + 1, annotatedArticles: 5, recordsCount: 10, exportsCount: 5 }, NOW), false);
+  assert.equal(shouldShowReviewPrompt({ annotatedArticles: 5, recordsCount: 10, exportsCount: 5 }, NOW), false);
 });
 
-test('安装满 7 天且达到里程碑（>=3 篇批注文章且 >=1 次导出，或 >=3 次导出）后展示评价邀请', () => {
-  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 7 * DAY_MS, annotatedArticles: 3, exportsCount: 1 }, NOW), true);
-  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_8D, annotatedArticles: 0, exportsCount: 3 }, NOW), true);
+test('安装满 2 天且 >=2 篇真实批注文章 + (>=5 条记录 或 >=1 次导出/同步) 后展示评价邀请', () => {
+  assert.equal(shouldShowReviewPrompt({ installedAt: NOW - 2 * DAY_MS, annotatedArticles: 2, recordsCount: 2, exportsCount: 1 }, NOW), true);
+  assert.equal(shouldShowReviewPrompt({ installedAt: INSTALLED_3D, annotatedArticles: 2, recordsCount: 5, exportsCount: 0 }, NOW), true);
 
   // recordExportMilestone 不可变递增并保留 installedAt
-  const initial = { installedAt: INSTALLED_8D, annotatedArticles: 3, exportsCount: 0 };
+  const initial = { installedAt: INSTALLED_3D, annotatedArticles: 2, recordsCount: 2, exportsCount: 0 };
   const afterExport = recordExportMilestone(initial, NOW);
   assert.equal(initial.exportsCount, 0, '不得修改原状态对象');
   assert.equal(afterExport.exportsCount, 1);
-  assert.equal(afterExport.installedAt, INSTALLED_8D);
+  assert.equal(afterExport.installedAt, INSTALLED_3D);
   assert.equal(shouldShowReviewPrompt(afterExport, NOW), true);
 });
 
 test('延后 14 天后在窗口期内隐藏，满 14 天后重新符合条件', () => {
-  const eligible = { installedAt: INSTALLED_8D, annotatedArticles: 4, exportsCount: 2 };
+  const eligible = { installedAt: INSTALLED_3D, annotatedArticles: 2, recordsCount: 5, exportsCount: 1 };
   assert.equal(shouldShowReviewPrompt(eligible, NOW), true);
 
   const snoozed = snoozeReviewPrompt(eligible, NOW);
@@ -193,18 +197,35 @@ test('service worker 路由 cf-review-state 与 cf-review-action 严格区分页
   assert.equal(exp1.value.exportsCount, 1);
   assert.equal((await send({ type: 'cf-review-state' }, pageSender)).ok, false);
 
-  // 未满 7 天时只读 eligibility 返回 false，不暴露时间戳或计数
+  // 未满 2 天时只读 eligibility 返回 false，不暴露时间戳或计数
   const eligEarly = await send({ type: 'cf-review-eligibility' }, pageSender);
   assert.equal(eligEarly.ok, true);
   assert.deepEqual(eligEarly.value, { eligible: false });
 
-  // 满足 >= 7 天且 >= 3 次导出后，eligibility 变为 true，且仍只返回布尔值
-  stored.installedAt = Date.now() - 8 * DAY_MS;
-  await send({ type: 'cf-review-action', action: 'export' }, pageSender);
-  await send({ type: 'cf-review-action', action: 'export' }, pageSender);
+  // 满足 >= 2 天，但文章不足 2 篇 -> 仍为 false
+  stored.installedAt = Date.now() - 3 * DAY_MS;
+  await saveOfflineEvents([
+    { id: 'rev-1', urlKey: 'https://review.test/a', url: 'https://review.test/a', action: 'highlight', text: 'A1', createdAt: 1, updatedAt: 1 },
+  ], { queue: false });
+  assert.deepEqual((await send({ type: 'cf-review-eligibility' }, pageSender)).value, { eligible: false });
+
+  // 补齐第 2 篇真实批注文章且已有 >=1 次导出 -> eligibility 变为 true，且仍只返回布尔值
+  await saveOfflineEvents([
+    { id: 'rev-2', urlKey: 'https://review.test/b', url: 'https://review.test/b', action: 'highlight', text: 'B1', createdAt: 2, updatedAt: 2 },
+  ], { queue: false });
   const eligReady = await send({ type: 'cf-review-eligibility' }, pageSender);
   assert.equal(eligReady.ok, true);
   assert.deepEqual(eligReady.value, { eligible: true });
+
+  // 0 导出但 >=2 篇 + >=5 条记录时同样满足 eligibility
+  stored.reviewPrompt = { status: 'eligible', exportsCount: 0, snoozedUntil: 0, updatedAt: 0 };
+  assert.deepEqual((await send({ type: 'cf-review-eligibility' }, pageSender)).value, { eligible: false });
+  await saveOfflineEvents([
+    { id: 'rev-3', urlKey: 'https://review.test/a', url: 'https://review.test/a', action: 'highlight', text: 'A2', createdAt: 3, updatedAt: 3 },
+    { id: 'rev-4', urlKey: 'https://review.test/b', url: 'https://review.test/b', action: 'explain', text: 'B2', value: 'ans', createdAt: 4, updatedAt: 4 },
+    { id: 'rev-5', urlKey: 'https://review.test/b', url: 'https://review.test/b', action: 'note', value: '总结思考', createdAt: 5, updatedAt: 5 },
+  ], { queue: false });
+  assert.deepEqual((await send({ type: 'cf-review-eligibility' }, pageSender)).value, { eligible: true });
 
   // 侧栏可延后/关闭提醒，仅返回 { eligible: false }，不回传完整内部状态
   const pageSnooze = await send({ type: 'cf-review-action', action: 'snooze' }, pageSender);
@@ -213,10 +234,10 @@ test('service worker 路由 cf-review-state 与 cf-review-action 严格区分页
   assert.deepEqual((await send({ type: 'cf-review-eligibility' }, pageSender)).value, { eligible: false });
   assert.equal((await send({ type: 'cf-review-action', action: 'invalid' }, pageSender)).ok, false);
 
-  // 设置页可读取完整状态、延后与永久关闭
+  // 设置页可读取完整状态（含 recordsCount）、延后与永久关闭
   const stateRes = await send({ type: 'cf-review-state' }, settingsSender);
   assert.equal(stateRes.ok, true);
-  assert.equal(stateRes.value.exportsCount, 3);
+  assert.equal(stateRes.value.recordsCount, 5);
   assert.equal(stateRes.value.status, 'snoozed');
   const snoozed = await send({ type: 'cf-review-action', action: 'snooze' }, settingsSender);
   assert.equal(snoozed.ok, true);

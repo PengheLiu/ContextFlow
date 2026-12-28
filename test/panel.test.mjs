@@ -675,4 +675,86 @@ await t('扩展侧栏支持一键触发原生桌面连接，并在扩展重载�
   p.dispose();
 });
 
+await t('微信公众号 #img-content 适配 applyPushFit，关闭侧栏后无损恢复内联样式', () => {
+  const wrap = document.createElement('div');
+  wrap.className = 'rich_media_area_primary_inner';
+  const imgContent = document.createElement('div');
+  imgContent.id = 'img-content';
+  imgContent.style.maxWidth = '677px';
+  wrap.appendChild(imgContent);
+  document.body.appendChild(wrap);
+  wrap.getBoundingClientRect = () => ({ left: 100, right: 1200, width: 1100, top: 0, bottom: 800, height: 800 });
+  imgContent.getBoundingClientRect = () => ({ left: 100, right: 1180, width: 1080, top: 0, bottom: 800, height: 800 });
+  const p = mk();
+  try {
+    p.ui.width = 360;
+    p.ui.mode = 'push';
+    p.toggle(true, false);
+    // viewport=1400, w=360 => avail=1040, left=100 => room=940
+    assert.equal(imgContent.style.maxWidth, '940px', '#img-content 应在推挤模式下被约束至可用宽度');
+    assert.equal(wrap.style.maxWidth, '940px', '#img-content 父容器也应同步约束');
+    p.toggle(false, false);
+    assert.equal(imgContent.style.maxWidth, '677px', '关闭侧栏后应无损恢复原内联样式');
+    assert.equal(wrap.style.maxWidth, '');
+  } finally {
+    p.dispose();
+    wrap.remove();
+  }
+});
+
+await t('右缘把手默认 top >= 96px，并动态避让页面 fixed/sticky 顶栏，不压住右上角按钮', () => {
+  const pDefault = mk();
+  try {
+    assert.equal(pDefault.$('panelToggle').style.top, '96px', '默认最低保留 96px');
+    assert.equal(pDefault.$('revisitBanner').style.top, '101px');
+  } finally {
+    pDefault.dispose();
+  }
+
+  const header = document.createElement('header');
+  header.style.position = 'fixed';
+  header.style.top = '0px';
+  header.getBoundingClientRect = () => ({ left: 0, right: 1400, top: 0, bottom: 112, width: 1400, height: 112 });
+  const sidebar = document.createElement('nav');
+  sidebar.style.position = 'fixed';
+  sidebar.style.top = '0px';
+  // 全高侧栏（bottom=900 > 200）不应把把手推到页面底部
+  sidebar.getBoundingClientRect = () => ({ left: 0, right: 240, top: 0, bottom: 900, width: 240, height: 900 });
+  document.body.append(header, sidebar);
+  const p = mk();
+  try {
+    assert.equal(p.$('panelToggle').style.top, '124px', '应避让 112px 顶栏并留 12px 间距');
+    assert.equal(p.$('revisitBanner').style.top, '129px');
+  } finally {
+    p.dispose();
+    header.remove();
+    sidebar.remove();
+  }
+});
+
+await t('侧栏成功导出/同步后在满足资格时触发温和单行评价提示，且同会话最多展示一次', async () => {
+  let eligible = true;
+  const actions = [];
+  const p = mk({
+    onCopyMarkdown: async () => 'Markdown 已复制',
+    getReviewEligibility: async () => eligible,
+    onReviewAction: (action) => actions.push(action),
+  });
+  try {
+    assert.equal(p.$('reviewBar').hidden, true);
+    p.$('copyMd').click();
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(p.$('reviewBar').hidden, false);
+    p.$('reviewDismiss').click();
+    assert.equal(p.$('reviewBar').hidden, true);
+    assert.deepEqual(actions, ['dismiss']);
+    // 永久关闭后同一会话再次导出不再弹出
+    p.$('copyMd').click();
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(p.$('reviewBar').hidden, true);
+  } finally {
+    p.dispose();
+  }
+});
+
 console.log(`\n${pass} 项通过`);

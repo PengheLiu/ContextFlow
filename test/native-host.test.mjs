@@ -89,3 +89,27 @@ test('Closing the browser native port aborts an outstanding approval without emi
     assert.equal(pairSignal.aborted, true); assert.equal(result(), undefined);
   });
 });
+
+test('Native host answers protocol v1 probe immediately with version without launching desktop app', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cf-native-probe-')), bridge = join(root, 'bridge.json');
+  const before = process.argv;
+  try {
+    process.argv = ['host', 'chrome-extension://aemncphfnlpbhlddifhohpgegejjejfm/'];
+    let bytes = Buffer.alloc(0), finish;
+    const done = new Promise(resolve => { finish = resolve; });
+    const input = new PassThrough(), output = new Writable({ write(chunk, _encoding, next) { bytes = Buffer.concat([bytes, chunk]); next(); } });
+    const app = { disableHardwareAcceleration() {}, getVersion: () => '1.2.1', exit: code => finish(code), isPackaged: true };
+    await runNativeHost({
+      app, paths: { bridge }, input, output,
+      spawnProcess: () => { throw new Error('probe must not spawn desktop app'); },
+    });
+    input.write(encodeNative({ type: 'probe', protocolVersion: 1 }));
+    assert.equal(await done, 0);
+    const decoded = decodeNative(bytes).value;
+    assert.equal(decoded.ok, true);
+    assert.equal(decoded.type, 'probe');
+    assert.equal(decoded.version, '1.2.1');
+    assert.equal(decoded.desktopVersion, '1.2.1');
+    assert.equal(decoded.serviceVersion, '1.2.1');
+  } finally { process.argv = before; await rm(root, { recursive: true, force: true }); }
+});

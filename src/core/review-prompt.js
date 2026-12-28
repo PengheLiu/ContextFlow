@@ -1,12 +1,14 @@
 // 克制、合规的 Chrome 商店评价邀请状态机（纯本地存储，零遥测、零外发）。
 //
-// 仅在用户安装满 7 天且获得真实阅读价值后（至少批注过 3 篇文章且导出过 1 次，或累计导出 3 次以上），
-// 且既未完成/关闭、也未处于 14 天延后窗口时，才在「我的阅读库」呈现单行温和邀请。
+// 仅在用户安装满 2 天且获得真实阅读价值后（至少批注过 2 篇文章，且累计 ≥5 条记录或至少导出/同步 1 次），
+// 且既未完成/关闭、也未处于 14 天延后窗口时，才在「我的阅读库」或侧栏导出/同步后呈现单行温和邀请。
 
 export const REVIEW_URL = 'https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm/reviews';
 export const GITHUB_REPO_URL = 'https://github.com/PengheLiu/ContextFlow';
 export const REVIEW_STORAGE_KEY = 'reviewPrompt';
-export const MIN_INSTALL_AGE_DAYS = 7;
+export const MIN_INSTALL_AGE_DAYS = 2;
+export const MIN_ANNOTATED_ARTICLES = 2;
+export const MIN_RECORDS_COUNT = 5;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const MIN_INSTALL_AGE_MS = MIN_INSTALL_AGE_DAYS * DAY_MS;
@@ -33,6 +35,9 @@ export function normalizeReviewState(raw) {
   if (typeof src.annotatedArticles === 'number') {
     state.annotatedArticles = nonNegInt(src.annotatedArticles);
   }
+  if (typeof src.recordsCount === 'number') {
+    state.recordsCount = nonNegInt(src.recordsCount);
+  }
   return state;
 }
 
@@ -40,9 +45,9 @@ export function normalizeReviewState(raw) {
  * 判断当前是否应展示 Chrome 商店评价邀请。
  * 规则：
  * 1. status !== 'done'
- * 2. 安装满 7 天：installedAt > 0 && (now - installedAt) >= 7 天
+ * 2. 安装满 2 天：installedAt > 0 && (now - installedAt) >= 2 天
  * 3. now >= (snoozedUntil || 0)
- * 4. (annotatedArticles >= 3 && exportsCount >= 1) || exportsCount >= 3
+ * 4. annotatedArticles >= 2 && (recordsCount >= 5 || exportsCount >= 1)
  */
 export function shouldShowReviewPrompt(state, now = Date.now()) {
   if (!state || typeof state !== 'object') return false;
@@ -54,7 +59,9 @@ export function shouldShowReviewPrompt(state, now = Date.now()) {
   if (current < snoozedUntil) return false;
   const exportsCount = nonNegInt(state.exportsCount);
   const annotatedArticles = nonNegInt(state.annotatedArticles);
-  return (annotatedArticles >= 3 && exportsCount >= 1) || exportsCount >= 3;
+  const recordsCount = nonNegInt(state.recordsCount);
+  return annotatedArticles >= MIN_ANNOTATED_ARTICLES
+    && (recordsCount >= MIN_RECORDS_COUNT || exportsCount >= 1);
 }
 
 /** 记录一次成功的导出动作（Markdown 导出、发送 Obsidian、阅读卡片复制/下载）。 */

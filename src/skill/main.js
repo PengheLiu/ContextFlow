@@ -48,8 +48,18 @@ import { articleSession } from './article-session.js';
 import { browserStorage } from '../core/browser-storage.js';
 import { randomUUID } from '../core/uuid.js';
 import {
-  blockedScope, blockPage, blockSite, showUnblockChip, BlockControl,
+  blockedScope, isQuietHost, blockPage, blockSite, showUnblockChip, BlockControl,
 } from './blocklist.js';
+
+export const EDITABLE_SELECTOR = 'input, textarea, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"], .CodeMirror, .monaco-editor, .ProseMirror';
+
+export function isEditableNode(node) {
+  if (!node) return false;
+  const el = node.nodeType === 1 ? node : node.parentElement;
+  if (!el) return false;
+  if (el.isContentEditable === true) return true;
+  return Boolean(el.closest?.(EDITABLE_SELECTOR));
+}
 
 const MIRROR = 'contextflow:v2:';
 
@@ -276,15 +286,21 @@ export class App {
    * 切换现有面板。公开userscript重复执行时走这里，避免再次构造整套 UI。
    * DOM 尚未 ready 时先记下意图，Panel 创建后再应用。
    */
-  togglePanel() {
+  togglePanel(forceOpen) {
     // 已停用的页面：重新执行userscript是用户的主动敲门，接住并给出恢复入口
     if (this.stopped) return showUnblockChip();
     if (this.panel) {
-      this.panel.toggle();
+      this.panel.toggle(typeof forceOpen === 'boolean' ? forceOpen : undefined);
       return;
     }
-    if (this.initialPanelOpen !== null) this.initialPanelOpen = !this.initialPanelOpen;
-    else this.pendingPanelToggle = !this.pendingPanelToggle;
+    if (typeof forceOpen === 'boolean') {
+      this.initialPanelOpen = forceOpen;
+      this.pendingPanelToggle = false;
+    } else if (this.initialPanelOpen !== null) {
+      this.initialPanelOpen = !this.initialPanelOpen;
+    } else {
+      this.pendingPanelToggle = !this.pendingPanelToggle;
+    }
   }
 
   handlers() {
@@ -996,12 +1012,20 @@ export class App {
     const listen = (target, type, fn, options) => { target.addEventListener(type, fn, options); this.pageListeners.push([target, type, fn, options]); };
     const win = document.defaultView || globalThis;
     listen(win, 'beforeunload', event => this.guardUnsavedUnload(event));
-    listen(document, 'mouseup', () => setTimeout(() => {
+    listen(document, 'mouseup', (e) => setTimeout(() => {
       if (!this.isCurrentArticle()) return;
+      if (isEditableNode(e?.target)) return this.hideTb();
       const sel = getSelection();
       if (!sel || sel.isCollapsed || !sel.rangeCount) return this.hideTb();
       const range = sel.getRangeAt(0);
-      if (!String(range).trim()) return this.hideTb();
+      if (String(range).replace(/\s+/g, '').length < 2) return this.hideTb();
+      if (
+        isEditableNode(sel.anchorNode)
+        || isEditableNode(sel.focusNode)
+        || isEditableNode(range.startContainer)
+        || isEditableNode(range.endContainer)
+        || isEditableNode(range.commonAncestorContainer)
+      ) return this.hideTb();
       const a = range.commonAncestorContainer;
       const el = a.nodeType === 1 ? a : a.parentElement;
       if (el?.closest?.('[data-contextflow]')) return this.hideTb();
@@ -1093,16 +1117,27 @@ export class App {
     listen(document, 'click', (e) => {
       if (!this.isCurrentArticle()) return;
       if (e.target?.closest?.('[data-contextflow]')) return;
+      const targetEl = e.target?.nodeType === 1 ? e.target : e.target?.parentElement;
+      if (targetEl?.closest?.('a, button, summary, input, select, textarea')) return;
       if (!getSelection()?.isCollapsed) { this.markDelete?.hide(); return; }
       const id = this.hl.hitTest(e.clientX, e.clientY);
       if (!id) { this.markDelete?.hide(); return; }
-      this.hoverPeek?.hide();
+      this.stepCursorId = id;
       this.hl.flash(id, 600);
+      // 侧栏收起时点击高亮不暴力推开 360px 侧栏，改为原地弹出轻量 HoverPeek 微卡；
+      // 用户想展开侧栏时，点微卡里的「侧栏」再定位展开。
+      if (!this.panel?.open) {
+        this.markDelete?.hide();
+        const data = this.peekDataFor(id);
+        const rect = this.hl.anchorRectOf(id) || this.hl.rectOf(id);
+        if (data && rect) this.hoverPeek?.show(id, rect, data);
+        return;
+      }
+      this.hoverPeek?.hide();
       // 命中的可能是高亮，也可能是解释/翻译标记 —— 后者得切到对应 tab，
       // 否则跳去批注 tab 而那里根本没有这一条，表现为"点了没反应"
       const it = this.items.find((x) => x.id === id);
       const act = it?.action;
-      this.stepCursorId = id;
       if (MARKED.has(act)) this.panel.focusLookup(act, id);
       else this.panel.focusItem(id);
       this.tether?.lock(id, 1800);
@@ -1340,6 +1375,7 @@ export class App {
 
   scheduleProgressSave() {
     if (!this.isCurrentArticle() || this._progressSaveTimer) return;
+    if (summarizeArticleCounts(this.items, (id) => this.commentValue(id)).units <= 0) return;
     this._progressSaveTimer = setTimeout(() => {
       this._progressSaveTimer = null;
       this.flushProgressSave();
@@ -1348,6 +1384,8 @@ export class App {
 
   flushProgressSave({ promptedAt = null } = {}) {
     if (this.retired || this.stopped) return;
+    const counts = summarizeArticleCounts(this.items, (id) => this.commentValue(id));
+    if (counts.units <= 0) return;
     const { lastScrollRatio, lastScrollY } = this.currentScrollMetrics();
     const prevPrompted = this._revisitPromptedAt || 0;
     const nextPrompted = promptedAt != null ? promptedAt : prevPrompted;
@@ -1389,9 +1427,12 @@ export class App {
       this.tryApplyPendingJump();
     }
 
-    // 2. 读取上次阅读进度：距上次访问 >= 6 小时且不在顶部时，在把手旁显示 1 行回访提示（6s 自动收起，每篇每天最多 1 次）
+    // 2. 读取上次阅读进度：仅当当前文章存在至少 1 条真实批注/高亮/AI记录（counts.units > 0），
+    //    且距上次访问 >= 6 小时、不在顶部时，才显示 1 行回访提示（6s 自动收起，每篇每天最多 1 次）。
     if (this._revisitChecked) return;
     this._revisitChecked = true;
+    const counts = summarizeArticleCounts(this.items, (id) => this.commentValue(id));
+    if (counts.units <= 0) return;
     let prev = null;
     if (typeof this.getReadingProgress === 'function') {
       try { prev = await this.getReadingProgress(this.key); } catch { /* ignore */ }
@@ -1404,8 +1445,7 @@ export class App {
     const now = Date.now();
     this._revisitPromptedAt = prev?.lastPromptedAt || 0;
     if (!this._pendingJump && prev && shouldShowRevisitBanner(prev, { now })) {
-      const counts = summarizeArticleCounts(this.items, (id) => this.commentValue(id));
-      const countLabel = counts.units > 0 ? formatArticleCounts(counts, { localOnly: false, emptyLocal: false }) : '';
+      const countLabel = formatArticleCounts(counts, { localOnly: false, emptyLocal: false });
       this._revisitPromptedAt = now;
       this.flushProgressSave({ promptedAt: now });
       this.panel?.showRevisitBanner?.({
@@ -1421,7 +1461,7 @@ export class App {
         },
       });
     } else if (!prev) {
-      // 首次访问记录时间戳，不打扰用户
+      // 首次访问（且已有批注）记录时间戳，不打扰用户
       this.flushProgressSave();
     }
   }
@@ -1634,7 +1674,7 @@ export class App {
     try {
       const result = await Promise.race([
         this.probeDesktopNative(),
-        new Promise((resolve) => setTimeout(() => resolve({ installed: false, reason: 'timeout' }), 350)),
+        new Promise((resolve) => setTimeout(() => resolve({ installed: false, reason: 'timeout' }), 1200)),
       ]);
       this._desktopProbe = { at: Date.now(), result };
       return result;
@@ -2492,7 +2532,7 @@ const PANEL_TOGGLE_EVENT = 'contextflow:toggle-panel';
  * @param {{initialPanelOpen?: boolean|null, toggleExisting?: boolean}} options
  * @returns {App|null} 首次启动返回实例；已有实例时返回 null
  */
-export function boot({ initialPanelOpen = null, toggleExisting = false } = {}) {
+export function boot({ initialPanelOpen = null, toggleExisting = false, forceQuiet = false } = {}) {
   // 停用名单优先于一切：不建 UI、不订阅、不上传正文，页面上不留任何痕迹。
   const blocked = blockedScope();
   if (blocked) {
@@ -2506,6 +2546,9 @@ export function boot({ initialPanelOpen = null, toggleExisting = false } = {}) {
     }
     document.documentElement.dataset[MARK] = toggleExisting ? TOGGLE_MARK : '1';
     console.log(`[ContextFlow] 此${blocked === 'site' ? '站点' : '页面'}在停用名单中，未启动`);
+    return null;
+  }
+  if (!forceQuiet && !toggleExisting && isQuietHost()) {
     return null;
   }
   const loaded = document.documentElement.dataset[MARK];
