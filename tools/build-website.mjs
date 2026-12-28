@@ -47,6 +47,8 @@ export const websiteFiles = [
   ['assets/promo/promo-poster.jpg', 'assets/promo-poster.jpg'],
   ['assets/promo/promo-en.mp4', 'assets/promo-en.mp4'],
   ['assets/promo/promo-poster-en.jpg', 'assets/promo-poster-en.jpg'],
+  ['assets/promo/hero-loop.mp4', 'assets/hero-loop.mp4'],
+  ['assets/promo/hero-loop-en.mp4', 'assets/hero-loop-en.mp4'],
 ];
 
 export function stageWebsite(destination) {
