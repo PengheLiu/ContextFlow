@@ -89,12 +89,43 @@ try {
   assert.match(policy.body.textContent,/设置与帮助.*浏览器授权/,'隐私撤销指引必须可在真实桌面界面找到');
   policy.defaultView?.close();sourcePolicy.defaultView?.close();
   assert.equal(manifest.manifest_version, 3);
-  assert.deepEqual(manifest.permissions,['storage','nativeMessaging','alarms','activeTab','scripting'],'仅申请存储、桌面桥接、定时检查与当前标签页按需注入权限');
+  assert.deepEqual(
+    manifest.permissions,
+    ['storage', 'alarms', 'activeTab', 'scripting', 'offscreen', 'declarativeNetRequestWithHostAccess'],
+    '默认仅申请存储、定时检查、当前标签页按需注入、离屏工作页与受控回环头改写权限，不含 nativeMessaging',
+  );
+  assert.ok(!manifest.permissions.includes('nativeMessaging'), 'nativeMessaging 必须移入 optional_permissions');
+  assert.deepEqual(manifest.optional_permissions, ['nativeMessaging'], '桌面端本地桥接权限必须按需动态申请');
   assert.equal(manifest.key, undefined);
   assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'https://pengheliu.github.io/ContextFlow/*']);
+  assert.deepEqual(
+    manifest.optional_host_permissions,
+    [
+      'https://api.deepseek.com/*',
+      'https://api.openai.com/*',
+      'https://api.anthropic.com/*',
+      'https://generativelanguage.googleapis.com/*',
+      'https://openrouter.ai/*',
+      'https://api.siliconflow.cn/*',
+      'https://dashscope.aliyuncs.com/*',
+      'https://api.moonshot.cn/*',
+      'https://open.bigmodel.cn/*',
+      'https://*/*',
+    ],
+    '外部模型 API 域名通过 optional_host_permissions 按需申请，且不重复包含本机回环',
+  );
+  for (const host of ['https://api.deepseek.com/*', 'https://api.openai.com/*', 'https://api.anthropic.com/*']) {
+    assert.ok(manifest.optional_host_permissions.includes(host), `optional_host_permissions 缺少 ${host}`);
+  }
+  assert.ok(!manifest.optional_host_permissions.includes('http://127.0.0.1/*'), '本机 Ollama/回环已由 host_permissions 覆盖，无需进 optional_host_permissions');
   assert.equal(manifest.options_ui.page, 'options.html');
-  for (const file of ['options.html', 'options.js', 'options.css', 'privacy.html']) assert.ok(files.includes(file));
-  assert.ok(!readFileSync(join(output, 'options.js'), 'utf8').includes('__CONTEXTFLOW_TOKEN__'));
+  for (const file of ['options.html', 'options.js', 'options.css', 'offscreen.js', 'offscreen.html', 'reauth.js', 'reauth.html', 'privacy.html']) {
+    assert.ok(files.includes(file), `商店构建缺少 ${file}`);
+    assertExtensionText(readFileSync(join(output, file)), file);
+  }
+  for (const script of ['options.js', 'offscreen.js', 'reauth.js']) {
+    assert.ok(!readFileSync(join(output, script), 'utf8').includes('__CONTEXTFLOW_TOKEN__'), `${script} 存在未替换的 token 占位符`);
+  }
   const icon = readFileSync(join(output, manifest.icons[128]));
   assert.equal(icon.readUInt32BE(16), 128);
   assert.equal(icon.readUInt32BE(20), 128);

@@ -99,6 +99,22 @@ async function buildExtension() {
     banner: { js: markdownLicenseComment() },
   });
 
+  await esbuild.build({
+    ...common,
+    entryPoints: ['src/ext/offscreen.js'],
+    outfile: join(EXT_DIR, 'offscreen.js'),
+    format: 'iife',
+    define: { __CONTEXTFLOW_TOKEN__: '""', __CONTEXTFLOW_BUILD__: JSON.stringify(buildId) },
+  });
+
+  await esbuild.build({
+    ...common,
+    entryPoints: ['src/ext/reauth.js'],
+    outfile: join(EXT_DIR, 'reauth.js'),
+    format: 'iife',
+    define: { __CONTEXTFLOW_TOKEN__: '""', __CONTEXTFLOW_BUILD__: JSON.stringify(buildId) },
+  });
+
   const storeBuild = STORE;
   const manifest = {
     manifest_version: 3,
@@ -107,8 +123,21 @@ async function buildExtension() {
     version: JSON.parse(readFileSync('package.json', 'utf8')).version,
     description: '__MSG_extDescription__',
     minimum_chrome_version: '111',
-    permissions: ['storage', 'nativeMessaging', 'alarms', 'activeTab', 'scripting'],
+    permissions: ['storage', 'alarms', 'activeTab', 'scripting', 'offscreen', 'declarativeNetRequestWithHostAccess'],
+    optional_permissions: ['nativeMessaging'],
     host_permissions: ['http://127.0.0.1/*', 'https://pengheliu.github.io/ContextFlow/*'],
+    optional_host_permissions: [
+      'https://api.deepseek.com/*',
+      'https://api.openai.com/*',
+      'https://api.anthropic.com/*',
+      'https://generativelanguage.googleapis.com/*',
+      'https://openrouter.ai/*',
+      'https://api.siliconflow.cn/*',
+      'https://dashscope.aliyuncs.com/*',
+      'https://api.moonshot.cn/*',
+      'https://open.bigmodel.cn/*',
+      'https://*/*',
+    ],
     background: { service_worker: 'sw.js', type: 'module' },
     options_ui: { page: 'options.html', open_in_tab: true },
     action: {
@@ -144,7 +173,7 @@ async function buildExtension() {
     if (existsSync(`assets/${f}`)) copyFileSync(`assets/${f}`, join(EXT_DIR, f));
     else console.warn(`  ⚠ 缺 assets/${f} —— 先跑 node tools/gen-assets.mjs --png`);
   }
-  for (const file of ['options.html', 'options.css']) {
+  for (const file of ['options.html', 'options.css', 'offscreen.html', 'reauth.html']) {
     copyFileSync(`extension/${file}`, join(EXT_DIR, file));
   }
   const localeFiles = ['_locales/en/messages.json', '_locales/zh_CN/messages.json'];
@@ -158,7 +187,7 @@ async function buildExtension() {
 
   // charset does not escape regex literals or banner comments, so also check
   // actual bytes. Fail the build before handing an unloadable extension over.
-  for (const file of ['app.js','sw.js','options.js','manifest.json','options.html','options.css','privacy.html',...localeFiles]) {
+  for (const file of ['app.js','sw.js','options.js','offscreen.js','reauth.js','manifest.json','options.html','options.css','offscreen.html','reauth.html','privacy.html',...localeFiles]) {
     assertExtensionText(readFileSync(join(EXT_DIR, file)), file);
   }
 
