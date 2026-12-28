@@ -20,6 +20,7 @@ import { brandMark, icon } from './icons.js';
 import { MARKDOWN_CSS, renderMarkdownInto } from './markdown-view.js';
 import { RichComposer, RICH_COMPOSER_CSS } from './rich-composer.js';
 import { RecordList, RECORD_CSS } from './record-list.js';
+import { createVaultRadarWidget, VAULT_RADAR_CSS } from './vault-radar-ui.js';
 import { summarizeArticleCounts, formatArticleCounts } from '../core/reading-records.js';
 import { desktopDownloadUrl } from '../core/companion-info.js';
 import { REVIEW_URL, GITHUB_REPO_URL } from '../core/review-prompt.js';
@@ -404,6 +405,7 @@ ${SETTINGS_CSS}
 ${MARKDOWN_CSS}
 ${RICH_COMPOSER_CSS}
 ${RECORD_CSS}
+${VAULT_RADAR_CSS}
   #p-records{margin:0 -18px;padding:0 18px}
   #p-records .source-group{min-width:0}
   @container (max-width:320px){
@@ -616,6 +618,23 @@ export class Panel {
     this.composers = new Map();
     this.lookupComposers = new Map();
     this.records = new RecordList(this, this.$('p-records'));
+    this.vaultRadar = createVaultRadarWidget({
+      doc: document,
+      matches: [],
+      configured: false,
+      needsReauth: false,
+      showEmptyHint: false,
+      onAskWithVault: (matches) => this.guard(() => this.h.onAskWithVault?.(matches))(),
+      onOpenNote: (note, event) => this.h.onOpenVaultNote?.(note, event),
+      onConnectVault: () => this.guard(() => this.h.onConnectVault?.())(),
+      onReauth: () => this.guard(() => this.h.onReauthVault?.())(),
+    });
+    const recordsPane = this.$('p-records');
+    const groupsEl = recordsPane?.querySelector('.record-groups');
+    if (recordsPane) {
+      if (groupsEl) recordsPane.insertBefore(this.vaultRadar.el, groupsEl);
+      else recordsPane.prepend(this.vaultRadar.el);
+    }
     this.$('undoDelete').onclick = this.guard(async () => {
       const button = this.$('undoDelete'); button.disabled = true;
       try { const remaining = await this.h.onUndoDelete?.(); this.$('undoNotice').hidden = !remaining; }
@@ -899,9 +918,63 @@ export class Panel {
     }
   }
 
+  setVaultRadarMatches(matches = [], opts = {}) {
+    if (this.disposed || !this.vaultRadar) return;
+    this.vaultRadar.update({
+      matches: Array.isArray(matches) ? matches : [],
+      configured: opts.configured ?? true,
+      needsReauth: Boolean(opts.needsReauth),
+      showEmptyHint: Boolean(opts.showEmptyHint),
+      ...(typeof opts.expanded === 'boolean' ? { expanded: opts.expanded } : {}),
+      ...(opts.locale !== undefined ? { locale: opts.locale } : {}),
+    });
+  }
+
+  setVaultRadarReauth(vaultName = '') {
+    if (this.disposed || !this.vaultRadar) return;
+    this.vaultRadar.update({
+      matches: [],
+      configured: true,
+      needsReauth: true,
+      showEmptyHint: false,
+    });
+    if (vaultName) this.vaultRadar.el.dataset.vaultName = String(vaultName);
+    else delete this.vaultRadar.el.dataset.vaultName;
+  }
+
+  directStatus() {
+    const caps = this.h.getDirectCapabilities?.();
+    if (!caps || typeof caps !== 'object') {
+      return {
+        hasDirectSync: false,
+        syncBackend: '',
+        needsVaultReauth: false,
+        directLlmReady: false,
+        hasAnyDirect: false,
+        caps: null,
+      };
+    }
+    const vaultSync = Boolean(caps.vaultReady || caps.vaultNeedsReauth);
+    const sySync = Boolean(caps.directSiYuanReady);
+    const hasDirectSync = vaultSync || sySync;
+    const syncBackend = vaultSync
+      ? (caps.vaultMode === 'markdown' ? 'markdown' : 'obsidian')
+      : (sySync ? 'siyuan' : '');
+    const directLlmReady = Boolean(caps.directLlmReady);
+    return {
+      hasDirectSync,
+      syncBackend,
+      needsVaultReauth: Boolean(caps.vaultNeedsReauth && !caps.vaultReady),
+      directLlmReady,
+      hasAnyDirect: hasDirectSync || directLlmReady,
+      caps,
+    };
+  }
+
   async doSync({ quiet = false } = {}) {
     if (this.disposed) return;
-    if (this.h.canConnectService?.() && !this.h.isOnline()) {
+    const direct = this.directStatus();
+    if (this.h.canConnectService?.() && !this.h.isOnline() && !direct.hasDirectSync) {
       if (!quiet) this.toggleSyncPopover();
       return;
     }
@@ -916,20 +989,28 @@ export class Panel {
     try {
       await this.flushEdits();
       const r = await this.h.onSync();
+      if (r?.cancelled) {
+        label.textContent = this.syncTargetMeta().label;
+        if (!quiet) this.showToast(t('cf_direct_sync_cancelled', '已取消笔记库授权'), { duration: 2400 });
+        return;
+      }
       const bits = [r.inserted ? `新增 ${r.inserted}` : null,
         r.updated ? `改写 ${r.updated}` : null,
-        r.sourceUpdated ? `更新原文链接 ${r.sourceUpdated}` : null].filter(Boolean);
+        r.sourceUpdated ? `更新原文链接 ${r.sourceUpdated}` : null,
+        r.clipChanged ? '已更新全文剪藏' : null].filter(Boolean);
       label.textContent = bits.length ? t('cf_synced', '已同步') : t('cf_up_to_date', '已是最新');
-      const where = (r.files || r.docs || []).join('、');
+      const files = r.files || r.docs || (r.fileName ? [r.fileName] : []);
+      const where = files.join('、');
+      const articles = r.articles ?? 1;
       const backend = { obsidian: 'Obsidian', markdown: 'Markdown', siyuan: t('cf_backend_siyuan', '思源笔记') }[r.backend] || t('cf_backend_notes', '笔记');
       if (!quiet || bits.length) {
         this.showToast(where
           ? (quiet
-            ? t('cf_toast_auto_synced', '已自动同步到 $1 · $2 篇 → $3', backend, r.articles, where)
-            : t('cf_toast_synced', '已同步到 $1 · $2 篇 → $3', backend, r.articles, where))
+            ? t('cf_toast_auto_synced', '已自动同步到 $1 · $2 篇 → $3', backend, articles, where)
+            : t('cf_toast_synced', '已同步到 $1 · $2 篇 → $3', backend, articles, where))
           : t('cf_toast_sync_noop', '$1 已是最新，没有需要新增或改写的内容。', backend), { duration: 3000 });
       }
-      if (r && (r.inserted || r.updated)) this.maybeShowReviewBar();
+      if (r && (r.inserted || r.updated || r.clipChanged)) this.maybeShowReviewBar();
     } catch (e) {
       label.textContent = t('cf_sync_failed', '同步失败');
       const legacy = this.h.isLegacyService?.() === true;
@@ -949,26 +1030,41 @@ export class Panel {
     }, 2600);
   }
 
-  syncTargetMeta(backend = this.h.isOnline?.() ? (this.h.getSyncBackend?.() || '') : '') {
-    if (backend === 'siyuan') {
+  syncTargetMeta(backend, { needsReauth = false } = {}) {
+    let effectiveBackend = backend;
+    let reauthNeeded = needsReauth;
+    if (effectiveBackend === undefined) {
+      if (this.h.isOnline?.()) {
+        effectiveBackend = this.h.getSyncBackend?.() || '';
+      } else {
+        const direct = this.directStatus();
+        effectiveBackend = direct.hasDirectSync ? direct.syncBackend : '';
+        reauthNeeded = direct.needsVaultReauth;
+      }
+    }
+    if (effectiveBackend === 'siyuan') {
       return {
         label: t('btn_sync_siyuan', '同步思源'),
         aria: t('btn_sync_siyuan_aria', '同步到思源笔记'),
         tip: t('cf_tip_sync_siyuan', '持续增量同步到当前配置的思源笔记笔记本与目录。'),
       };
     }
-    if (backend === 'obsidian') {
+    if (effectiveBackend === 'obsidian') {
       return {
         label: t('btn_sync_obsidian', '同步 Obsidian'),
         aria: t('btn_sync_obsidian_aria', '同步到 Obsidian'),
-        tip: t('cf_tip_sync_obsidian', '持续增量同步到当前配置的 Obsidian 笔记库同一份文档。'),
+        tip: reauthNeeded
+          ? t('cf_direct_sync_reauth_tip', '点击一键重新授权本地笔记库文件夹并同步。')
+          : t('cf_tip_sync_obsidian', '持续增量同步到当前配置的 Obsidian 笔记库同一份文档。'),
       };
     }
-    if (backend === 'markdown') {
+    if (effectiveBackend === 'markdown') {
       return {
         label: t('btn_sync_markdown', '同步本地'),
         aria: t('btn_sync_markdown_aria', '同步到本地 Markdown'),
-        tip: t('cf_tip_sync_markdown', '持续增量同步到当前配置的本地 Markdown 文件夹。'),
+        tip: reauthNeeded
+          ? t('cf_direct_sync_reauth_tip', '点击一键重新授权本地笔记库文件夹并同步。')
+          : t('cf_tip_sync_markdown', '持续增量同步到当前配置的本地 Markdown 文件夹。'),
       };
     }
     return {
@@ -1379,7 +1475,7 @@ export class Panel {
     this.select('records');
     const el = this.records.reveal(id);
     if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     (this.composers.get(id) || this.records.openComposer(id))?.focus();
   }
 
@@ -1420,7 +1516,7 @@ export class Panel {
     this.select('records');
     const el = this.records.reveal(id);
     if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     el.classList.add('hit');
     clearTimeout(this._hitTimer);
     this._hitTimer = setTimeout(() => el.classList.remove('hit'), 1200);
@@ -1516,6 +1612,7 @@ export class Panel {
     if (issue === 'UPDATE_REQUIRED') return this.ui.connHintDismissedIssue !== 'UPDATE_REQUIRED';
     if (!canConnect || online) return false;
     if (this.aiNudgeActive) return true;
+    if (this.directStatus().hasAnyDirect) return false;
     if (!issue) return false;
     const lostPair = !!this.ui.wasPaired || issue !== 'PAIRING_REQUIRED';
     if (lostPair) {
@@ -1542,6 +1639,7 @@ export class Panel {
     ];
     const counts = summarizeArticleCounts(combinedEvents, (id) => this.h.commentOf?.(id) || '');
     const online = this.h.isOnline();
+    const direct = this.directStatus();
     const box = this.h.outbox();
     const canConnect = this.h.canConnectService?.();
     const canNative = this.h.canConnectNative?.();
@@ -1563,7 +1661,7 @@ export class Panel {
     const updateReq = issue === 'UPDATE_REQUIRED';
     this.$('openConnectHelp').hidden = updateReq || !canNative;
     const footConnect = this.$('footConnect');
-    if (footConnect) footConnect.hidden = !(canConnect && !online && !!issue && !showNote);
+    if (footConnect) footConnect.hidden = !(canConnect && !online && !direct.hasAnyDirect && !!issue && !showNote);
     const unpaired = issue === 'PAIRING_REQUIRED';
     if (!this.connectingNative) {
       const titleEl = noteBox.querySelector('strong');
@@ -1582,8 +1680,8 @@ export class Panel {
         ? t('cf_download_update_btn', '下载最新桌面端 ↗')
         : t('cf_connect_desktop', '连接桌面端');
     }
-    const syncBackend = online ? (this.h.getSyncBackend?.() || '') : '';
-    const syncMeta = this.syncTargetMeta(syncBackend);
+    const syncBackend = online ? (this.h.getSyncBackend?.() || '') : (direct.hasDirectSync ? direct.syncBackend : '');
+    const syncMeta = this.syncTargetMeta(syncBackend, { needsReauth: !online && direct.needsVaultReauth });
     const syncBtn = this.$('sync');
     if (syncBtn) syncBtn.setAttribute('aria-label', syncMeta.aria);
     const syncTip = this.$('sync-tip');
@@ -1593,19 +1691,29 @@ export class Panel {
       if (syncLabel) syncLabel.textContent = syncMeta.label;
     }
     const obsidianBtn = this.$('obsidianMd');
-    if (obsidianBtn) obsidianBtn.hidden = Boolean(online && syncBackend);
-    const localOnly = canConnect && !online;
+    if (obsidianBtn) obsidianBtn.hidden = Boolean((online && syncBackend) || (!online && direct.hasDirectSync));
+    const localOnly = canConnect && !online && !direct.hasAnyDirect;
     const main = formatArticleCounts(counts, { localOnly });
     const details = n
       ? t('cf_stat_tiers', '精确 $1 · 文本匹配 $2 · 模糊恢复 $3', s.position, s.quote, s.fuzzy)
         + (s.orphan ? ` · ${t('cf_stat_unlocated', '未定位 $1', s.orphan)}` : '')
       : t('cf_stat_reanchor_tip', '点击重新定位正文记录');
     const storageTip = t('panel_storage_note', '编辑自动保存在浏览器；写入笔记软件请点击「同步」。');
+    const directBits = [];
+    if (!online && direct.directLlmReady) directBits.push(direct.caps?.directLlmModel || 'AI');
+    if (!online && direct.caps?.vaultReady) directBits.push(direct.caps?.vaultName || (direct.caps?.vaultMode === 'markdown' ? 'Markdown' : 'Obsidian'));
+    else if (!online && direct.caps?.vaultNeedsReauth) directBits.push(t('opt_dw_vault_reauth', '重新授权'));
+    if (!online && direct.caps?.directSiYuanReady) directBits.push(t('cf_backend_siyuan', '思源笔记'));
     const connTip = canConnect
-      ? (online ? t('cf_stat_tip_connected', '桌面端已连接') : t('cf_stat_tip_local', '记录保存在本机；AI 与笔记同步需连接桌面端'))
+      ? (online
+        ? t('cf_stat_tip_connected', '桌面端已连接')
+        : direct.hasAnyDirect
+          ? t('cf_direct_ready_tip', '免桌面端直连已就绪（$1）', directBits.join(' · '))
+          : t('cf_stat_tip_local', '记录保存在本机；AI 与笔记同步需连接桌面端'))
       : (online ? t('cf_stat_tip_ai_ready', 'AI 通道可用') : t('cf_stat_tip_offline', '当前离线'));
+    const ledOnline = online || direct.hasAnyDirect;
     this.$('stat').innerHTML = `<span class="stat-main">`
-      + `<span class="led${online ? ' online' : ''}"></span><span>${main}</span>`
+      + `<span class="led${ledOnline ? ' online' : ''}"></span><span>${main}</span>`
       + `${s.orphan ? `<span class="warn">${t('cf_stat_unlocated', '未定位 $1', s.orphan)}</span>` : ''}`
       + `${box && (!canConnect || online) ? `<span class="warn">${t('cf_stat_pending', '待发送 $1', box)}</span>` : ''}</span>`
       + `<span class="stat-tip" id="stat-tip" role="tooltip">${details}<br>${storageTip}<br>`
@@ -1670,6 +1778,7 @@ export class Panel {
       ...[...this.records.views.values()].map(view => view.composer)]);
     for (const editor of editors) clearTimeout(editor?.saveTimer);
     clearTimeout(this.settings?.toastTimer); clearTimeout(this.settings?.messageTimer);
+    this.vaultRadar?.destroy?.();
     releaseThemeHost(this.sh.host); this.sh.host.remove();
   }
 }

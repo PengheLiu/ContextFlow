@@ -77,6 +77,106 @@
     <details class="connection" id="connect">
       <summary><span><span class="eyebrow" id="connection-label" data-i18n="opt_conn_optional">按需开启</span><strong data-i18n="opt_conn_title">连接你的 AI 与笔记</strong><small id="connection-summary" data-i18n="opt_conn_summary">扩展已经就绪，桌面端让本地 Agent 与笔记库接入阅读</small></span><span class="summary-mark"><span data-disclosure-label data-i18n="cf_expand">展开</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></summary>
       <div class="connection-body">
+        <section class="direct-workbench" id="direct-workbench" aria-labelledby="dw-title">
+          <div class="dw-head">
+            <div>
+              <p class="eyebrow" data-i18n="opt_dw_eyebrow">免桌面端直连 · 推荐</p>
+              <h2 id="dw-title" data-i18n="opt_dw_title">免桌面端直连配置（推荐 · 60 秒即用）</h2>
+            </div>
+            <p class="small dw-subtitle" data-i18n="opt_dw_subtitle">无需安装桌面端：在浏览器内直接绑定本地 Obsidian / Markdown 文件夹（开启 Vault Radar 旧笔记共鸣）、直连 AI 模型 / 本机 Ollama，或直连思源笔记内核。</p>
+          </div>
+          <div class="dw-grid">
+            <article class="dw-card" id="dw-card-vault">
+              <div class="dw-card-head">
+                <h3 data-i18n="opt_dw_vault_title">Obsidian / 本地 Markdown</h3>
+                <span class="dw-pill" id="dw-vault-pill" data-i18n="opt_dw_vault_unbound">未绑定</span>
+              </div>
+              <p class="dw-desc" data-i18n="opt_dw_vault_desc">单文件增量直写，阅读时自动离线检索共鸣旧笔记（Vault Radar）。</p>
+              <div class="dw-seg" role="group" aria-label="笔记库类型" data-i18n-aria-label="opt_dw_vault_mode_aria">
+                <button type="button" id="dw-vault-mode-obsidian" class="dw-seg-btn" data-vault-mode="obsidian" aria-pressed="true" data-i18n="opt_dw_vault_mode_obsidian">Obsidian Vault</button>
+                <button type="button" id="dw-vault-mode-markdown" class="dw-seg-btn" data-vault-mode="markdown" aria-pressed="false" data-i18n="opt_dw_vault_mode_markdown">Markdown 文件夹</button>
+              </div>
+              <p class="dw-meta" id="dw-vault-folder" hidden></p>
+              <div class="dw-actions">
+                <button type="button" id="dw-vault-choose" data-i18n="opt_dw_vault_choose">选择笔记库文件夹</button>
+                <button type="button" id="dw-vault-reauth" class="secondary" hidden data-i18n="opt_dw_vault_reauth">重新授权</button>
+                <button type="button" id="dw-vault-rescan" class="secondary" hidden data-i18n="opt_dw_vault_rescan">重建雷达索引</button>
+                <button type="button" id="dw-vault-clear" class="secondary dw-danger" hidden data-i18n="opt_dw_vault_clear">解绑</button>
+              </div>
+              <label class="dw-check"><input type="checkbox" id="dw-vault-clip"><span data-i18n="opt_dw_vault_clip">同步时附带干净原文（全文剪藏）</span></label>
+              <p class="dw-status" id="dw-vault-status" role="status" aria-live="polite"></p>
+            </article>
+            <article class="dw-card" id="dw-card-llm">
+              <div class="dw-card-head">
+                <h3 data-i18n="opt_dw_llm_title">AI 模型与本地 Ollama</h3>
+                <span class="dw-pill" id="dw-llm-pill" data-i18n="opt_dw_llm_unconfigured">未配置</span>
+              </div>
+              <p class="dw-desc" data-i18n="opt_dw_llm_desc">支持 DeepSeek、OpenAI、Claude、Gemini、本机 Ollama / LM Studio，零桌面端流式回答。</p>
+              <button type="button" id="dw-llm-detect" class="secondary dw-full-btn" data-i18n="opt_dw_llm_detect">探测本机 Ollama / LM Studio</button>
+              <div class="dw-field" id="dw-llm-detected-wrap" hidden>
+                <label for="dw-llm-detected-models" data-i18n="opt_dw_llm_detected_label">本机已发现模型</label>
+                <select id="dw-llm-detected-models"></select>
+              </div>
+              <div class="dw-field">
+                <label for="dw-llm-preset" data-i18n="opt_dw_llm_preset_label">服务商预设</label>
+                <select id="dw-llm-preset"></select>
+              </div>
+              <div class="dw-field">
+                <label for="dw-llm-base-url" data-i18n="opt_dw_llm_baseurl_label">Base URL</label>
+                <input type="url" id="dw-llm-base-url" spellcheck="false" autocomplete="off" placeholder="https://api.deepseek.com">
+              </div>
+              <div class="dw-field">
+                <label for="dw-llm-model" data-i18n="opt_dw_llm_model_label">模型名称</label>
+                <input type="text" id="dw-llm-model" spellcheck="false" autocomplete="off" placeholder="deepseek-chat">
+              </div>
+              <div class="dw-field">
+                <label for="dw-llm-api-key" data-i18n="opt_dw_llm_apikey_label">API Key</label>
+                <input type="password" id="dw-llm-api-key" spellcheck="false" autocomplete="off" placeholder="sk-...">
+              </div>
+              <div class="dw-actions">
+                <button type="button" id="dw-llm-test" class="secondary" data-i18n="opt_dw_llm_test">测试连接</button>
+                <button type="button" id="dw-llm-save" data-i18n="opt_dw_llm_save">保存并启用</button>
+              </div>
+              <p class="dw-status" id="dw-llm-status" role="status" aria-live="polite"></p>
+            </article>
+            <article class="dw-card" id="dw-card-siyuan">
+              <div class="dw-card-head">
+                <h3 data-i18n="opt_dw_sy_title">思源笔记直连</h3>
+                <span class="dw-pill" id="dw-sy-pill" data-i18n="opt_dw_sy_unconfigured">未配置</span>
+              </div>
+              <p class="dw-desc" data-i18n="opt_dw_sy_desc">免桌面端直连本机思源 Kernel API，按日期与文章幂等增量写入。</p>
+              <button type="button" id="dw-sy-detect" class="secondary dw-full-btn" data-i18n="opt_dw_sy_detect">探测本机思源</button>
+              <div class="dw-field">
+                <label for="dw-sy-origin" data-i18n="opt_dw_sy_origin_label">思源服务地址</label>
+                <input type="url" id="dw-sy-origin" spellcheck="false" autocomplete="off" value="http://127.0.0.1:6806" placeholder="http://127.0.0.1:6806">
+              </div>
+              <div class="dw-field">
+                <label for="dw-sy-token" data-i18n="opt_dw_sy_token_label">API Token</label>
+                <input type="password" id="dw-sy-token" spellcheck="false" autocomplete="off" placeholder="在思源「设置 → 关于」复制 API Token" data-i18n-placeholder="opt_dw_sy_token_placeholder">
+              </div>
+              <div class="dw-field">
+                <label for="dw-sy-notebook" data-i18n="opt_dw_sy_notebook_label">目标笔记本</label>
+                <div class="dw-inline-row">
+                  <select id="dw-sy-notebook"><option value="" data-i18n="opt_dw_sy_notebook_placeholder">请先读取笔记本…</option></select>
+                  <button type="button" id="dw-sy-load-nb" class="secondary" data-i18n="opt_dw_sy_load_nb">读取笔记本</button>
+                </div>
+              </div>
+              <div class="dw-field">
+                <label for="dw-sy-prefix" data-i18n="opt_dw_sy_prefix_label">文档路径前缀</label>
+                <input type="text" id="dw-sy-prefix" list="dw-sy-path-list" spellcheck="false" autocomplete="off" value="/ContextFlow" placeholder="/ContextFlow">
+                <datalist id="dw-sy-path-list"></datalist>
+              </div>
+              <div class="dw-actions">
+                <button type="button" id="dw-sy-save" data-i18n="opt_dw_sy_save">保存思源配置</button>
+              </div>
+              <p class="dw-status" id="dw-sy-status" role="status" aria-live="polite"></p>
+            </article>
+          </div>
+        </section>
+        <div class="desktop-tier-head">
+          <span class="eyebrow" data-i18n="opt_desktop_tier_eyebrow">可选进阶</span>
+          <p class="small" data-i18n="opt_desktop_tier_note">可选进阶：连接本机桌面端，解锁 Claude Code / Codex 等 8 款 CLI Agent</p>
+        </div>
         <p class="connection-intro" data-i18n="opt_conn_intro">浏览器负责沉浸阅读，ContextFlow 桌面端连接本机本地 Agent、主流/本地模型与 Obsidian 笔记库。</p>
         <div class="connection-status"><span class="state-dot" aria-hidden="true"></span><div><p class="connection-state" id="connection-state" role="status" aria-live="polite" data-i18n="opt_conn_reading">正在读取连接状态…</p><p class="small" id="connection-next" data-i18n="opt_conn_next_default">基础批注不受影响，你可以随时返回阅读。</p></div><button id="check-connection" class="secondary" type="button" hidden data-i18n="opt_conn_check_btn">检查本地服务连接</button></div>
         <section class="setup-step" id="desktop-connect">
