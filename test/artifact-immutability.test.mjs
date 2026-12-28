@@ -20,7 +20,7 @@ function extensionFixture() {
     import {join} from 'node:path';
     const output=process.env.CONTEXTFLOW_EXT_DIR;mkdirSync(output,{recursive:true});
     const revision=readFileSync(new URL('../revision',import.meta.url),'utf8');
-    for(const name of ['app.js','sw.js','options.js','options.html','options.css','privacy.html','manifest.json','toolbar-16.png','toolbar-32.png','toolbar-48.png','toolbar-128.png','_locales/en/messages.json','_locales/zh_CN/messages.json']) {
+    for(const name of ['app.js','sw.js','options.js','options.html','options.css','offscreen.js','offscreen.html','reauth.js','reauth.html','privacy.html','manifest.json','toolbar-16.png','toolbar-32.png','toolbar-48.png','toolbar-128.png','_locales/en/messages.json','_locales/zh_CN/messages.json']) {
       const file=join(output,name);mkdirSync(join(file,'..'),{recursive:true});
       writeFileSync(file,name==='manifest.json' ? JSON.stringify({manifest_version:3,default_locale:'en',version:'1.1.0'}) : name.endsWith('messages.json') ? JSON.stringify({extName:{message:revision}}) : revision+' '+name);
       chmodSync(file,process.env.FIXTURE_VARIATION==='two' ? 0o600 : 0o644);
