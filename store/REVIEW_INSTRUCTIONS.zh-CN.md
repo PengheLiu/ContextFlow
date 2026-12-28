@@ -1,10 +1,10 @@
-# 1.2.1 审核指引与提交回执
+# 1.2.2 审核指引与提交回执
 
-本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.1** 扩展更新：**2026-12-20 21:32（北京时间 / `2026-12-20T13:32:32Z`）** 送审并已审核通过公开发布（**2026-12-21** 在公开商店中英文页面实测核实 `版本 1.2.1`、更新日期 `December 20, 2026`、新版双语 ASO 标题 `ContextFlow: Web Highlighter, Markdown Notes & Local AI Reader` / `ContextFlow 笺流：网页高亮批注、Markdown 笔记与本地 AI 阅读` 全部上线，且已通过 Google Search Console 绑定官方网址 `https://pengheliu.github.io/ContextFlow/`）。`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 已同步更新至 **1.2.1** 并重新部署官网；桌面客户端独立安装包保持已公开的 **1.2.0**。
+本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.2** 扩展更新：**2026-12-28 14:43（北京时间 / `2026-12-28T06:43Z`）** 送审，开发者后台状态页已核实为 **状态：待审核**（勾选审核通过后自动发布）。在商店公开页面核实 **1.2.2** 正式上线前，`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 保持已核实的公开版本 **1.2.1**；桌面客户端独立安装包保持已公开的 **1.2.0**。
 
-实际上传文件为 `contextflow-chrome-1.2.1.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`。本版保持 manifest 权限集合与 1.2.0 完全一致，主要更新：升级中英双语商店元数据（`extName` / `extDescription` 前置 `Web Highlighter`、`网页高亮批注` 与 `Markdown Notes`，零第三方品牌词，通过 `Yellow Argon` 自动化回归守卫）、同步最新中英双语商品详情、全英文本地导出与 `obsidian://new` 本地化、阅读金句分享卡片 `笺流` 标识与阅读库快捷入口、首次高亮引导以及同步里程碑回馈入口。
+实际上传文件为 `contextflow-chrome-1.2.2.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `4cc99fb1dadc949c83e63e72282e98dabd03bf39d1a0f0b3e20cbdc1de91dfe7`。本版保持 manifest 权限集合与 1.2.1 完全一致，主要更新：修复 6 项首日易用性问题（存量页首点工具栏吞点击竞态、编辑器/输入区误触浮条与默认静默办公站点、零批注页面停止回访打扰、微信/知乎易变参数归一避免丢高亮、arXiv PDF 一键转 HTML 精读、桌面原生探活协议修复与温和评价引导优化），并同步替换 5 张真实网页中文实拍本地化截图、5 张英文全球截图、新版 `440×280` 与 `1400×560` 宣传图以及精简后的双语标题与详情。
 
-历史审核记录：2026-12-19 09:36 提交 **1.2.0**（SHA-256 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`），当日通过审核并公开发布；更早回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
+历史审核记录：2026-12-20 21:32 提交 **1.2.1**（SHA-256 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`），2026-12-21 核实通过审核并公开发布；2026-12-19 09:36 提交 **1.2.0**（SHA-256 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`），当日过审发布；更早回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
 
 审核测试说明如下（432 字），用户名与密码字段留空。
 
