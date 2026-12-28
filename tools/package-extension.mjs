@@ -14,7 +14,8 @@ const release = ensureArtifactDirectory(args.length ? resolve(root, args[1]) : j
 const temporary = mkdtempSync(join(tmpdir(), 'contextflow-store-'));
 const output = join(temporary, 'extension');
 const archive = join(release, `contextflow-chrome-${version}.zip`);
-const required = ['app.js', 'sw.js', 'options.js', 'options.html', 'options.css', 'privacy.html',
+const required = ['app.js', 'sw.js', 'options.js', 'options.html', 'options.css',
+  'offscreen.js', 'offscreen.html', 'reauth.js', 'reauth.html', 'privacy.html',
   'manifest.json', 'toolbar-16.png', 'toolbar-32.png', 'toolbar-48.png', 'toolbar-128.png',
   '_locales/en/messages.json', '_locales/zh_CN/messages.json'];
 const allowedDirs = new Set(['_locales', '_locales/en', '_locales/zh_CN']);
