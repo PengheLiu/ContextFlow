@@ -3,7 +3,7 @@
   "name": "ContextFlow Reading",
   "version": "1.0.0",
   "minAppVersion": "1.5.0",
-  "description": "Review web highlights, margin notes, and AI insights captured with ContextFlow—jump back to exact source passages and resurface daily reading flashbacks.",
+  "description": "Review web highlights, margin notes, and AI insights captured with ContextFlow. Jump back to exact source passages and resurface daily reading flashbacks.",
   "author": "PengheLiu",
   "authorUrl": "https://github.com/PengheLiu",
   "isDesktopOnly": false

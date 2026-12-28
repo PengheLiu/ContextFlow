@@ -1,5 +1,5 @@
 {
-  "name": "obsidian-contextflow",
+  "name": "obsidian-contextflow-reading",
   "version": "1.0.0",
   "type": "module",
   "description": "Review web highlights, margin notes, and AI insights captured with ContextFlow inside Obsidian.",
@@ -22,7 +22,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/PengheLiu/obsidian-contextflow.git"
+    "url": "https://github.com/PengheLiu/obsidian-contextflow-reading.git"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
