@@ -4,11 +4,11 @@ Source draft for the 1.2 line (current source & Chrome Web Store version **1.2.1
 
 ## Name
 
-ContextFlow: Web Highlighter, Markdown Notes & Local AI Reader
+ContextFlow: Web Highlighter & Markdown Notes
 
 ## Summary
 
-Highlight & annotate web pages with margin notes, offline reading library & Markdown export. Optional local AI & vault sync.
+Stop hoarding unread clips. Highlight the web into local Markdown notes—margin comments, offline library, optional local AI.
 
 ## Store URLs
 
@@ -19,32 +19,29 @@ Highlight & annotate web pages with margin notes, offline reading library & Mark
 
 ## Detailed Description
 
-Highlight & annotate web pages beside the original text—turning deep reading into clean Markdown notes you own.
+Stop hoarding unread clips. Highlight the web straight into Obsidian.
 
-ContextFlow is an open-source, local-first web highlighter and margin annotation workbench built for long-form articles, technical docs, and HTML research papers. Highlight and annotate web pages directly beside the passage, write inline margin notes with pasted screenshots, search your offline reading library, and export clean Markdown notes right after install—including one-click Send to Obsidian via `obsidian://new` with zero account or desktop app required. Optionally pair with the local Desktop Companion to query your own local AI assistant against your authorized local notes and continuously update a single Markdown note per article in your Obsidian vault, local Markdown folder, or SiYuan Notes (via local Kernel API). Complements full-page bookmarking tools: archivers save raw pages, while ContextFlow captures your ongoing reading thoughts.
+Saved articles gather dust when you only store raw text without the thoughts they sparked. ContextFlow is a free, open-source, no-account web highlighter and inline margin workbench built for serious articles, technical docs, and HTML research papers—highlight any webpage without breaking its layout, write margin notes with offline KaTeX math and pasted screenshots, search your offline reading library, and send clean Markdown straight to Obsidian (`obsidian://new`) or download locally right after install.
 
-Core features (work immediately after install — no account, no cloud, no desktop app required):
-- Non-destructive 4-color highlights: Rendered via the standard CSS Custom Highlight API without mutating page DOM or breaking layouts; anchors automatically restore when you revisit an article.
-- Inline margin annotation & reading sidebar: Select text to jot down thoughts or paste screenshots right beside the passage. Hover highlights to preview and recolor in place; expand the sidebar to review notes in reading order with keyboard stepping (Alt+[ and Alt+]).
-- One-click Send to Obsidian & Markdown notes export: Copy or download clean Markdown with source links and images offline, or send straight to Obsidian via `obsidian://new` with zero desktop companion required.
-- Shareable editorial Reading Quote Cards: Turn any highlight and margin note into a crisp 2× HiDPI PNG card (Paper / Dark themes) rendered locally on HTML5 Canvas — copy to clipboard or download PNG.
-- Offline Reading Library & local backup: Full-text search across every annotated article with match highlighting, plus up to 32 MB unencrypted JSON backup and additive restore (preserving existing records and images).
+Works immediately after install (no account, no cloud, no desktop app needed):
+- Non-destructive 4-color highlights: Rendered via the standard CSS Custom Highlight API without mutating page DOM or breaking equations; anchors automatically restore when you revisit an article.
+- Inline margin workbench & focus flow: Jot down thoughts or paste screenshots beside the passage; hover highlights to peek or recolor in one click; open the sidebar for 1px hairline tethers, a right-edge minimap, and keyboard stepping (`Alt+[` / `Alt+]`).
+- One-click Send to Obsidian, Markdown export & Quote Cards: Send structured notes straight to Obsidian via `obsidian://new`, copy or download source-linked Markdown, or export crisp 2× PNG Reading Quote Cards (Paper / Dark themes).
+- Offline Reading Library & local backup: Full-text search across every annotated article with match highlighting, plus up to 32 MB unencrypted JSON backup and non-destructive additive restore.
 
-Optional capabilities (when paired with the ContextFlow Desktop Companion):
-- Local AI assistant with your own notes: Go beyond the single webpage. Invoke your own installed local AI assistant, local model, or personal API key right beside the passage for streaming explanations, article briefs, and follow-up questions—including one-click "Compare with my notes" across your authorized note directory, keeping up to 5 saved answer revisions. See our official website for the full list of compatible local assistants and model interfaces. Translation requires a configured LLM; ContextFlow does not bundle paid model credits.
-- Continuous single-file vault sync: Keep one clean Markdown document per article updated in your Obsidian vault, local Markdown folder, or SiYuan Notes (via local Kernel API) as you revisit and add thoughts—no duplicate copies. Note sync works independently without configuring AI.
-- One-click local pairing: Download and open the Desktop Companion, click "Connect Desktop" in the extension, and approve the connection prompt locally — no terminal setup required.
+Optional power-ups (pair with the free Desktop Companion — no terminal setup):
+- Local AI assistant grounded in your own notes: Go beyond the single webpage. Invoke your own installed local AI assistant, local model, or API key beside the passage for streaming explanations, article briefs, and follow-ups—including one-click "Compare with my notes" across your authorized read-only folder, with up to 5 saved answer revisions (translation requires an LLM; no bundled paid credits).
+- Continuous single-file sync: Keep one living Markdown file updated in your Obsidian vault, local Markdown folder, or SiYuan Notes (local Kernel API) as you revisit an article—no duplicate clips. Note sync works independently without AI.
+- One-click local pairing: Download and open Desktop Companion, click "Connect Desktop" in the extension, and approve locally.
 
-Try it in 60 seconds: Open the interactive practice article at https://pengheliu.github.io/ContextFlow/en/demo.html, highlight a sentence, add a margin note, and click "Obsidian" or "Download" at the bottom of the sidebar.
+Try in 60 seconds: Open https://pengheliu.github.io/ContextFlow/en/demo.html, highlight a sentence, add a margin note, and click "Obsidian" or "Download" at the bottom of the sidebar.
 
-Good to know before using:
-1. Local-first & zero telemetry: Reading notes stay in extension private storage and your own local folders. No ads, no user accounts, no tracking. Model credentials live only in your local service and are never sent to the extension author.
-2. Explicit permission boundaries: Note write folders and optional local AI read directories are authorized separately, with read-only defaults for newly connected assistants. Disable or re-enable ContextFlow per page or per site at any time.
-3. Desktop companion installers: macOS and Windows desktop installers are distributed separately and are currently unsigned (not Apple notarized / no commercial code signing certificate). Review the download page guidance before opening and never disable OS security protections.
-4. External AI traffic boundary: Local-first does not mean third-party cloud models run offline. When you actively invoke an external model or networked assistant, the selected passage, your question, and authorized note excerpts are sent to the provider you configured under their terms and privacy policy.
-5. Scope & diagnostics: Sanitized local diagnostics contain counts and versions only (never URLs, passages, notes, or keys). Chrome internal pages (`chrome://`), Chrome Web Store pages, built-in PDF viewers, and local `file://` pages are not supported.
+Privacy & scope:
+- Local-first & zero tracking: Highlights stay in extension-private storage and your own folders—no cloud account, no ads, no telemetry. Write targets and optional AI read folders are authorized separately; disable per page or per site anytime.
+- External AI & optional desktop app: When you actively invoke an external model or networked assistant, selected passages and authorized excerpts go only to your configured provider. Separate macOS/Windows desktop installers are currently unsigned—follow the download page instructions without disabling OS protections.
+- Supported pages: Standard desktop HTTP/HTTPS web pages (prefer HTML editions for papers). Chrome internal pages (`chrome://`), Chrome Web Store, built-in PDF viewer, and local `file://` pages are not supported. Built-in sanitized diagnostics never include URLs, notes, or keys.
 
-Website & Guide: https://pengheliu.github.io/ContextFlow/en/
+Website & Sandbox: https://pengheliu.github.io/ContextFlow/en/
 Desktop Companion: https://pengheliu.github.io/ContextFlow/en/download.html
 
 ## Single Purpose
