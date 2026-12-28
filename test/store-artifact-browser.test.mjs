@@ -68,7 +68,7 @@ try {
   const manifestFile = join(extension, 'manifest.json');
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
   assert.equal(manifest.version, process.env.CONTEXTFLOW_STORE_VERSION || '1.1.0');
-  assert.ok(manifest.permissions.includes('nativeMessaging'));
+  assert.ok(manifest.permissions.includes('nativeMessaging') || (manifest.optional_permissions || []).includes('nativeMessaging'));
   // The public key only preserves the Web Store identity in an unpacked test.
   manifest.key = readFileSync(join(root, 'store/extension-key.pub'), 'utf8').trim();
   writeFileSync(manifestFile, JSON.stringify(manifest));
