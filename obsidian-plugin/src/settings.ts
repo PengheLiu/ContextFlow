@@ -66,7 +66,6 @@ export class ContextFlowSettingTab extends PluginSettingTab {
         slider
           .setLimits(1, 10, 1)
           .setValue(this.hostPlugin.settings.dailyFlashbackCount)
-          .setDynamicTooltip()
           .onChange(async (value) => {
             this.hostPlugin.settings.dailyFlashbackCount = value;
             await this.hostPlugin.saveSettings();
