@@ -10,8 +10,9 @@
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Chrome 商店安装 · 免费</strong></a>
-  · <span>Edge 商店（即将上线）</span>
-  · <a href="https://pengheliu.github.io/ContextFlow/try.html"><strong>免安装在线试玩</strong></a>
+  · <a href="https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb"><strong>Edge 商店直装（国内免梯子）</strong></a>
+  · <a href="https://community.obsidian.md/plugins/contextflow-reading"><strong>Obsidian 官方社区插件</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/try.html">免安装在线试玩</a>
   · <a href="https://pengheliu.github.io/ContextFlow/">产品官网</a>
   · <a href="https://pengheliu.github.io/ContextFlow/download.html">桌面端下载</a>
   · <a href="./README.en.md">English</a>
@@ -63,7 +64,7 @@
 
 ### 30 秒上手（仅需浏览器扩展）
 
-1. **安装扩展**：前往 [Chrome 应用商店](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) 点击「添加至 Chrome」（兼容 Chrome、Edge、Arc、Brave、Tabbit；Microsoft Edge 商店上架准备中，见 [Edge 上架资料包](./docs/growth/edge-store-listing.md)）。
+1. **安装扩展**：前往 [Chrome 应用商店](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) 或 [Microsoft Edge Add-ons 商店（国内免梯子直装）](https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb) 免费安装（兼容 Chrome、Edge、Arc、Brave、Tabbit）。Obsidian 用户还可在社区插件市场搜索安装配套官方插件 [ContextFlow Reading](https://community.obsidian.md/plugins/contextflow-reading)，在库内直接回看高亮与每日阅读闪回。
 2. **划词写批注**：打开任意文章或 [互动练习页](https://pengheliu.github.io/ContextFlow/demo.html)，拖选正文点「批注」或选颜色高亮。
 3. **带进 Obsidian / Markdown**：展开右侧栏点底部「Obsidian」或「下载」，立即获得带原文来源的结构化笔记。
 

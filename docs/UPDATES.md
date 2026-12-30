@@ -24,7 +24,7 @@ Chrome 商店负责分发和安装插件更新。需要立即检查时，先保�
 
 1. GitHub 推送源码和相关文档。发布新安装包时，用对应的源码提交和版本标签发布 GitHub Release，并核对下载文件和校验和。
 2. 官网同步受影响的下载、使用说明和更新清单。先验证公开下载，再部署 Pages 并核对实际页面。
-3. Chrome 扩展的代码、资源或 manifest 变更时，构建并验证新版本，向原商店条目提交审核。若改动只涉及桌面端、官网或文档，核对现有扩展的兼容性和商店链接。分别记录送审、审核中和公开发布的实际状态。
+3. 浏览器扩展的代码、资源或 manifest 变更时，构建并验证新版本，同步向原 Chrome 商店条目（`aemncphfnlpbhlddifhohpgegejjejfm`）与 Microsoft Edge Add-ons 条目（CRX ID：`ccfceamocjajbcjaaghhkelkhimhgfnb`，Store ID：`0RDCKF19HDJ9`）提交审核。若改动只涉及桌面端、官网或文档，核对现有扩展的兼容性和商店链接。Obsidian 配套官方插件（`PengheLiu/obsidian-contextflow-reading`，目录 ID `contextflow-reading`）按独立语义版本发布。分别记录送审、审核中和公开发布的实际状态。
 
 更新清单从 `product/release.json` 的 `publishedExtension` 和已公开桌面平台生成。桌面下载公开并核实后更新桌面记录。Chrome 新版在商店对用户可见并核实后，及时更新 `publishedExtension` 并再次部署官网。报送审核中的版本时注明状态，更新清单使用最近核实的公开版本。
 

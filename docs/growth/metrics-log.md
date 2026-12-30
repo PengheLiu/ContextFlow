@@ -12,6 +12,7 @@
 | 2026-12-20 | 1.2.0 | 6 | 0/5 (0) | 4 | 0 | 1 | n/a | v1.2.0 | 48 | 5/4 | 315/136 | none | /PengheLiu/ContextFlow (5/4) | Day 1 evening pulse (19:20) |
 | 2026-12-23 | 1.2.1 | 8 | 0/5 (0) | 5 | 0 | 1 | 0 | v1.2.0 | 83 | 13/12 | 409/162 | github.com (3/3), Google (2/2), pengheliu.github.io (1/1) | /PengheLiu/ContextFlow (11/10), /PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md (1/1) | SEO R1 audit (GSC 5 indexed, 10 impr, readwise alternative; Bing 20/20) + R2 launch (24 pages) |
 | 2026-12-28 | 1.2.1 | 7 | 0/5 (0) | 6 | 0 | 1 | 0 | v1.2.0 | 109 | 15/13 | 447/187 | github.com (3/3), Google (2/2), pengheliu.github.io (1/1) | /PengheLiu/ContextFlow (13/11), /PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md (1/1) | 12/28 diagnostic before Swarm product & growth overhaul |
+| 2026-12-30 | 1.2.2 | 7 | 0/5 (0) | 6 | 0 | 1 | 0 | v1.2.0 | 121 | 16/14 | 451/180 | github.com (3/3), Google (2/2), pengheliu.github.io (1/1) | /PengheLiu/ContextFlow (14/12), /PengheLiu/ContextFlow/blob/main/docs/GETTING_STARTED.md (1/1) | CWS 1.2.2 LIVE + Edge Add-ons 1.2.2 LIVE (0) + Obsidian contextflow-reading 1.0.1 LIVE (17 DLs / 25 main.js) |
 
 ## Column Legend
 

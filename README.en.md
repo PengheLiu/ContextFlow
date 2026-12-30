@@ -10,8 +10,9 @@
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Add to Chrome · Free</strong></a>
-  · <span>Edge Add-ons (Coming Soon)</span>
-  · <a href="https://pengheliu.github.io/ContextFlow/en/try.html"><strong>Try Interactive Sandbox</strong></a>
+  · <a href="https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb"><strong>Get for Edge · Free</strong></a>
+  · <a href="https://community.obsidian.md/plugins/contextflow-reading"><strong>Obsidian Official Plugin</strong></a>
+  · <a href="https://pengheliu.github.io/ContextFlow/en/try.html">Try Interactive Sandbox</a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/">Website</a>
   · <a href="https://pengheliu.github.io/ContextFlow/en/download.html">Desktop App</a>
   · <a href="./README.md">中文（笺流）</a>
@@ -63,7 +64,7 @@
 
 ### Start in 30 Seconds (Extension Only)
 
-1. **Install**: Click **Add to Chrome** on the [Chrome Web Store](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) (works on Chrome, Edge, Arc, Brave, and Tabbit; Microsoft Edge Add-ons store listing coming soon—see [Edge Store Listing Kit](./docs/growth/edge-store-listing.md)).
+1. **Install**: Install free from the [Chrome Web Store](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb) (works on Chrome, Edge, Arc, Brave, and Tabbit). Obsidian users can also install the official companion plugin [ContextFlow Reading](https://community.obsidian.md/plugins/contextflow-reading) directly from Obsidian Community Plugins for in-vault highlight review and daily reading flashbacks.
 2. **Capture a thought**: Open any web article or the [interactive practice article](https://pengheliu.github.io/ContextFlow/en/demo.html), select a sentence, and click **Annotate** or choose a highlight color.
 3. **Send straight to Obsidian**: Open the right-hand margin panel and click **Obsidian** or **Download** for clean source-linked Markdown.
 

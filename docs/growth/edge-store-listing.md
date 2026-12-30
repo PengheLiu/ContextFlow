@@ -180,11 +180,11 @@ No login, account, or desktop companion is required to test core functionality.
 
 ---
 
-## 4. 审核通过后的同步回填清单（Post-Approval Sync）
+## 4. 审核通过后的同步回填清单（Post-Approval Sync · 2026-12-30 已完成）
 
-待 Edge Add-ons 过审并获得正式商店链接（`https://microsoftedge.microsoft.com/addons/detail/contextflow/<edge-id>`）后，立即回填以下入口：
+已于 **2026-12-30** 核实 Edge Add-ons `v1.2.2` 过审上线，正式商店链接为 `https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb`（Store ID：`0RDCKF19HDJ9`），已完成回填：
 
-- [ ] `store/index.html` & `store/en/index.html`：将首屏 `.release-notice` 中的「Edge 商店即将推出」/ `Edge Add-ons coming soon` 升级为真实直达链接。
-- [ ] `README.md` & `README.en.md`：将首屏 `Edge 商店（即将上线）` / `Edge Add-ons (Coming Soon)` 替换为真实商店安装链接。
-- [ ] `docs/UPDATES.md`：按仓库发布协作规范登记 Edge Add-ons 渠道与同步流程。
-- [ ] `docs/growth/metrics-log.md`：新增 Edge Add-ons 安装量、周活与评分追踪列。
+- [x] `store/index.html` & `store/en/index.html`：将首屏 `.release-notice` 与安装步骤中的「Edge 商店即将推出」/ `Edge Add-ons coming soon` 升级为真实直达链接。
+- [x] `README.md` & `README.en.md`：将首屏与快速开始中的 `Edge 商店（即将上线）` / `Edge Add-ons (Coming Soon)` 替换为真实商店安装链接，并补充 Obsidian 官方插件入口。
+- [x] `docs/UPDATES.md`：按仓库发布协作规范登记 Edge Add-ons 与 Obsidian 官方社区插件同步流程。
+- [x] `docs/growth/metrics-log.md`：记录 Edge Add-ons 与 Obsidian 官方插件安装追踪数据。

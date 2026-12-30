@@ -1,10 +1,10 @@
 # 1.2.2 审核指引与提交回执
 
-本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **1.2.2** 扩展更新：**2026-12-28 14:43（北京时间 / `2026-12-28T06:43Z`）** 送审，开发者后台状态页已核实为 **状态：待审核**（勾选审核通过后自动发布）。在商店公开页面核实 **1.2.2** 正式上线前，`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 保持已核实的公开版本 **1.2.1**；桌面客户端独立安装包保持已公开的 **1.2.0**。
+本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交的 **1.2.2** 扩展更新（**2026-12-28 14:43** 送审）已于 **2026-12-29** 通过审核并公开发布，**2026-12-30** 已在公开商店页面核实生效；`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 已同步至 **1.2.2**；桌面客户端独立安装包保持已公开的 **1.2.0**。
 
-同日已完成另外两项官方分发渠道提审与发布：
-- **Microsoft Edge Add-ons 商店（1.2.2）**：**2026-12-28 17:22（北京时间 / `2026-12-28T09:22Z`）** 使用同一冻结扩展包 `contextflow-chrome-1.2.2.zip`（SHA-256 `4cc99fb1dadc949c83e63e72282e98dabd03bf39d1a0f0b3e20cbdc1de91dfe7`）完成首次提审，Partner Center 后台已核实状态为 **In review**（Store ID：`0RDCKF19HDJ9`，CRX ID：`ccfceamocjajbcjaaghhkelkhimhgfnb`，Product ID：`dc5988b2-4356-4c7b-9c33-c2f66d0965a0`，公开覆盖 241 个市场，双语 Listing 为 `English` 与 `Chinese (China)`）。待审核通过并核实公开商店链接后再同步回填官网与 README。
-- **Obsidian 官方社区插件目录（`contextflow-reading`）**：独立 MIT 仓库 `PengheLiu/obsidian-contextflow-reading` 已于 **2026-12-28** 上架官方社区目录（`https://community.obsidian.md/plugins/contextflow-reading`），随后发布 **1.0.1** 修复 `minAppVersion`（`1.7.2`）与弃用 `setDynamicTooltip` 提示，同步触发自动复审。
+另外两项官方分发渠道亦于 **2026-12-30** 核实公开发布上线：
+- **Microsoft Edge Add-ons 商店（1.2.2 · 已公开发布）**：**2026-12-28 17:22** 使用同一冻结扩展包 `contextflow-chrome-1.2.2.zip`（SHA-256 `4cc99fb1dadc949c83e63e72282e98dabd03bf39d1a0f0b3e20cbdc1de91dfe7`）完成首次提审，**2026-12-30** 核实通过审核并上线公开页面 `https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb`（HTTP 200，Store ID：`0RDCKF19HDJ9`，CRX ID：`ccfceamocjajbcjaaghhkelkhimhgfnb`，Product ID：`dc5988b2-4356-4c7b-9c33-c2f66d0965a0`，覆盖 241 个市场，双语 Listing 为 `English` 与 `Chinese (China)`）。已同步回填官网首页、`README.md` / `README.en.md` 与 `llms.txt`。
+- **Obsidian 官方社区插件目录（`contextflow-reading` 1.0.1 · 已公开发布）**：独立 MIT 仓库 `PengheLiu/obsidian-contextflow-reading` 于 **2026-12-28** 上架并在同日发布 **1.0.1** 修复 `minAppVersion`（`1.7.2`）与弃用 `setDynamicTooltip`；**2026-12-30** 核实 **1.0.1** 已通过自动审校并上线公开目录 `https://community.obsidian.md/plugins/contextflow-reading`（累计 17 次官方目录下载 / 25 次 GitHub `main.js` 下载）。
 
 实际上传文件为 `contextflow-chrome-1.2.2.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `4cc99fb1dadc949c83e63e72282e98dabd03bf39d1a0f0b3e20cbdc1de91dfe7`。本版保持 manifest 权限集合与 1.2.1 完全一致，主要更新：修复 6 项首日易用性问题（存量页首点工具栏吞点击竞态、编辑器/输入区误触浮条与默认静默办公站点、零批注页面停止回访打扰、微信/知乎易变参数归一避免丢高亮、arXiv PDF 一键转 HTML 精读、桌面原生探活协议修复与温和评价引导优化），并同步替换 5 张真实网页中文实拍本地化截图、5 张英文全球截图、新版 `440×280` 与 `1400×560` 宣传图以及精简后的双语标题与详情。
 
