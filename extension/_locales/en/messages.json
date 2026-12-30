@@ -4,7 +4,7 @@
     "description": "Extension name shown in Chrome Web Store and Chrome Extensions."
   },
   "extDescription": {
-    "message": "Stop hoarding unread clips. Highlight the web into local Markdown notes—margin comments, offline library, optional local AI.",
+    "message": "Stop hoarding unread clips. Highlight web pages into local Markdown notes—margin comments, offline vault radar & direct AI.",
     "description": "Short summary shown in Chrome Web Store search and extension details."
   },
   "actionTitle": {

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-contextflow-reading",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "Review web highlights, margin notes, and AI insights captured with ContextFlow inside Obsidian.",
   "main": "main.js",

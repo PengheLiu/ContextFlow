@@ -127,6 +127,7 @@ async function buildExtension() {
     optional_permissions: ['nativeMessaging'],
     host_permissions: ['http://127.0.0.1/*', 'https://pengheliu.github.io/ContextFlow/*'],
     optional_host_permissions: [
+      'http://localhost/*',
       'https://api.deepseek.com/*',
       'https://api.openai.com/*',
       'https://api.anthropic.com/*',

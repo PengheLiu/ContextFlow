@@ -101,6 +101,7 @@ try {
   assert.deepEqual(
     manifest.optional_host_permissions,
     [
+      'http://localhost/*',
       'https://api.deepseek.com/*',
       'https://api.openai.com/*',
       'https://api.anthropic.com/*',
@@ -112,7 +113,7 @@ try {
       'https://open.bigmodel.cn/*',
       'https://*/*',
     ],
-    '外部模型 API 域名通过 optional_host_permissions 按需申请，且不重复包含本机回环',
+    '外部模型 API 与 localhost 域名通过 optional_host_permissions 按需申请，且不重复包含静态 127.0.0.1 回环',
   );
   for (const host of ['https://api.deepseek.com/*', 'https://api.openai.com/*', 'https://api.anthropic.com/*']) {
     assert.ok(manifest.optional_host_permissions.includes(host), `optional_host_permissions 缺少 ${host}`);

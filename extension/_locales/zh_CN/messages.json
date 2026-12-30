@@ -4,7 +4,7 @@
     "description": "Chrome 商店与扩展管理页中显示的扩展名称。"
   },
   "extDescription": {
-    "message": "别只收藏不看。划词批注，直接沉淀为本地 Markdown 笔记：免账号零侵入高亮、原位图文批注、离线阅读库与导出；可选连桌面端调用本地 AI 对照旧笔记持续同步。",
+    "message": "别只收藏不看。划词批注直写本地 Markdown 笔记：免账号、免装桌面端，支持原位图文批注、离线笔记共鸣召回与直连本地或自有 AI。",
     "description": "Chrome 商店搜索与扩展详情展示的简介。"
   },
   "actionTitle": {

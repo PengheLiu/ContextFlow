@@ -22,7 +22,7 @@
 
 </div>
 
-> **Two clean tiers, zero bloat**: ① **Extension only (zero setup)** gives you zero-DOM highlights, inline margin notes, offline library search, Quote Cards, one-click Send to Obsidian, and Markdown export; ② **Optional Desktop Companion** unlocks local AI agents grounded in your historical vault and continuous single-file sync to **Obsidian, SiYuan Notes, or local Markdown**—no terminal setup required.
+> **Zero-bloat progressive experience**: ① **Extension only (zero setup)** gives you zero-DOM highlights, inline margin notes, offline library search, Quote Cards, one-click Send to Obsidian, and Markdown export (`v2.0.0` source adds **Zero-Desktop Direct Mode**: direct local Obsidian/Markdown folder sync, offline Vault Radar note resonance, direct SiYuan Kernel sync, and direct Ollama/BYOK streaming—currently `v1.2.2` live on Chrome & Edge stores while `v2.0.0` is under review); ② **Optional Desktop Companion** adds 8 local CLI coding agents (Claude Code, Codex, etc.) grounded in your vault.
 
 ## Product Demo
 

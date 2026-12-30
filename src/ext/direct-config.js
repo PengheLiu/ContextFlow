@@ -94,6 +94,18 @@ export function isLoopbackBaseUrl(baseUrl) {
   }
 }
 
+/** 静态 host_permissions 已覆盖 http://127.0.0.1/*；http://localhost/* 走按需 optional_host_permissions。 */
+export function isStaticLoopbackBaseUrl(baseUrl) {
+  const raw = String(baseUrl || '').trim();
+  if (!raw || CTRL_OR_SPACE_RE.test(raw)) return false;
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'http:' && u.hostname === '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 将 Base URL 规范化为 Chrome optional_host_permissions 所需的源模式（不含端口与路径）：
  *   https://api.deepseek.com/v1 -> https://api.deepseek.com/*
@@ -396,22 +408,23 @@ export async function saveDirectConfig(storage, patch = {}) {
 
 /**
  * 检查是否已拥有该 Base URL 的扩展 host 权限。
- * 本机回环地址（127.0.0.1 / localhost）已由静态 host_permissions 或本地白名单覆盖，无需动态申请。
+ * http://127.0.0.1/* 已由静态 host_permissions 覆盖，无需动态申请；
+ * http://localhost/* 及外部 HTTPS 接口通过 optional_host_permissions 按需校验。
  */
 export async function hasHostPermission(baseUrl, chromeApi = globalThis.chrome) {
   const pattern = hostPatternForBaseUrl(baseUrl);
-  if (isLoopbackBaseUrl(baseUrl)) return true;
+  if (isStaticLoopbackBaseUrl(baseUrl)) return true;
   if (!chromeApi?.permissions?.contains) return false;
   return Boolean(await chromeApi.permissions.contains({ origins: [pattern] }));
 }
 
 /**
- * 按需为外部 LLM API 源申请 optional_host_permissions（必须在用户手势上下文中调用）。
- * 本机回环地址直接放行，不触发权限弹窗。
+ * 按需为外部 LLM API 或 localhost 源申请 optional_host_permissions（必须在用户手势上下文中调用）。
+ * http://127.0.0.1/* 直接放行，不触发权限弹窗。
  */
 export async function ensureHostPermission(baseUrl, chromeApi = globalThis.chrome) {
   const pattern = hostPatternForBaseUrl(baseUrl);
-  if (isLoopbackBaseUrl(baseUrl)) return true;
+  if (isStaticLoopbackBaseUrl(baseUrl)) return true;
   if (await hasHostPermission(baseUrl, chromeApi)) return true;
   if (!chromeApi?.permissions?.request) return false;
   return Boolean(await chromeApi.permissions.request({ origins: [pattern] }));

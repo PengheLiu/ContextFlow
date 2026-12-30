@@ -1,7 +1,7 @@
 {
   "id": "contextflow-reading",
   "name": "ContextFlow Reading",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.7.2",
   "description": "Review web highlights, margin notes, and AI insights captured with ContextFlow. Jump back to exact source passages and resurface daily reading flashbacks.",
   "author": "PengheLiu",

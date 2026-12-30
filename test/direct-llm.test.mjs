@@ -227,12 +227,15 @@ describe('direct-config: storage, secrets, and host permission patterns', () => 
     }
   });
 
-  it('skips chrome.permissions for loopback origins and requests only for external APIs', async () => {
+  it('skips chrome.permissions for static 127.0.0.1 loopback and requests optional host permission for localhost & external APIs', async () => {
     const chromeApi = createFakeChrome({ grantedOrigins: [] });
     assert.equal(await hasHostPermission('http://127.0.0.1:11434/v1', chromeApi), true);
     assert.equal(await ensureHostPermission('http://127.0.0.1:11434/v1', chromeApi), true);
-    assert.equal(await ensureHostPermission('http://localhost:6806', chromeApi), true);
     assert.equal(chromeApi._permissionCalls.length, 0);
+
+    assert.equal(await hasHostPermission('http://localhost:6806', chromeApi), false);
+    assert.equal(await ensureHostPermission('http://localhost:6806', chromeApi), true);
+    assert.equal(await hasHostPermission('http://localhost:6806', chromeApi), true);
 
     assert.equal(await hasHostPermission('https://api.deepseek.com/v1', chromeApi), false);
     assert.equal(await ensureHostPermission('https://api.deepseek.com/v1', chromeApi), true);
@@ -240,6 +243,10 @@ describe('direct-config: storage, secrets, and host permission patterns', () => 
     assert.deepEqual(
       chromeApi._permissionCalls.map((c) => [c.op, c.origins]),
       [
+        ['contains', ['http://localhost/*']],
+        ['contains', ['http://localhost/*']],
+        ['request', ['http://localhost/*']],
+        ['contains', ['http://localhost/*']],
         ['contains', ['https://api.deepseek.com/*']],
         ['contains', ['https://api.deepseek.com/*']],
         ['request', ['https://api.deepseek.com/*']],

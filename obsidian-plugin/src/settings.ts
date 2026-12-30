@@ -3,6 +3,8 @@ import { normalizeFolderPath } from "./indexer";
 
 export const CHROME_EXTENSION_URL =
   "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm";
+export const EDGE_EXTENSION_URL =
+  "https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb";
 export const INTERACTIVE_SANDBOX_URL =
   "https://pengheliu.github.io/ContextFlow/en/try.html";
 export const CONTEXTFLOW_DOCS_URL =
@@ -93,11 +95,23 @@ export class ContextFlowSettingTab extends PluginSettingTab {
       .setDesc(
         "Capture web highlights, inline margin notes, and AI insights directly into Markdown files in this vault.",
       );
-    extensionSetting.controlEl.createEl("a", {
+    const extLinksWrap = extensionSetting.controlEl.createDiv({
+      cls: "cf-reading-setting-links",
+    });
+    extLinksWrap.createEl("a", {
       cls: "external-link cf-reading-setting-link",
-      text: "Install from Chrome Web Store",
+      text: "Chrome Web Store",
       attr: {
         href: CHROME_EXTENSION_URL,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      },
+    });
+    extLinksWrap.createEl("a", {
+      cls: "external-link cf-reading-setting-link",
+      text: "Microsoft Edge Add-ons",
+      attr: {
+        href: EDGE_EXTENSION_URL,
         target: "_blank",
         rel: "noopener noreferrer",
       },

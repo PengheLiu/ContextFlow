@@ -1,20 +1,22 @@
-# 1.2.2 审核指引与提交回执
+# 2.0.0 审核指引与提交回执
 
-本次已向原 Chrome 应用商店条目（ID：`aemncphfnlpbhlddifhohpgegejjejfm`）提交的 **1.2.2** 扩展更新（**2026-12-28 14:43** 送审）已于 **2026-12-29** 通过审核并公开发布，**2026-12-30** 已在公开商店页面核实生效；`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 已同步至 **1.2.2**；桌面客户端独立安装包保持已公开的 **1.2.0**。
+**2026-12-30** 已将冻结扩展包 `contextflow-chrome-2.0.0.zip`（17 个文件，含 `offscreen.js/html`、`reauth.js/html` 与 `_locales/{en,zh_CN}/messages.json`，SHA-256 `cdbdd4c8392c0e0561bc9a551b301494c200741bca45ff810b20a74e12094d16`）同步提交至两大扩展商店，并在提审前将更新后的 `v2.0` 隐私政策部署上线至官网（`gh-pages@760fc453`）：
+- **Chrome Web Store（2.0.0 · 待审核）**：**2026-12-30 14:51（北京时间 / `2026-12-30T06:51Z`）** 向原条目（`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **2.0.0** 更新，后台已核实为 **状态：待审核**（审核通过后自动发布）。在公开页核实 2.0.0 上线前，`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 保持已核实的公开版本 **1.2.2**。
+- **Microsoft Edge Add-ons 商店（2.0.0 · In review）**：**2026-12-30 14:58（北京时间 / `2026-12-30T06:58Z`）** 向已上线条目（Store ID：`0RDCKF19HDJ9` / CRX ID：`ccfceamocjajbcjaaghhkelkhimhgfnb`）提交 **2.0.0** 更新（Submission ID：`1152921505702889035`），Partner Center 后台已核实为 **UPDATE - Version 2.0.0 · In review**（同时 `1.2.2` 保持 **Live**）。
+- **Obsidian 官方社区插件（`contextflow-reading`）**：**1.0.1** 已通过自动审校并上线公开目录（`https://community.obsidian.md/plugins/contextflow-reading`，截至 12/30 累计 17 次官方目录下载）；同日已发布 **1.0.2**（`https://github.com/PengheLiu/obsidian-contextflow-reading/releases/tag/1.0.2`），在设置页与 README 中新增 Microsoft Edge Add-ons 直装入口。
 
-另外两项官方分发渠道亦于 **2026-12-30** 核实公开发布上线：
-- **Microsoft Edge Add-ons 商店（1.2.2 · 已公开发布）**：**2026-12-28 17:22** 使用同一冻结扩展包 `contextflow-chrome-1.2.2.zip`（SHA-256 `4cc99fb1dadc949c83e63e72282e98dabd03bf39d1a0f0b3e20cbdc1de91dfe7`）完成首次提审，**2026-12-30** 核实通过审核并上线公开页面 `https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb`（HTTP 200，Store ID：`0RDCKF19HDJ9`，CRX ID：`ccfceamocjajbcjaaghhkelkhimhgfnb`，Product ID：`dc5988b2-4356-4c7b-9c33-c2f66d0965a0`，覆盖 241 个市场，双语 Listing 为 `English` 与 `Chinese (China)`）。已同步回填官网首页、`README.md` / `README.en.md` 与 `llms.txt`。
-- **Obsidian 官方社区插件目录（`contextflow-reading` 1.0.1 · 已公开发布）**：独立 MIT 仓库 `PengheLiu/obsidian-contextflow-reading` 于 **2026-12-28** 上架并在同日发布 **1.0.1** 修复 `minAppVersion`（`1.7.2`）与弃用 `setDynamicTooltip`；**2026-12-30** 核实 **1.0.1** 已通过自动审校并上线公开目录 `https://community.obsidian.md/plugins/contextflow-reading`（累计 17 次官方目录下载 / 25 次 GitHub `main.js` 下载）。
+**2.0.0 核心变更与实机验收**：零桌面端直连模式（浏览器 File System Access 单文件直写 Obsidian / 本地 Markdown + 离屏离线双语 BM25 **Vault Radar** 旧笔记共鸣 + 直连本机 Ollama / LM Studio / 自有 HTTPS AI 流式问答 + 直连本机思源笔记内核），同时将 `nativeMessaging` 迁入 `optional_permissions` 消除安装期高危警告，并保留可选桌面端 8 款本地 CLI Agent 完整兼容。冻结包 `contextflow-chrome-2.0.0.zip` 已通过真实 Chromium（Google Chrome for Testing）零桌面端端到端验收（`test/v2-browser-e2e.test.mjs` 5/5 通过）。
 
-实际上传文件为 `contextflow-chrome-1.2.2.zip`（13 个文件，含 `_locales/en/messages.json` 与 `_locales/zh_CN/messages.json`），SHA-256 为 `4cc99fb1dadc949c83e63e72282e98dabd03bf39d1a0f0b3e20cbdc1de91dfe7`。本版保持 manifest 权限集合与 1.2.1 完全一致，主要更新：修复 6 项首日易用性问题（存量页首点工具栏吞点击竞态、编辑器/输入区误触浮条与默认静默办公站点、零批注页面停止回访打扰、微信/知乎易变参数归一避免丢高亮、arXiv PDF 一键转 HTML 精读、桌面原生探活协议修复与温和评价引导优化），并同步替换 5 张真实网页中文实拍本地化截图、5 张英文全球截图、新版 `440×280` 与 `1400×560` 宣传图以及精简后的双语标题与详情。
+历史审核记录：
+- **1.2.2**：Chrome（2026-12-28 14:43 送审，2026-12-29 过审发布）与 Edge（2026-12-28 17:22 首次送审，2026-12-30 核实过审发布），SHA-256 `4cc99fb1dadc949c83e63e72282e98dabd03bf39d1a0f0b3e20cbdc1de91dfe7`。
+- **1.2.1**：2026-12-20 21:32 送审，2026-12-21 过审发布，SHA-256 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`。
+- **1.2.0**：2026-12-19 09:36 送审，当日过审发布，SHA-256 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`；桌面客户端独立安装包保持已公开的 **1.2.0**。更早回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
 
-历史审核记录：2026-12-20 21:32 提交 **1.2.1**（SHA-256 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`），2026-12-21 核实通过审核并公开发布；2026-12-19 09:36 提交 **1.2.0**（SHA-256 `0cdf9381014b901fcba0552db55422830d05208a0ff26ff16e934cc81df58599`），当日过审发布；更早回执见[发布准备清单](../docs/RELEASE_READINESS.md)和 [1.1.1 审核归档](./archive/REVIEW_INSTRUCTIONS_1_1_1.md)。
-
-审核测试说明如下（432 字），用户名与密码字段留空。
+审核测试说明如下（314 字），用户名与密码字段留空。
 
 ## 可粘贴说明
 
-无需账号即可测试基础功能。打开 https://pengheliu.github.io/ContextFlow/demo.html 拖选正文点「批注」，写下内容或贴图，刷新确认保留；侧栏可导出 Markdown 或通过 obsidian://new 发送到 Obsidian，也可在「我的阅读库」全文检索。切换 Chrome 语言为英文或中文可验证中英双语界面（_locales/en 与 zh_CN）。在已打开网页点击扩展图标可按需注入侧栏（activeTab/scripting）。卸载或反馈跳转静态无参数页 https://pengheliu.github.io/ContextFlow/feedback.html （零脚本、无追踪）。可选 AI/同步测试：从 https://pengheliu.github.io/ContextFlow/download.html 下载未签名桌面端，点击「连接桌面端」并本地确认，按需授权只读笔记目录体验本地问答与同步。
+无需账号或桌面端即可测试 v2.0 全部核心与零桌面直连功能：1. 打开 https://pengheliu.github.io/ContextFlow/demo.html 拖选正文点「批注」写下内容或贴图，刷新确认保留；侧栏可导出 Markdown、生成卡片或发往 Obsidian，并在阅读库全文检索与备份。2. 打开扩展设置页「连接与设置」可测试 3 张零桌面直连卡片：选定本地文件夹体验单文件同步与离线 Vault Radar（offscreen）、直连本地回环或自有 HTTPS 模型（回环 DNR 与按需域名授权）及思源直连。3. 切换中英文验证双语；在已打开网页点图标验证按需注入；nativeMessaging 为按需可选权限；卸载跳转无参数静态 feedback.html。
 
 ## 权限与远程代码理由
 

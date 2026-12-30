@@ -180,7 +180,7 @@ try {
   if (await record.locator('.answer-details').getAttribute('open') === null) await record.locator('.answer-details > summary').click();
   await record.locator('.ans .md-math-display math').waitFor();
   assert.equal(await record.locator('.ans li').count(), 2);
-  await record.getByRole('button', { name: '原位查看并追问', exact: true }).click();
+  await record.getByRole('button', { name: /原位.*追问/ }).click();
   await article.locator('[data-contextflow="tip-explain"] #b .md-math-display math').waitFor();
   assert.equal(await article.locator('[data-contextflow="tip-explain"] #b li').count(), 2);
   assert.equal(await article.evaluate(() => window.markdownExecuted), undefined);

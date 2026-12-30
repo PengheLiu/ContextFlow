@@ -15,7 +15,7 @@ Works on **Desktop (macOS, Windows, Linux)** and **Mobile (iOS, Android)** with 
 
 ## Two-step setup
 
-1. Install the free, open-source [ContextFlow browser extension](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) (works in Chrome, Edge, Arc, and Brave) or test it first in the [interactive sandbox](https://pengheliu.github.io/ContextFlow/en/try.html).
+1. Install the free, open-source ContextFlow browser extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb) (works in Chrome, Edge, Arc, and Brave) or test it first in the [interactive sandbox](https://pengheliu.github.io/ContextFlow/en/try.html).
 2. Send notes to this vault from the extension (`obsidian://new` / Markdown download) or connect the optional ContextFlow desktop companion to continuously sync into your vault folder (default: `ContextFlow/`).
 
 ## Commands

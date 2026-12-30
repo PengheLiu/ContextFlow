@@ -1,6 +1,6 @@
 # ContextFlow Chrome Web Store Listing (English)
 
-Source draft for the 1.2 line (current source version **1.2.2**; published Chrome Web Store version **1.2.1**; desktop companion **v1.2.0**). As of 2026-12-21, the published Chrome Web Store version is verified live as **1.2.1** (submitted 2026-12-20T13:32:32Z and published; SHA-256 `fb16c8029b2ac64f321aa2c4f89c567aaeef95b39f791b2c303a571889cdb94d`, with bilingual ASO titles/listings, GSC-verified official URL binding, and PLG updates live), and `product/release.json` plus `store/updates.json` are synced to **1.2.1**. The optional desktop companion (`v1.2.0`) is distributed separately from the website; the Chrome extension is reviewed and delivered through the Chrome Web Store.
+Source draft for the 2.0 line (current source version **2.0.0**; published Chrome Web Store & Microsoft Edge Add-ons version **1.2.2**; desktop companion **v1.2.0**). As of 2026-12-30, both Chrome Web Store and Microsoft Edge Add-ons are verified live on **1.2.2**, and `product/release.json` plus `store/updates.json` are synced to **1.2.2**. Version **2.0.0** introduces Zero-Desktop Direct Mode (direct local folder sync, offline Vault Radar, direct local/BYOK AI streaming, direct SiYuan Kernel sync, and optional `nativeMessaging`). The optional desktop companion (`v1.2.0`) is distributed separately from the website.
 
 ## Name
 
@@ -8,7 +8,7 @@ ContextFlow: Web Highlighter & Markdown Notes
 
 ## Summary
 
-Stop hoarding unread clips. Highlight the web into local Markdown notes—margin comments, offline library, optional local AI.
+Stop hoarding unread clips. Highlight web pages into local Markdown notes—margin comments, offline vault radar & direct AI.
 
 ## Store URLs
 
@@ -21,25 +21,24 @@ Stop hoarding unread clips. Highlight the web into local Markdown notes—margin
 
 Stop hoarding unread clips. Highlight the web straight into Obsidian.
 
-Saved articles gather dust when you only store raw text without the thoughts they sparked. ContextFlow is a free, open-source, no-account web highlighter and inline margin workbench built for serious articles, technical docs, and HTML research papers—highlight any webpage without breaking its layout, write margin notes with offline KaTeX math and pasted screenshots, search your offline reading library, and send clean Markdown straight to Obsidian (`obsidian://new`) or download locally right after install.
+Saved articles gather dust when you only store raw text without the thoughts they sparked. ContextFlow 2.0 is a free, open-source, no-account web highlighter and inline margin workbench built for serious articles, technical docs, and HTML research papers—now with Zero-Desktop Direct Mode so you can sync living Markdown notes straight into your local Obsidian vault, automatically resurface related past notes offline with Vault Radar, and stream local or BYOK AI right inside the browser with no desktop companion required.
 
-Works immediately after install (no account, no cloud, no desktop app needed):
-- Non-destructive 4-color highlights: Rendered via the standard CSS Custom Highlight API without mutating page DOM or breaking equations; anchors automatically restore when you revisit an article.
-- Inline margin workbench & focus flow: Jot down thoughts or paste screenshots beside the passage; hover highlights to peek or recolor in one click; open the sidebar for 1px hairline tethers, a right-edge minimap, and keyboard stepping (`Alt+[` / `Alt+]`).
-- One-click Send to Obsidian, Markdown export & Quote Cards: Send structured notes straight to Obsidian via `obsidian://new`, copy or download source-linked Markdown, or export crisp 2× PNG Reading Quote Cards (Paper / Dark themes).
+Zero-Desktop Direct Mode (no account, no cloud, no desktop app needed):
+- Non-destructive 4-color highlights & inline margin notes: Rendered via the standard CSS Custom Highlight API without mutating page DOM or breaking equations; write notes with offline KaTeX math and pasted screenshots beside the text, linked by 1px hairline tethers, hover peek/recolor, and a right-edge minimap (`Alt+[` / `Alt+]`).
+- Direct living-file sync to Obsidian, local Markdown & SiYuan Notes: Pick your Obsidian vault or local Markdown folder right in extension settings to idempotently update one living Markdown note per article across weeks of reading—plus direct local SiYuan Kernel API sync, one-click `obsidian://new` handoff, Markdown export, and 2× PNG Reading Quote Cards.
+- Offline Vault Radar (resurface past notes while reading): Builds a fast local bilingual BM25 index inside your browser (1,000 notes indexed in milliseconds) and quietly surfaces related notes from your own vault beside any live webpage—100% offline with zero cloud uploads.
+- Direct local AI & BYOK streaming: Auto-detect local loopback AI servers or authorize your own HTTPS model endpoint on demand for streaming explanations, summaries, translation, follow-ups, and one-click "Compare with my notes" grounded in your vault (no bundled paid credits).
 - Offline Reading Library & local backup: Full-text search across every annotated article with match highlighting, plus up to 32 MB unencrypted JSON backup and non-destructive additive restore.
 
-Optional power-ups (pair with the free Desktop Companion — no terminal setup):
-- Local AI assistant grounded in your own notes: Go beyond the single webpage. Invoke your own installed local AI assistant, local model, or API key beside the passage for streaming explanations, article briefs, and follow-ups—including one-click "Compare with my notes" across your authorized read-only folder, with up to 5 saved answer revisions (translation requires an LLM; no bundled paid credits).
-- Continuous single-file sync: Keep one living Markdown file updated in your Obsidian vault, local Markdown folder, or SiYuan Notes (local Kernel API) as you revisit an article—no duplicate clips. Note sync works independently without AI.
-- One-click local pairing: Download and open Desktop Companion, click "Connect Desktop" in the extension, and approve locally.
+Optional power-up (Desktop Companion — zero terminal setup):
+- Need to invoke local CLI coding assistants already installed on your machine? Optionally pair the free Desktop Companion anytime via on-demand native messaging authorization.
 
-Try in 60 seconds: Open https://pengheliu.github.io/ContextFlow/en/demo.html, highlight a sentence, add a margin note, and click "Obsidian" or "Download" at the bottom of the sidebar.
+Try in 60 seconds: Open https://pengheliu.github.io/ContextFlow/en/demo.html, highlight a sentence, add a margin note, or open extension Settings to bind your local Markdown folder in 3 clicks.
 
 Privacy & scope:
-- Local-first & zero tracking: Highlights stay in extension-private storage and your own folders—no cloud account, no ads, no telemetry. Write targets and optional AI read folders are authorized separately; disable per page or per site anytime.
-- External AI & optional desktop app: When you actively invoke an external model or networked assistant, selected passages and authorized excerpts go only to your configured provider. Separate macOS/Windows desktop installers are currently unsigned—follow the download page instructions without disabling OS protections.
-- Supported pages: Standard desktop HTTP/HTTPS web pages (prefer HTML editions for papers). Chrome internal pages (`chrome://`), Chrome Web Store, built-in PDF viewer, and local `file://` pages are not supported. Built-in sanitized diagnostics never include URLs, notes, or keys.
+- Local-first & zero tracking: Highlights, local folder handles, and the offline Vault Radar index stay in extension-private storage and your chosen folder—no cloud account, no ads, no telemetry. Disable per page or per site anytime.
+- Least-privilege & on-demand access: External AI domains and optional desktop native messaging are requested strictly on demand inside user clicks. API keys remain inside extension-private trusted contexts and are never exposed to web pages. When you actively invoke an external model, passages and authorized excerpts go only to your configured provider.
+- Supported pages: Standard desktop HTTP/HTTPS web pages (prefer HTML editions for papers). Browser internal pages, extension web stores, built-in PDF viewer, and local `file://` pages are not supported. Optional standalone desktop installers are currently unsigned—see the download page for transparent OS guidance.
 
 Website & Sandbox: https://pengheliu.github.io/ContextFlow/en/
 Desktop Companion: https://pengheliu.github.io/ContextFlow/en/download.html
@@ -50,10 +49,13 @@ Help readers highlight web pages, write inline margin annotations, optionally ex
 
 ## Permission Justifications
 
-- `storage`: Stores per-site UI preferences, local review milestone state, and local companion pairing credentials in extension-private `TRUSTED_CONTEXTS` storage. Reading notes are stored locally in extension IndexedDB.
-- `nativeMessaging`: Initiated only when the user explicitly clicks to connect an installed local ContextFlow Desktop Companion for pairing approval. Not used for arbitrary command execution, browsing history access, or scanning other browser profiles.
+- `storage`: Stores per-site UI preferences, Zero-Desktop Direct configuration, and optional local companion pairing credentials in extension-private `TRUSTED_CONTEXTS` storage (never Chrome Sync). Reading notes, folder handles, and the offline Vault Radar cache are stored locally in extension IndexedDB.
+- `offscreen`: Runs local File System Access directory reads/writes and offline Vault Radar BM25 indexing inside an extension offscreen page after the user explicitly selects their local Obsidian/Markdown folder, without blocking reading tabs.
+- `declarativeNetRequestWithHostAccess`: Installs session rules strictly scoped to `initiatorDomains: [chrome.runtime.id]` to strip the `Origin` header only on loopback ports (`11434`, `1234`, `6806`) so the extension can communicate directly with the user's own local AI or SiYuan Kernel server without affecting any web pages or external origins.
+- `optional_permissions: ["nativeMessaging"]`: Requested strictly on demand only when the user explicitly clicks to connect the optional local Desktop Companion for pairing approval; never requested at install time.
+- `optional_host_permissions`: Requested one specific domain at a time inside a user click gesture only when the user configures a BYOK HTTPS model API or `localhost` endpoint; never requested broadly.
 - `alarms`: Periodically checks the public static version manifest on GitHub Pages so users can see when updates are available. Never refreshes open reading tabs.
 - `activeTab` & `scripting`: When the user clicks the toolbar icon on a tab opened prior to installing the extension, injects the reading sidebar on demand without forcing a page reload that would lose reading position.
 - `https://pengheliu.github.io/ContextFlow/*`: Reads the public static release metadata JSON only; transmits no articles, notes, credentials, or identifiers, and loads no remote code.
-- `http://127.0.0.1/*`: Communicates solely with the user's own local loopback ContextFlow service for pairing verification, streaming AI responses, and note sync.
+- `http://127.0.0.1/*`: Communicates solely with the user's own loopback `127.0.0.1` local AI server, SiYuan Kernel, or optional Desktop Companion.
 - HTTP/HTTPS content script: Restores saved highlights, handles text selection, and renders the Shadow DOM reading margin on standard web pages, with per-page and per-site disable controls.
