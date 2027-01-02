@@ -1,9 +1,9 @@
 # 2.0.0 审核指引与提交回执
 
 **2026-12-30** 已将冻结扩展包 `contextflow-chrome-2.0.0.zip`（17 个文件，含 `offscreen.js/html`、`reauth.js/html` 与 `_locales/{en,zh_CN}/messages.json`，SHA-256 `cdbdd4c8392c0e0561bc9a551b301494c200741bca45ff810b20a74e12094d16`）同步提交至两大扩展商店，并在提审前将更新后的 `v2.0` 隐私政策部署上线至官网（`gh-pages@760fc453`）：
-- **Chrome Web Store（2.0.0 · 待审核）**：**2026-12-30 14:51（北京时间 / `2026-12-30T06:51Z`）** 向原条目（`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **2.0.0** 更新，后台已核实为 **状态：待审核**（审核通过后自动发布）。在公开页核实 2.0.0 上线前，`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 保持已核实的公开版本 **1.2.2**。
-- **Microsoft Edge Add-ons 商店（2.0.0 · In review）**：**2026-12-30 14:58（北京时间 / `2026-12-30T06:58Z`）** 向已上线条目（Store ID：`0RDCKF19HDJ9` / CRX ID：`ccfceamocjajbcjaaghhkelkhimhgfnb`）提交 **2.0.0** 更新（Submission ID：`1152921505702889035`），Partner Center 后台已核实为 **UPDATE - Version 2.0.0 · In review**（同时 `1.2.2` 保持 **Live**）。
-- **Obsidian 官方社区插件（`contextflow-reading`）**：**1.0.1** 已通过自动审校并上线公开目录（`https://community.obsidian.md/plugins/contextflow-reading`，截至 12/30 累计 17 次官方目录下载）；同日已发布 **1.0.2**（`https://github.com/PengheLiu/obsidian-contextflow-reading/releases/tag/1.0.2`），在设置页与 README 中新增 Microsoft Edge Add-ons 直装入口。
+- **Chrome Web Store（2.0.0 · 已公开发布）**：**2026-12-30 14:51（北京时间 / `2026-12-30T06:51Z`）** 向原条目（`aemncphfnlpbhlddifhohpgegejjejfm`）提交 **2.0.0** 更新，**2026-12-31** 一次通过审核并公开发布，**2027-01-02** 已在公开商店页面核实生效；`product/release.json` 的 `publishedExtension` 与官网 `store/updates.json` 已同步至 **2.0.0**。
+- **Microsoft Edge Add-ons 商店（2.0.0 · 已送审）**：**2026-12-30 14:58（北京时间 / `2026-12-30T06:58Z`）** 向已上线条目（Store ID：`0RDCKF19HDJ9` / CRX ID：`ccfceamocjajbcjaaghhkelkhimhgfnb`）提交 **2.0.0** 更新（Submission ID：`1152921505702889035`），此前 `1.2.2` 已公开在线。
+- **Obsidian 官方社区插件（`contextflow-reading` 1.0.2 · 已公开发布）**：**2026-12-30** 发布的 **1.0.2**（新增 Microsoft Edge Add-ons 与 Chrome Web Store 双入口）已于 **2027-01-02** 核实通过自动审校并上线公开目录（`https://community.obsidian.md/plugins/contextflow-reading`，累计 32 次官方目录下载 / 40 次 GitHub `main.js` 下载）。
 
 **2.0.0 核心变更与实机验收**：零桌面端直连模式（浏览器 File System Access 单文件直写 Obsidian / 本地 Markdown + 离屏离线双语 BM25 **Vault Radar** 旧笔记共鸣 + 直连本机 Ollama / LM Studio / 自有 HTTPS AI 流式问答 + 直连本机思源笔记内核），同时将 `nativeMessaging` 迁入 `optional_permissions` 消除安装期高危警告，并保留可选桌面端 8 款本地 CLI Agent 完整兼容。冻结包 `contextflow-chrome-2.0.0.zip` 已通过真实 Chromium（Google Chrome for Testing）零桌面端端到端验收（`test/v2-browser-e2e.test.mjs` 5/5 通过）。
 

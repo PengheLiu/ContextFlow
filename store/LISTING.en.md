@@ -1,6 +1,6 @@
 # ContextFlow Chrome Web Store Listing (English)
 
-Source draft for the 2.0 line (current source version **2.0.0**; published Chrome Web Store & Microsoft Edge Add-ons version **1.2.2**; desktop companion **v1.2.0**). As of 2026-12-30, both Chrome Web Store and Microsoft Edge Add-ons are verified live on **1.2.2**, and `product/release.json` plus `store/updates.json` are synced to **1.2.2**. Version **2.0.0** introduces Zero-Desktop Direct Mode (direct local folder sync, offline Vault Radar, direct local/BYOK AI streaming, direct SiYuan Kernel sync, and optional `nativeMessaging`). The optional desktop companion (`v1.2.0`) is distributed separately from the website.
+Source draft for the 2.0 line (current source version **2.0.0**; published Chrome Web Store version **2.0.0** verified live on 2027-01-02, updated Dec 31, 2026; Microsoft Edge Add-ons live with **2.0.0** submitted; official Obsidian Community Plugin **1.0.2** live; optional desktop companion **v1.2.0**). `product/release.json` and `store/updates.json` are synced to **2.0.0**. Version **2.0.0** introduces Zero-Desktop Direct Mode (direct local folder sync, offline Vault Radar, direct local/BYOK AI streaming, direct SiYuan Kernel sync, and optional `nativeMessaging`). The optional desktop companion (`v1.2.0`) is distributed separately from the website.
 
 ## Name
 

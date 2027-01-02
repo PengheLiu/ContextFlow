@@ -6,7 +6,7 @@
 
 <h3>别只收藏不看。划词批注，直接长进你的 Obsidian。</h3>
 
-<p>开源免费、免账号的本地优先网页高亮与原位批注工具。装完扩展即可在任意网页零侵入四色高亮、原文旁写批注与 KaTeX 公式、贴截图，一键发送到 <strong>Obsidian（<code>obsidian://new</code>）</strong>或导出干净 Markdown；按需连接桌面端，还能调用本机 Claude Code / Codex 等 8 款 Agent 对照历史笔记，持续增量写回 <strong>Obsidian、思源笔记（Kernel API）或本地 Markdown 目录</strong>。</p>
+<p>开源免费、免账号的本地优先网页高亮与原位批注工作台。<strong>v2.0.0 现已支持免装桌面端直连</strong>：仅装浏览器扩展即可零侵入四色高亮、原位写批注与 KaTeX 公式、贴截图，直接绑定本地 <strong>Obsidian / Markdown 文件夹</strong>单文件增量同步与直连 <strong>思源笔记内核（Kernel API）</strong>，离线 <strong>Vault Radar</strong> 自动浮现相关旧笔记，并直连本机 <strong>Ollama / LM Studio</strong> 或自有模型 API；按需连接桌面端还可解锁本机 Claude Code / Codex 等 8 款 CLI Agent。</p>
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Chrome 商店安装 · 免费</strong></a>
@@ -22,7 +22,7 @@
 
 </div>
 
-> **3 秒看懂体验层次**：① **仅装扩展（零配置）**就能划词高亮、原位批注、离线阅读库检索、一键发往 Obsidian 与导出 Markdown（源码 `v2.0.0` 已进一步支持**免装桌面端直连本地 Obsidian / Markdown 文件夹、离线 Vault Radar 旧笔记共鸣、直连思源内核与本地 Ollama / BYOK**，当前 Chrome / Edge 商店公开版为 `v1.2.2`，`v2.0.0` 提审中）；② **按需连接桌面端**再解锁本机 Claude Code / Codex 等 8 款 CLI Agent 对照历史笔记。
+> **3 秒看懂 v2.0.0 体验层次**：① **仅装扩展（免桌面端直连 · 已在 Chrome 商店公开发布 `v2.0.0`）**就能划词高亮、原位批注、直接绑定本地 Obsidian / Markdown 目录持续单文件同步、开启离线 **Vault Radar** 旧笔记共鸣、直连思源内核与本地 Ollama / 自有 AI，并搭配 [Obsidian 官方社区插件 `ContextFlow Reading`](https://community.obsidian.md/plugins/contextflow-reading) 闭环回看；② **按需连接桌面端**再解锁本机 Claude Code / Codex 等 8 款本地 CLI Agent。
 
 ## 产品演示
 

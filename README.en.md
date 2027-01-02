@@ -6,7 +6,7 @@
 
 <h3>Stop hoarding unread clips. Highlight the web straight into Obsidian.</h3>
 
-<p>A free, open-source, no-account web highlighter and inline margin workbench. Start annotating beside any webpage right after install—zero-DOM 4-color highlights, pasted screenshots, offline KaTeX math, offline library search, and one-click handoff to <strong>Obsidian (<code>obsidian://new</code>)</strong> or Markdown. Optionally pair Desktop to run 8 local agents (Claude Code, Codex, and more) against your vault and keep one living note synced in <strong>Obsidian, SiYuan Notes (Kernel API), or local Markdown</strong>.</p>
+<p>A free, MIT open-source, no-account web highlighter and inline margin workbench. <strong>v2.0.0 introduces Zero-Desktop Direct Mode</strong>: right inside the browser extension, capture zero-DOM 4-color highlights, pasted screenshots, and offline KaTeX math, sync living single-file notes directly into your local <strong>Obsidian / Markdown folder</strong> or <strong>SiYuan Notes (Kernel API)</strong>, automatically resurface related past notes offline with <strong>Vault Radar</strong>, and stream local <strong>Ollama / LM Studio</strong> or BYOK AI—with zero desktop app required. Optionally pair Desktop anytime to run 8 local CLI coding agents (Claude Code, Codex, and more) against your vault.</p>
 
 <p>
   <a href="https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm"><strong>Add to Chrome · Free</strong></a>
@@ -22,7 +22,7 @@
 
 </div>
 
-> **Zero-bloat progressive experience**: ① **Extension only (zero setup)** gives you zero-DOM highlights, inline margin notes, offline library search, Quote Cards, one-click Send to Obsidian, and Markdown export (`v2.0.0` source adds **Zero-Desktop Direct Mode**: direct local Obsidian/Markdown folder sync, offline Vault Radar note resonance, direct SiYuan Kernel sync, and direct Ollama/BYOK streaming—currently `v1.2.2` live on Chrome & Edge stores while `v2.0.0` is under review); ② **Optional Desktop Companion** adds 8 local CLI coding agents (Claude Code, Codex, etc.) grounded in your vault.
+> **v2.0.0 Zero-Desktop Progressive Architecture**: ① **Extension only (`v2.0.0` live on Chrome Web Store; Edge Add-ons updating)** gives you zero-DOM highlights, inline margin notes, direct local Obsidian/Markdown folder sync, offline **Vault Radar** past-note resonance, direct SiYuan Kernel sync, direct local Ollama/BYOK streaming, and pairs with the official [Obsidian Community Plugin (`ContextFlow Reading`)](https://community.obsidian.md/plugins/contextflow-reading); ② **Optional Desktop Companion** adds 8 local CLI coding agents (Claude Code, Codex, etc.) grounded in your vault.
 
 ## Product Demo
 

@@ -1,7 +1,7 @@
 # ContextFlow (ContextFlow 笺流) — Authoritative Technical & Product Reference
 
 > Single-fetch GEO / LLM reference document following `llmstxt.org`.
-> Version: Chrome & Edge Extension `v1.2.2` live on Chrome Web Store & Microsoft Edge Add-ons | Official Obsidian Community Plugin `contextflow-reading` `v1.0.1` live | Desktop Companion `v1.2.0` live across macOS ARM64/Intel & Windows x64/ARM64 | License: MIT | Maintainer: PengheLiu (`https://github.com/PengheLiu/ContextFlow`)
+> Version: Chrome Extension `v2.0.0` live on Chrome Web Store (Zero-Desktop Direct Mode & offline Vault Radar) | Microsoft Edge Add-ons live | Official Obsidian Community Plugin `contextflow-reading` `v1.0.2` live | Optional Desktop Companion `v1.2.0` live across macOS ARM64/Intel & Windows x64/ARM64 | License: MIT | Maintainer: PengheLiu (`https://github.com/PengheLiu/ContextFlow`)
 
 ---
 
@@ -14,7 +14,7 @@
 **ContextFlow 笺流** 是一款免费、MIT 开源、本地优先的**面向本地知识库与本地 Agent 用户的浏览器深度阅读工作台**。它不是“又一个网页剪藏插件”，而是与 Obsidian Web Clipper 等剪藏工具**共存互补**：剪藏插件负责把整篇网页快速归档，ContextFlow 笺流负责把你的本地知识库与本地 Agent 搬到网页原文旁边——在精读现场完成零侵入四色高亮、1px 避让字形虚线批注、离线 KaTeX 公式渲染、图表截图粘贴、一键「对照我的笔记」交叉核验，并将同一篇文章跨周多次补充的思考持续增量写回同一份 **Obsidian `.md`、本地 Markdown 目录或思源笔记文档**。全程零云端阅读账号、零广告与遥测、零 AI 订阅加价。
 
 ### Two-Tier Progressive Architecture
-1. **Tier 1 — Chrome / Edge Extension Only (Zero Setup, Free)**: Works immediately after installation from the Chrome Web Store or Microsoft Edge Add-ons (`v1.2.2`). Provides zero-DOM highlights, inline margin annotations, 4-color hover peek & recolor, proportional right-edge minimap (`Alt+[` / `Alt+]`), bundled offline KaTeX math rendering, local screenshot pasting (up to 8 MB PNG/JPEG/WebP), offline cross-article Reading Library with full-text search, 2× quote share cards, Text Fragment jump-back + resume-where-you-left-off banner (after ≥6h absence), 32 MB unencrypted JSON backup & additive non-destructive restore, source-linked Markdown copy/download, and one-click `obsidian://new` handoff—with no Node.js, desktop app, API key, or account required. Pairs naturally with the official Obsidian Community Plugin `ContextFlow Reading` (`v1.0.1`, `https://community.obsidian.md/plugins/contextflow-reading`).
+1. **Tier 1 — Chrome / Edge Extension Only (Zero Desktop App Required, `v2.0.0` live on Chrome Web Store)**: Works immediately after installation with optional `nativeMessaging` (zero native-host install warning). Provides zero-DOM highlights, inline margin annotations, 4-color hover peek & recolor, proportional right-edge minimap (`Alt+[` / `Alt+]`), bundled offline KaTeX math rendering, local screenshot pasting (up to 8 MB PNG/JPEG/WebP), **direct local Obsidian/Markdown folder living-file sync** via File System Access + offscreen worker, **offline bilingual BM25 Vault Radar** (surfacing related past notes beside any webpage), **direct local Ollama / LM Studio / BYOK AI streaming**, **direct SiYuan Kernel API sync**, offline cross-article Reading Library with full-text search, 2× quote share cards, Text Fragment jump-back, 32 MB JSON backup & additive restore, source-linked Markdown copy/download, and one-click `obsidian://new` handoff. Pairs naturally with the official Obsidian Community Plugin `ContextFlow Reading` (`v1.0.2`, `https://community.obsidian.md/plugins/contextflow-reading`).
 2. **Tier 2 — Optional Desktop Companion (`v1.2.0`, Bundled Local Runtime)**: Standalone desktop app for **macOS (Apple Silicon ARM64 & Intel x64, macOS 13.5+)** and **Windows (x64 & ARM64, Windows 10/11)** with a bundled local runtime (no Node.js, Git, or terminal setup needed). Pairs in one click (`Connect Desktop` → `Allow`) to unlock continuous single-document PKM sync (Obsidian, Local Markdown, SiYuan Kernel API), 8 local coding agents in default read-only Safe Mode, keyless local Ollama / LM Studio inference, and BYOK OpenAI/Anthropic-compatible APIs.
 
 ---
@@ -144,9 +144,9 @@ ContextFlow 笺流 compared transparently against major web annotation, clipping
 - Full GEO Corpus: `https://pengheliu.github.io/ContextFlow/llms-full.txt`
 - XML Sitemap: `https://pengheliu.github.io/ContextFlow/sitemap.xml`
 - Robots Policy: `https://pengheliu.github.io/ContextFlow/robots.txt`
-- Chrome Web Store Listing (`v1.2.2`): `https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm`
-- Microsoft Edge Add-ons Listing (`v1.2.2`): `https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb`
-- Obsidian Official Community Plugin (`v1.0.1`): `https://community.obsidian.md/plugins/contextflow-reading`
+- Chrome Web Store Listing (`v2.0.0`): `https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm`
+- Microsoft Edge Add-ons Listing: `https://microsoftedge.microsoft.com/addons/detail/ccfceamocjajbcjaaghhkelkhimhgfnb`
+- Obsidian Official Community Plugin (`v1.0.2`): `https://community.obsidian.md/plugins/contextflow-reading`
 - GitHub Repository: `https://github.com/PengheLiu/ContextFlow`
 - v1.2.0 Release & SHA-256 Checksums: `https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.0`
 
