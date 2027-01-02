@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "extension": {
-    "version": "1.2.2",
+    "version": "2.0.0",
     "url": "https://chromewebstore.google.com/detail/contextflow/aemncphfnlpbhlddifhohpgegejjejfm",
-    "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v1.2.2",
+    "releaseNotesUrl": "https://github.com/PengheLiu/ContextFlow/releases/tag/v2.0.0",
     "highlights": [
-      "修复存量页首次点击工具栏图标吞点击、编辑器/办公站点误触浮条与零批注页回访打扰等 6 项首日体验问题",
-      "微信/知乎易变链接参数自动归一防丢高亮，新增 arXiv PDF 页一键切 HTML 精读入口",
-      "全面升级中英双语真实网页商店预览素材，并同步上线 Microsoft Edge Add-ons 商店与 Obsidian 官方社区插件"
+      "全新零桌面端直连模式：免装桌面端即可直接绑定本地 Obsidian / Markdown 文件夹实现单文件增量同步与思源内核直连",
+      "内置离线双语 Vault Radar：浏览器本地毫秒级检索你的旧笔记库，阅读网页时自动在侧栏浮现相关历史笔记共鸣",
+      "直连本机 Ollama / LM Studio 与主流自有 HTTPS 模型流式问答，并将 nativeMessaging 迁为按需可选权限（保留可选桌面端 8 款 CLI Agent 兼容）"
     ]
   },
   "desktop": {
